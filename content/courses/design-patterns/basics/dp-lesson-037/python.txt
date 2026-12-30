@@ -1,0 +1,234 @@
+=== example 1
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Ok:
+    value: int
+
+
+@dataclass(frozen=True)
+class Fail:
+    error: str
+
+
+def check_code(text):
+    if len(text) != 4:
+        return Fail("нужно 4 цифры")
+    if not text.isdecimal():
+        return Fail("только цифры")
+    return Ok(int(text))
+
+
+for code in ["7421", "12"]:
+    match check_code(code):
+        case Ok(value):
+            print("вход разрешён:", value)
+        case Fail(error):
+            print("отказ:", error)
+
+=== text Его ловили в трёх местах, и в одном пустой `catch` открывал шлюз.
+Его ловили в трёх местах, и в одном пустой `except` открывал шлюз.
+
+=== text По типу `Result<int>` видно, что отказ возможен. Закрытый конструктор не даёт создать «и успех, и ошибку сразу», а `Value` при отказе бросает исключение: взять несуществующее значение молча не выйдет.
+Функция возвращает `Ok | Fail`, и видно, что отказ возможен. Объект не бывает «и успехом, и ошибкой сразу», а у `Fail` нет поля `value`: взять несуществующее значение молча не выйдет.
+
+=== example 2
+class Result:
+    def __init__(self, value=None, error=None):
+        self.value = value
+        self.error = error
+
+    def then(self, step):
+        return step(self.value) if self.error is None else self
+
+    def __str__(self):
+        return self.error or str(self.value)
+
+
+def parse(text):
+    try:
+        return Result(int(text))
+    except ValueError:
+        return Result(error="не число")
+
+
+def positive(value):
+    return Result(value) if value > 0 else Result(error="не больше нуля")
+
+
+for text in ["20", "x", "-5"]:
+    print(parse(text).then(positive).then(lambda value: Result(value * 2)))
+
+=== dp-q-373
+Шагов три, второй отказал. Что напечатает программа?
+---
+error = None
+runs = 0
+for step in ["адрес", "оплата!", "доставка"]:
+    if error is not None:
+        continue
+    runs += 1
+    if step.endswith("!"):
+        error = step
+print(runs, error)
+= 2 оплата!
+> После отказа оставшиеся шаги пропускаются, а причина доходит до конца.
+
+=== bug 1
+Отказ потерян. На какой строке?
+---
+def reserve(seats):
+    check_limit(seats) <-
+    return Result(seats)
+> `check_limit` вернул `Result`, но его никто не посмотрел. Исключение так не потеряешь, а значение — легко. Поэтому результат всегда присваивают и проверяют.
+
+=== dp-ex-073 starter
+class Result:
+    def __init__(self, value=None, error=None):
+        self.value = value
+        self.error = error
+
+
+def validate(name, weight):
+    return Result(weight * 3)
+
+
+for name, weight in [("ящик", 100), ("", 5), ("камень", 0)]:
+    result = validate(name, weight)
+    print(f"отказ: {result.error}" if result.error else f"{name}: {result.value}")
+
+=== dp-ex-073 solution
+class Result:
+    def __init__(self, value=None, error=None):
+        self.value = value
+        self.error = error
+
+
+def validate(name, weight):
+    if name == "":
+        return Result(error="нет имени")
+    if weight <= 0:
+        return Result(error="неверный вес")
+    if weight > 100:
+        return Result(error="слишком тяжело")
+    return Result(weight * 3)
+
+
+for name, weight in [("ящик", 100), ("", 5), ("камень", 0)]:
+    result = validate(name, weight)
+    print(f"отказ: {result.error}" if result.error else f"{name}: {result.value}")
+
+=== dp-ex-073 statement
+Допиши `validate`: пустое имя — `нет имени`, вес не больше нуля — `неверный вес`, вес больше 100 — `слишком тяжело`. Верная заявка возвращает `Result` со стоимостью: вес умножить на 3.
+
+=== dp-ex-073 hint 2
+Каждая проверка заканчивается `return Result(error="…")`, успех — в самом конце.
+
+=== dp-ex-073 hint 3
+if weight > 100: return Result(error="слишком тяжело")
+
+=== dp-ex-074 starter
+class Result:
+    def __init__(self, value=None, error=None):
+        self.value = value
+        self.error = error
+
+    def then(self, step):
+        return self
+
+
+charged = 0
+
+
+def parse(text):
+    return Result(int(text)) if text.isdecimal() else Result(error="не число")
+
+
+def check_seats(seats):
+    return Result(seats) if 1 <= seats <= 5 else Result(error="мест от 1 до 5")
+
+
+def charge(seats):
+    global charged
+    charged += 1
+    return Result(seats * 100)
+
+
+def book(text):
+    seats = parse(text).value or 0
+    check_seats(seats)
+    return charge(seats)
+
+
+for text in ["3", "x", "9"]:
+    result = book(text)
+    print(result.error or f"оплачено {result.value}")
+print("списаний:", charged)
+
+=== dp-ex-074 solution
+class Result:
+    def __init__(self, value=None, error=None):
+        self.value = value
+        self.error = error
+
+    def then(self, step):
+        return step(self.value) if self.error is None else self
+
+
+charged = 0
+
+
+def parse(text):
+    return Result(int(text)) if text.isdecimal() else Result(error="не число")
+
+
+def check_seats(seats):
+    return Result(seats) if 1 <= seats <= 5 else Result(error="мест от 1 до 5")
+
+
+def charge(seats):
+    global charged
+    charged += 1
+    return Result(seats * 100)
+
+
+def book(text):
+    return parse(text).then(check_seats).then(charge)
+
+
+for text in ["3", "x", "9"]:
+    result = book(text)
+    print(result.error or f"оплачено {result.value}")
+print("списаний:", charged)
+
+=== dp-ex-074 statement
+Напиши `then`: при успехе он вызывает следующий шаг со значением, при ошибке возвращает её без вызова. Потом собери `book` из `parse`, `check_seats` и `charge` в одну цепочку.
+
+=== dp-ex-074 hint 1
+Что должен вернуть `then`, если ошибка уже есть?
+
+=== dp-ex-074 hint 2
+Функцию `check_seats` можно передать прямо по имени.
+
+=== dp-ex-074 hint 3
+parse(text).then(check_seats).then(charge)
+
+=== dp-ex-074 explanation
+Деньги списываются, только если прошли все предыдущие шаги. Ни одного `if` в `book` не понадобилось.
+
+=== dp-ex-074 data
+["3", "x", "9"] ==> ["0", "5"]
+["3", "x", "9"] ==> ["6", "1"]
+
+=== rename
+Book book
+Charge charge
+CheckSeats check_seats
+Fail fail
+Ok ok
+Parse parse
+Positive positive
+Then then
+Validate validate
+Value value

@@ -1,0 +1,286 @@
+=== example 1
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+
+int main() {
+    std::map<std::string, int> balances = {{"А", 100}, {"Б", 0}};
+    try {
+        balances["А"] -= 60;
+        throw std::runtime_error("сбой питания");
+    } catch (const std::runtime_error&) {
+        std::cout << "А " << balances["А"] << ", Б " << balances["Б"] << ", всего " << balances["А"] + balances["Б"]
+                  << '\n';
+    }
+}
+
+=== example 2
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+
+using Storage = std::map<std::string, int>;
+
+class UnitOfWork {
+public:
+    explicit UnitOfWork(Storage& storage) : storage(storage) {}
+    void set(const std::string& name, int value) { changes[name] = value; }
+
+    void commit() {
+        for (const auto& [name, value] : changes)
+            if (value < 0) throw std::logic_error("баланс ниже нуля");
+        for (const auto& [name, value] : changes) storage[name] = value;
+        changes.clear();
+    }
+
+private:
+    Storage& storage;
+    Storage changes;
+};
+
+int main() {
+    Storage storage = {{"А", 100}, {"Б", 0}};
+    UnitOfWork work(storage);
+    work.set("А", 40);
+    work.set("Б", 60);
+    std::cout << "до commit: " << storage["А"] << ' ' << storage["Б"] << '\n';
+    work.commit();
+    std::cout << "после: " << storage["А"] << ' ' << storage["Б"] << '\n';
+}
+
+=== output 2
+до commit: 100 0
+после: 40 60
+
+=== order 1
+Расставь шаги перевода через единицу работы.
+1. прочитать оба счёта
+2. запомнить новые значения в единице работы
+3. проверить правила
+4. применить все изменения одной операцией
+5. очистить список изменений
+> Сбой на любом шаге до четвёртого оставляет данные прежними.
+
+=== text В Entity Framework Core единица работы уже есть: это `DbContext`. Он копит изменения, а `SaveChanges` записывает их в одной транзакции.
+В базах данных единица работы уже есть: это транзакция. В C++ её часто прячут в объект: `commit` подтверждает изменения, а деструктор без `commit` откатывает их.
+
+=== dp-q-343
+В цикле по ста заказам вызывают `transaction.commit()` после каждого. Что не так?
+- [x] Сбой на пятидесятом оставит половину работы сделанной, да и обращений к базе сто
+- [ ] `commit` можно вызвать только один раз за программу
+- [ ] Ничего: каждое сохранение и так в транзакции
+> Каждый вызов — отдельная транзакция. Если заказы связаны, их сохраняют одним вызовом в конце.
+
+=== text - `DbContext` в EF Core уже единица работы.
+- Транзакция базы данных уже единица работы.
+
+=== dp-ex-067 starter
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+
+using Storage = std::map<std::string, int>;
+
+class UnitOfWork {
+public:
+    explicit UnitOfWork(Storage& storage) : storage(storage) {}
+    void set(const std::string& name, int value) { changes[name] = value; }
+    void commit() {
+        for (const auto& [name, value] : changes) storage[name] = value;
+        changes.clear();
+    }
+
+private:
+    Storage& storage;
+    Storage changes;
+};
+
+void transfer(Storage& storage, const std::string& from, const std::string& to, int amount) {
+    storage.at(from) -= amount;
+    storage.at(to) += amount;
+}
+
+int main() {
+    Storage storage = {{"А", 100}, {"Б", 50}};
+    try {
+        transfer(storage, "А", "В", 60);
+        std::cout << "переведено\n";
+    } catch (const std::out_of_range&) {
+        std::cout << "нет такого счёта\n";
+    }
+    std::cout << "А " << storage["А"] << ", Б " << storage["Б"] << ", всего " << storage["А"] + storage["Б"] << '\n';
+}
+
+=== dp-ex-067 solution
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+
+using Storage = std::map<std::string, int>;
+
+class UnitOfWork {
+public:
+    explicit UnitOfWork(Storage& storage) : storage(storage) {}
+    void set(const std::string& name, int value) { changes[name] = value; }
+    void commit() {
+        for (const auto& [name, value] : changes) storage[name] = value;
+        changes.clear();
+    }
+
+private:
+    Storage& storage;
+    Storage changes;
+};
+
+void transfer(Storage& storage, const std::string& from, const std::string& to, int amount) {
+    UnitOfWork work(storage);
+    work.set(from, storage.at(from) - amount);
+    work.set(to, storage.at(to) + amount);
+    work.commit();
+}
+
+int main() {
+    Storage storage = {{"А", 100}, {"Б", 50}};
+    try {
+        transfer(storage, "А", "В", 60);
+        std::cout << "переведено\n";
+    } catch (const std::out_of_range&) {
+        std::cout << "нет такого счёта\n";
+    }
+    std::cout << "А " << storage["А"] << ", Б " << storage["Б"] << ", всего " << storage["А"] + storage["Б"] << '\n';
+}
+
+=== dp-ex-067 hint 2
+Читай через `storage.at`, а записывай через `work.set`.
+
+=== dp-ex-067 hint 3
+work.set(from, storage.at(from) - amount); work.set(to, storage.at(to) + amount); work.commit();
+
+=== dp-ex-068 starter
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+
+using Values = std::map<std::string, int>;
+
+class Disk {
+public:
+    explicit Disk(int failAt) : failAt(failAt) {}
+    int read(const std::string& key) const { return data.at(key); }
+    void restore(const std::string& key, int value) { data[key] = value; }
+    void write(const std::string& key, int value) {
+        if (++writes == failAt) throw std::runtime_error("запись " + std::to_string(writes));
+        data[key] = value;
+    }
+    void show() const {
+        std::string separator;
+        for (const auto& [key, value] : data) {
+            std::cout << separator << '[' << key << ", " << value << ']';
+            separator = ", ";
+        }
+        std::cout << '\n';
+    }
+
+private:
+    int failAt, writes = 0;
+    Values data = {{"а", 1}, {"б", 2}, {"в", 3}};
+};
+
+void commit(Disk& disk, const Values& changes) {
+    for (const auto& [key, value] : changes) disk.write(key, value);
+}
+
+int main() {
+    int failAt = 2;
+    Disk disk(failAt);
+    try {
+        commit(disk, {{"а", 10}, {"б", 20}, {"в", 30}});
+        std::cout << "сохранено\n";
+    } catch (const std::runtime_error& error) {
+        std::cout << "откат: " << error.what() << '\n';
+    }
+    disk.show();
+}
+
+=== dp-ex-068 solution
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+
+using Values = std::map<std::string, int>;
+
+class Disk {
+public:
+    explicit Disk(int failAt) : failAt(failAt) {}
+    int read(const std::string& key) const { return data.at(key); }
+    void restore(const std::string& key, int value) { data[key] = value; }
+    void write(const std::string& key, int value) {
+        if (++writes == failAt) throw std::runtime_error("запись " + std::to_string(writes));
+        data[key] = value;
+    }
+    void show() const {
+        std::string separator;
+        for (const auto& [key, value] : data) {
+            std::cout << separator << '[' << key << ", " << value << ']';
+            separator = ", ";
+        }
+        std::cout << '\n';
+    }
+
+private:
+    int failAt, writes = 0;
+    Values data = {{"а", 1}, {"б", 2}, {"в", 3}};
+};
+
+void commit(Disk& disk, const Values& changes) {
+    Values written;
+    try {
+        for (const auto& [key, value] : changes) {
+            int old = disk.read(key);
+            disk.write(key, value);
+            written[key] = old;
+        }
+    } catch (...) {
+        for (const auto& [key, old] : written) disk.restore(key, old);
+        throw;
+    }
+}
+
+int main() {
+    int failAt = 2;
+    Disk disk(failAt);
+    try {
+        commit(disk, {{"а", 10}, {"б", 20}, {"в", 30}});
+        std::cout << "сохранено\n";
+    } catch (const std::runtime_error& error) {
+        std::cout << "откат: " << error.what() << '\n';
+    }
+    disk.show();
+}
+
+=== dp-ex-068 statement
+Диск может отказать на любой записи (`write` бросает `std::runtime_error`). Допиши `commit`: при сбое верни уже записанным ключам прежние значения и передай исключение дальше.
+
+=== dp-ex-068 hint 2
+Сохраняй пары «ключ, старое значение» и в `catch (...)` верни их через `restore`.
+
+=== dp-ex-068 hint 3
+for (const auto& [key, old] : written) disk.restore(key, old); throw;
+
+=== dp-ex-068 data
+int failAt = 2; ==> int failAt = 1;
+int failAt = 2; ==> int failAt = 9;
+
+=== rename
+Commit commit
+InvalidOperationException invalidOperationException
+Restore restore
+Set set
+Transfer transfer
+Write write

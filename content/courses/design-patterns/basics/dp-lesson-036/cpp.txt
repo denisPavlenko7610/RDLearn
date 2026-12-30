@@ -1,0 +1,311 @@
+=== example 1
+#include <iostream>
+#include <utility>
+
+class Inbox {
+public:
+    int getUnread() { return std::exchange(unread, 0); }
+
+private:
+    int unread = 3;
+};
+
+int main() {
+    Inbox inbox;
+    int first = inbox.getUnread(), second = inbox.getUnread();
+    std::cout << "новых: " << first << '\n';
+    std::cout << "новых: " << second << '\n';
+}
+
+=== example 2
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+
+struct PlaceOrder {
+    int id;
+    std::string customer;
+    int sum;
+};
+
+struct CancelOrder {
+    int id;
+};
+
+class Shop {
+public:
+    void handle(const PlaceOrder& command) {
+        if (command.sum <= 0) throw std::invalid_argument("сумма должна быть больше нуля");
+        orders.insert({command.id, command});
+    }
+    void handle(const CancelOrder& command) { orders.erase(command.id); }
+
+    std::map<std::string, int> customerTotals() const {
+        std::map<std::string, int> totals;
+        for (const auto& [id, order] : orders) totals[order.customer] += order.sum;
+        return totals;
+    }
+
+private:
+    std::map<int, PlaceOrder> orders;
+};
+
+int main() {
+    Shop shop;
+    shop.handle(PlaceOrder{1, "Ори", 300});
+    shop.handle(PlaceOrder{2, "Ори", 200});
+    shop.handle(CancelOrder{1});
+    for (const auto& [customer, total] : shop.customerTotals()) std::cout << customer << ": " << total << '\n';
+}
+
+=== dp-ex-071 starter
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Inbox {
+public:
+    explicit Inbox(std::vector<std::string> messages) : messages(std::move(messages)) {}
+
+    std::vector<std::string> unread() {
+        std::vector<std::string> result(messages.begin() + read, messages.end());
+        read = messages.size();
+        return result;
+    }
+    void markRead(std::size_t count) { read = std::max(read, std::min<std::size_t>(count, 0)); }
+
+private:
+    std::vector<std::string> messages;
+    std::size_t read = 0;
+};
+
+void show(const std::string& title, const std::vector<std::string>& lines) {
+    std::cout << title;
+    for (const auto& line : lines) std::cout << ' ' << line;
+    std::cout << '\n';
+}
+
+int main() {
+    Inbox inbox({"дым", "дождь", "груз"});
+    show("новые:", inbox.unread());
+    show("новые:", inbox.unread());
+    inbox.markRead(1);
+    show("осталось:", inbox.unread());
+}
+
+=== dp-ex-071 solution
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Inbox {
+public:
+    explicit Inbox(std::vector<std::string> messages) : messages(std::move(messages)) {}
+
+    std::vector<std::string> unread() const { return {messages.begin() + read, messages.end()}; }
+    void markRead(std::size_t count) { read = std::min(read + count, messages.size()); }
+
+private:
+    std::vector<std::string> messages;
+    std::size_t read = 0;
+};
+
+void show(const std::string& title, const std::vector<std::string>& lines) {
+    std::cout << title;
+    for (const auto& line : lines) std::cout << ' ' << line;
+    std::cout << '\n';
+}
+
+int main() {
+    Inbox inbox({"дым", "дождь", "груз"});
+    show("новые:", inbox.unread());
+    show("новые:", inbox.unread());
+    inbox.markRead(1);
+    show("осталось:", inbox.unread());
+}
+
+=== dp-ex-071 output output
+новые: дым дождь груз
+новые: дым дождь груз
+осталось: дождь груз
+
+
+=== dp-ex-071 output other-data
+новые: дым дождь груз
+новые: дым дождь груз
+осталось:
+
+
+=== dp-ex-071 output other-data-2
+новые: дым
+новые: дым
+осталось:
+
+
+=== dp-ex-071 statement
+`unread` возвращает сообщения и сразу помечает их прочитанными. Раздели его: запрос `unread` только читает и объявлен `const`, команда `markRead` меняет состояние для первых `count` сообщений.
+
+=== dp-ex-071 hint 3
+void markRead(std::size_t count) { read = std::min(read + count, messages.size()); }
+
+=== dp-ex-071 data
+inbox.markRead(1); ==> inbox.markRead(99);
+{"дым", "дождь", "груз"} ==> {"дым"}
+
+=== dp-ex-072 starter
+#include <algorithm>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+struct BattleFinished {
+    std::string player;
+    int points;
+};
+
+using Totals = std::map<std::string, int>;
+
+void show(const Totals& totals) {
+    std::vector<std::pair<std::string, int>> rows(totals.begin(), totals.end());
+    std::ranges::sort(rows, std::greater{}, &std::pair<std::string, int>::second);
+    for (const auto& [player, points] : rows) std::cout << player << ' ' << points << '\n';
+}
+
+class Game {
+public:
+    int recounts = 0;
+
+    void handle(const BattleFinished& command) {
+        battles.push_back(command);
+    }
+
+    void showTop() {
+        recounts++;
+        Totals totals;
+        for (const auto& battle : battles) totals[battle.player] += battle.points;
+        show(totals);
+    }
+
+private:
+    std::vector<BattleFinished> battles;
+};
+
+int main() {
+    std::vector<BattleFinished> commands = {{"Кай", 25}, {"Ида", 30}, {"Кай", 10}};
+    Game game;
+    for (const auto& command : commands) {
+        try {
+            game.handle(command);
+        } catch (const std::invalid_argument&) {
+            std::cout << "отклонено: " << command.player << '\n';
+        }
+    }
+    game.showTop();
+    std::cout << "пересчётов: " << game.recounts << '\n';
+}
+
+=== dp-ex-072 solution
+#include <algorithm>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+struct BattleFinished {
+    std::string player;
+    int points;
+};
+
+using Totals = std::map<std::string, int>;
+
+void show(const Totals& totals) {
+    std::vector<std::pair<std::string, int>> rows(totals.begin(), totals.end());
+    std::ranges::sort(rows, std::greater{}, &std::pair<std::string, int>::second);
+    for (const auto& [player, points] : rows) std::cout << player << ' ' << points << '\n';
+}
+
+class Game {
+public:
+    int recounts = 0;
+
+    void handle(const BattleFinished& command) {
+        if (command.points < 0) throw std::invalid_argument("очки не бывают отрицательными");
+        battles.push_back(command);
+        totals[command.player] += command.points;
+    }
+
+    void showTop() {
+        show(totals);
+    }
+
+private:
+    std::vector<BattleFinished> battles;
+    Totals totals;
+};
+
+int main() {
+    std::vector<BattleFinished> commands = {{"Кай", 25}, {"Ида", 30}, {"Кай", 10}};
+    Game game;
+    for (const auto& command : commands) {
+        try {
+            game.handle(command);
+        } catch (const std::invalid_argument&) {
+            std::cout << "отклонено: " << command.player << '\n';
+        }
+    }
+    game.showTop();
+    std::cout << "пересчётов: " << game.recounts << '\n';
+}
+
+=== dp-ex-072 output output
+Кай 35
+Ида 30
+пересчётов: 0
+
+
+=== dp-ex-072 output other-data
+отклонено: Ида
+Кай 35
+пересчётов: 0
+
+
+=== dp-ex-072 output other-data-2
+Ида 30
+Кай 10
+пересчётов: 0
+
+
+=== dp-ex-072 statement
+Таблица лидеров каждый раз пересчитывается по всем боям. Заведи поле `totals`: команда `handle` прибавляет очки игроку, а `showTop` показывает готовые суммы. Правило: отрицательные очки команда отклоняет через `std::invalid_argument`, и таблица не меняется.
+
+=== dp-ex-072 hint 2
+Сначала проверка, потом `battles.push_back`, потом обновление `totals`.
+
+=== dp-ex-072 hint 3
+totals[command.player] += command.points;
+
+=== dp-ex-072 data
+{"Ида", 30} ==> {"Ида", -5}
+{"Кай", 25} ==> {"Кай", 0}
+
+=== rename
+ArgumentException argumentException
+CustomerTotals customerTotals
+Handle handle
+MarkRead markRead
+Player player
+Points points
+Top top
+Unread unread

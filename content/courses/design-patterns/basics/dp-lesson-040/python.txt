@@ -1,0 +1,178 @@
+=== example 1
+class Services:
+    _known = {}
+
+    @classmethod
+    def add(cls, name, service):
+        cls._known[name] = service
+
+    @classmethod
+    def get(cls, name):
+        if name not in cls._known:
+            raise LookupError(f"служба {name} не найдена")
+        return cls._known[name]
+
+
+class Printer:
+    def print_line(self, text):
+        print(f"{Services.get('clock').hour}:00 {text}")
+
+
+printer = Printer()
+print("принтер создан")
+printer.print_line("отчёт")
+
+=== text Строка `new Printer()` обещала
+Строка `Printer()` обещала
+
+=== mode 2
+crash
+
+=== example 2
+class Printer:
+    def __init__(self, clock):
+        self._clock = clock
+
+    def print_line(self, text):
+        print(f"{self._clock.hour}:00 {text}")
+
+
+printer = Printer()
+printer.print_line("отчёт")
+
+=== text Та же забывчивость, но теперь её находит компилятор: «нет аргумента для параметра `clock`». Передай часы, например `new FixedClock()` с `Hour => 9`, и программа соберётся.
+Та же забывчивость, но теперь она видна сразу, на строке создания: «не хватает аргумента `clock`». А редактор подчеркнёт её ещё до запуска. Передай объект с полем `hour`, и программа заработает.
+
+=== text В Unity у `MonoBehaviour` конструктора нет, поэтому зависимости передают отдельным методом или через контейнер.
+Django сам создаёт представления и модели, поэтому зависимости передают настройками или отдельным методом.
+
+=== bug 1
+Где спрятана зависимость?
+---
+class OrderService:
+    def __init__(self, orders, container):
+        self._orders = orders
+        self._container = container
+
+    def place(self, order_id):
+        self._orders.add(order_id)
+        self._container.get("mailer").send(order_id) <-
+> Конструктор говорит об `orders`, но молчит о почте. Нужно `__init__(self, orders, mailer)`.
+
+=== dp-ex-079 starter
+from inspect import signature
+from types import SimpleNamespace
+
+services = {
+    "clock": SimpleNamespace(hour=9),
+    "user": SimpleNamespace(name="Ори"),
+}
+
+
+class Greeter:
+    def greet(self):
+        hour = services["clock"].hour
+        name = services["user"].name
+        return f"{'Добрый день' if hour < 18 else 'Добрый вечер'}, {name}"
+
+
+print(Greeter().greet())
+print("зависимостей в конструкторе:", len(signature(Greeter).parameters))
+
+=== dp-ex-079 solution
+from inspect import signature
+from types import SimpleNamespace
+
+
+class Greeter:
+    def __init__(self, clock, user):
+        self._clock = clock
+        self._user = user
+
+    def greet(self):
+        return f"{'Добрый день' if self._clock.hour < 18 else 'Добрый вечер'}, {self._user.name}"
+
+
+greeter = Greeter(SimpleNamespace(hour=9), SimpleNamespace(name="Ори"))
+print(greeter.greet())
+print("зависимостей в конструкторе:", len(signature(Greeter).parameters))
+
+=== dp-ex-079 statement
+`Greeter` берёт часы и имя из словаря `services`. Передай `clock` и `user` через конструктор и убери словарь.
+
+=== dp-ex-079 hint 2
+`def __init__(self, clock, user):`, а создаёт его последняя часть программы.
+
+=== dp-ex-079 hint 3
+greeter = Greeter(SimpleNamespace(hour=9), SimpleNamespace(name="Ори"))
+
+=== dp-ex-079 data
+hour=9 ==> hour=21
+name="Ори" ==> name="Кай"
+
+=== dp-ex-080 starter
+class Registry:
+    lines = []
+
+
+class Logger:
+    def write(self, text):
+        Registry.lines = [text]
+
+
+class Alarm:
+    def raise_alarm(self, reason):
+        Logger().write(f"тревога: {reason}")
+
+
+prefix = "!"
+lines = []
+Registry.lines = lines
+alarm = Alarm()
+alarm.raise_alarm("дым")
+alarm.raise_alarm("вода")
+for line in lines:
+    print(prefix + line)
+
+=== dp-ex-080 solution
+class Logger:
+    def __init__(self, lines):
+        self._lines = lines
+
+    def write(self, text):
+        self._lines.append(text)
+
+
+class Alarm:
+    def __init__(self, logger):
+        self._logger = logger
+
+    def raise_alarm(self, reason):
+        self._logger.write(f"тревога: {reason}")
+
+
+prefix = "!"
+lines = []
+alarm = Alarm(Logger(lines))
+alarm.raise_alarm("дым")
+alarm.raise_alarm("вода")
+for line in lines:
+    print(prefix + line)
+
+=== dp-ex-080 statement
+`Alarm` сам создаёт `Logger`, а тот пишет в общий `Registry`. Собери цепочку в одном месте: список, логгер, тревога. Каждый класс получает своё через конструктор.
+
+=== dp-ex-080 hint 3
+alarm = Alarm(Logger(lines))
+
+=== dp-ex-080 data
+alarm.raise_alarm("дым") ==> alarm.raise_alarm("пыль")
+prefix = "!" ==> prefix = "#"
+
+=== rename
+Get get
+Greet greet
+Hour hour
+IClock Clock
+IUser User
+Print print

@@ -1,0 +1,261 @@
+=== example 1
+class BookingService {
+    #bookings;
+
+    constructor(bookings) {
+        this.#bookings = bookings;
+    }
+
+    book(room, guest) {
+        if (this.#bookings.isTaken(room)) return "занято";
+        this.#bookings.save(room, guest);
+        return "забронировано";
+    }
+}
+
+class ConsoleAdapter {
+    #service;
+
+    constructor(service) {
+        this.#service = service;
+    }
+
+    handle(line) {
+        const [, room, guest] = line.split(" ");
+        console.log(
+            guest ? `${room}: ${this.#service.book(room, guest)}` : "формат: бронь ОТСЕК ИМЯ",
+        );
+    }
+}
+
+class MemoryBookings {
+    #rooms = new Map();
+
+    isTaken(room) {
+        return this.#rooms.has(room);
+    }
+
+    save(room, guest) {
+        this.#rooms.set(room, guest);
+    }
+}
+
+const terminal = new ConsoleAdapter(new BookingService(new MemoryBookings()));
+for (const command of ["бронь А1 Ори", "бронь А1 Кай", "бронь"]) terminal.handle(command);
+
+=== text Ядро не упоминает ни `Console`, ни базу.
+Ядро не упоминает ни `console`, ни базу.
+
+=== dp-q-383
+В `BookingService` появилась строка `console.log("занято")`. Чем это плохо?
+- [x] Веб-экран не сможет показать этот ответ, а проверка — прочитать
+- [ ] Консоль работает медленно
+- [ ] Порты нельзя использовать вместе с консолью
+> Ядро возвращает результат, а показывает его адаптер: текстом, страницей или кодом ответа.
+
+=== bug 1
+Какая строка тянет технологию в ядро?
+---
+class BookingService {
+    constructor(bookings) { this.bookings = bookings; }
+    book(room, guest) {
+        const rows = this.bookings.query("SELECT 1 FROM rooms"); <-
+        return rows.length > 0 ? "занято" : "забронировано";
+    }
+}
+> Порт говорит словами предметной области: `isTaken(room)`. С запросом SQL ядро снова зависит от базы, и хранилище в памяти уже не написать.
+
+=== dp-ex-075 starter
+class BookingService {
+    #rooms = new Set();
+
+    book(room) {
+        this.#rooms.add(room);
+        console.log("готово");
+        return "Booked";
+    }
+}
+
+class ConsoleAdapter {
+    #service;
+
+    constructor(service) {
+        this.#service = service;
+    }
+
+    handle(room) {
+        return this.#service.book(room);
+    }
+}
+
+class WebAdapter {
+    #service;
+
+    constructor(service) {
+        this.#service = service;
+    }
+
+    handle(room) {
+        return this.#service.book(room).length;
+    }
+}
+
+const requests = ["А1", "А1", "Б2"];
+const terminal = new ConsoleAdapter(new BookingService());
+const web = new WebAdapter(new BookingService());
+for (const room of requests)
+    console.log(`${room}: консоль '${terminal.handle(room)}', веб ${web.handle(room)}`);
+
+=== dp-ex-075 solution
+class BookingService {
+    #rooms = new Set();
+
+    book(room) {
+        if (this.#rooms.has(room)) return "Taken";
+        this.#rooms.add(room);
+        return "Booked";
+    }
+}
+
+class ConsoleAdapter {
+    #service;
+
+    constructor(service) {
+        this.#service = service;
+    }
+
+    handle(room) {
+        return this.#service.book(room) === "Booked" ? "готово" : "занято";
+    }
+}
+
+class WebAdapter {
+    #service;
+
+    constructor(service) {
+        this.#service = service;
+    }
+
+    handle(room) {
+        return this.#service.book(room) === "Booked" ? 201 : 409;
+    }
+}
+
+const requests = ["А1", "А1", "Б2"];
+const terminal = new ConsoleAdapter(new BookingService());
+const web = new WebAdapter(new BookingService());
+for (const room of requests)
+    console.log(`${room}: консоль '${terminal.handle(room)}', веб ${web.handle(room)}`);
+
+=== dp-ex-075 hint 2
+Ядро возвращает одно из двух слов, каждый адаптер — своё условие.
+
+=== dp-ex-075 hint 3
+this.#service.book(room) === "Booked" ? 201 : 409
+
+=== dp-ex-075 data
+["А1", "А1", "Б2"] ==> ["Б2"]
+["А1", "А1", "Б2"] ==> ["В3", "В3", "В3"]
+
+=== dp-ex-076 starter
+class FakeNotifier {
+    sent = [];
+
+    notify(guest, text) {
+        this.sent.push(`${guest} <- ${text}`);
+    }
+}
+
+class BookingService {
+    #rooms = new Set();
+
+    book(room, guest) {
+        if (this.#rooms.has(room)) return false;
+        this.#rooms.add(room);
+        console.log(`SMTP: письмо для ${guest}`);
+        return true;
+    }
+}
+
+const outbox = new FakeNotifier();
+const service = new BookingService();
+const requests = [
+    { room: "А1", guest: "Ори" },
+    { room: "А1", guest: "Кай" },
+];
+for (const { room, guest } of requests)
+    console.log(`${room} для ${guest}: ${service.book(room, guest)}`);
+console.log(`уведомления: ${outbox.sent.join("; ")}`);
+
+=== dp-ex-076 solution
+class FakeNotifier {
+    sent = [];
+
+    notify(guest, text) {
+        this.sent.push(`${guest} <- ${text}`);
+    }
+}
+
+class BookingService {
+    #rooms = new Set();
+    #notifier;
+
+    constructor(notifier) {
+        this.#notifier = notifier;
+    }
+
+    book(room, guest) {
+        if (this.#rooms.has(room)) return false;
+        this.#rooms.add(room);
+        this.#notifier.notify(guest, `отсек ${room} ваш`);
+        return true;
+    }
+}
+
+const outbox = new FakeNotifier();
+const service = new BookingService(outbox);
+const requests = [
+    { room: "А1", guest: "Ори" },
+    { room: "А1", guest: "Кай" },
+];
+for (const { room, guest } of requests)
+    console.log(`${room} для ${guest}: ${service.book(room, guest)}`);
+console.log(`уведомления: ${outbox.sent.join("; ")}`);
+
+=== dp-ex-076 hint 2
+`BookingService` получает `notifier` в конструкторе и вызывает его только при успехе.
+
+=== dp-ex-076 hint 3
+this.#notifier.notify(guest, `отсек ${room} ваш`);
+
+=== dp-ex-076 output output
+А1 для Ори: true
+А1 для Кай: false
+уведомления: Ори <- отсек А1 ваш
+
+=== dp-ex-076 output other-data
+А1 для Ори: true
+Б2 для Кай: true
+уведомления: Ори <- отсек А1 ваш; Кай <- отсек Б2 ваш
+
+=== dp-ex-076 output other-data-2
+А1 для Лу: true
+А1 для Кай: false
+уведомления: Лу <- отсек А1 ваш
+
+=== dp-ex-076 data
+room: "А1", guest: "Кай" ==> room: "Б2", guest: "Кай"
+guest: "Ори" ==> guest: "Лу"
+
+=== rename
+Book book
+Booked "Booked"
+IBookings Bookings
+INotifier Notifier
+IsTaken isTaken
+Notify notify
+Save save
+Taken "Taken"
+
+=== dp-ex-076 statement
+После брони гостю отправляют письмо, и ядро делает это само. Передай ему порт с методом `notify(guest, text)`. Гость получает `отсек А1 ваш`, а при повторной брони уведомления нет.

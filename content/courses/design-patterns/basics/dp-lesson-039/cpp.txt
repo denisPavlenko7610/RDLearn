@@ -1,0 +1,225 @@
+=== example 1
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+class StationManager {
+public:
+    void addCrew(const std::string& name) {
+        crew.push_back(name);
+        lastValue = static_cast<int>(crew.size());
+    }
+    void refuel(int litres) {
+        fuel = std::min(100, fuel + litres);
+        lastValue = fuel;
+    }
+    void report() const {
+        std::cout << "экипаж " << crew.size() << ", топливо " << fuel << ", последнее " << lastValue << '\n';
+    }
+
+private:
+    std::vector<std::string> crew;
+    int fuel = 0;
+    int lastValue = 0;
+};
+
+int main() {
+    StationManager manager;
+    manager.addCrew("Ори");
+    manager.refuel(60);
+    manager.report();
+}
+
+=== order 1
+Расставь безопасный порядок работы.
+1. записать проверками, как класс ведёт себя сейчас
+2. перенести одну группу полей и методов в новый класс
+3. старый класс вызывает новый, а его методы остаются
+4. прогнать проверки
+5. перевести вызывающий код на новый класс и удалить старый метод
+> После каждого шага программа работает. Можно остановиться в любой день и продолжить через месяц.
+
+=== example 2
+#include <algorithm>
+#include <iostream>
+
+class Tank {
+public:
+    int level() const { return litres; }
+    void fill(int amount) { litres = std::min(100, litres + amount); }
+
+private:
+    int litres = 0;
+};
+
+class StationManager {
+public:
+    int fuel() const { return tank.level(); }
+    void refuel(int litres) { tank.fill(litres); }
+
+private:
+    Tank tank;
+};
+
+int main() {
+    StationManager manager;
+    manager.refuel(60);
+    manager.refuel(60);
+    std::cout << manager.fuel() << '\n';
+}
+
+=== dp-ex-077 starter
+#include <algorithm>
+#include <iostream>
+
+class Station {
+public:
+    void refuel(int litres) { fuel = std::min(100, fuel + litres); }
+    void burn(int litres) { fuel -= litres; }
+    void report() const { std::cout << "экипаж " << crew << ", топливо " << fuel << '\n'; }
+
+private:
+    int fuel = 0;
+    int crew = 3;
+};
+
+int main() {
+    Station station;
+    station.refuel(80);
+    station.report();
+    station.burn(150);
+    station.report();
+}
+
+=== dp-ex-077 solution
+#include <algorithm>
+#include <iostream>
+
+class Tank {
+public:
+    int level() const { return litres; }
+    void fill(int amount) { litres = std::min(100, litres + amount); }
+    void burn(int amount) { litres = std::max(0, litres - amount); }
+
+private:
+    int litres = 0;
+};
+
+class Station {
+public:
+    void refuel(int litres) { tank.fill(litres); }
+    void burn(int litres) { tank.burn(litres); }
+    void report() const { std::cout << "экипаж " << crew << ", топливо " << tank.level() << '\n'; }
+
+private:
+    Tank tank;
+    int crew = 3;
+};
+
+int main() {
+    Station station;
+    station.refuel(80);
+    station.report();
+    station.burn(150);
+    station.report();
+}
+
+=== dp-ex-077 statement
+Вынеси топливо из `Station` в класс `Tank` с методами `level`, `fill` и `burn`. Уровень остаётся от 0 до 100. Методы `Station` не удаляй: пусть они вызывают `Tank`.
+
+=== dp-ex-077 hint 2
+`Station` хранит поле `Tank tank` и передаёт ему вызовы.
+
+=== dp-ex-077 hint 3
+void burn(int amount) { litres = std::max(0, litres - amount); }
+
+=== dp-ex-077 data
+station.burn(150); ==> station.burn(20);
+station.refuel(80); ==> station.refuel(300);
+
+=== dp-ex-078 starter
+#include <cstdlib>
+#include <iostream>
+#include <optional>
+#include <vector>
+
+struct Reading {
+    char kind;
+    int value;
+};
+
+class Manager {
+public:
+    bool check(char kind, int value) {
+        int limit = kind == 't' ? 5 : 30;
+        bool alarm = std::abs(value - last) > limit;
+        last = value;
+        return alarm;
+    }
+
+private:
+    int last = 0;
+};
+
+int main() {
+    Manager manager;
+    std::vector<Reading> readings = {{'t', 20}, {'p', 700}, {'t', 21}, {'p', 760}};
+    for (auto [kind, value] : readings) {
+        bool alarm = manager.check(kind, value);
+        std::cout << kind << '=' << value << ": " << (alarm ? "тревога" : "норма") << '\n';
+    }
+}
+
+=== dp-ex-078 solution
+#include <cstdlib>
+#include <iostream>
+#include <optional>
+#include <vector>
+
+struct Reading {
+    char kind;
+    int value;
+};
+
+class Monitor {
+public:
+    explicit Monitor(int limit) : limit(limit) {}
+
+    bool check(int value) {
+        bool alarm = last && std::abs(value - *last) > limit;
+        last = value;
+        return alarm;
+    }
+
+private:
+    int limit;
+    std::optional<int> last;
+};
+
+int main() {
+    Monitor temperature(5), pressure(30);
+    std::vector<Reading> readings = {{'t', 20}, {'p', 700}, {'t', 21}, {'p', 760}};
+    for (auto [kind, value] : readings) {
+        bool alarm = (kind == 't' ? temperature : pressure).check(value);
+        std::cout << kind << '=' << value << ": " << (alarm ? "тревога" : "норма") << '\n';
+    }
+}
+
+=== dp-ex-078 hint 2
+Каждому датчику нужен свой `Monitor` со своим `last` типа `std::optional<int>`.
+
+=== dp-ex-078 hint 3
+bool alarm = last && std::abs(value - *last) > limit;
+
+=== dp-ex-078 data
+{{'t', 20}, {'p', 700}, {'t', 21}, {'p', 760}} ==> {{'t', 20}, {'t', 90}}
+{{'t', 20}, {'p', 700}, {'t', 21}, {'p', 760}} ==> {{'p', 700}, {'p', 703}}
+
+=== rename
+AddCrew addCrew
+Burn burn
+Fill fill
+Level level
+Refuel refuel
+Report report

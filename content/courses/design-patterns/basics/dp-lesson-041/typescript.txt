@@ -1,0 +1,128 @@
+=== example 1
+interface SumStrategy {
+    sum(a: number, b: number): number;
+}
+
+class PlainSumStrategy implements SumStrategy {
+    sum(a: number, b: number): number {
+        return a + b;
+    }
+}
+
+class SumStrategyFactory {
+    create(): SumStrategy {
+        return new PlainSumStrategy();
+    }
+}
+
+const strategy = new SumStrategyFactory().create();
+console.log(strategy.sum(3, 4));
+
+=== order 1
+Как убрать лишний слой, ничего не сломав?
+1. найти все места, где он используется
+2. убедиться, что поведение закреплено проверками
+3. подставить содержимое вместо вызова
+4. удалить опустевший тип
+5. прогнать проверки
+> Упрощение — такой же рефакторинг, как и усложнение.
+
+=== dp-q-413
+Две функции похожи на 90%, но одна считает налог, а другая скидку. Объединять?
+- [x] Скорее нет: они меняются по разным причинам и скоро разойдутся
+- [ ] Да: повторов быть не должно никогда
+- [ ] Да, через параметр `isTax`
+> Неверная абстракция дороже повтора: в общую функцию начнут добавлять флаги, пока она не станет сложнее двух исходных.
+
+=== dp-q-415
+Настройка, которую никто не меняет, — тоже слой. Что напечатает программа?
+---
+const settings = new Map([["retries", "3"]]);
+const retries = Number(settings.get("retry") ?? "1");
+console.log(retries);
+= 1
+> Ключ написан с ошибкой, и программа молча взяла запасное значение. Константа `const retries = 3;` с опечаткой в имени сразу дала бы ошибку.
+
+=== dp-ex-081 starter
+const settings = new Map([["tax", 20]]);
+
+class PercentTax {
+    #percent: number;
+
+    constructor(percent: number) {
+        this.#percent = percent;
+    }
+
+    apply(price: number): number {
+        return price + Math.floor((price * this.#percent) / 100);
+    }
+}
+
+class TaxStrategyFactory {
+    static created = 0;
+
+    create(): PercentTax {
+        TaxStrategyFactory.created++;
+        return new PercentTax(settings.get("tax") ?? 0);
+    }
+}
+
+for (const price of [100, 55]) console.log(`${price} -> ${new TaxStrategyFactory().create().apply(price)}`);
+console.log(TaxStrategyFactory.created > 0 ? "фабрика на месте" : "фабрики нет");
+
+=== dp-ex-081 solution
+function total(price: number): number {
+    return price + Math.floor((price * 20) / 100);
+}
+
+for (const price of [100, 55]) console.log(`${price} -> ${total(price)}`);
+console.log("фабрики нет");
+
+=== dp-ex-081 statement
+У фабрики один продукт, а настройка никогда не меняется. Замени всё это одной функцией `total` с тем же результатом: сумма плюс 20% налога, дробная часть отбрасывается. Последней строкой выведи `фабрики нет`.
+
+=== dp-ex-081 hint 2
+Собери вычисление в `function total(price)`, остальные типы удали.
+
+=== dp-ex-081 hint 3
+return price + Math.floor((price * 20) / 100);
+
+=== dp-ex-081 data
+[100, 55] ==> [0, 9]
+[100, 55] ==> [1_000]
+
+=== dp-ex-082 starter
+const price = 50;
+
+function total(zone: string, amount: number): number {
+    return zone === "порт" ? amount : amount + Math.floor((amount * 20) / 100);
+}
+
+for (const zone of ["город", "порт", "сувенир", "луна"]) console.log(`${zone}: ${total(zone, price)}`);
+
+=== dp-ex-082 solution
+const price = 50;
+const city = (amount: number): number => amount + Math.floor((amount * 20) / 100);
+const rules = new Map([
+    ["город", city],
+    ["порт", amount => amount],
+    ["сувенир", amount => amount + 5],
+]);
+
+for (const zone of ["город", "порт", "сувенир", "луна"]) {
+    const rule = rules.get(zone) ?? city;
+    console.log(`${zone}: ${rule(price)}`);
+}
+
+=== dp-ex-082 hint 2
+Значения `Map` — функции; для неизвестного ключа возьми правило города через `??`.
+
+=== dp-ex-082 hint 3
+const rule = rules.get(zone) ?? city;
+
+=== dp-ex-082 data
+["город", "порт", "сувенир", "луна"] ==> ["сувенир"]
+const price = 50; ==> const price = 200;
+
+=== rename
+Total total

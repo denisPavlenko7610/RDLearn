@@ -1,0 +1,214 @@
+=== example 1
+from abc import ABC, abstractmethod
+
+
+class Import(ABC):
+    def run(self, text):
+        values = self.parse(text)
+        valid = [value for value in values if value >= 0]
+        print(f"{type(self).__name__}: сохранено {len(valid)} из {len(values)}")
+        self.finished()
+
+    @abstractmethod
+    def parse(self, text): ...
+
+    def finished(self):
+        pass
+
+
+class CsvImport(Import):
+    def parse(self, text):
+        return [int(part) for part in text.split(";")]
+
+
+class SpaceImport(Import):
+    def parse(self, text):
+        return [int(part) for part in text.split()]
+
+    def finished(self):
+        print("архив удалён")
+
+
+CsvImport().run("5;-1;8")
+SpaceImport().run("3 4")
+
+=== text `Run` не объявлен `virtual`, поэтому пропустить проверку или поменять шаги местами наследник не может.
+Python не запретит наследнику переписать и сам `run`, поэтому неприкосновенный метод помечают декоратором `@final` из `typing`: ошибку покажет проверка типов.
+
+=== dp-q-303
+Наследнику нужно сохранять данные до проверки. Что это значит?
+- [x] Это другой процесс, и этот шаблон ему не подходит
+- [ ] Нужно переписать `run` в наследнике
+- [ ] Нужно добавить в `run` флаг `save_first`
+> Если открыть порядок для изменения, базовый класс перестаёт что-либо гарантировать.
+
+=== dp-q-304
+Шаг наследника вызвали из конструктора базового класса. Что напечатает программа?
+---
+class Base:
+    def __init__(self):
+        self.name = "имени ещё нет"
+        self.step()
+
+
+class Child(Base):
+    def __init__(self):
+        super().__init__()
+        self.name = "готов"
+
+    def step(self):
+        print(self.name)
+
+
+Child()
+= имени ещё нет
+> Сначала отработал конструктор базового класса, и поле наследника ещё не заполнено. Поэтому шаги наследников из конструктора не вызывают.
+
+=== example 2
+def run(text, parse):
+    values = parse(text)
+    print("верных", sum(value >= 0 for value in values))
+
+
+run("5;-1;8", lambda text: [int(part) for part in text.split(";")])
+
+=== text - Обязательные шаги — `abstract`, необязательные — пустые `virtual`.
+- Обязательные шаги — `@abstractmethod`, необязательные — пустые методы.
+
+=== text На хуках построены и готовые каркасы: в Unity ты заполняешь `Start` и `Update`, а порядок вызова определяет движок.
+На хуках построены и готовые каркасы: в `unittest` ты заполняешь `setUp` и `tearDown`, а порядок вызова определяет библиотека.
+
+=== dp-ex-059 starter
+class CsvImport:
+    def run(self, text):
+        values = [int(part) for part in text.split(";")]
+        valid = [value for value in values if value >= 0]
+        print(f"CsvImport: верных {len(valid)}, сумма {sum(valid)}")
+
+
+class DashImport:
+    def run(self, text):
+        values = [int(part) for part in text.split("-")]
+        print(f"DashImport: сумма {sum(values)}")
+
+
+CsvImport().run("4;-2;6")
+DashImport().run("7-3")
+
+=== dp-ex-059 solution
+from abc import ABC, abstractmethod
+
+
+class Import(ABC):
+    def run(self, text):
+        valid = [value for value in self.parse(text) if value >= 0]
+        print(f"{type(self).__name__}: верных {len(valid)}, сумма {sum(valid)}")
+
+    @abstractmethod
+    def parse(self, text): ...
+
+
+class CsvImport(Import):
+    def parse(self, text):
+        return [int(part) for part in text.split(";")]
+
+
+class DashImport(Import):
+    def parse(self, text):
+        return [int(part) for part in text.split("-")]
+
+
+CsvImport().run("4;-2;6")
+DashImport().run("7-3")
+
+=== dp-ex-059 statement
+Перенеси общий порядок в `Import.run`: разобрать, отбросить отрицательные, напечатать `тип: верных N, сумма S`. Наследники должны содержать только `parse`.
+
+=== dp-ex-059 hint 2
+Сделай `run` обычным методом базового класса, а `parse` — абстрактным.
+
+=== dp-ex-059 hint 3
+@abstractmethod def parse(self, text): ...
+
+=== dp-ex-060 starter
+from abc import ABC, abstractmethod
+
+
+class Enemy(ABC):
+    def turn(self):
+        print("осматривается")
+        self.act()
+        print("отдыхает")
+
+    @abstractmethod
+    def act(self): ...
+
+
+class Drone(Enemy):
+    def act(self):
+        print("стреляет")
+
+
+class Boss(Enemy):
+    def act(self):
+        print("топает")
+
+
+for enemy in [Drone(), Boss()]:
+    enemy.turn()
+    print("--")
+
+=== dp-ex-060 solution
+from abc import ABC, abstractmethod
+
+
+class Enemy(ABC):
+    def turn(self):
+        print("осматривается")
+        self.before_act()
+        self.act()
+        print("отдыхает")
+
+    def before_act(self):
+        pass
+
+    @abstractmethod
+    def act(self): ...
+
+
+class Drone(Enemy):
+    def act(self):
+        print("стреляет")
+
+
+class Boss(Enemy):
+    def before_act(self):
+        print("рёв!")
+
+    def act(self):
+        print("топает")
+
+
+for enemy in [Drone(), Boss()]:
+    enemy.turn()
+    print("--")
+
+=== dp-ex-060 statement
+Ход любого врага: осмотреться, действовать, отдохнуть. Добавь боссу рёв перед действием через необязательный шаг `before_act`. Обычные враги меняться не должны.
+
+=== dp-ex-060 hint 2
+Пустой метод `before_act` вызывается в `turn`, а `Boss` его переопределяет.
+
+=== dp-ex-060 hint 3
+def before_act(self): print("рёв!")
+
+=== dp-ex-060 data
+[Drone(), Boss()] ==> [Boss(), Boss()]
+[Drone(), Boss()] ==> [Drone()]
+
+=== rename
+BeforeAct before_act
+Finished finished
+Parse parse
+Run run
+Turn turn

@@ -1,0 +1,240 @@
+=== example 1
+class Pass {
+    #until: Date;
+
+    constructor(until: Date) {
+        this.#until = until;
+    }
+
+    isValid(): boolean {
+        return new Date() <= this.#until;
+    }
+}
+
+const pass = new Pass(new Date(2020, 0, 1));
+console.log(pass.isValid());
+
+=== example 2
+interface Clock {
+    now(): Date;
+}
+
+class SystemClock implements Clock {
+    now(): Date {
+        return new Date();
+    }
+}
+
+class FixedClock implements Clock {
+    #moment: Date;
+
+    constructor(moment: Date) {
+        this.#moment = moment;
+    }
+
+    now(): Date {
+        return this.#moment;
+    }
+}
+
+class Pass {
+    #until: Date;
+    #clock: Clock;
+
+    constructor(until: Date, clock: Clock) {
+        this.#until = until;
+        this.#clock = clock;
+    }
+
+    isValid(): boolean {
+        return this.#clock.now() <= this.#until;
+    }
+}
+
+const until = new Date(2030, 4, 1, 12);
+for (const shift of [-1, 0, 1]) {
+    const clock = new FixedClock(new Date(until.getTime() + shift * 1000));
+    console.log(`${shift} с: ${new Pass(until, clock).isValid()}`);
+}
+
+=== text В .NET 8 и новее для этого есть готовый класс `TimeProvider` со свойством `System`, так что свой интерфейс часто не нужен.
+В JavaScript часы часто передают просто функцией: `new Pass(until, () => new Date())`, а в проверке — `() => moment`. Отдельный класс нужен, когда часы умеют больше.
+
+=== dp-q-324
+Нужно ли внедрять `Math.max` или обычный массив?
+- [x] Нет: они предсказуемы, быстры и ни от чего не зависят
+- [ ] Да: любые глобальные объекты мешают проверкам
+- [ ] Да: иначе класс нарушает DIP
+> Снаружи получают то, что непредсказуемо или медленно: время, случайность, сеть, диск. Поэтому `Math.random`, в отличие от `Math.max`, передать стоит.
+
+=== dp-ex-063 starter
+interface Clock {
+    readonly hour: number;
+}
+
+class FixedClock implements Clock {
+    readonly hour: number;
+
+    constructor(hour: number) {
+        this.hour = hour;
+    }
+}
+
+class Greeter {
+    greet(): string {
+        return new Date().getHours() < 12 ? "Доброе утро" : "Добрый день";
+    }
+}
+
+for (const hour of [5, 6, 12, 18]) {
+    console.log(`${hour}: ${new Greeter().greet()}`);
+}
+
+=== dp-ex-063 solution
+interface Clock {
+    readonly hour: number;
+}
+
+class FixedClock implements Clock {
+    readonly hour: number;
+
+    constructor(hour: number) {
+        this.hour = hour;
+    }
+}
+
+class Greeter {
+    #clock: Clock;
+
+    constructor(clock: Clock) {
+        this.#clock = clock;
+    }
+
+    greet(): string {
+        const {hour} = this.#clock;
+        if (hour >= 6 && hour < 12) return "Доброе утро";
+        if (hour >= 12 && hour < 18) return "Добрый день";
+        return "Доброй ночи";
+    }
+}
+
+for (const hour of [5, 6, 12, 18]) {
+    console.log(`${hour}: ${new Greeter(new FixedClock(hour)).greet()}`);
+}
+
+=== dp-ex-063 hint 2
+Часы приходят в конструктор, внутри — `this.#clock.hour`.
+
+=== dp-ex-063 hint 3
+if (hour >= 6 && hour < 12) return "Доброе утро";
+
+=== dp-ex-063 data
+[5, 6, 12, 18] ==> [11, 17]
+[5, 6, 12, 18] ==> [0, 23]
+
+=== dp-ex-064 starter
+interface Dice {
+    roll(): number;
+}
+
+class FixedDice implements Dice {
+    #rolls: number[];
+
+    constructor(rolls: number[]) {
+        this.#rolls = [...rolls];
+    }
+
+    roll(): number {
+        return this.#rolls.shift() ?? 0;
+    }
+}
+
+class RandomDice implements Dice {
+    roll(): number {
+        return Math.floor(Math.random() * 6) + 1;
+    }
+}
+
+class Fight {
+    hit(): number {
+        return Math.floor(Math.random() * 6) + 1;
+    }
+}
+
+const rolls = [1, 6, 4];
+const fight = new Fight();
+for (const _ of rolls) console.log(`урон ${fight.hit()}`);
+
+=== dp-ex-064 solution
+interface Dice {
+    roll(): number;
+}
+
+class FixedDice implements Dice {
+    #rolls: number[];
+
+    constructor(rolls: number[]) {
+        this.#rolls = [...rolls];
+    }
+
+    roll(): number {
+        return this.#rolls.shift() ?? 0;
+    }
+}
+
+class RandomDice implements Dice {
+    roll(): number {
+        return Math.floor(Math.random() * 6) + 1;
+    }
+}
+
+class Fight {
+    #dice: Dice;
+
+    constructor(dice: Dice) {
+        this.#dice = dice;
+    }
+
+    hit(): number {
+        const roll = this.#dice.roll();
+        if (roll === 1) return 0;
+        return roll === 6 ? 12 : roll;
+    }
+}
+
+const rolls = [1, 6, 4];
+const fight = new Fight(new FixedDice(rolls));
+for (const _ of rolls) console.log(`урон ${fight.hit()}`);
+
+=== dp-ex-064 statement
+`Fight` бросает кость через `Math.random`, и бой нельзя повторить. Передай ему `Dice`. Правило: 1 — промах (0 урона), 6 — двойной урон, иначе урон равен броску.
+
+=== dp-ex-064 hint 2
+Кость приходит в конструктор, а бросок — `this.#dice.roll()`.
+
+=== dp-ex-064 hint 3
+if (roll === 1) return 0; return roll === 6 ? 12 : roll;
+
+=== dp-ex-064 data
+[1, 6, 4] ==> [2, 3, 5]
+[1, 6, 4] ==> [6, 6]
+
+=== text Соедини время жизни в ASP.NET Core и его смысл.
+Соедини время жизни объекта и его смысл.
+
+=== output 1
+false
+
+=== output 2
+-1 с: true
+0 с: true
+1 с: false
+
+=== rename
+Hour hour
+IClock Clock
+IDice Dice
+IsValid isValid
+Random random
+Roll roll
+UtcNow utcNow

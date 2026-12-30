@@ -1,0 +1,208 @@
+=== example 1
+interface Clock {
+    readonly hour: number;
+}
+
+class Services {
+    static #known = new Map<string, unknown>();
+
+    static add(name: string, service: unknown): void {
+        Services.#known.set(name, service);
+    }
+
+    static get<T>(name: string): T {
+        if (!Services.#known.has(name)) throw new Error(`служба ${name} не найдена`);
+        return Services.#known.get(name) as T;
+    }
+}
+
+class Printer {
+    print(text: string): void {
+        console.log(`${Services.get<Clock>("clock").hour}:00 ${text}`);
+    }
+}
+
+const printer = new Printer();
+console.log("принтер создан");
+printer.print("отчёт");
+
+=== example 2
+interface Clock {
+    readonly hour: number;
+}
+
+class Printer {
+    #clock: Clock;
+
+    constructor(clock: Clock) {
+        this.#clock = clock;
+    }
+
+    print(text: string): void {
+        console.log(`${this.#clock.hour}:00 ${text}`);
+    }
+}
+
+const printer = new Printer();
+printer.print("отчёт");
+
+=== text Передай часы, например `new FixedClock()` с `Hour => 9`, и программа соберётся.
+Передай часы, например `{hour: 9}`, и программа соберётся.
+
+=== text В Unity у `MonoBehaviour` конструктора нет, поэтому зависимости передают отдельным методом или через контейнер.
+React сам вызывает компоненты, поэтому общие службы передают через контекст: `useContext(ClockContext)`.
+
+=== bug 1
+Где спрятана зависимость?
+---
+class OrderService {
+    constructor(orders, container) {
+        this.orders = orders;
+        this.container = container;
+    }
+    place(id) {
+        this.orders.add(id);
+        this.container.get("mailer").send(id); <-
+    }
+}
+> Конструктор говорит об `orders`, но молчит о почте. Нужно `constructor(orders, mailer)`.
+
+=== dp-ex-079 starter
+interface Clock {
+    readonly hour: number;
+}
+
+interface User {
+    readonly name: string;
+}
+
+const services: {clock: Clock; user: User} = {
+    clock: {hour: 9},
+    user: {name: "Ори"},
+};
+
+class Greeter {
+    greet(): string {
+        const {clock, user} = services;
+        return `${clock.hour < 18 ? "Добрый день" : "Добрый вечер"}, ${user.name}`;
+    }
+}
+
+const greeter = new Greeter();
+console.log(greeter.greet());
+console.log(`зависимостей в конструкторе: ${Greeter.length}`);
+
+=== dp-ex-079 solution
+interface Clock {
+    readonly hour: number;
+}
+
+interface User {
+    readonly name: string;
+}
+
+class Greeter {
+    #clock: Clock;
+    #user: User;
+
+    constructor(clock: Clock, user: User) {
+        this.#clock = clock;
+        this.#user = user;
+    }
+
+    greet(): string {
+        return `${this.#clock.hour < 18 ? "Добрый день" : "Добрый вечер"}, ${this.#user.name}`;
+    }
+}
+
+const greeter = new Greeter({hour: 9}, {name: "Ори"});
+console.log(greeter.greet());
+console.log(`зависимостей в конструкторе: ${Greeter.length}`);
+
+=== dp-ex-079 statement
+`Greeter` берёт часы и имя из общего объекта `services`. Передай `clock` и `user` через конструктор и убери этот объект.
+
+=== dp-ex-079 hint 2
+`constructor(clock, user)`, а создаёт его последняя часть программы.
+
+=== dp-ex-079 hint 3
+const greeter = new Greeter({hour: 9}, {name: "Ори"});
+
+=== dp-ex-079 data
+hour: 9 ==> hour: 21
+name: "Ори" ==> name: "Кай"
+
+=== dp-ex-080 starter
+class Registry {
+    static lines: string[] = [];
+}
+
+class Logger {
+    write(text: string): void {
+        Registry.lines = [text];
+    }
+}
+
+class Alarm {
+    raise(reason: string): void {
+        new Logger().write(`тревога: ${reason}`);
+    }
+}
+
+const prefix = "!";
+const lines: string[] = [];
+Registry.lines = lines;
+const alarm = new Alarm();
+alarm.raise("дым");
+alarm.raise("вода");
+for (const line of lines) console.log(prefix + line);
+
+=== dp-ex-080 solution
+class Logger {
+    #lines: string[];
+
+    constructor(lines: string[]) {
+        this.#lines = lines;
+    }
+
+    write(text: string): void {
+        this.#lines.push(text);
+    }
+}
+
+class Alarm {
+    #logger: Logger;
+
+    constructor(logger: Logger) {
+        this.#logger = logger;
+    }
+
+    raise(reason: string): void {
+        this.#logger.write(`тревога: ${reason}`);
+    }
+}
+
+const prefix = "!";
+const lines: string[] = [];
+const alarm = new Alarm(new Logger(lines));
+alarm.raise("дым");
+alarm.raise("вода");
+for (const line of lines) console.log(prefix + line);
+
+=== dp-ex-080 statement
+`Alarm` сам создаёт `Logger`, а тот пишет в общий `Registry`. Собери цепочку в одном месте: список, логгер, тревога. Каждый класс получает своё через конструктор.
+
+=== dp-ex-080 hint 3
+const alarm = new Alarm(new Logger(lines));
+
+=== dp-ex-080 data
+alarm.raise("дым"); ==> alarm.raise("пыль");
+const prefix = "!"; ==> const prefix = "#";
+
+=== rename
+Get get
+Greet greet
+Hour hour
+IClock Clock
+IUser User
+Print print

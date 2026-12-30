@@ -1,0 +1,235 @@
+=== example 1
+interface Delivery {
+    readonly name: string;
+    price(weight: number): number;
+}
+
+class Courier implements Delivery {
+    readonly name = "Courier";
+
+    price(weight: number): number {
+        return 100 + weight * 20;
+    }
+}
+
+class Drone implements Delivery {
+    readonly name = "Drone";
+
+    price(weight: number): number {
+        if (weight > 5) throw new RangeError("слишком тяжело");
+        return 150;
+    }
+}
+
+class Order {
+    #weight: number;
+
+    constructor(weight: number) {
+        this.#weight = weight;
+    }
+
+    cost(delivery: Delivery): number {
+        return delivery.price(this.#weight);
+    }
+}
+
+const order = new Order(4);
+for (const delivery of [new Courier(), new Drone()]) console.log(`${delivery.name}: ${order.cost(delivery)}`);
+
+=== text В C# функция — тоже значение:
+В JavaScript функция — тоже значение:
+
+=== example 2
+type Price = (weight: number) => number;
+
+const prices: Record<string, Price> = {
+    курьер: weight => 100 + weight * 20,
+    самовывоз: () => 0,
+};
+console.log(prices["курьер"](4));
+console.log(prices["самовывоз"](4));
+
+=== text Стратегии-функции ты уже передаёшь постоянно: `OrderBy(x => x.Age)`, `Where(x => x > 0)`, `list.Sort(comparer)`.
+Стратегии-функции ты уже передаёшь постоянно: `people.sort((a, b) => a.age - b.age)`, `numbers.filter(n => n > 0)`, `button.addEventListener("click", save)`.
+
+=== bug 1
+Новый способ доставки снова заставляет править `Order`. Какая строка мешает?
+---
+class Order {
+    #weight = 4;
+    cost(kind) {
+        const delivery = kind === "drone" ? new Drone() : new Courier(); <-
+        return delivery.price(this.#weight);
+    }
+}
+> Алгоритмы вынесли, а выбор остался внутри. Стратегию получают снаружи, а выбирают там, где знают условия: в настройках, на экране, в фабрике.
+
+=== dp-q-294
+Корабли нужно расставить от ближнего к дальнему. Какая стратегия подойдёт?
+---
+const ships = [{name: "Орион", distance: 90}, {name: "Кай", distance: 15}];
+ships.sort([[(a, b) => a.distance - b.distance|(a, b) => b.distance - a.distance|ship => ship.distance]]);
+console.log(ships[0].name);
+> Отрицательный результат ставит `a` раньше `b`, поэтому ближний окажется первым. Обратная разность дала бы порядок от дальнего.
+
+=== dp-ex-057 starter
+interface Delivery {
+    readonly name: string;
+    price(weight: number): number;
+}
+
+class Courier implements Delivery {
+    readonly name = "Courier";
+
+    price(weight: number): number {
+        return 0;
+    }
+}
+
+class Drone implements Delivery {
+    readonly name = "Drone";
+
+    price(weight: number): number {
+        return 0;
+    }
+}
+
+class Order {
+    #weight: number;
+
+    constructor(weight: number) {
+        this.#weight = weight;
+    }
+
+    cost(delivery: Delivery): number {
+        return delivery.name === "Drone" ? 150 : 100 + this.#weight * 20;
+    }
+}
+
+for (const weight of [4, 9]) {
+    for (const delivery of [new Courier(), new Drone()]) {
+        try {
+            console.log(`${weight} кг, ${delivery.name}: ${new Order(weight).cost(delivery)}`);
+        } catch (error) {
+            if (error instanceof RangeError) console.log(`${weight} кг, ${delivery.name}: ${error.message}`);
+        }
+    }
+}
+
+=== dp-ex-057 solution
+interface Delivery {
+    readonly name: string;
+    price(weight: number): number;
+}
+
+class Courier implements Delivery {
+    readonly name = "Courier";
+
+    price(weight: number): number {
+        return 100 + weight * 20;
+    }
+}
+
+class Drone implements Delivery {
+    readonly name = "Drone";
+
+    price(weight: number): number {
+        if (weight > 5) throw new RangeError("слишком тяжело");
+        return 150;
+    }
+}
+
+class Order {
+    #weight: number;
+
+    constructor(weight: number) {
+        this.#weight = weight;
+    }
+
+    cost(delivery: Delivery): number {
+        return delivery.price(this.#weight);
+    }
+}
+
+for (const weight of [4, 9]) {
+    for (const delivery of [new Courier(), new Drone()]) {
+        try {
+            console.log(`${weight} кг, ${delivery.name}: ${new Order(weight).cost(delivery)}`);
+        } catch (error) {
+            if (error instanceof RangeError) console.log(`${weight} кг, ${delivery.name}: ${error.message}`);
+        }
+    }
+}
+
+=== dp-ex-057 statement
+`Order.cost` сам разбирается, кто доставляет, и не знает о пределе дрона. Перенеси расчёт в стратегии: `Courier` — 100 и по 20 за кг, `Drone` — 150, а тяжелее 5 кг он бросает `RangeError` с текстом `слишком тяжело`.
+
+=== dp-ex-057 hint 3
+return delivery.price(this.#weight);
+
+=== dp-ex-057 data
+[4, 9] ==> [5]
+[4, 9] ==> [0, 6]
+
+=== dp-ex-058 starter
+type Price = (weight: number) => number | null;
+
+const prices: Record<string, Price> = {
+    курьер: weight => 100 + weight * 20,
+    грузовик: () => 260,
+};
+
+for (const weight of [2, 10]) {
+    let best = Infinity;
+    let name = "нет";
+    for (const [kind, price] of Object.entries(prices)) {
+        const value = price(weight);
+        best = value ?? 0;
+        name = kind;
+    }
+    console.log(`${weight} кг: ${name} за ${best}`);
+}
+
+=== dp-ex-058 solution
+type Price = (weight: number) => number | null;
+
+const prices: Record<string, Price> = {
+    курьер: weight => 100 + weight * 20,
+    грузовик: () => 260,
+    самовывоз: weight => (weight <= 3 ? 0 : null),
+};
+
+for (const weight of [2, 10]) {
+    let best = Infinity;
+    let name = "нет";
+    for (const [kind, price] of Object.entries(prices)) {
+        const value = price(weight);
+        if (value !== null && value < best) {
+            best = value;
+            name = kind;
+        }
+    }
+    console.log(`${weight} кг: ${name} за ${best}`);
+}
+
+=== dp-ex-058 statement
+Добавь в объект `самовывоз` с ценой 0, доступный только до 3 кг: для остальных он возвращает `null`. Затем выбери самый дешёвый из доступных способов.
+
+=== dp-ex-058 hint 2
+Способ, который вернул `null`, пропусти до сравнения: `null < 260` в JavaScript истинно.
+
+=== dp-ex-058 hint 3
+if (value !== null && value < best) { best = value; name = kind; }
+
+=== dp-ex-058 explanation
+Недоступность здесь ожидаема, поэтому это `null`, а не исключение. Новый способ — ещё одна строка объекта.
+
+=== dp-ex-058 data
+[2, 10] ==> [3, 4]
+[2, 10] ==> [30]
+
+=== rename
+Cost cost
+IDelivery Delivery
+InvalidOperationException invalidOperationException
+Price price

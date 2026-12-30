@@ -1,0 +1,213 @@
+=== example 1
+class Inbox:
+    def __init__(self):
+        self._unread = 3
+
+    def get_unread(self):
+        result = self._unread
+        self._unread = 0
+        return result
+
+
+inbox = Inbox()
+print("новых:", inbox.get_unread())
+print("новых:", inbox.get_unread())
+
+=== example 2
+from collections import Counter
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class PlaceOrder:
+    id: int
+    customer: str
+    sum: int
+
+
+@dataclass(frozen=True)
+class CancelOrder:
+    id: int
+
+
+class Shop:
+    def __init__(self):
+        self._orders = {}
+
+    def handle(self, command):
+        match command:
+            case PlaceOrder():
+                if command.sum <= 0:
+                    raise ValueError("сумма должна быть больше нуля")
+                self._orders[command.id] = command
+            case CancelOrder():
+                del self._orders[command.id]
+
+    def customer_totals(self):
+        totals = Counter()
+        for order in self._orders.values():
+            totals[order.customer] += order.sum
+        return dict(totals)
+
+
+shop = Shop()
+shop.handle(PlaceOrder(1, "Ори", 300))
+shop.handle(PlaceOrder(2, "Ори", 200))
+shop.handle(CancelOrder(1))
+for customer, total in shop.customer_totals().items():
+    print(f"{customer}: {total}")
+
+=== dp-ex-071 starter
+class Inbox:
+    def __init__(self, messages):
+        self._messages = messages
+        self._read = 0
+
+    def unread(self):
+        result = self._messages[self._read :]
+        self._read = len(self._messages)
+        return result
+
+    def mark_read(self, count):
+        pass
+
+
+inbox = Inbox(["дым", "дождь", "груз"])
+print(",".join(inbox.unread()))
+print(",".join(inbox.unread()))
+inbox.mark_read(1)
+print("осталось:", ",".join(inbox.unread()))
+
+=== dp-ex-071 solution
+class Inbox:
+    def __init__(self, messages):
+        self._messages = messages
+        self._read = 0
+
+    def unread(self):
+        return self._messages[self._read :]
+
+    def mark_read(self, count):
+        self._read = min(self._read + count, len(self._messages))
+
+
+inbox = Inbox(["дым", "дождь", "груз"])
+print(",".join(inbox.unread()))
+print(",".join(inbox.unread()))
+inbox.mark_read(1)
+print("осталось:", ",".join(inbox.unread()))
+
+=== dp-ex-071 statement
+`unread` возвращает сообщения и сразу помечает их прочитанными. Раздели его: запрос `unread` только читает, команда `mark_read` меняет состояние для первых `count` сообщений.
+
+=== dp-ex-071 hint 3
+self._read = min(self._read + count, len(self._messages))
+
+=== dp-ex-071 data
+inbox.mark_read(1) ==> inbox.mark_read(99)
+["дым", "дождь", "груз"] ==> ["дым"]
+
+=== dp-ex-072 starter
+from collections import Counter
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class BattleFinished:
+    player: str
+    points: int
+
+
+class Game:
+    def __init__(self):
+        self._battles = []
+        self.recounts = 0
+
+    def handle(self, command):
+        self._battles.append(command)
+
+    def top(self):
+        self.recounts += 1
+        totals = Counter()
+        for battle in self._battles:
+            totals[battle.player] += battle.points
+        return [f"{player} {points}" for player, points in totals.most_common()]
+
+
+commands = [
+    BattleFinished("Кай", 25),
+    BattleFinished("Ида", 30),
+    BattleFinished("Кай", 10),
+]
+game = Game()
+for command in commands:
+    try:
+        game.handle(command)
+    except ValueError:
+        print("отклонено:", command.player)
+print(", ".join(game.top()))
+print("пересчётов:", game.recounts)
+
+=== dp-ex-072 solution
+from collections import Counter
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class BattleFinished:
+    player: str
+    points: int
+
+
+class Game:
+    def __init__(self):
+        self._battles = []
+        self._totals = Counter()
+        self.recounts = 0
+
+    def handle(self, command):
+        if command.points < 0:
+            raise ValueError("очки не бывают отрицательными")
+        self._battles.append(command)
+        self._totals[command.player] += command.points
+
+    def top(self):
+        return [f"{player} {points}" for player, points in self._totals.most_common()]
+
+
+commands = [
+    BattleFinished("Кай", 25),
+    BattleFinished("Ида", 30),
+    BattleFinished("Кай", 10),
+]
+game = Game()
+for command in commands:
+    try:
+        game.handle(command)
+    except ValueError:
+        print("отклонено:", command.player)
+print(", ".join(game.top()))
+print("пересчётов:", game.recounts)
+
+=== dp-ex-072 statement
+Таблица лидеров каждый раз пересчитывается по всем боям. Заведи счётчик `_totals`: команда `handle` прибавляет очки игроку, а `top` читает готовые суммы. Правило: отрицательные очки команда отклоняет через `ValueError`, и таблица не меняется.
+
+=== dp-ex-072 hint 2
+Сначала проверка, потом `_battles.append`, потом обновление `_totals`.
+
+=== dp-ex-072 hint 3
+self._totals[command.player] += command.points
+
+=== dp-ex-072 data
+BattleFinished("Ида", 30) ==> BattleFinished("Ида", -5)
+BattleFinished("Кай", 25) ==> BattleFinished("Кай", 0)
+
+=== rename
+ArgumentException argument_exception
+CustomerTotals customer_totals
+Handle handle
+MarkRead mark_read
+Player player
+Points points
+Top top
+Unread unread

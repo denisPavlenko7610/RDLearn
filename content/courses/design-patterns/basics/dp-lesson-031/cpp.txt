@@ -1,0 +1,363 @@
+=== example 1
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Pipe;
+class Valve;
+
+class Visitor {
+public:
+    virtual ~Visitor() = default;
+    virtual void visit(const Pipe& pipe) = 0;
+    virtual void visit(const Valve& valve) = 0;
+};
+
+class Node {
+public:
+    virtual ~Node() = default;
+    virtual void accept(Visitor& visitor) const = 0;
+};
+
+class Pipe : public Node {
+public:
+    int length;
+    explicit Pipe(int length) : length(length) {}
+    void accept(Visitor& visitor) const override { visitor.visit(*this); }
+};
+
+class Valve : public Node {
+public:
+    std::string name;
+    explicit Valve(std::string name) : name(std::move(name)) {}
+    void accept(Visitor& visitor) const override { visitor.visit(*this); }
+};
+
+class CostVisitor : public Visitor {
+public:
+    int total = 0;
+    void visit(const Pipe& pipe) override { total += pipe.length * 10; }
+    void visit(const Valve&) override { total += 500; }
+};
+
+int main() {
+    std::vector<std::shared_ptr<Node>> plan = {std::make_shared<Pipe>(12), std::make_shared<Valve>("главный"),
+                                               std::make_shared<Pipe>(8)};
+    CostVisitor cost;
+    for (const auto& node : plan) node->accept(cost);
+    std::cout << "смета " << cost.total << '\n';
+}
+
+=== text Узел в `Accept` вызывает `visitor.Visit(this)`, и компилятор уже знает точный тип `this`,
+Узел в `accept` вызывает `visitor.visit(*this)`, и компилятор уже знает точный тип `*this`,
+
+=== dp-q-313
+Почему нельзя просто вызвать `visitor.visit(node)`, где `node` имеет тип `const Node&`?
+- [x] Перегрузку выбирает компилятор по типу переменной, а не по настоящему типу объекта
+- [ ] Ссылки нельзя передавать в методы
+- [ ] `visit` доступен только внутри узла
+> Для `Node` подходящей перегрузки нет. Внутри `Pipe` выражение `*this` имеет тип `Pipe`, и всё сходится.
+
+=== text Сопоставление с образцом в C# делает то же без `Accept`:
+`std::variant` и `std::visit` делают то же без `accept`:
+
+=== example 2
+#include <iostream>
+#include <string>
+#include <variant>
+#include <vector>
+
+struct Pipe { int length; };
+struct Valve { std::string name; };
+using Node = std::variant<Pipe, Valve>;
+
+struct Cost {
+    int operator()(const Pipe& pipe) const { return pipe.length * 10; }
+    int operator()(const Valve&) const { return 500; }
+};
+
+struct Describe {
+    std::string operator()(const Pipe& pipe) const { return pipe.length > 10 ? "длинная труба" : "труба"; }
+    std::string operator()(const Valve& valve) const { return "клапан " + valve.name; }
+};
+
+int main() {
+    std::vector<Node> plan = {Pipe{12}, Valve{"главный"}};
+    int total = 0;
+    for (const Node& node : plan) total += std::visit(Cost{}, node);
+    std::cout << total << '\n';
+    std::cout << std::visit(Describe{}, plan[0]) << ", " << std::visit(Describe{}, plan[1]) << '\n';
+}
+
+=== text Коротко и понятно. Но если добавить `Pump` и забыть о нём в одной из операций, ошибка появится только при запуске.
+Коротко и понятно, но всем типам нужно быть в одном списке `std::variant`. Если добавить туда `Pump` и забыть о нём в одной из операций, программа не соберётся.
+
+=== example 3
+class Pipe {};
+class Pump {};
+
+class Visitor {
+public:
+    virtual ~Visitor() = default;
+    virtual void visit(const Pipe& pipe) = 0;
+    virtual void visit(const Pump& pump) = 0;
+};
+
+class CostVisitor : public Visitor {
+public:
+    void visit(const Pipe&) override {}
+};
+
+int main() {
+    CostVisitor cost;
+    cost.visit(Pipe());
+}
+
+=== text Допиши `Visit(Pump pump)`.
+Допиши `visit(const Pump& pump)`.
+
+=== text - Для небольшого набора типов в C# обычно хватает `switch`.
+- Для небольшого набора типов в C++ обычно хватает `std::variant`.
+
+=== dp-ex-061 starter
+#include <iostream>
+#include <memory>
+#include <utility>
+#include <vector>
+
+class Pipe;
+class Valve;
+class Section;
+
+class Visitor {
+public:
+    virtual ~Visitor() = default;
+    virtual void visit(const Pipe& pipe) = 0;
+    virtual void visit(const Valve& valve) = 0;
+    virtual void visit(const Section& section) = 0;
+};
+
+class Node {
+public:
+    virtual ~Node() = default;
+    virtual void accept(Visitor& visitor) const = 0;
+};
+
+using NodePtr = std::shared_ptr<Node>;
+
+class Pipe : public Node {
+public:
+    int length;
+    explicit Pipe(int length) : length(length) {}
+    void accept(Visitor& visitor) const override { visitor.visit(*this); }
+};
+
+class Valve : public Node {
+public:
+    void accept(Visitor& visitor) const override { visitor.visit(*this); }
+};
+
+class Section : public Node {
+public:
+    std::vector<NodePtr> nodes;
+    explicit Section(std::vector<NodePtr> nodes) : nodes(std::move(nodes)) {}
+    void accept(Visitor& visitor) const override { visitor.visit(*this); }
+};
+
+class StatsVisitor : public Visitor {
+public:
+    int length = 0, valves = 0;
+    void visit(const Pipe&) override { length++; }
+    void visit(const Valve&) override {}
+    void visit(const Section&) override {}
+};
+
+NodePtr pipe(int length) { return std::make_shared<Pipe>(length); }
+NodePtr valve() { return std::make_shared<Valve>(); }
+NodePtr section(std::vector<NodePtr> nodes) { return std::make_shared<Section>(nodes); }
+
+int main() {
+    auto plan = section({pipe(12), section({pipe(8), valve()})});
+    StatsVisitor stats;
+    plan->accept(stats);
+    std::cout << "труб " << stats.length << " м, клапанов " << stats.valves << '\n';
+}
+
+=== dp-ex-061 solution
+#include <iostream>
+#include <memory>
+#include <utility>
+#include <vector>
+
+class Pipe;
+class Valve;
+class Section;
+
+class Visitor {
+public:
+    virtual ~Visitor() = default;
+    virtual void visit(const Pipe& pipe) = 0;
+    virtual void visit(const Valve& valve) = 0;
+    virtual void visit(const Section& section) = 0;
+};
+
+class Node {
+public:
+    virtual ~Node() = default;
+    virtual void accept(Visitor& visitor) const = 0;
+};
+
+using NodePtr = std::shared_ptr<Node>;
+
+class Pipe : public Node {
+public:
+    int length;
+    explicit Pipe(int length) : length(length) {}
+    void accept(Visitor& visitor) const override { visitor.visit(*this); }
+};
+
+class Valve : public Node {
+public:
+    void accept(Visitor& visitor) const override { visitor.visit(*this); }
+};
+
+class Section : public Node {
+public:
+    std::vector<NodePtr> nodes;
+    explicit Section(std::vector<NodePtr> nodes) : nodes(std::move(nodes)) {}
+    void accept(Visitor& visitor) const override { visitor.visit(*this); }
+};
+
+class StatsVisitor : public Visitor {
+public:
+    int length = 0, valves = 0;
+    void visit(const Pipe& pipe) override { length += pipe.length; }
+    void visit(const Valve&) override { valves++; }
+    void visit(const Section& section) override {
+        for (const auto& node : section.nodes) node->accept(*this);
+    }
+};
+
+NodePtr pipe(int length) { return std::make_shared<Pipe>(length); }
+NodePtr valve() { return std::make_shared<Valve>(); }
+NodePtr section(std::vector<NodePtr> nodes) { return std::make_shared<Section>(nodes); }
+
+int main() {
+    auto plan = section({pipe(12), section({pipe(8), valve()})});
+    StatsVisitor stats;
+    plan->accept(stats);
+    std::cout << "труб " << stats.length << " м, клапанов " << stats.valves << '\n';
+}
+
+=== dp-ex-061 hint 2
+В `visit(const Section&)` вызови `accept(*this)` у каждого вложенного узла.
+
+=== dp-ex-061 hint 3
+for (const auto& node : section.nodes) node->accept(*this);
+
+=== dp-ex-061 data
+pipe(8) ==> pipe(100)
+pipe(8), valve() ==> pipe(8), section({})
+
+=== dp-ex-062 starter
+#include <iostream>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <variant>
+
+struct Pair;
+using PairPtr = std::shared_ptr<Pair>;
+using Node = std::variant<int, PairPtr>;
+
+struct Pair {
+    char sign;
+    Node left, right;
+};
+
+Node add(Node left, Node right) { return std::make_shared<Pair>('+', left, right); }
+Node multiply(Node left, Node right) { return std::make_shared<Pair>('*', left, right); }
+
+int evaluate(const Node& node) {
+    if (auto value = std::get_if<int>(&node)) return *value;
+    const Pair& pair = *std::get<PairPtr>(node);
+    throw std::logic_error(std::string("неизвестный знак ") + pair.sign);
+}
+
+std::string text(const Node& node) {
+    if (auto value = std::get_if<int>(&node)) return std::to_string(*value);
+    const Pair& pair = *std::get<PairPtr>(node);
+    return std::string("(") + pair.sign + ")";
+}
+
+int main() {
+    Node formula = add(2, multiply(3, 4));
+    std::cout << text(formula) << " = " << evaluate(formula) << '\n';
+}
+
+=== dp-ex-062 solution
+#include <iostream>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <variant>
+
+struct Pair;
+using PairPtr = std::shared_ptr<Pair>;
+using Node = std::variant<int, PairPtr>;
+
+struct Pair {
+    char sign;
+    Node left, right;
+};
+
+Node add(Node left, Node right) { return std::make_shared<Pair>('+', left, right); }
+Node multiply(Node left, Node right) { return std::make_shared<Pair>('*', left, right); }
+
+int evaluate(const Node& node) {
+    if (auto value = std::get_if<int>(&node)) return *value;
+    const Pair& pair = *std::get<PairPtr>(node);
+    if (pair.sign == '+') return evaluate(pair.left) + evaluate(pair.right);
+    if (pair.sign == '*') return evaluate(pair.left) * evaluate(pair.right);
+    throw std::logic_error(std::string("неизвестный знак ") + pair.sign);
+}
+
+std::string text(const Node& node) {
+    if (auto value = std::get_if<int>(&node)) return std::to_string(*value);
+    const Pair& pair = *std::get<PairPtr>(node);
+    return "(" + text(pair.left) + " " + pair.sign + " " + text(pair.right) + ")";
+}
+
+int main() {
+    Node formula = add(2, multiply(3, 4));
+    std::cout << text(formula) << " = " << evaluate(formula) << '\n';
+}
+
+=== dp-ex-062 statement
+Напиши `evaluate` и `text` для дерева выражений. Узел — это число или пара со знаком. `text` ставит скобки вокруг каждой операции: `(2 + (3 * 4))`. Неизвестный знак — `std::logic_error`.
+
+=== dp-ex-062 hint 1
+Что лежит внутри пары и как посчитать каждую её половину?
+
+=== dp-ex-062 hint 2
+Обе функции вызывают себя же для `pair.left` и `pair.right`.
+
+=== dp-ex-062 hint 3
+return "(" + text(pair.left) + " " + pair.sign + " " + text(pair.right) + ")";
+
+=== dp-ex-062 data
+multiply(3, 4) ==> multiply(3, add(1, 1))
+add(2, ==> add(multiply(0, 9),
+
+=== rename
+Accept accept
+Evaluate evaluate
+INode Node
+IVisitor Visitor
+Nodes nodes
+NotSupportedException notSupportedException
+Print text
+Total total
+Visit visit

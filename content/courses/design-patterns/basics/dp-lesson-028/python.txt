@@ -1,0 +1,170 @@
+=== example 1
+paid = shipped = cancelled = True
+combinations = 2**3
+print(f"сочетаний {combinations}, а настоящих состояний 4")
+print("и такое бывает" if paid and shipped and cancelled else "порядок")
+
+=== text Для небольшого числа состояний хватает `switch`:
+Для небольшого числа состояний хватает словаря разрешённых переходов:
+
+=== example 2
+from enum import Enum
+
+OrderState = Enum("OrderState", ["New", "Paid", "Shipped", "Cancelled"])
+
+moves = {
+    (OrderState.New, "pay"): OrderState.Paid,
+    (OrderState.New, "cancel"): OrderState.Cancelled,
+    (OrderState.Paid, "ship"): OrderState.Shipped,
+    (OrderState.Paid, "cancel"): OrderState.Cancelled,
+}
+
+state = OrderState.New
+for action in ["pay", "ship", "cancel"]:
+    after = moves.get((state, action))
+    print(f"{state.name} -> {after.name}" if after else f"{state.name}: нельзя {action}")
+    state = after or state
+
+=== dp-q-283
+Почему лучше перечислить разрешённые переходы, а не запрещённые?
+- [x] Забытый переход окажется запрещён, и это заметят сразу
+- [ ] Так словарь работает быстрее
+- [ ] Запрещённые переходы нельзя записать в Python
+> Забытый запрет пропустил бы неверный переход молча. Безопаснее ошибиться в сторону отказа.
+
+=== text Когда в каждом состоянии много разного поведения, `switch` повторяется в каждом методе.
+Когда в каждом состоянии много разного поведения, проверка состояния повторяется в каждом методе.
+
+=== example 3
+class Patrol:
+    def tick(self, drone):
+        drone.battery -= 1
+        return self if drone.battery > 0 else Charging()
+
+
+class Charging:
+    def tick(self, drone):
+        drone.battery += 1
+        return self if drone.battery < 2 else Patrol()
+
+
+class Drone:
+    def __init__(self):
+        self.battery = 2
+        self._state = Patrol()
+
+    def tick(self):
+        self._state = self._state.tick(self)
+        print(f"{type(self._state).__name__}, заряд {self.battery}")
+
+
+drone = Drone()
+for _ in range(4):
+    drone.tick()
+
+=== dp-ex-055 starter
+from enum import Enum
+
+OrderState = Enum("OrderState", ["New", "Paid", "Shipped", "Cancelled", "Returned"])
+
+moves = {
+    (OrderState.New, "pay"): OrderState.Paid,
+    (OrderState.New, "ship"): OrderState.Shipped,
+}
+
+script = "pay ship return"
+state = OrderState.New
+for action in script.split():
+    after = moves.get((state, action))
+    print(f"{state.name} -> {after.name}" if after else f"{state.name}: нельзя {action}")
+    state = after or state
+
+=== dp-ex-055 solution
+from enum import Enum
+
+OrderState = Enum("OrderState", ["New", "Paid", "Shipped", "Cancelled", "Returned"])
+
+moves = {
+    (OrderState.New, "pay"): OrderState.Paid,
+    (OrderState.New, "cancel"): OrderState.Cancelled,
+    (OrderState.Paid, "ship"): OrderState.Shipped,
+    (OrderState.Paid, "cancel"): OrderState.Cancelled,
+    (OrderState.Shipped, "return"): OrderState.Returned,
+}
+
+script = "pay ship return"
+state = OrderState.New
+for action in script.split():
+    after = moves.get((state, action))
+    print(f"{state.name} -> {after.name}" if after else f"{state.name}: нельзя {action}")
+    state = after or state
+
+=== dp-ex-055 statement
+Исправь словарь `moves`. Разрешено: `New` — оплатить или отменить, `Paid` — отправить или отменить, `Shipped` — вернуть (`return`) в состояние `Returned`. Всё остальное запрещено.
+
+=== dp-ex-055 hint 2
+Ключ словаря — пара `(состояние, действие)`, значение — новое состояние.
+
+=== dp-ex-055 hint 3
+(OrderState.Shipped, "return"): OrderState.Returned,
+
+=== dp-ex-056 starter
+class Locked:
+    def enter(self, text):
+        return Opened() if text == "42" else self
+
+
+class Opened:
+    def enter(self, text):
+        return Locked()
+
+
+class Blocked:
+    def enter(self, text):
+        return self
+
+
+script = "1 2 3 42 сброс 42"
+state = Locked()
+for text in script.split():
+    state = state.enter(text)
+    print(f"{text}: {type(state).__name__}")
+
+=== dp-ex-056 solution
+class Locked:
+    def __init__(self):
+        self._wrong = 0
+
+    def enter(self, text):
+        if text == "42":
+            return Opened()
+        self._wrong += 1
+        return Blocked() if self._wrong >= 3 else self
+
+
+class Opened:
+    def enter(self, text):
+        return Locked()
+
+
+class Blocked:
+    def enter(self, text):
+        return Locked() if text == "сброс" else self
+
+
+script = "1 2 3 42 сброс 42"
+state = Locked()
+for text in script.split():
+    state = state.enter(text)
+    print(f"{text}: {type(state).__name__}")
+
+=== dp-ex-056 hint 3
+return Locked() if text == "сброс" else self
+
+=== rename
+Battery battery
+Enter enter
+IDroneState DroneState
+IState State
+Next next
+Tick tick

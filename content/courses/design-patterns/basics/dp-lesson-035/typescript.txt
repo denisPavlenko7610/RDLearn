@@ -1,0 +1,194 @@
+=== example 1
+type Item = {name: string; weight: number; dangerous: boolean};
+
+class Rule<T> {
+    readonly isMatch: (value: T) => boolean;
+
+    constructor(check: (value: T) => boolean) {
+        this.isMatch = check;
+    }
+
+    and(other: Rule<T>): Rule<T> {
+        return new Rule(value => this.isMatch(value) && other.isMatch(value));
+    }
+
+    or(other: Rule<T>): Rule<T> {
+        return new Rule(value => this.isMatch(value) || other.isMatch(value));
+    }
+
+    not(): Rule<T> {
+        return new Rule(value => !this.isMatch(value));
+    }
+}
+
+const items: Item[] = [
+    {name: "масло", weight: 40, dangerous: true},
+    {name: "кабель", weight: 5, dangerous: false},
+    {name: "баллон", weight: 5, dangerous: true},
+];
+const heavy = new Rule<Item>(item => item.weight > 20);
+const dangerous = new Rule<Item>(item => item.dangerous);
+
+function show(title: string, rule: Rule<Item>): void {
+    const names = items.filter(rule.isMatch).map(item => item.name);
+    console.log(`${title}: ${names.join(", ")}`);
+}
+
+show("тяжёлые или опасные", heavy.or(dangerous));
+show("опасные, но лёгкие", dangerous.and(heavy.not()));
+
+=== example 2
+for (const heavy of [false, true])
+    for (const dangerous of [false, true])
+        console.log(
+            `тяжёлый ${String(heavy).padEnd(5)} опасный ${String(dangerous).padEnd(5)} -> ${dangerous && !heavy}`,
+        );
+
+=== dp-q-353
+Порядок соединения важен. Что напечатает программа?
+---
+const [a, b, c] = [true, false, false];
+const first = a || (b && c);
+const second = (a || b) && c;
+console.log(`${first} ${second}`);
+= true false
+> `a.or(b.and(c))` и `a.or(b).and(c)` — разные правила. Цепочка методов читается слева направо, поэтому сложные части лучше сначала назвать.
+
+=== dp-q-354
+Правило хранится как функция, а заказов в базе миллион. Что произойдёт с `(await loadOrders()).filter(rule.isMatch)`?
+- [x] Программа прочитает из базы все строки и отфильтрует их у себя
+- [ ] Библиотека сама переведёт функцию в SQL
+- [ ] Запрос вернёт пустой результат
+> `filter` работает с массивом в памяти. Ответ верный, но через сеть проедет весь миллион.
+
+=== text `Func` нельзя превратить в SQL: это уже скомпилированный код. Чтобы EF Core отфильтровал в базе, правило хранят как `Expression<Func<T, bool>>` — описание условия, которое можно разобрать и перевести.
+Функцию нельзя превратить в SQL: это уже готовый код. Чтобы отфильтровала база, правило хранят как данные. В Prisma это объект `{sum: {gt: 100}}`, а соединяют такие условия ключами `AND`, `OR` и `NOT`.
+
+=== text хватает лямбды или метода `IsOverdue`
+хватает функции `isOverdue`
+
+=== dp-ex-069 starter
+type Product = {name: string; price: number; count: number; popular: boolean};
+
+class Rule<T> {
+    readonly isMatch: (value: T) => boolean;
+
+    constructor(check: (value: T) => boolean) {
+        this.isMatch = check;
+    }
+
+    and(other: Rule<T>): Rule<T> {
+        return this;
+    }
+
+    or(other: Rule<T>): Rule<T> {
+        return this;
+    }
+}
+
+const products: Product[] = [
+    {name: "фильтр", price: 80, count: 4, popular: false},
+    {name: "лампа", price: 900, count: 5, popular: true},
+    {name: "кабель", price: 50, count: 0, popular: true},
+    {name: "насос", price: 700, count: 2, popular: false},
+];
+const cheap = new Rule<Product>(product => product.price < 100);
+const popular = new Rule<Product>(product => product.popular);
+const inStock = new Rule<Product>(product => product.count > 0);
+const offer = cheap;
+const names = products.filter(offer.isMatch).map(product => product.name);
+console.log(`в витрине: ${names.join(", ")}`);
+
+=== dp-ex-069 solution
+type Product = {name: string; price: number; count: number; popular: boolean};
+
+class Rule<T> {
+    readonly isMatch: (value: T) => boolean;
+
+    constructor(check: (value: T) => boolean) {
+        this.isMatch = check;
+    }
+
+    and(other: Rule<T>): Rule<T> {
+        return new Rule(value => this.isMatch(value) && other.isMatch(value));
+    }
+
+    or(other: Rule<T>): Rule<T> {
+        return new Rule(value => this.isMatch(value) || other.isMatch(value));
+    }
+}
+
+const products: Product[] = [
+    {name: "фильтр", price: 80, count: 4, popular: false},
+    {name: "лампа", price: 900, count: 5, popular: true},
+    {name: "кабель", price: 50, count: 0, popular: true},
+    {name: "насос", price: 700, count: 2, popular: false},
+];
+const cheap = new Rule<Product>(product => product.price < 100);
+const popular = new Rule<Product>(product => product.popular);
+const inStock = new Rule<Product>(product => product.count > 0);
+const offer = inStock.and(cheap.or(popular));
+const names = products.filter(offer.isMatch).map(product => product.name);
+console.log(`в витрине: ${names.join(", ")}`);
+
+=== dp-ex-069 hint 3
+const offer = inStock.and(cheap.or(popular));
+
+=== dp-ex-069 data
+price: 900, count: 5, popular: true ==> price: 900, count: 5, popular: false
+price: 50, count: 0, popular: true ==> price: 50, count: 3, popular: false
+
+=== dp-ex-070 starter
+type Pilot = {name: string; age: number; hours: number};
+type Rule = {name: string; check: (pilot: Pilot) => boolean};
+
+const rules: Rule[] = [
+    {name: "возраст 18–65", check: ({age}) => age >= 18 && age <= 65},
+    {name: "налёт от 10 часов", check: ({hours}) => hours >= 10},
+];
+const pilots: Pilot[] = [
+    {name: "Ори", age: 30, hours: 200},
+    {name: "Кай", age: 17, hours: 5},
+];
+for (const pilot of pilots) {
+    console.log(`${pilot.name}: ${rules[0].check(pilot) ? "допущен" : "отказ"}`);
+}
+
+=== dp-ex-070 solution
+type Pilot = {name: string; age: number; hours: number};
+type Rule = {name: string; check: (pilot: Pilot) => boolean};
+
+const rules: Rule[] = [
+    {name: "возраст 18–65", check: ({age}) => age >= 18 && age <= 65},
+    {name: "налёт от 10 часов", check: ({hours}) => hours >= 10},
+];
+const pilots: Pilot[] = [
+    {name: "Ори", age: 30, hours: 200},
+    {name: "Кай", age: 17, hours: 5},
+];
+for (const pilot of pilots) {
+    const failed = rules.filter(rule => !rule.check(pilot)).map(rule => rule.name);
+    console.log(`${pilot.name}: ${failed.join(", ") || "допущен"}`);
+}
+
+=== dp-ex-070 hint 3
+const failed = rules.filter(rule => !rule.check(pilot)).map(rule => rule.name);
+
+=== dp-ex-070 data
+age: 17, hours: 5 ==> age: 18, hours: 10
+age: 30, hours: 200 ==> age: 70, hours: 9
+
+=== output 2
+тяжёлый false опасный false -> false
+тяжёлый false опасный true  -> true
+тяжёлый true  опасный false -> false
+тяжёлый true  опасный true  -> false
+
+=== rename
+And and
+Check check
+Func func
+IsMatch isMatch
+Name name
+Not not
+Or or

@@ -1,0 +1,277 @@
+=== example 1
+#include <iostream>
+#include <map>
+#include <optional>
+#include <string>
+
+struct Order {
+    int id;
+    std::string title;
+};
+
+class Orders {
+public:
+    virtual ~Orders() = default;
+    virtual std::optional<Order> find(int id) const = 0;
+    virtual void add(const Order& order) = 0;
+};
+
+class MemoryOrders : public Orders {
+public:
+    std::optional<Order> find(int id) const override {
+        auto found = items.find(id);
+        return found == items.end() ? std::nullopt : std::optional(found->second);
+    }
+    void add(const Order& order) override { items.insert({order.id, order}); }
+
+private:
+    std::map<int, Order> items;
+};
+
+int main() {
+    MemoryOrders orders;
+    orders.add({1, "фильтр"});
+    for (int id : {1, 7}) {
+        auto order = orders.find(id);
+        std::cout << (order ? order->title : "нет") << '\n';
+    }
+}
+
+=== text Интерфейс принадлежит правилам и говорит их словами: `Find`, `Add`, `FindOverdue`, а не `ExecuteSql`.
+Базовый класс принадлежит правилам и говорит их словами: `find`, `add`, `findOverdue`, а не `executeSql`.
+
+=== text Знак `?` в `Order?` — часть договора: заказа может не быть, и вызывающий обязан это учесть. Другой честный вариант — бросать исключение, но тогда метод лучше назвать `Get`.
+`std::optional` — часть договора: заказа может не быть, и вызывающий обязан это учесть. Другой честный вариант — бросать исключение, но тогда метод лучше назвать `get`.
+
+=== dp-q-333
+Почему `find` не должен возвращать пустой `Order` с `id = 0`, если заказа нет?
+- [x] Его примут за настоящий заказ и продолжат с ним работать
+- [ ] Структуру нельзя создать с нулевым номером
+- [ ] Пустой объект занимает лишнюю память
+> Отсутствие должно быть видно в типе или остановить программу, а не притворяться данными.
+
+=== text Соблазнительно добавить метод `IQueryable<Order> All()` и собирать любые запросы снаружи.
+Соблазнительно добавить метод, который возвращает само соединение с базой, и писать запросы снаружи.
+
+=== dp-q-334
+Чем плох репозиторий, который отдаёт наружу соединение с базой?
+- [x] Запросы снова пишут по всей программе, и хранилище ничего не скрывает
+- [ ] Соединение нельзя вернуть из метода
+- [ ] Такой репозиторий нельзя передать по ссылке
+> Условия поиска утекут в чужой код, и сменить хранилище уже не выйдет. Лучше метод с именем: `findOverdue(today)`.
+
+=== text `DbSet` в Entity Framework Core уже ведёт себя как репозиторий: `Add`, `Find`, запросы. Обёртка вида `GenericRepository<T>`, которая повторяет его методы один в один, ничего не добавляет.
+Обёртка вида `GenericRepository<T>`, которая повторяет методы `std::map` или библиотеки базы один в один, ничего не добавляет. Репозиторий полезен словами предметной области.
+
+=== dp-ex-065 starter
+#include <iostream>
+#include <map>
+#include <optional>
+#include <stdexcept>
+#include <string>
+
+struct Order {
+    int id;
+    std::string title;
+};
+
+class MemoryOrders {
+public:
+    std::optional<Order> find(int) const { return Order{0, ""}; }
+    void add(const Order& order) { items.insert_or_assign(order.id, order); }
+    bool remove(int) { return true; }
+
+private:
+    std::map<int, Order> items;
+};
+
+std::string title(const std::optional<Order>& order) { return order ? order->title : "нет"; }
+
+int main() {
+    MemoryOrders orders;
+    for (int id : {1, 2, 1}) {
+        try {
+            orders.add({id, "груз " + std::to_string(id)});
+            std::cout << id << ": добавлен\n";
+        } catch (const std::invalid_argument& error) {
+            std::cout << error.what() << '\n';
+        }
+    }
+    std::cout << title(orders.find(2)) << '\n';
+    bool first = orders.remove(2), second = orders.remove(2);
+    std::cout << std::boolalpha << first << ' ' << second << ' ' << title(orders.find(2)) << '\n';
+}
+
+=== dp-ex-065 solution
+#include <iostream>
+#include <map>
+#include <optional>
+#include <stdexcept>
+#include <string>
+
+struct Order {
+    int id;
+    std::string title;
+};
+
+class MemoryOrders {
+public:
+    std::optional<Order> find(int id) const {
+        auto found = items.find(id);
+        return found == items.end() ? std::nullopt : std::optional(found->second);
+    }
+
+    void add(const Order& order) {
+        if (!items.insert({order.id, order}).second)
+            throw std::invalid_argument("номер " + std::to_string(order.id) + " занят");
+    }
+
+    bool remove(int id) { return items.erase(id) > 0; }
+
+private:
+    std::map<int, Order> items;
+};
+
+std::string title(const std::optional<Order>& order) { return order ? order->title : "нет"; }
+
+int main() {
+    MemoryOrders orders;
+    for (int id : {1, 2, 1}) {
+        try {
+            orders.add({id, "груз " + std::to_string(id)});
+            std::cout << id << ": добавлен\n";
+        } catch (const std::invalid_argument& error) {
+            std::cout << error.what() << '\n';
+        }
+    }
+    std::cout << title(orders.find(2)) << '\n';
+    bool first = orders.remove(2), second = orders.remove(2);
+    std::cout << std::boolalpha << first << ' ' << second << ' ' << title(orders.find(2)) << '\n';
+}
+
+=== dp-ex-065 statement
+Допиши `MemoryOrders`: `find` возвращает `std::nullopt`, если заказа нет; `add` бросает `std::invalid_argument` с текстом `номер N занят`, если номер уже есть; `remove` возвращает, был ли заказ.
+
+=== dp-ex-065 hint 1
+Какие методы `std::map` сами сообщают, изменилось ли что-нибудь?
+
+=== dp-ex-065 hint 2
+`insert` не перезаписывает и возвращает пару, где `second` — удалось ли. `erase` возвращает число удалённых.
+
+=== dp-ex-065 hint 3
+if (!items.insert({order.id, order}).second) throw std::invalid_argument(...);
+
+=== dp-ex-065 explanation
+Запись `items[id] = order` молча затёрла бы чужой заказ. Договор требует громкого отказа.
+
+=== dp-ex-065 output output
+1: добавлен
+2: добавлен
+номер 1 занят
+груз 2
+true false нет
+
+=== dp-ex-065 output other-data
+3: добавлен
+номер 3 занят
+нет
+false false нет
+
+=== dp-ex-065 output other-data-2
+2: добавлен
+груз 2
+true false нет
+
+=== dp-ex-065 data
+{1, 2, 1} ==> {3, 3}
+{1, 2, 1} ==> {2}
+
+=== dp-ex-066 starter
+#include <algorithm>
+#include <iostream>
+#include <utility>
+#include <vector>
+
+struct Order {
+    int id, due;
+    bool done;
+};
+
+class Orders {
+public:
+    explicit Orders(std::vector<Order> items) : items(std::move(items)) {}
+
+    std::vector<Order> findOverdue(int today) const {
+        std::vector<Order> overdue;
+        for (const Order& order : items)
+            if (order.due < today) overdue.push_back(order);
+        return overdue;
+    }
+
+private:
+    std::vector<Order> items;
+};
+
+int main() {
+    int today = 10;
+    Orders orders({{1, 8, false}, {2, 3, true}, {3, 10, false}, {4, 2, false}, {5, 25, false}});
+    for (const Order& order : orders.findOverdue(today))
+        std::cout << "заказ " << order.id << ", срок " << order.due << '\n';
+    std::cout << "конец списка\n";
+}
+
+=== dp-ex-066 solution
+#include <algorithm>
+#include <iostream>
+#include <utility>
+#include <vector>
+
+struct Order {
+    int id, due;
+    bool done;
+};
+
+class Orders {
+public:
+    explicit Orders(std::vector<Order> items) : items(std::move(items)) {}
+
+    std::vector<Order> findOverdue(int today) const {
+        std::vector<Order> overdue;
+        for (const Order& order : items)
+            if (order.due < today && !order.done) overdue.push_back(order);
+        std::ranges::sort(overdue, {}, &Order::due);
+        return overdue;
+    }
+
+private:
+    std::vector<Order> items;
+};
+
+int main() {
+    int today = 10;
+    Orders orders({{1, 8, false}, {2, 3, true}, {3, 10, false}, {4, 2, false}, {5, 25, false}});
+    for (const Order& order : orders.findOverdue(today))
+        std::cout << "заказ " << order.id << ", срок " << order.due << '\n';
+    std::cout << "конец списка\n";
+}
+
+=== dp-ex-066 statement
+`findOverdue(today)` забыл условие про доставленные и порядок. Просроченный заказ: день доставки раньше сегодняшнего и заказ не доставлен. Порядок — от самого старого.
+
+=== dp-ex-066 hint 2
+Добавь второе условие в `if`, затем отсортируй по дню.
+
+=== dp-ex-066 hint 3
+std::ranges::sort(overdue, {}, &Order::due);
+
+=== rename
+Add add
+All all
+Done done
+Due due
+Find find
+FindOverdue findOverdue
+IOrders Orders
+Id id
+InvalidOperationException invalidOperationException
+Remove remove

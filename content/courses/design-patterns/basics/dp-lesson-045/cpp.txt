@@ -1,0 +1,327 @@
+=== example 1
+#include <iostream>
+#include <string>
+
+enum class Status { New, Paid, Shipped, Cancelled };
+
+std::string name(Status status) {
+    const char* names[] = {"New", "Paid", "Shipped", "Cancelled"};
+    return names[static_cast<int>(status)];
+}
+
+class Order {
+public:
+    explicit Order(int sum) : sum(sum) {}
+    Status status() const { return current; }
+    int refund() const { return returned; }
+
+    bool pay() { return move(Status::New, Status::Paid); }
+    bool ship() { return move(Status::Paid, Status::Shipped); }
+
+    bool cancel() {
+        if (current == Status::Shipped || current == Status::Cancelled) return false;
+        if (current == Status::Paid) returned = sum;
+        current = Status::Cancelled;
+        return true;
+    }
+
+private:
+    bool move(Status from, Status to) {
+        if (current != from) return false;
+        current = to;
+        return true;
+    }
+
+    int sum, returned = 0;
+    Status current = Status::New;
+};
+
+int main() {
+    Order order(300);
+    std::cout << std::boolalpha << order.ship() << '\n';
+    std::cout << order.pay() << '\n';
+    std::cout << order.ship() << '\n';
+    std::cout << order.cancel() << '\n';
+    std::cout << name(order.status()) << ", вернуть " << order.refund() << '\n';
+}
+
+=== text Статус меняется только методами заказа: `private set` закрывает остальные пути.
+Статус меняется только методами заказа: закрытое поле закрывает остальные пути.
+
+=== example 2
+#include <functional>
+#include <iostream>
+#include <map>
+#include <string>
+
+class Order {
+public:
+    const std::string& status() const { return current; }
+    bool pay() { return move("New", "Paid"); }
+    bool ship() { return move("Paid", "Shipped"); }
+
+private:
+    bool move(const std::string& from, const std::string& to) {
+        if (current != from) return false;
+        current = to;
+        return true;
+    }
+    std::string current = "New";
+};
+
+class Orders {
+public:
+    virtual ~Orders() = default;
+    virtual Order* find(int id) = 0;
+    virtual void add(int id) = 0;
+};
+
+class MemoryOrders : public Orders {
+public:
+    Order* find(int id) override { return items.contains(id) ? &items[id] : nullptr; }
+    void add(int id) override { items[id] = Order(); }
+
+private:
+    std::map<int, Order> items;
+};
+
+class OrderService {
+public:
+    explicit OrderService(Orders& orders) : orders(orders) {}
+    void create(int id) { orders.add(id); }
+
+    std::string run(int id, const std::function<bool(Order&)>& action) {
+        std::string prefix = std::to_string(id) + ": ";
+        Order* order = orders.find(id);
+        if (!order) return prefix + "нет такого заказа";
+        return action(*order) ? prefix + order->status() : prefix + "нельзя, сейчас " + order->status();
+    }
+
+private:
+    Orders& orders;
+};
+
+int main() {
+    MemoryOrders orders;
+    OrderService service(orders);
+    service.create(1);
+    service.create(2);
+    std::cout << service.run(1, &Order::pay) << '\n';
+    std::cout << service.run(2, &Order::ship) << '\n';
+    std::cout << service.run(9, &Order::pay) << '\n';
+}
+
+=== dp-ex-089 starter
+#include <iostream>
+#include <sstream>
+#include <string>
+
+enum class Status { New, Paid, Shipped, Cancelled };
+
+std::string name(Status status) {
+    const char* names[] = {"New", "Paid", "Shipped", "Cancelled"};
+    return names[static_cast<int>(status)];
+}
+
+class Order {
+public:
+    explicit Order(int sum) : sum(sum) {}
+    Status status() const { return current; }
+    int refund() const { return returned; }
+
+    bool pay() { current = Status::Paid; return true; }
+    bool ship() { current = Status::Shipped; return true; }
+    bool cancel() { returned += sum; current = Status::Cancelled; return true; }
+
+private:
+    int sum, returned = 0;
+    Status current = Status::New;
+};
+
+int main() {
+    std::istringstream script("pay cancel cancel");
+    Order order(300);
+    for (std::string action; script >> action;) {
+        bool ok = action == "pay" ? order.pay() : action == "ship" ? order.ship() : order.cancel();
+        std::cout << action << ": " << std::boolalpha << ok << ", " << name(order.status()) << ", возврат "
+                  << order.refund() << '\n';
+    }
+}
+
+=== dp-ex-089 solution
+#include <iostream>
+#include <sstream>
+#include <string>
+
+enum class Status { New, Paid, Shipped, Cancelled };
+
+std::string name(Status status) {
+    const char* names[] = {"New", "Paid", "Shipped", "Cancelled"};
+    return names[static_cast<int>(status)];
+}
+
+class Order {
+public:
+    explicit Order(int sum) : sum(sum) {}
+    Status status() const { return current; }
+    int refund() const { return returned; }
+
+    bool pay() { return move(Status::New, Status::Paid); }
+    bool ship() { return move(Status::Paid, Status::Shipped); }
+
+    bool cancel() {
+        if (current == Status::Shipped || current == Status::Cancelled) return false;
+        if (current == Status::Paid) returned = sum;
+        current = Status::Cancelled;
+        return true;
+    }
+
+private:
+    bool move(Status from, Status to) {
+        if (current != from) return false;
+        current = to;
+        return true;
+    }
+
+    int sum, returned = 0;
+    Status current = Status::New;
+};
+
+int main() {
+    std::istringstream script("pay cancel cancel");
+    Order order(300);
+    for (std::string action; script >> action;) {
+        bool ok = action == "pay" ? order.pay() : action == "ship" ? order.ship() : order.cancel();
+        std::cout << action << ": " << std::boolalpha << ok << ", " << name(order.status()) << ", возврат "
+                  << order.refund() << '\n';
+    }
+}
+
+=== dp-ex-089 hint 3
+if (current == Status::Shipped || current == Status::Cancelled) return false;
+
+=== dp-ex-089 output output
+pay: true, Paid, возврат 0
+cancel: true, Cancelled, возврат 300
+cancel: false, Cancelled, возврат 300
+
+=== dp-ex-089 output other-data
+ship: false, New, возврат 0
+pay: true, Paid, возврат 0
+ship: true, Shipped, возврат 0
+cancel: false, Shipped, возврат 0
+
+=== dp-ex-089 output other-data-2
+cancel: true, Cancelled, возврат 0
+pay: false, Cancelled, возврат 0
+
+=== dp-ex-090 starter
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+enum class Status { New, Paid, Shipped, Cancelled };
+
+std::string name(Status status) {
+    const char* names[] = {"New", "Paid", "Shipped", "Cancelled"};
+    return names[static_cast<int>(status)];
+}
+
+struct Order {
+    int id;
+    Status status;
+    int sum;
+};
+
+int main() {
+    using enum Status;
+    std::vector<Order> orders = {
+        {1, Paid, 100},
+        {2, Cancelled, 70},
+        {3, Paid, 50},
+        {4, New, 10},
+    };
+    int activeCount = 0, activeSum = 0;
+    std::map<Status, int> counts;
+    for (const Order& order : orders) {
+        counts[order.status]++;
+        activeCount++;
+        activeSum += order.sum;
+    }
+    for (auto [status, count] : counts) std::cout << name(status) << ": " << count << '\n';
+    std::cout << "всего: " << activeCount << ", " << activeSum << '\n';
+}
+
+=== dp-ex-090 solution
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+enum class Status { New, Paid, Shipped, Cancelled };
+
+std::string name(Status status) {
+    const char* names[] = {"New", "Paid", "Shipped", "Cancelled"};
+    return names[static_cast<int>(status)];
+}
+
+struct Order {
+    int id;
+    Status status;
+    int sum;
+};
+
+int main() {
+    using enum Status;
+    std::vector<Order> orders = {
+        {1, Paid, 100},
+        {2, Cancelled, 70},
+        {3, Paid, 50},
+        {4, New, 10},
+    };
+    int activeCount = 0, activeSum = 0;
+    for (Status status : {New, Paid, Shipped, Cancelled}) {
+        int count = 0, sum = 0;
+        for (const Order& order : orders) {
+            if (order.status != status) continue;
+            count++;
+            sum += order.sum;
+        }
+        std::cout << name(status) << ": " << count << ", " << sum << '\n';
+        if (status == Cancelled) continue;
+        activeCount += count;
+        activeSum += sum;
+    }
+    std::cout << "всего: " << activeCount << ", " << activeSum << '\n';
+}
+
+=== dp-ex-090 hint 2
+Проходи по списку всех значений `Status`, а заказы отбирай во внутреннем цикле.
+
+=== dp-ex-090 hint 3
+for (Status status : {New, Paid, Shipped, Cancelled}) { … }
+
+=== dp-ex-090 explanation
+Подсчёт через `std::map` пропустил бы пустые статусы. Проход по всем значениям показывает ноль, и его видно.
+
+=== dp-ex-090 data
+{3, Paid, 50} ==> {3, Shipped, 50}
+{1, Paid, 100} ==> {1, Cancelled, 100}
+
+=== output 1
+false
+true
+true
+false
+Shipped, вернуть 0
+
+=== rename
+Cancel cancel
+Do do
+Find find
+IOrders Orders
+Move move
+Pay pay
+Refund refund
+Ship ship

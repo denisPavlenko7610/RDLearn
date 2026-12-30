@@ -1,0 +1,310 @@
+=== example 1
+#include <iostream>
+#include <map>
+#include <sstream>
+#include <string>
+
+class Bookings {
+public:
+    virtual ~Bookings() = default;
+    virtual bool isTaken(const std::string& room) const = 0;
+    virtual void save(const std::string& room, const std::string& guest) = 0;
+};
+
+class BookingService {
+public:
+    explicit BookingService(Bookings& bookings) : bookings(bookings) {}
+
+    std::string book(const std::string& room, const std::string& guest) {
+        if (bookings.isTaken(room)) return "занято";
+        bookings.save(room, guest);
+        return "забронировано";
+    }
+
+private:
+    Bookings& bookings;
+};
+
+class ConsoleAdapter {
+public:
+    explicit ConsoleAdapter(BookingService& service) : service(service) {}
+
+    void handle(const std::string& line) {
+        std::istringstream input(line);
+        std::string command, room, guest;
+        if (input >> command >> room >> guest) std::cout << room << ": " << service.book(room, guest) << '\n';
+        else std::cout << "формат: бронь ОТСЕК ИМЯ\n";
+    }
+
+private:
+    BookingService& service;
+};
+
+class MemoryBookings : public Bookings {
+public:
+    bool isTaken(const std::string& room) const override { return rooms.contains(room); }
+    void save(const std::string& room, const std::string& guest) override { rooms[room] = guest; }
+
+private:
+    std::map<std::string, std::string> rooms;
+};
+
+int main() {
+    MemoryBookings bookings;
+    BookingService service(bookings);
+    ConsoleAdapter console(service);
+    for (std::string command : {"бронь А1 Ори", "бронь А1 Кай", "бронь"}) console.handle(command);
+}
+
+=== text Ядро не упоминает ни `Console`, ни базу.
+Ядро не упоминает ни `std::cout`, ни базу.
+
+=== dp-q-383
+В `BookingService` появилась строка `std::cout << "занято"`. Чем это плохо?
+- [x] Веб-экран не сможет показать этот ответ, а проверка — прочитать
+- [ ] Консоль работает медленно
+- [ ] Порты нельзя использовать вместе с консолью
+> Ядро возвращает результат, а показывает его адаптер: текстом, страницей или кодом ответа.
+
+=== bug 1
+Какая строка тянет технологию в ядро?
+---
+class Bookings {
+public:
+    virtual bool isTaken(const std::string& room) const = 0;
+    virtual void save(const std::string& room, const std::string& guest) = 0;
+    virtual sqlite3* open() = 0; <-
+};
+> Порт говорит словами предметной области. С `sqlite3*` ядро снова зависит от базы, и хранилище в памяти уже не написать.
+
+=== dp-ex-075 starter
+#include <iostream>
+#include <set>
+#include <string>
+
+enum class BookingResult { Booked, Taken };
+
+class BookingService {
+public:
+    BookingResult book(const std::string& room) {
+        rooms.insert(room);
+        std::cout << "готово\n";
+        return BookingResult::Booked;
+    }
+
+private:
+    std::set<std::string> rooms;
+};
+
+class ConsoleAdapter {
+public:
+    std::string handle(const std::string& room) {
+        service.book(room);
+        return "?";
+    }
+
+private:
+    BookingService service;
+};
+
+class WebAdapter {
+public:
+    int handle(const std::string& room) {
+        service.book(room);
+        return 0;
+    }
+
+private:
+    BookingService service;
+};
+
+int main() {
+    ConsoleAdapter console;
+    WebAdapter web;
+    for (std::string room : {"А1", "А1", "Б2"}) {
+        std::string text = console.handle(room);
+        int code = web.handle(room);
+        std::cout << room << ": консоль '" << text << "', веб " << code << '\n';
+    }
+}
+
+=== dp-ex-075 solution
+#include <iostream>
+#include <set>
+#include <string>
+
+enum class BookingResult { Booked, Taken };
+
+class BookingService {
+public:
+    BookingResult book(const std::string& room) {
+        return rooms.insert(room).second ? BookingResult::Booked : BookingResult::Taken;
+    }
+
+private:
+    std::set<std::string> rooms;
+};
+
+class ConsoleAdapter {
+public:
+    std::string handle(const std::string& room) {
+        return service.book(room) == BookingResult::Booked ? "готово" : "занято";
+    }
+
+private:
+    BookingService service;
+};
+
+class WebAdapter {
+public:
+    int handle(const std::string& room) {
+        return service.book(room) == BookingResult::Booked ? 201 : 409;
+    }
+
+private:
+    BookingService service;
+};
+
+int main() {
+    ConsoleAdapter console;
+    WebAdapter web;
+    for (std::string room : {"А1", "А1", "Б2"}) {
+        std::string text = console.handle(room);
+        int code = web.handle(room);
+        std::cout << room << ": консоль '" << text << "', веб " << code << '\n';
+    }
+}
+
+=== dp-ex-075 hint 2
+Ядро возвращает значение перечисления, каждый адаптер — своё условие. `insert` у `std::set` сам сообщает, был ли элемент новым.
+
+=== dp-ex-075 hint 3
+service.book(room) == BookingResult::Booked ? 201 : 409
+
+=== dp-ex-075 data
+{"А1", "А1", "Б2"} ==> {"Б2"}
+{"А1", "А1", "Б2"} ==> {"В3", "В3", "В3"}
+
+=== dp-ex-076 starter
+#include <iostream>
+#include <set>
+#include <string>
+#include <vector>
+
+class FakeNotifier {
+public:
+    std::vector<std::string> sent;
+    void notify(const std::string& guest, const std::string& text) { sent.push_back(guest + " <- " + text); }
+};
+
+class BookingService {
+public:
+    bool book(const std::string& room, const std::string& guest) {
+        if (!rooms.insert(room).second) return false;
+        std::cout << "SMTP: письмо для " << guest << '\n';
+        return true;
+    }
+
+private:
+    std::set<std::string> rooms;
+};
+
+struct Request {
+    std::string room, guest;
+};
+
+int main() {
+    FakeNotifier outbox;
+    BookingService service;
+    std::vector<Request> requests = {{"А1", "Ори"}, {"А1", "Кай"}};
+    for (const auto& [room, guest] : requests) {
+        bool booked = service.book(room, guest);
+        std::cout << room << " для " << guest << ": " << std::boolalpha << booked << '\n';
+    }
+    for (const auto& line : outbox.sent) std::cout << "уведомление: " << line << '\n';
+}
+
+=== dp-ex-076 solution
+#include <iostream>
+#include <set>
+#include <string>
+#include <vector>
+
+class Notifier {
+public:
+    virtual ~Notifier() = default;
+    virtual void notify(const std::string& guest, const std::string& text) = 0;
+};
+
+class FakeNotifier : public Notifier {
+public:
+    std::vector<std::string> sent;
+    void notify(const std::string& guest, const std::string& text) override { sent.push_back(guest + " <- " + text); }
+};
+
+class BookingService {
+public:
+    explicit BookingService(Notifier& notifier) : notifier(notifier) {}
+
+    bool book(const std::string& room, const std::string& guest) {
+        if (!rooms.insert(room).second) return false;
+        notifier.notify(guest, "отсек " + room + " ваш");
+        return true;
+    }
+
+private:
+    std::set<std::string> rooms;
+    Notifier& notifier;
+};
+
+struct Request {
+    std::string room, guest;
+};
+
+int main() {
+    FakeNotifier outbox;
+    BookingService service(outbox);
+    std::vector<Request> requests = {{"А1", "Ори"}, {"А1", "Кай"}};
+    for (const auto& [room, guest] : requests) {
+        bool booked = service.book(room, guest);
+        std::cout << room << " для " << guest << ": " << std::boolalpha << booked << '\n';
+    }
+    for (const auto& line : outbox.sent) std::cout << "уведомление: " << line << '\n';
+}
+
+=== dp-ex-076 output output
+А1 для Ори: true
+А1 для Кай: false
+уведомление: Ори <- отсек А1 ваш
+
+
+=== dp-ex-076 output other-data
+А1 для Ори: true
+Б2 для Кай: true
+уведомление: Ори <- отсек А1 ваш
+уведомление: Кай <- отсек Б2 ваш
+
+
+=== dp-ex-076 output other-data-2
+А1 для Лу: true
+А1 для Кай: false
+уведомление: Лу <- отсек А1 ваш
+
+
+=== dp-ex-076 hint 2
+`BookingService` получает `Notifier&` в конструкторе и вызывает его только при успехе.
+
+=== dp-ex-076 hint 3
+explicit BookingService(Notifier& notifier) : notifier(notifier) {}
+
+=== dp-ex-076 data
+{"А1", "Кай"} ==> {"Б2", "Кай"}
+{"А1", "Ори"} ==> {"А1", "Лу"}
+
+=== rename
+Book book
+IBookings Bookings
+INotifier Notifier
+IsTaken isTaken
+Notify notify
+Save save

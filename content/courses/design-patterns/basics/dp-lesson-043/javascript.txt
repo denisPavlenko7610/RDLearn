@@ -1,0 +1,239 @@
+=== example 1
+class Report {
+    #change;
+
+    constructor(change) {
+        this.#change = change;
+    }
+
+    show(text) {
+        return this.#change(text);
+    }
+}
+
+class Lamp {
+    #state = "выкл";
+
+    press() {
+        const after = new Map([
+            ["выкл", "тускло"],
+            ["тускло", "ярко"],
+        ]);
+        this.#state = after.get(this.#state) ?? "выкл";
+        return this.#state;
+    }
+}
+
+const report = new Report(text => text.toUpperCase());
+console.log(report.show("смена"));
+
+const lamp = new Lamp();
+console.log(`${lamp.press()} ${lamp.press()} ${lamp.press()}`);
+
+=== order 1
+Расставь вопросы перед тем, как вводить паттерн.
+1. что именно меняется или повторяется?
+2. случалось ли это уже?
+3. хватит ли функции, объекта или switch?
+4. какой паттерн отвечает на этот вопрос?
+5. чем мы за него заплатим?
+> Большинство задач заканчивается на третьем вопросе.
+
+=== dp-ex-085 starter
+class Signal {
+    #color = "красный";
+
+    next() {
+        return this.#color;
+    }
+}
+
+class Route {
+    #distance;
+
+    constructor(distance) {
+        this.#distance = distance;
+    }
+
+    length(dx, dy) {
+        return Math.floor(Math.hypot(dx, dy));
+    }
+}
+
+const steps = 4;
+const signal = new Signal();
+const colors = [];
+for (let i = 0; i < steps; i++) colors.push(signal.next());
+console.log(colors.join(" "));
+const route = new Route((dx, dy) => Math.abs(dx) + Math.abs(dy));
+console.log(`путь ${route.length(3, -4)}`);
+
+=== dp-ex-085 solution
+class Signal {
+    #color = "красный";
+
+    next() {
+        const after = new Map([
+            ["красный", "зелёный"],
+            ["зелёный", "жёлтый"],
+        ]);
+        this.#color = after.get(this.#color) ?? "красный";
+        return this.#color;
+    }
+}
+
+class Route {
+    #distance;
+
+    constructor(distance) {
+        this.#distance = distance;
+    }
+
+    length(dx, dy) {
+        return this.#distance(dx, dy);
+    }
+}
+
+const steps = 4;
+const signal = new Signal();
+const colors = [];
+for (let i = 0; i < steps; i++) colors.push(signal.next());
+console.log(colors.join(" "));
+const route = new Route((dx, dy) => Math.abs(dx) + Math.abs(dy));
+console.log(`путь ${route.length(3, -4)}`);
+
+=== dp-ex-085 output output
+зелёный жёлтый красный зелёный
+путь 7
+
+
+=== dp-ex-085 output other-data
+зелёный жёлтый
+путь 7
+
+
+=== dp-ex-085 output other-data-2
+зелёный жёлтый красный зелёный
+путь 4
+
+
+=== dp-ex-085 hint 2
+В `Signal` — таблица «текущий цвет → следующий» или `switch`, в `Route` — вызов поля-функции.
+
+=== dp-ex-085 hint 3
+return this.#distance(dx, dy);
+
+=== dp-ex-085 data
+const steps = 4; ==> const steps = 2;
+Math.abs(dx) + Math.abs(dy) ==> Math.max(Math.abs(dx), Math.abs(dy))
+
+=== dp-ex-086 starter
+class OldSensor {
+    #raw;
+
+    constructor(raw) {
+        this.#raw = raw;
+    }
+
+    get() {
+        return this.#raw;
+    }
+}
+
+class SensorAdapter {
+    #old;
+
+    constructor(old) {
+        this.#old = old;
+    }
+
+    read() {
+        return this.#old.get().length;
+    }
+}
+
+class RoundedSensor {
+    #inner;
+
+    constructor(inner) {
+        this.#inner = inner;
+    }
+
+    read() {
+        return this.#inner.read();
+    }
+}
+
+for (const raw of ["23C", "-5C"]) {
+    const sensor = new SensorAdapter(new OldSensor(raw));
+    const rounded = new RoundedSensor(sensor);
+    console.log(`${raw}: ${sensor.read()}, до десятков ${rounded.read()}`);
+}
+
+=== dp-ex-086 solution
+class OldSensor {
+    #raw;
+
+    constructor(raw) {
+        this.#raw = raw;
+    }
+
+    get() {
+        return this.#raw;
+    }
+}
+
+class SensorAdapter {
+    #old;
+
+    constructor(old) {
+        this.#old = old;
+    }
+
+    read() {
+        return Number(this.#old.get().replace("C", ""));
+    }
+}
+
+class RoundedSensor {
+    #inner;
+
+    constructor(inner) {
+        this.#inner = inner;
+    }
+
+    read() {
+        return Math.floor(this.#inner.read() / 10) * 10;
+    }
+}
+
+for (const raw of ["23C", "-5C"]) {
+    const sensor = new SensorAdapter(new OldSensor(raw));
+    const rounded = new RoundedSensor(sensor);
+    console.log(`${raw}: ${sensor.read()}, до десятков ${rounded.read()}`);
+}
+
+=== dp-ex-086 hint 2
+`SensorAdapter` хранит `OldSensor`, `RoundedSensor` хранит любой объект с `read`.
+
+=== dp-ex-086 hint 3
+return Math.floor(this.#inner.read() / 10) * 10;
+
+=== dp-ex-086 explanation
+`RoundedSensor` подойдёт любому датчику, а `SensorAdapter` — только старому. `Math.trunc` для −5 дал бы 0, поэтому нужен `Math.floor`.
+
+=== dp-ex-086 data
+["23C", "-5C"] ==> ["0C", "-10C"]
+["23C", "-5C"] ==> ["99C"]
+
+=== rename
+ISensor Sensor
+Length length
+Next next
+Read read
+
+=== dp-ex-086 statement
+Старый датчик отдаёт строку `"-5C"`, а коду нужен метод `read` с числом. Напиши `SensorAdapter`, а затем `RoundedSensor` — декоратор, который округляет показание вниз до десятков.
+
+=== dp-ex-086 hint 1
+У какой обёртки внутри те же методы, что и снаружи?

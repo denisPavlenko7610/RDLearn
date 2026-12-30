@@ -1,0 +1,275 @@
+=== example 1
+#include <iostream>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+class Delivery {
+public:
+    virtual ~Delivery() = default;
+    virtual std::string name() const = 0;
+    virtual int price(int weight) const = 0;
+};
+
+class Courier : public Delivery {
+public:
+    std::string name() const override { return "Courier"; }
+    int price(int weight) const override { return 100 + weight * 20; }
+};
+
+class Drone : public Delivery {
+public:
+    std::string name() const override { return "Drone"; }
+    int price(int weight) const override {
+        if (weight > 5) throw std::invalid_argument("слишком тяжело");
+        return 150;
+    }
+};
+
+class Order {
+public:
+    explicit Order(int weight) : weight(weight) {}
+    int cost(const Delivery& delivery) const { return delivery.price(weight); }
+
+private:
+    int weight;
+};
+
+int main() {
+    Order order(4);
+    std::vector<std::shared_ptr<Delivery>> deliveries = {std::make_shared<Courier>(), std::make_shared<Drone>()};
+    for (const auto& delivery : deliveries) std::cout << delivery->name() << ": " << order.cost(*delivery) << '\n';
+}
+
+=== text В C# функция — тоже значение:
+В C++ лямбда — тоже значение:
+
+=== example 2
+#include <functional>
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, std::function<int(int)>> prices = {
+        {"курьер", [](int weight) { return 100 + weight * 20; }},
+        {"самовывоз", [](int) { return 0; }},
+    };
+    std::cout << prices.at("курьер")(4) << '\n';
+    std::cout << prices.at("самовывоз")(4) << '\n';
+}
+
+=== text Стратегии-функции ты уже передаёшь постоянно: `OrderBy(x => x.Age)`, `Where(x => x > 0)`, `list.Sort(comparer)`.
+Стратегии-функции ты уже передаёшь постоянно: `std::ranges::sort(people, {}, &Person::age)`, `std::ranges::count_if(numbers, isEven)`. А `std::map` получает порядок ключей стратегией в параметре шаблона.
+
+=== bug 1
+Новый способ доставки снова заставляет править `Order`. Какая строка мешает?
+---
+class Order {
+public:
+    int cost(const std::string& kind) const {
+        if (kind == "drone") return Drone().price(weight); <-
+        return Courier().price(weight);
+    }
+private:
+    int weight = 4;
+};
+> Алгоритмы вынесли, а выбор остался внутри. Стратегию получают снаружи, а выбирают там, где знают условия: в настройках, на экране, в фабрике.
+
+=== dp-q-294
+Нужен ближайший к станции корабль. Какая стратегия подойдёт?
+---
+struct Ship { std::string name; int distance; };
+std::vector<Ship> ships = {{"Орион", 90}, {"Кай", 15}};
+auto nearest = std::ranges::min_element(ships, {}, [[&Ship::distance|&Ship::name|ships.size()]]);
+std::cout << nearest->name;
+> Последний аргумент говорит, что именно сравнивать. С `&Ship::name` корабли сравнились бы по алфавиту.
+
+=== dp-ex-057 starter
+#include <iostream>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+class Delivery {
+public:
+    virtual ~Delivery() = default;
+    virtual std::string name() const = 0;
+    virtual int price(int weight) const = 0;
+};
+
+class Courier : public Delivery {
+public:
+    std::string name() const override { return "Courier"; }
+    int price(int weight) const override {
+        return weight * 0;
+    }
+};
+
+class Drone : public Delivery {
+public:
+    std::string name() const override { return "Drone"; }
+    int price(int weight) const override {
+        return weight * 0;
+    }
+};
+
+int cost(int weight, const Delivery& delivery) {
+    return delivery.name() == "Drone" ? 150 : 100 + weight * 20;
+}
+
+int main() {
+    std::vector<std::shared_ptr<Delivery>> deliveries = {std::make_shared<Courier>(), std::make_shared<Drone>()};
+    for (int weight : {4, 9}) {
+        for (const auto& delivery : deliveries) {
+            std::cout << weight << " кг, " << delivery->name() << ": ";
+            try {
+                int total = cost(weight, *delivery);
+                std::cout << total << '\n';
+            } catch (const std::invalid_argument& error) {
+                std::cout << error.what() << '\n';
+            }
+        }
+    }
+}
+
+=== dp-ex-057 solution
+#include <iostream>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+class Delivery {
+public:
+    virtual ~Delivery() = default;
+    virtual std::string name() const = 0;
+    virtual int price(int weight) const = 0;
+};
+
+class Courier : public Delivery {
+public:
+    std::string name() const override { return "Courier"; }
+    int price(int weight) const override {
+        return 100 + weight * 20;
+    }
+};
+
+class Drone : public Delivery {
+public:
+    std::string name() const override { return "Drone"; }
+    int price(int weight) const override {
+        if (weight > 5) throw std::invalid_argument("слишком тяжело");
+        return 150;
+    }
+};
+
+int cost(int weight, const Delivery& delivery) {
+    return delivery.price(weight);
+}
+
+int main() {
+    std::vector<std::shared_ptr<Delivery>> deliveries = {std::make_shared<Courier>(), std::make_shared<Drone>()};
+    for (int weight : {4, 9}) {
+        for (const auto& delivery : deliveries) {
+            std::cout << weight << " кг, " << delivery->name() << ": ";
+            try {
+                int total = cost(weight, *delivery);
+                std::cout << total << '\n';
+            } catch (const std::invalid_argument& error) {
+                std::cout << error.what() << '\n';
+            }
+        }
+    }
+}
+
+=== dp-ex-057 statement
+Функция `cost` сама разбирается, кто доставляет, и не знает о пределе дрона. Перенеси расчёт в стратегии: `Courier` — 100 и по 20 за кг, `Drone` — 150, а тяжелее 5 кг он бросает `std::invalid_argument` с текстом `слишком тяжело`.
+
+=== dp-ex-057 hint 2
+Перенеси каждую ветку в `price` своего класса, а в `cost` оставь один вызов.
+
+=== dp-ex-057 hint 3
+return delivery.price(weight);
+
+=== dp-ex-057 data
+{4, 9} ==> {5}
+{4, 9} ==> {0, 6}
+
+=== dp-ex-058 starter
+#include <functional>
+#include <iostream>
+#include <limits>
+#include <map>
+#include <optional>
+#include <string>
+
+int main() {
+    std::map<std::string, std::function<std::optional<int>(int)>> prices = {
+        {"курьер", [](int weight) { return 100 + weight * 20; }},
+        {"грузовик", [](int) { return 260; }},
+    };
+
+    for (int weight : {2, 10}) {
+        int best = std::numeric_limits<int>::max();
+        std::string name = "нет";
+        for (const auto& [kind, price] : prices) {
+            best = price(weight).value_or(0);
+            name = kind;
+        }
+        std::cout << weight << " кг: " << name << " за " << best << '\n';
+    }
+}
+
+=== dp-ex-058 solution
+#include <functional>
+#include <iostream>
+#include <limits>
+#include <map>
+#include <optional>
+#include <string>
+
+int main() {
+    std::map<std::string, std::function<std::optional<int>(int)>> prices = {
+        {"курьер", [](int weight) { return 100 + weight * 20; }},
+        {"грузовик", [](int) { return 260; }},
+        {"самовывоз", [](int weight) { return weight <= 3 ? std::optional(0) : std::nullopt; }},
+    };
+
+    for (int weight : {2, 10}) {
+        int best = std::numeric_limits<int>::max();
+        std::string name = "нет";
+        for (const auto& [kind, price] : prices) {
+            auto value = price(weight);
+            if (value && *value < best) {
+                best = *value;
+                name = kind;
+            }
+        }
+        std::cout << weight << " кг: " << name << " за " << best << '\n';
+    }
+}
+
+=== dp-ex-058 statement
+Добавь в словарь `самовывоз` с ценой 0, доступный только до 3 кг: для остальных он возвращает `std::nullopt`. Затем выбери самый дешёвый из доступных способов.
+
+=== dp-ex-058 hint 2
+Тип `std::optional<int>` может быть пустым; отбрось такие способы до поиска минимума.
+
+=== dp-ex-058 hint 3
+if (value && *value < best) { best = *value; name = kind; }
+
+=== dp-ex-058 explanation
+Недоступность здесь ожидаема, поэтому это `std::nullopt`, а не исключение. Новый способ — ещё одна строка словаря.
+
+=== dp-ex-058 data
+{2, 10} ==> {3, 4}
+{2, 10} ==> {30}
+
+=== rename
+Cost cost
+IDelivery Delivery
+InvalidOperationException invalidOperationException
+Price price

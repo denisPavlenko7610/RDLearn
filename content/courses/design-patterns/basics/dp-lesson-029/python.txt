@@ -1,0 +1,173 @@
+=== example 1
+class Courier:
+    def price(self, weight):
+        return 100 + weight * 20
+
+
+class Drone:
+    def price(self, weight):
+        if weight > 5:
+            raise ValueError("слишком тяжело")
+        return 150
+
+
+class Order:
+    def __init__(self, weight):
+        self._weight = weight
+
+    def cost(self, delivery):
+        return delivery.price(self._weight)
+
+
+order = Order(weight=4)
+for delivery in [Courier(), Drone()]:
+    print(f"{type(delivery).__name__}: {order.cost(delivery)}")
+
+=== text В C# функция — тоже значение:
+В Python функция — тоже значение:
+
+=== example 2
+prices = {
+    "курьер": lambda weight: 100 + weight * 20,
+    "самовывоз": lambda weight: 0,
+}
+print(prices["курьер"](4))
+print(prices["самовывоз"](4))
+
+=== text Стратегии-функции ты уже передаёшь постоянно: `OrderBy(x => x.Age)`, `Where(x => x > 0)`, `list.Sort(comparer)`.
+Стратегии-функции ты уже передаёшь постоянно: `sorted(people, key=lambda p: p.age)`, `filter(is_open, orders)`, `max(words, key=len)`.
+
+=== bug 1
+Новый способ доставки снова заставляет править `Order`. Какая строка мешает?
+---
+class Order:
+    def __init__(self, weight):
+        self._weight = weight
+
+    def cost(self, kind):
+        delivery = Drone() if kind == "drone" else Courier() <-
+        return delivery.price(self._weight)
+> Алгоритмы вынесли, а выбор остался внутри. Стратегию получают снаружи, а выбирают там, где знают условия: в настройках, на экране, в фабрике.
+
+=== dp-q-294
+Нужен ближайший к станции корабль целиком. Какая стратегия подойдёт?
+---
+ships = [("Орион", 90), ("Кай", 15)]
+print(min(ships, [[key=lambda ship: ship[1]|key=lambda ship: ship[0]|default=0]])[0])
+> `key` получает корабль и возвращает расстояние, а `min` отдаёт весь элемент. С `ship[0]` корабли сравнились бы по имени.
+
+=== dp-ex-057 starter
+class Courier:
+    def price(self, weight):
+        return 0
+
+
+class Drone:
+    def price(self, weight):
+        return 0
+
+
+class Order:
+    def __init__(self, weight):
+        self._weight = weight
+
+    def cost(self, delivery):
+        return 150 if isinstance(delivery, Drone) else 100 + self._weight * 20
+
+
+for weight in [4, 9]:
+    for delivery in [Courier(), Drone()]:
+        name = type(delivery).__name__
+        try:
+            print(f"{weight} кг, {name}: {Order(weight).cost(delivery)}")
+        except ValueError as error:
+            print(f"{weight} кг, {name}: {error}")
+
+=== dp-ex-057 solution
+class Courier:
+    def price(self, weight):
+        return 100 + weight * 20
+
+
+class Drone:
+    def price(self, weight):
+        if weight > 5:
+            raise ValueError("слишком тяжело")
+        return 150
+
+
+class Order:
+    def __init__(self, weight):
+        self._weight = weight
+
+    def cost(self, delivery):
+        return delivery.price(self._weight)
+
+
+for weight in [4, 9]:
+    for delivery in [Courier(), Drone()]:
+        name = type(delivery).__name__
+        try:
+            print(f"{weight} кг, {name}: {Order(weight).cost(delivery)}")
+        except ValueError as error:
+            print(f"{weight} кг, {name}: {error}")
+
+=== dp-ex-057 statement
+`Order.cost` сам разбирается, кто доставляет, и не знает о пределе дрона. Перенеси расчёт в стратегии: `Courier` — 100 и по 20 за кг, `Drone` — 150, а тяжелее 5 кг он бросает `ValueError` с текстом `слишком тяжело`.
+
+=== dp-ex-057 hint 3
+return delivery.price(self._weight)
+
+=== dp-ex-057 data
+[4, 9] ==> [5]
+[4, 9] ==> [0, 6]
+
+=== dp-ex-058 starter
+prices = {
+    "курьер": lambda weight: 100 + weight * 20,
+    "грузовик": lambda weight: 260,
+}
+
+for weight in [2, 10]:
+    best, name = None, "нет"
+    for kind, price in prices.items():
+        value = price(weight)
+        best, name = value, kind
+    print(f"{weight} кг: {name} за {best}")
+
+=== dp-ex-058 solution
+prices = {
+    "курьер": lambda weight: 100 + weight * 20,
+    "грузовик": lambda weight: 260,
+    "самовывоз": lambda weight: 0 if weight <= 3 else None,
+}
+
+for weight in [2, 10]:
+    best, name = None, "нет"
+    for kind, price in prices.items():
+        value = price(weight)
+        if value is not None and (best is None or value < best):
+            best, name = value, kind
+    print(f"{weight} кг: {name} за {best}")
+
+=== dp-ex-058 statement
+Добавь в словарь `самовывоз` с ценой 0, доступный только до 3 кг: для остальных он возвращает `None`. Затем выбери самый дешёвый из доступных способов.
+
+=== dp-ex-058 hint 2
+Способ, который вернул `None`, пропусти. Сравнивай через `is not None`, потому что цена 0 тоже считается ложью.
+
+=== dp-ex-058 hint 3
+if value is not None and (best is None or value < best): best, name = value, kind
+
+=== dp-ex-058 explanation
+Недоступность здесь ожидаема, поэтому это `None`, а не исключение. Новый способ — ещё одна строка словаря.
+
+=== dp-ex-058 data
+[2, 10] ==> [3, 4]
+[2, 10] ==> [30]
+
+=== rename
+Cost cost
+IDelivery Delivery
+InvalidOperationException invalid_operation_exception
+Price price

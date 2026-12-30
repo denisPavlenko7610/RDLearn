@@ -1,0 +1,239 @@
+=== example 1
+type Result<T> = {ok: true; value: T} | {ok: false; error: string};
+
+function checkCode(text: string): Result<number> {
+    if (text.length !== 4) return {ok: false, error: "нужно 4 цифры"};
+    if (!/^\d+$/.test(text)) return {ok: false, error: "только цифры"};
+    return {ok: true, value: Number(text)};
+}
+
+for (const code of ["7421", "12"]) {
+    const result = checkCode(code);
+    console.log(result.ok ? `вход разрешён: ${result.value}` : `отказ: ${result.error}`);
+}
+
+=== text По типу `Result<int>` видно, что отказ возможен. Закрытый конструктор не даёт создать «и успех, и ошибку сразу», а `Value` при отказе бросает исключение: взять несуществующее значение молча не выйдет.
+По типу `Result<number>` видно, что отказ возможен. Объект не бывает «и успехом, и ошибкой сразу», а `value` TypeScript отдаст только после проверки `ok`: взять несуществующее значение молча не выйдет.
+
+=== example 2
+class Result {
+    readonly value: number;
+    readonly error: string | null;
+
+    constructor(value: number, error: string | null = null) {
+        this.value = value;
+        this.error = error;
+    }
+
+    static fail(error: string): Result {
+        return new Result(0, error);
+    }
+
+    then(next: (value: number) => Result): Result {
+        return this.error === null ? next(this.value) : this;
+    }
+
+    toString(): string {
+        return this.error ?? String(this.value);
+    }
+}
+
+function parse(text: string): Result {
+    const value = Number(text);
+    return Number.isNaN(value) ? Result.fail("не число") : new Result(value);
+}
+
+function positive(value: number): Result {
+    return value > 0 ? new Result(value) : Result.fail("не больше нуля");
+}
+
+for (const text of ["20", "x", "-5"]) {
+    const result = parse(text)
+        .then(positive)
+        .then(value => new Result(value * 2));
+    console.log(`${result}`);
+}
+
+=== dp-q-373
+Шагов три, второй отказал. Что напечатает программа?
+---
+let error = "";
+let runs = 0;
+for (const step of ["адрес", "оплата!", "доставка"]) {
+    if (error) continue;
+    runs++;
+    if (step.endsWith("!")) error = step;
+}
+console.log(`${runs} ${error}`);
+= 2 оплата!
+> После отказа оставшиеся шаги пропускаются, а причина доходит до конца.
+
+=== bug 1
+Отказ потерян. На какой строке?
+---
+function reserve(seats) {
+    checkLimit(seats); <-
+    return new Result(seats);
+}
+> `checkLimit` вернул `Result`, но его никто не посмотрел. Исключение так не потеряешь, а значение — легко. Поэтому результат всегда присваивают и проверяют.
+
+=== dp-ex-073 starter
+type Result = {ok: true; value: number} | {ok: false; error: string};
+
+const fail = (error: string): Result => ({ok: false, error});
+
+function validate(name: string, weight: number): Result {
+    return {ok: true, value: weight * 3};
+}
+
+const requests = [
+    {name: "ящик", weight: 100},
+    {name: "", weight: 5},
+    {name: "камень", weight: 0},
+];
+for (const {name, weight} of requests) {
+    const result = validate(name, weight);
+    console.log(result.ok ? `${name}: ${result.value}` : `отказ: ${result.error}`);
+}
+
+=== dp-ex-073 solution
+type Result = {ok: true; value: number} | {ok: false; error: string};
+
+const fail = (error: string): Result => ({ok: false, error});
+
+function validate(name: string, weight: number): Result {
+    if (name === "") return fail("нет имени");
+    if (weight <= 0) return fail("неверный вес");
+    if (weight > 100) return fail("слишком тяжело");
+    return {ok: true, value: weight * 3};
+}
+
+const requests = [
+    {name: "ящик", weight: 100},
+    {name: "", weight: 5},
+    {name: "камень", weight: 0},
+];
+for (const {name, weight} of requests) {
+    const result = validate(name, weight);
+    console.log(result.ok ? `${name}: ${result.value}` : `отказ: ${result.error}`);
+}
+
+=== dp-ex-073 statement
+Допиши `validate`: пустое имя — `нет имени`, вес не больше нуля — `неверный вес`, вес больше 100 — `слишком тяжело`. Верная заявка возвращает успех со стоимостью: вес умножить на 3.
+
+=== dp-ex-073 hint 2
+Каждая проверка заканчивается `return fail("…")`, успех — в самом конце.
+
+=== dp-ex-073 hint 3
+if (weight > 100) return fail("слишком тяжело");
+
+=== dp-ex-073 data
+weight: 100 ==> weight: 101
+name: "", weight: 5 ==> name: "бак", weight: -1
+
+=== dp-ex-074 starter
+class Result {
+    readonly value: number;
+    readonly error: string | null;
+
+    constructor(value: number, error: string | null = null) {
+        this.value = value;
+        this.error = error;
+    }
+
+    then(next: (value: number) => Result): Result {
+        return this.error === null || next ? this : this;
+    }
+}
+
+let charged = 0;
+
+function parse(text: string): Result {
+    return /^\d+$/.test(text) ? new Result(Number(text)) : new Result(0, "не число");
+}
+
+function checkSeats(seats: number): Result {
+    return seats >= 1 && seats <= 5 ? new Result(seats) : new Result(0, "мест от 1 до 5");
+}
+
+function charge(seats: number): Result {
+    charged++;
+    return new Result(seats * 100);
+}
+
+function book(text: string): Result {
+    const seats = parse(text);
+    checkSeats(seats.value);
+    return charge(seats.value);
+}
+
+for (const text of ["3", "x", "9"]) {
+    const result = book(text);
+    console.log(result.error ?? `оплачено ${result.value}`);
+}
+console.log(`списаний: ${charged}`);
+
+=== dp-ex-074 solution
+class Result {
+    readonly value: number;
+    readonly error: string | null;
+
+    constructor(value: number, error: string | null = null) {
+        this.value = value;
+        this.error = error;
+    }
+
+    then(next: (value: number) => Result): Result {
+        return this.error === null ? next(this.value) : this;
+    }
+}
+
+let charged = 0;
+
+function parse(text: string): Result {
+    return /^\d+$/.test(text) ? new Result(Number(text)) : new Result(0, "не число");
+}
+
+function checkSeats(seats: number): Result {
+    return seats >= 1 && seats <= 5 ? new Result(seats) : new Result(0, "мест от 1 до 5");
+}
+
+function charge(seats: number): Result {
+    charged++;
+    return new Result(seats * 100);
+}
+
+function book(text: string): Result {
+    return parse(text).then(checkSeats).then(charge);
+}
+
+for (const text of ["3", "x", "9"]) {
+    const result = book(text);
+    console.log(result.error ?? `оплачено ${result.value}`);
+}
+console.log(`списаний: ${charged}`);
+
+=== dp-ex-074 hint 2
+Функцию `checkSeats` можно передать прямо по имени.
+
+=== dp-ex-074 hint 3
+parse(text).then(checkSeats).then(charge)
+
+=== dp-ex-074 explanation
+Деньги списываются, только если прошли все предыдущие шаги. Ни одного `if` в `book` не понадобилось. Промисы устроены так же: `then` пропускается, если раньше случился отказ.
+
+=== dp-ex-074 data
+["3", "x", "9"] ==> ["0", "5"]
+["3", "x", "9"] ==> ["6", "1"]
+
+=== rename
+Book book
+Charge charge
+CheckSeats checkSeats
+Fail fail
+Ok ok
+Parse parse
+Positive positive
+Then then
+Validate validate
+Value value

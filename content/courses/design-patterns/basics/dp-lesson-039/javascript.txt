@@ -1,0 +1,201 @@
+=== example 1
+class StationManager {
+    #crew = [];
+    #fuel = 0;
+    #lastValue = 0;
+
+    addCrew(name) {
+        this.#crew.push(name);
+        this.#lastValue = this.#crew.length;
+    }
+
+    refuel(litres) {
+        this.#fuel = Math.min(100, this.#fuel + litres);
+        this.#lastValue = this.#fuel;
+    }
+
+    report() {
+        return `экипаж ${this.#crew.length}, топливо ${this.#fuel}, последнее ${this.#lastValue}`;
+    }
+}
+
+const manager = new StationManager();
+manager.addCrew("Ори");
+manager.refuel(60);
+console.log(manager.report());
+
+=== order 1
+Расставь безопасный порядок работы.
+1. записать проверками, как класс ведёт себя сейчас
+2. перенести одну группу полей и методов в новый класс
+3. старый класс вызывает новый, а его методы остаются
+4. прогнать проверки
+5. перевести вызывающий код на новый класс и удалить старый метод
+> После каждого шага программа работает. Можно остановиться в любой день и продолжить через месяц.
+
+=== example 2
+class Tank {
+    #level = 0;
+
+    get level() {
+        return this.#level;
+    }
+
+    fill(litres) {
+        this.#level = Math.min(100, this.#level + litres);
+    }
+}
+
+class StationManager {
+    #tank = new Tank();
+
+    get fuel() {
+        return this.#tank.level;
+    }
+
+    refuel(litres) {
+        this.#tank.fill(litres);
+    }
+}
+
+const manager = new StationManager();
+manager.refuel(60);
+manager.refuel(60);
+console.log(manager.fuel);
+
+=== dp-ex-077 starter
+class Station {
+    #fuel = 0;
+    #crew = 3;
+
+    refuel(litres) {
+        this.#fuel = Math.min(100, this.#fuel + litres);
+    }
+
+    burn(litres) {
+        this.#fuel -= litres;
+    }
+
+    report() {
+        return `экипаж ${this.#crew}, топливо ${this.#fuel}`;
+    }
+}
+
+const station = new Station();
+station.refuel(80);
+console.log(station.report());
+station.burn(150);
+console.log(station.report());
+
+=== dp-ex-077 solution
+class Tank {
+    #level = 0;
+
+    get level() {
+        return this.#level;
+    }
+
+    fill(litres) {
+        this.#level = Math.min(100, this.#level + litres);
+    }
+
+    burn(litres) {
+        this.#level = Math.max(0, this.#level - litres);
+    }
+}
+
+class Station {
+    #tank = new Tank();
+    #crew = 3;
+
+    refuel(litres) {
+        this.#tank.fill(litres);
+    }
+
+    burn(litres) {
+        this.#tank.burn(litres);
+    }
+
+    report() {
+        return `экипаж ${this.#crew}, топливо ${this.#tank.level}`;
+    }
+}
+
+const station = new Station();
+station.refuel(80);
+console.log(station.report());
+station.burn(150);
+console.log(station.report());
+
+=== dp-ex-077 hint 2
+`Station` хранит `#tank = new Tank()` и передаёт ему вызовы.
+
+=== dp-ex-077 hint 3
+this.#level = Math.max(0, this.#level - litres);
+
+=== dp-ex-077 data
+station.burn(150); ==> station.burn(20);
+station.refuel(80); ==> station.refuel(300);
+
+=== dp-ex-078 starter
+class Manager {
+    #last = 0;
+
+    check(kind, value) {
+        const limit = kind === "t" ? 5 : 30;
+        const alarm = Math.abs(value - this.#last) > limit;
+        this.#last = value;
+        return alarm;
+    }
+}
+
+const manager = new Manager();
+for (const reading of "t20 p700 t21 p760".split(" ")) {
+    const kind = reading[0];
+    const value = Number(reading.slice(1));
+    const alarm = manager.check(kind, value);
+    console.log(`${kind}=${value}: ${alarm ? "тревога" : "норма"}`);
+}
+
+=== dp-ex-078 solution
+class Monitor {
+    #limit;
+    #last = null;
+
+    constructor(limit) {
+        this.#limit = limit;
+    }
+
+    check(value) {
+        const alarm = this.#last !== null && Math.abs(value - this.#last) > this.#limit;
+        this.#last = value;
+        return alarm;
+    }
+}
+
+const temperature = new Monitor(5);
+const pressure = new Monitor(30);
+for (const reading of "t20 p700 t21 p760".split(" ")) {
+    const kind = reading[0];
+    const value = Number(reading.slice(1));
+    const alarm = (kind === "t" ? temperature : pressure).check(value);
+    console.log(`${kind}=${value}: ${alarm ? "тревога" : "норма"}`);
+}
+
+=== dp-ex-078 hint 2
+Каждому датчику нужен свой `Monitor` со своим `#last`, который начинается с `null`.
+
+=== dp-ex-078 hint 3
+const alarm = this.#last !== null && Math.abs(value - this.#last) > this.#limit;
+
+=== dp-ex-078 data
+"t20 p700 t21 p760" ==> "t20 t90"
+"t20 p700 t21 p760" ==> "p700 p703"
+
+=== rename
+AddCrew addCrew
+Burn burn
+Fill fill
+Level level
+Refuel refuel
+Report report

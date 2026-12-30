@@ -1,0 +1,218 @@
+=== example 1
+class MemoryOrders {
+    #items = new Map();
+
+    find(id) {
+        return this.#items.get(id);
+    }
+
+    add(order) {
+        this.#items.set(order.id, order);
+    }
+}
+
+const orders = new MemoryOrders();
+orders.add({ id: 1, title: "фильтр" });
+console.log(orders.find(1)?.title ?? "нет");
+console.log(orders.find(7)?.title ?? "нет");
+
+=== text `Find`, `Add`, `FindOverdue`, а не `ExecuteSql`.
+`find`, `add`, `findOverdue`, а не `executeSql`.
+
+=== text Знак `?` в `Order?` — часть договора: заказа может не быть, и вызывающий обязан это учесть. Другой честный вариант — бросать исключение, но тогда метод лучше назвать `Get`.
+`find` возвращает `undefined`, если заказа нет, и вызывающий обязан это учесть. Другой честный вариант — бросать исключение, но тогда метод лучше назвать `get`.
+
+=== dp-q-333
+Почему `find` не должен возвращать пустой заказ с `id: 0`, если заказа нет?
+- [x] Его примут за настоящий заказ и продолжат с ним работать
+- [ ] Объект нельзя создать с нулевым номером
+- [ ] Пустой объект занимает лишнюю память
+> Отсутствие должно быть видно сразу или остановить программу, а не притворяться данными.
+
+=== text Соблазнительно добавить метод `IQueryable<Order> All()` и собирать любые запросы снаружи.
+Соблазнительно вернуть наружу построитель запроса, как в Knex, и дописывать условия в любом месте программы.
+
+=== dp-q-334
+Чем плох репозиторий, который отдаёт наружу построитель запросов к базе?
+- [x] Условия снова пишут по всей программе, и хранилище ничего не скрывает
+- [ ] Построитель работает только в памяти
+- [ ] Такой репозиторий нельзя передать в конструктор
+> Условия поиска утекут в чужой код, и сменить хранилище уже не выйдет. Лучше метод с именем: `findOverdue(today)`.
+
+=== text `DbSet` в Entity Framework Core уже ведёт себя как репозиторий: `Add`, `Find`, запросы. Обёртка вида `GenericRepository<T>`, которая повторяет его методы один в один, ничего не добавляет.
+`Repository` в TypeORM и модели Prisma уже ведут себя как репозиторий: `save`, `findOne`, запросы. Обёртка `GenericRepository`, которая повторяет их методы один в один, ничего не добавляет.
+
+=== dp-ex-065 starter
+class MemoryOrders {
+    #items = new Map();
+
+    find(id) {
+        return { id: 0, title: "" };
+    }
+
+    add(order) {
+        this.#items.set(order.id, order);
+    }
+
+    remove(id) {
+        return true;
+    }
+}
+
+const orders = new MemoryOrders();
+for (const id of [1, 2, 1]) {
+    try {
+        orders.add({ id, title: `груз ${id}` });
+        console.log(`${id}: добавлен`);
+    } catch (error) {
+        if (error instanceof RangeError) console.log(error.message);
+    }
+}
+console.log(orders.find(2)?.title ?? "нет");
+console.log(`${orders.remove(2)} ${orders.remove(2)} ${orders.find(2)?.title ?? "нет"}`);
+
+=== dp-ex-065 solution
+class MemoryOrders {
+    #items = new Map();
+
+    find(id) {
+        return this.#items.get(id);
+    }
+
+    add(order) {
+        if (this.#items.has(order.id)) throw new RangeError(`номер ${order.id} занят`);
+        this.#items.set(order.id, order);
+    }
+
+    remove(id) {
+        return this.#items.delete(id);
+    }
+}
+
+const orders = new MemoryOrders();
+for (const id of [1, 2, 1]) {
+    try {
+        orders.add({ id, title: `груз ${id}` });
+        console.log(`${id}: добавлен`);
+    } catch (error) {
+        if (error instanceof RangeError) console.log(error.message);
+    }
+}
+console.log(orders.find(2)?.title ?? "нет");
+console.log(`${orders.remove(2)} ${orders.remove(2)} ${orders.find(2)?.title ?? "нет"}`);
+
+=== dp-ex-065 statement
+Допиши `MemoryOrders`: `find` возвращает `undefined`, если заказа нет; `add` бросает `RangeError` с текстом `номер N занят`, если номер уже есть; `remove` возвращает, был ли заказ.
+
+=== dp-ex-065 hint 1
+Какой метод `Map` отвечает сразу на оба вопроса: есть ли ключ и удалён ли он?
+
+=== dp-ex-065 hint 2
+`has` проверяет ключ до записи, а `delete` сам возвращает `true` или `false`.
+
+=== dp-ex-065 hint 3
+if (this.#items.has(order.id)) throw new RangeError(`номер ${order.id} занят`);
+
+=== dp-ex-065 explanation
+`set` молча затёр бы чужой заказ. Договор требует громкого отказа.
+
+=== dp-ex-065 output output
+1: добавлен
+2: добавлен
+номер 1 занят
+груз 2
+true false нет
+
+=== dp-ex-065 output other-data
+3: добавлен
+номер 3 занят
+нет
+false false нет
+
+=== dp-ex-065 output other-data-2
+2: добавлен
+груз 2
+true false нет
+
+=== dp-ex-065 data
+[1, 2, 1] ==> [3, 3]
+[1, 2, 1] ==> [2]
+
+=== dp-ex-066 starter
+class Orders {
+    #items;
+
+    constructor(items) {
+        this.#items = items;
+    }
+
+    all() {
+        return this.#items;
+    }
+}
+
+const today = 10;
+const orders = new Orders([
+    { id: 1, due: 8, done: false },
+    { id: 2, due: 3, done: true },
+    { id: 3, due: 10, done: false },
+    { id: 4, due: 2, done: false },
+    { id: 5, due: 25, done: false },
+]);
+for (const order of orders.all().filter(({ due }) => due < today)) {
+    console.log(`заказ ${order.id}, срок ${order.due}`);
+}
+console.log("конец списка");
+
+=== dp-ex-066 solution
+class Orders {
+    #items;
+
+    constructor(items) {
+        this.#items = items;
+    }
+
+    findOverdue(today) {
+        return this.#items
+            .filter(order => order.due < today && !order.done)
+            .sort((a, b) => a.due - b.due);
+    }
+}
+
+const today = 10;
+const orders = new Orders([
+    { id: 1, due: 8, done: false },
+    { id: 2, due: 3, done: true },
+    { id: 3, due: 10, done: false },
+    { id: 4, due: 2, done: false },
+    { id: 5, due: 25, done: false },
+]);
+for (const order of orders.findOverdue(today)) {
+    console.log(`заказ ${order.id}, срок ${order.due}`);
+}
+console.log("конец списка");
+
+=== dp-ex-066 statement
+Правило «просрочен» повторяется снаружи и потеряло условие про доставленные. Добавь в хранилище `findOverdue(today)`: день доставки раньше сегодняшнего и заказ не доставлен. Порядок — от самого старого.
+
+=== dp-ex-066 hint 2
+Два условия в `filter`, затем `sort` по дню.
+
+=== dp-ex-066 hint 3
+this.#items.filter(order => order.due < today && !order.done).sort((a, b) => a.due - b.due)
+
+=== dp-ex-066 data
+const today = 10; ==> const today = 4;
+const today = 10; ==> const today = 30;
+
+=== rename
+Add add
+All all
+Done done
+Due due
+Find find
+FindOverdue findOverdue
+IOrders Orders
+Id id
+InvalidOperationException invalidOperationException
+Remove remove

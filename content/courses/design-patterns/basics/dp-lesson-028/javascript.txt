@@ -1,0 +1,186 @@
+=== example 1
+const flags = { paid: true, shipped: true, cancelled: true };
+const combinations = 2 ** 3;
+console.log(`сочетаний ${combinations}, а настоящих состояний 4`);
+console.log(flags.paid && flags.shipped && flags.cancelled ? "и такое бывает" : "порядок");
+
+=== text Для небольшого числа состояний хватает `switch`:
+Для небольшого числа состояний хватает объекта с разрешёнными переходами:
+
+=== example 2
+const moves = {
+    New: { pay: "Paid", cancel: "Cancelled" },
+    Paid: { ship: "Shipped", cancel: "Cancelled" },
+    Shipped: {},
+    Cancelled: {},
+};
+
+let state = "New";
+for (const action of ["pay", "ship", "cancel"]) {
+    const next = moves[state][action];
+    console.log(next ? `${state} -> ${next}` : `${state}: нельзя ${action}`);
+    state = next ?? state;
+}
+
+=== dp-q-283
+Почему лучше перечислить разрешённые переходы, а не запрещённые?
+- [x] Забытый переход окажется запрещён, и это заметят сразу
+- [ ] Так объект занимает меньше памяти
+- [ ] Запрещённые переходы нельзя записать в коде
+> Забытый запрет пропустил бы неверный переход молча. Безопаснее ошибиться в сторону отказа.
+
+=== text Когда в каждом состоянии много разного поведения, `switch` повторяется в каждом методе.
+Когда в каждом состоянии много разного поведения, проверка состояния повторяется в каждом методе.
+
+=== example 3
+class Patrol {
+    name = "Patrol";
+
+    tick(drone) {
+        drone.battery--;
+        return drone.battery > 0 ? this : new Charging();
+    }
+}
+
+class Charging {
+    name = "Charging";
+
+    tick(drone) {
+        drone.battery++;
+        return drone.battery < 2 ? this : new Patrol();
+    }
+}
+
+class Drone {
+    battery = 2;
+    #state = new Patrol();
+
+    tick() {
+        this.#state = this.#state.tick(this);
+        console.log(`${this.#state.name}, заряд ${this.battery}`);
+    }
+}
+
+const drone = new Drone();
+for (let second = 1; second <= 4; second++) drone.tick();
+
+=== dp-ex-055 starter
+const moves = {
+    New: { pay: "Paid", ship: "Shipped" },
+    Paid: {},
+    Shipped: {},
+    Cancelled: {},
+    Returned: {},
+};
+
+const script = "pay ship return";
+let state = "New";
+for (const action of script.split(" ")) {
+    const next = moves[state][action];
+    console.log(next ? `${state} -> ${next}` : `${state}: нельзя ${action}`);
+    state = next ?? state;
+}
+
+=== dp-ex-055 solution
+const moves = {
+    New: { pay: "Paid", cancel: "Cancelled" },
+    Paid: { ship: "Shipped", cancel: "Cancelled" },
+    Shipped: { return: "Returned" },
+    Cancelled: {},
+    Returned: {},
+};
+
+const script = "pay ship return";
+let state = "New";
+for (const action of script.split(" ")) {
+    const next = moves[state][action];
+    console.log(next ? `${state} -> ${next}` : `${state}: нельзя ${action}`);
+    state = next ?? state;
+}
+
+=== dp-ex-055 statement
+Исправь объект `moves`. Разрешено: `New` — оплатить или отменить, `Paid` — отправить или отменить, `Shipped` — вернуть (`return`) в состояние `Returned`. Всё остальное запрещено.
+
+=== dp-ex-055 hint 2
+Ключ внешнего объекта — состояние, внутреннего — действие, а значение — новое состояние.
+
+=== dp-ex-055 hint 3
+Shipped: {return: "Returned"},
+
+=== dp-ex-056 starter
+class Locked {
+    name = "Locked";
+
+    enter(input) {
+        return input === "42" ? new Opened() : this;
+    }
+}
+
+class Opened {
+    name = "Opened";
+
+    enter() {
+        return new Locked();
+    }
+}
+
+class Blocked {
+    name = "Blocked";
+
+    enter(input) {
+        return this;
+    }
+}
+
+const script = "1 2 3 42 сброс 42";
+let state = new Locked();
+for (const input of script.split(" ")) {
+    state = state.enter(input);
+    console.log(`${input}: ${state.name}`);
+}
+
+=== dp-ex-056 solution
+class Locked {
+    name = "Locked";
+    #wrong = 0;
+
+    enter(input) {
+        if (input === "42") return new Opened();
+        this.#wrong++;
+        return this.#wrong >= 3 ? new Blocked() : this;
+    }
+}
+
+class Opened {
+    name = "Opened";
+
+    enter() {
+        return new Locked();
+    }
+}
+
+class Blocked {
+    name = "Blocked";
+
+    enter(input) {
+        return input === "сброс" ? new Locked() : this;
+    }
+}
+
+const script = "1 2 3 42 сброс 42";
+let state = new Locked();
+for (const input of script.split(" ")) {
+    state = state.enter(input);
+    console.log(`${input}: ${state.name}`);
+}
+
+=== dp-ex-056 hint 3
+return input === "сброс" ? new Locked() : this;
+
+=== rename
+Battery battery
+Enter enter
+IDroneState DroneState
+IState State
+Next next
+Tick tick

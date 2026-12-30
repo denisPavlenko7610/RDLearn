@@ -1,0 +1,300 @@
+=== example 1
+#include <iostream>
+
+int main() {
+    bool paid = true, shipped = true, cancelled = true;
+    int combinations = 1 << 3;
+    std::cout << "сочетаний " << combinations << ", а настоящих состояний 4\n";
+    std::cout << (paid && shipped && cancelled ? "и такое бывает" : "порядок") << '\n';
+}
+
+=== text Для небольшого числа состояний хватает `switch`:
+Для небольшого числа состояний хватает перечисления и одной функции:
+
+=== example 2
+#include <iostream>
+#include <optional>
+#include <string>
+
+enum class OrderState { New, Paid, Shipped, Cancelled };
+
+std::string name(OrderState state) {
+    const char* names[] = {"New", "Paid", "Shipped", "Cancelled"};
+    return names[static_cast<int>(state)];
+}
+
+std::optional<OrderState> next(OrderState state, const std::string& action) {
+    using enum OrderState;
+    if (state == New && action == "pay") return Paid;
+    if (state == New && action == "cancel") return Cancelled;
+    if (state == Paid && action == "ship") return Shipped;
+    if (state == Paid && action == "cancel") return Cancelled;
+    return std::nullopt;
+}
+
+int main() {
+    auto state = OrderState::New;
+    for (std::string action : {"pay", "ship", "cancel"}) {
+        auto after = next(state, action);
+        if (after) std::cout << name(state) << " -> " << name(*after) << '\n';
+        else std::cout << name(state) << ": нельзя " << action << '\n';
+        state = after.value_or(state);
+    }
+}
+
+=== dp-q-283
+Почему лучше перечислить разрешённые переходы, а не запрещённые?
+- [x] Забытый переход окажется запрещён, и это заметят сразу
+- [ ] Так функция работает быстрее
+- [ ] Запрещённые переходы нельзя записать в C++
+> Забытый запрет пропустил бы неверный переход молча. Безопаснее ошибиться в сторону отказа.
+
+=== text Когда в каждом состоянии много разного поведения, `switch` повторяется в каждом методе.
+Когда в каждом состоянии много разного поведения, проверка состояния повторяется в каждом методе.
+
+=== example 3
+#include <iostream>
+#include <memory>
+#include <string>
+
+struct Drone;
+
+class DroneState {
+public:
+    virtual ~DroneState() = default;
+    virtual std::string name() const = 0;
+    virtual std::unique_ptr<DroneState> tick(Drone& drone) = 0;
+};
+
+struct Drone {
+    int battery = 2;
+    std::unique_ptr<DroneState> state;
+
+    void tick() {
+        if (auto next = state->tick(*this)) state = std::move(next);
+        std::cout << state->name() << ", заряд " << battery << '\n';
+    }
+};
+
+class Patrol : public DroneState {
+public:
+    std::string name() const override { return "Patrol"; }
+    std::unique_ptr<DroneState> tick(Drone& drone) override;
+};
+
+class Charging : public DroneState {
+public:
+    std::string name() const override { return "Charging"; }
+    std::unique_ptr<DroneState> tick(Drone& drone) override {
+        if (++drone.battery < 2) return nullptr;
+        return std::make_unique<Patrol>();
+    }
+};
+
+std::unique_ptr<DroneState> Patrol::tick(Drone& drone) {
+    if (--drone.battery > 0) return nullptr;
+    return std::make_unique<Charging>();
+}
+
+int main() {
+    Drone drone{2, std::make_unique<Patrol>()};
+    for (int second = 1; second <= 4; second++) drone.tick();
+}
+
+=== text `Drone` не содержит ни одной проверки состояния.
+Пустой указатель из `tick` значит «остаюсь в прежнем состоянии». `Drone` не знает, в каком он состоянии.
+
+=== dp-ex-055 starter
+#include <iostream>
+#include <optional>
+#include <sstream>
+#include <string>
+
+enum class OrderState { New, Paid, Shipped, Cancelled, Returned };
+
+std::string name(OrderState state) {
+    const char* names[] = {"New", "Paid", "Shipped", "Cancelled", "Returned"};
+    return names[static_cast<int>(state)];
+}
+
+std::optional<OrderState> next(OrderState state, const std::string& action) {
+    using enum OrderState;
+    if (state == New && action == "pay") return Paid;
+    if (action == "ship") return Shipped;
+    return std::nullopt;
+}
+
+int main() {
+    std::istringstream script("pay ship return");
+    auto state = OrderState::New;
+    for (std::string action; script >> action;) {
+        auto after = next(state, action);
+        if (after) std::cout << name(state) << " -> " << name(*after) << '\n';
+        else std::cout << name(state) << ": нельзя " << action << '\n';
+        state = after.value_or(state);
+    }
+}
+
+=== dp-ex-055 solution
+#include <iostream>
+#include <optional>
+#include <sstream>
+#include <string>
+
+enum class OrderState { New, Paid, Shipped, Cancelled, Returned };
+
+std::string name(OrderState state) {
+    const char* names[] = {"New", "Paid", "Shipped", "Cancelled", "Returned"};
+    return names[static_cast<int>(state)];
+}
+
+std::optional<OrderState> next(OrderState state, const std::string& action) {
+    using enum OrderState;
+    if (state == New && action == "pay") return Paid;
+    if (state == New && action == "cancel") return Cancelled;
+    if (state == Paid && action == "ship") return Shipped;
+    if (state == Paid && action == "cancel") return Cancelled;
+    if (state == Shipped && action == "return") return Returned;
+    return std::nullopt;
+}
+
+int main() {
+    std::istringstream script("pay ship return");
+    auto state = OrderState::New;
+    for (std::string action; script >> action;) {
+        auto after = next(state, action);
+        if (after) std::cout << name(state) << " -> " << name(*after) << '\n';
+        else std::cout << name(state) << ": нельзя " << action << '\n';
+        state = after.value_or(state);
+    }
+}
+
+=== dp-ex-055 statement
+Допиши `next`. Разрешено: `New` — оплатить или отменить, `Paid` — отправить или отменить, `Shipped` — вернуть (`return`) в состояние `Returned`. Остальное возвращает `std::nullopt`.
+
+=== dp-ex-055 hint 2
+Каждая строка проверяет и состояние, и действие, а в конце остаётся `return std::nullopt`.
+
+=== dp-ex-055 hint 3
+if (state == Shipped && action == "return") return Returned;
+
+=== dp-ex-056 starter
+#include <iostream>
+#include <memory>
+#include <sstream>
+#include <string>
+
+class State;
+using StatePtr = std::shared_ptr<State>;
+
+class State : public std::enable_shared_from_this<State> {
+public:
+    virtual ~State() = default;
+    virtual std::string name() const = 0;
+    virtual StatePtr enter(const std::string& input) = 0;
+};
+
+class Opened : public State {
+public:
+    std::string name() const override { return "Opened"; }
+    StatePtr enter(const std::string& input) override;
+};
+
+class Blocked : public State {
+public:
+    std::string name() const override { return "Blocked"; }
+    StatePtr enter(const std::string& input) override;
+};
+
+class Locked : public State {
+public:
+    std::string name() const override { return "Locked"; }
+    StatePtr enter(const std::string& input) override {
+        if (input == "42") return std::make_shared<Opened>();
+        return shared_from_this();
+    }
+};
+
+StatePtr Opened::enter(const std::string&) { return std::make_shared<Locked>(); }
+
+StatePtr Blocked::enter(const std::string& input) {
+    if (input.empty()) return std::make_shared<Locked>();
+    return shared_from_this();
+}
+
+int main() {
+    std::istringstream script("1 2 3 42 сброс 42");
+    StatePtr state = std::make_shared<Locked>();
+    for (std::string input; script >> input;) {
+        state = state->enter(input);
+        std::cout << input << ": " << state->name() << '\n';
+    }
+}
+
+=== dp-ex-056 solution
+#include <iostream>
+#include <memory>
+#include <sstream>
+#include <string>
+
+class State;
+using StatePtr = std::shared_ptr<State>;
+
+class State : public std::enable_shared_from_this<State> {
+public:
+    virtual ~State() = default;
+    virtual std::string name() const = 0;
+    virtual StatePtr enter(const std::string& input) = 0;
+};
+
+class Opened : public State {
+public:
+    std::string name() const override { return "Opened"; }
+    StatePtr enter(const std::string& input) override;
+};
+
+class Blocked : public State {
+public:
+    std::string name() const override { return "Blocked"; }
+    StatePtr enter(const std::string& input) override;
+};
+
+class Locked : public State {
+public:
+    std::string name() const override { return "Locked"; }
+    StatePtr enter(const std::string& input) override {
+        if (input == "42") return std::make_shared<Opened>();
+        if (++wrong >= 3) return std::make_shared<Blocked>();
+        return shared_from_this();
+    }
+
+private:
+    int wrong = 0;
+};
+
+StatePtr Opened::enter(const std::string&) { return std::make_shared<Locked>(); }
+
+StatePtr Blocked::enter(const std::string& input) {
+    if (input == "сброс") return std::make_shared<Locked>();
+    return shared_from_this();
+}
+
+int main() {
+    std::istringstream script("1 2 3 42 сброс 42");
+    StatePtr state = std::make_shared<Locked>();
+    for (std::string input; script >> input;) {
+        state = state->enter(input);
+        std::cout << input << ": " << state->name() << '\n';
+    }
+}
+
+=== dp-ex-056 hint 3
+if (++wrong >= 3) return std::make_shared<Blocked>();
+
+=== rename
+Battery battery
+Enter enter
+IDroneState DroneState
+IState State
+Next next
+Tick tick

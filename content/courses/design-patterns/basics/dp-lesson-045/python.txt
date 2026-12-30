@@ -1,0 +1,246 @@
+=== example 1
+class Order:
+    def __init__(self, order_id, total):
+        self.id = order_id
+        self.total = total
+        self._status = "New"
+        self._refund = 0
+
+    @property
+    def status(self):
+        return self._status
+
+    @property
+    def refund(self):
+        return self._refund
+
+    def pay(self):
+        return self._move("New", "Paid")
+
+    def ship(self):
+        return self._move("Paid", "Shipped")
+
+    def cancel(self):
+        if self._status in ("Shipped", "Cancelled"):
+            return False
+        if self._status == "Paid":
+            self._refund = self.total
+        self._status = "Cancelled"
+        return True
+
+    def _move(self, before, after):
+        if self._status != before:
+            return False
+        self._status = after
+        return True
+
+
+order = Order(1, 300)
+print(order.ship())
+print(order.pay())
+print(order.ship())
+print(order.cancel())
+print(f"{order.status}, вернуть {order.refund}")
+
+=== text Статус меняется только методами заказа: `private set` закрывает остальные пути.
+Статус меняется только методами заказа: свойство без записи закрывает остальные пути.
+
+=== dp-q-453
+Повторный вызов `cancel` у отменённого оплаченного заказа. Что произойдёт?
+- [x] Вернётся `False`, и второй возврат не назначится
+- [ ] Возврат станет вдвое больше
+- [ ] Заказ снова станет новым
+> Повтор команды — обычное дело: пользователь нажал дважды, сеть повторила запрос. Второй вызов не должен ничего портить.
+
+=== example 2
+class Order:
+    def __init__(self, order_id):
+        self.id = order_id
+        self.status = "New"
+
+    def pay(self):
+        return self._move("New", "Paid")
+
+    def ship(self):
+        return self._move("Paid", "Shipped")
+
+    def _move(self, before, after):
+        if self.status != before:
+            return False
+        self.status = after
+        return True
+
+
+class MemoryOrders:
+    def __init__(self):
+        self._items = {}
+
+    def find(self, order_id):
+        return self._items.get(order_id)
+
+    def add(self, order):
+        self._items[order.id] = order
+
+
+class OrderService:
+    def __init__(self, orders):
+        self._orders = orders
+
+    def create(self, order_id):
+        self._orders.add(Order(order_id))
+
+    def run(self, order_id, action):
+        order = self._orders.find(order_id)
+        if order is None:
+            return f"{order_id}: нет такого заказа"
+        return f"{order_id}: {order.status}" if action(order) else f"{order_id}: нельзя, сейчас {order.status}"
+
+
+service = OrderService(MemoryOrders())
+service.create(1)
+service.create(2)
+print(service.run(1, Order.pay))
+print(service.run(2, Order.ship))
+print(service.run(9, Order.pay))
+
+=== dp-ex-089 starter
+class Order:
+    def __init__(self, total):
+        self._total = total
+        self.status = "New"
+        self.refund = 0
+
+    def pay(self):
+        self.status = "Paid"
+        return True
+
+    def ship(self):
+        self.status = "Shipped"
+        return True
+
+    def cancel(self):
+        self.refund += self._total
+        self.status = "Cancelled"
+        return True
+
+
+script = "pay cancel cancel"
+order = Order(300)
+actions = {"pay": order.pay, "ship": order.ship, "cancel": order.cancel}
+for action in script.split():
+    ok = actions[action]()
+    print(f"{action}: {ok}, {order.status}, возврат {order.refund}")
+
+=== dp-ex-089 solution
+class Order:
+    def __init__(self, total):
+        self._total = total
+        self.status = "New"
+        self.refund = 0
+
+    def pay(self):
+        return self._move("New", "Paid")
+
+    def ship(self):
+        return self._move("Paid", "Shipped")
+
+    def cancel(self):
+        if self.status in ("Shipped", "Cancelled"):
+            return False
+        if self.status == "Paid":
+            self.refund = self._total
+        self.status = "Cancelled"
+        return True
+
+    def _move(self, before, after):
+        if self.status != before:
+            return False
+        self.status = after
+        return True
+
+
+script = "pay cancel cancel"
+order = Order(300)
+actions = {"pay": order.pay, "ship": order.ship, "cancel": order.cancel}
+for action in script.split():
+    ok = actions[action]()
+    print(f"{action}: {ok}, {order.status}, возврат {order.refund}")
+
+=== dp-ex-089 statement
+Допиши `Order`: оплатить можно новый заказ, отправить — оплаченный, отменить — новый или оплаченный. При отмене оплаченного `refund` равен сумме. Недопустимое действие возвращает `False` и ничего не меняет.
+
+=== dp-ex-089 hint 3
+if self.status in ("Shipped", "Cancelled"): return False
+
+=== dp-ex-090 starter
+from dataclasses import dataclass
+from enum import Enum
+
+Status = Enum("Status", ["New", "Paid", "Shipped", "Cancelled"])
+
+
+@dataclass
+class Order:
+    id: int
+    status: Status
+    total: int
+
+
+orders = [
+    Order(1, Status.Paid, 100),
+    Order(2, Status.Cancelled, 70),
+    Order(3, Status.Paid, 50),
+    Order(4, Status.New, 10),
+]
+for status in {order.status for order in orders}:
+    print(f"{status.name}: {sum(order.status == status for order in orders)}")
+print(f"всего: {len(orders)}, {sum(order.total for order in orders)}")
+
+=== dp-ex-090 solution
+from dataclasses import dataclass
+from enum import Enum
+
+Status = Enum("Status", ["New", "Paid", "Shipped", "Cancelled"])
+
+
+@dataclass
+class Order:
+    id: int
+    status: Status
+    total: int
+
+
+orders = [
+    Order(1, Status.Paid, 100),
+    Order(2, Status.Cancelled, 70),
+    Order(3, Status.Paid, 50),
+    Order(4, Status.New, 10),
+]
+for status in Status:
+    group = [order for order in orders if order.status == status]
+    print(f"{status.name}: {len(group)}, {sum(order.total for order in group)}")
+active = [order for order in orders if order.status != Status.Cancelled]
+print(f"всего: {len(active)}, {sum(order.total for order in active)}")
+
+=== dp-ex-090 hint 2
+Цикл `for status in Status` перечисляет все значения, а отбор заказов идёт внутри.
+
+=== dp-ex-090 hint 3
+for status in Status: group = [order for order in orders if order.status == status]
+
+=== dp-ex-090 explanation
+Группировка по заказам пропустила бы пустые статусы. Проход по перечислению показывает ноль, и его видно.
+
+=== dp-ex-090 data
+Order(3, Status.Paid, 50) ==> Order(3, Status.Shipped, 50)
+Order(1, Status.Paid, 100) ==> Order(1, Status.Cancelled, 100)
+
+=== rename
+Cancel cancel
+Do do
+Find find
+IOrders Orders
+Move move
+Pay pay
+Refund refund
+Ship ship

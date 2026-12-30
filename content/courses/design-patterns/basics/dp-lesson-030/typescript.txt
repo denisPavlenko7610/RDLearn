@@ -1,0 +1,205 @@
+=== example 1
+abstract class Import {
+    run(text: string): void {
+        const values = this.parse(text);
+        const valid = values.filter(value => value >= 0);
+        console.log(`${this.constructor.name}: сохранено ${valid.length} из ${values.length}`);
+        this.finished();
+    }
+
+    protected abstract parse(text: string): number[];
+
+    protected finished(): void {}
+}
+
+class CsvImport extends Import {
+    protected parse(text: string): number[] {
+        return text.split(";").map(Number);
+    }
+}
+
+class SpaceImport extends Import {
+    protected parse(text: string): number[] {
+        return text.split(" ").map(Number);
+    }
+
+    protected finished(): void {
+        console.log("архив удалён");
+    }
+}
+
+new CsvImport().run("5;-1;8");
+new SpaceImport().run("3 4");
+
+=== text `Run` не объявлен `virtual`, поэтому пропустить проверку или поменять шаги местами наследник не может.
+Язык не запретит наследнику переписать и сам `run`, поэтому неприкосновенность порядка держится на договорённости и проверке кода.
+
+=== dp-q-303
+Наследнику нужно сохранять данные до проверки. Что это значит?
+- [x] Это другой процесс, и этот шаблон ему не подходит
+- [ ] Нужно переписать `run` в наследнике
+- [ ] Нужно добавить в `run` флаг `saveFirst`
+> Если открыть порядок для изменения, базовый класс перестаёт что-либо гарантировать.
+
+=== dp-q-304
+Шаг наследника вызвали из конструктора базового класса. Что напечатает программа?
+---
+abstract class Base {
+    constructor() {
+        this.step();
+    }
+    abstract step(): void;
+}
+
+class Child extends Base {
+    name = "готов";
+    step(): void {
+        console.log(this.name ?? "имени ещё нет");
+    }
+}
+
+new Child();
+= имени ещё нет
+> Сначала выполняется конструктор базового класса, и поле наследника ещё не создано. Поэтому шаги наследников из конструктора не вызывают.
+
+=== example 2
+function run(text: string, parse: (text: string) => number[]): void {
+    const values = parse(text);
+    console.log(`верных ${values.filter(value => value >= 0).length}`);
+}
+
+run("5;-1;8", text => text.split(";").map(Number));
+
+=== text - Обязательные шаги — `abstract`, необязательные — пустые `virtual`.
+- Обязательные шаги — `abstract`, необязательные — пустые методы.
+
+=== text На хуках построены и готовые каркасы: в Unity ты заполняешь `Start` и `Update`, а порядок вызова определяет движок.
+На хуках построены и готовые каркасы: в Angular ты заполняешь `ngOnInit` и `ngOnDestroy`, а порядок вызова определяет каркас.
+
+=== dp-ex-059 starter
+class CsvImport {
+    run(text: string): void {
+        const valid = text.split(";").map(Number).filter(value => value >= 0);
+        const total = valid.reduce((sum, value) => sum + value, 0);
+        console.log(`CsvImport: верных ${valid.length}, сумма ${total}`);
+    }
+}
+
+class DashImport {
+    run(text: string): void {
+        const total = text.split("-").map(Number).reduce((sum, value) => sum + value, 0);
+        console.log(`DashImport: сумма ${total}`);
+    }
+}
+
+new CsvImport().run("4;-2;6");
+new DashImport().run("7-3");
+
+=== dp-ex-059 solution
+abstract class Import {
+    run(text: string): void {
+        const valid = this.parse(text).filter(value => value >= 0);
+        const total = valid.reduce((sum, value) => sum + value, 0);
+        console.log(`${this.constructor.name}: верных ${valid.length}, сумма ${total}`);
+    }
+
+    protected abstract parse(text: string): number[];
+}
+
+class CsvImport extends Import {
+    protected parse(text: string): number[] {
+        return text.split(";").map(Number);
+    }
+}
+
+class DashImport extends Import {
+    protected parse(text: string): number[] {
+        return text.split("-").map(Number);
+    }
+}
+
+new CsvImport().run("4;-2;6");
+new DashImport().run("7-3");
+
+=== dp-ex-059 hint 3
+protected abstract parse(text: string): number[];
+
+=== dp-ex-060 starter
+abstract class Enemy {
+    turn(): void {
+        console.log("осматривается");
+        this.act();
+        console.log("отдыхает");
+    }
+
+    protected abstract act(): void;
+}
+
+class Drone extends Enemy {
+    protected act(): void {
+        console.log("стреляет");
+    }
+}
+
+class Boss extends Enemy {
+    protected act(): void {
+        console.log("топает");
+    }
+}
+
+for (const enemy of [new Drone(), new Boss()]) {
+    enemy.turn();
+    console.log("--");
+}
+
+=== dp-ex-060 solution
+abstract class Enemy {
+    turn(): void {
+        console.log("осматривается");
+        this.beforeAct();
+        this.act();
+        console.log("отдыхает");
+    }
+
+    protected beforeAct(): void {}
+
+    protected abstract act(): void;
+}
+
+class Drone extends Enemy {
+    protected act(): void {
+        console.log("стреляет");
+    }
+}
+
+class Boss extends Enemy {
+    protected beforeAct(): void {
+        console.log("рёв!");
+    }
+
+    protected act(): void {
+        console.log("топает");
+    }
+}
+
+for (const enemy of [new Drone(), new Boss()]) {
+    enemy.turn();
+    console.log("--");
+}
+
+=== dp-ex-060 hint 2
+Пустой метод `beforeAct` вызывается в `turn`, а `Boss` его переопределяет.
+
+=== dp-ex-060 hint 3
+beforeAct() { console.log("рёв!"); }
+
+=== dp-ex-060 data
+[new Drone(), new Boss()] ==> [new Boss(), new Boss()]
+[new Drone(), new Boss()] ==> [new Drone()]
+
+=== rename
+BeforeAct beforeAct
+Finished finished
+Parse parse
+Run run
+Turn turn

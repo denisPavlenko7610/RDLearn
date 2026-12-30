@@ -1,0 +1,172 @@
+=== example 1
+def cost(litres):
+    total = litres * 10
+    if litres > 10:
+        total -= 15
+    if total % 2 == 1:
+        total -= 1
+    return total
+
+
+for litres in [0, 1, 10, 11, 100]:
+    print(f"({litres}, {cost(litres)}),")
+
+=== example 2
+def cost(litres):
+    return round_down_to_even(litres * 10 - discount(litres))
+
+
+def discount(litres):
+    return 15 if litres > 10 else 0
+
+
+def round_down_to_even(value):
+    return value - value % 2
+
+
+cases = [(0, 0), (1, 10), (10, 100), (11, 94), (100, 984)]
+changed = sum(cost(litres) != expected for litres, expected in cases)
+print(f"изменилось: {changed}" if changed else "поведение прежнее")
+
+=== dp-q-423
+Новую версию округления переписали с деления нацело на `int`. Что напечатает программа для отрицательного числа?
+---
+value = -3
+print(value // 2 * 2)
+print(int(value / 2) * 2)
+= -4
+= -2
+> `//` округляет вниз, а `int` отбрасывает дробную часть, то есть округляет к нулю. Для положительных чисел ответы одинаковы. Вот зачем нужен случай с минусом.
+
+=== order 1
+Расставь работу со старым методом.
+1. собрать входные данные, которые проходят по всем веткам
+2. записать текущие ответы
+3. сделать один маленький шаг рефакторинга
+4. сравнить ответы с записанными
+5. повторять, пока код не станет понятным
+> Чем мельче шаг, тем меньше искать, если ответ изменился.
+
+=== dp-ex-083 starter
+def fee(km, night):
+    r = km * 7
+    if r < 30:
+        r = 30
+    if night:
+        r = r + r // 2
+    return r
+
+
+def base(km):
+    return 0
+
+
+def night_price(total, night):
+    return 0
+
+
+for km, night in [(1, False), (1, True), (5, True), (9, True)]:
+    print(f"{km} км, ночь {night}: {fee(km, night)}")
+print(f"части: {base(9)} и {night_price(63, True)}")
+
+=== dp-ex-083 solution
+def fee(km, night):
+    return night_price(base(km), night)
+
+
+def base(km):
+    return max(30, km * 7)
+
+
+def night_price(total, night):
+    return total + total // 2 if night else total
+
+
+for km, night in [(1, False), (1, True), (5, True), (9, True)]:
+    print(f"{km} км, ночь {night}: {fee(km, night)}")
+print(f"части: {base(9)} и {night_price(63, True)}")
+
+=== dp-ex-083 statement
+Перепиши `fee` так, чтобы она состояла из вызова двух функций: `base` (по 7 за километр, но не меньше 30) и `night_price` (ночью плюс половина, целочисленно). Ни один ответ не должен измениться.
+
+=== dp-ex-083 hint 2
+Сначала `base` с `max`, потом `night_price` получает готовую сумму.
+
+=== dp-ex-083 hint 3
+return night_price(base(km), night)
+
+=== dp-ex-083 data
+[(1, False), (1, True), (5, True), (9, True)] ==> [(0, True), (4, True)]
+[(1, False), (1, True), (5, True), (9, True)] ==> [(100, False)]
+
+=== dp-ex-084 starter
+def old(litres):
+    price = 10
+    if litres >= 10:
+        price = 9
+    if litres >= 20:
+        price = 8
+    return litres * price
+
+
+def fast(litres):
+    if litres > 20:
+        return litres * 8
+    if litres >= 10:
+        return litres * 9
+    return litres * 10
+
+
+def compare(limit):
+    return "совпадают" if old(5) == fast(5) else "различаются"
+
+
+limit = 30
+print(compare(limit))
+print(fast(20))
+
+=== dp-ex-084 solution
+def old(litres):
+    price = 10
+    if litres >= 10:
+        price = 9
+    if litres >= 20:
+        price = 8
+    return litres * price
+
+
+def fast(litres):
+    if litres >= 20:
+        return litres * 8
+    if litres >= 10:
+        return litres * 9
+    return litres * 10
+
+
+def compare(limit):
+    for litres in range(limit + 1):
+        if old(litres) != fast(litres):
+            return f"{litres}: было {old(litres)}, стало {fast(litres)}"
+    return "совпадают"
+
+
+limit = 30
+print(compare(limit))
+print(fast(20))
+
+=== dp-ex-084 hint 2
+Найди первое число литров, для которого ответы различаются, и посмотри на границы 10 и 20.
+
+=== dp-ex-084 hint 3
+if litres >= 20: return litres * 8
+
+=== dp-ex-084 data
+limit = 30 ==> limit = 19
+fast(20) ==> fast(25)
+
+=== rename
+Base base
+Fast fast
+Fee fee
+Night night_price
+Old old

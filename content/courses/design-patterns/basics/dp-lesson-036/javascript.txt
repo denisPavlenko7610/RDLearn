@@ -1,0 +1,214 @@
+=== example 1
+class Inbox {
+    #unread = 3;
+
+    getUnread() {
+        const result = this.#unread;
+        this.#unread = 0;
+        return result;
+    }
+}
+
+const inbox = new Inbox();
+console.log(`новых: ${inbox.getUnread()}`);
+console.log(`новых: ${inbox.getUnread()}`);
+
+=== example 2
+class Shop {
+    #orders = new Map();
+
+    handle(command) {
+        switch (command.type) {
+            case "place":
+                if (command.sum <= 0) throw new RangeError("сумма должна быть больше нуля");
+                this.#orders.set(command.id, command);
+                break;
+            case "cancel":
+                this.#orders.delete(command.id);
+                break;
+        }
+    }
+
+    customerTotals() {
+        const totals = new Map();
+        for (const { customer, sum } of this.#orders.values())
+            totals.set(customer, (totals.get(customer) ?? 0) + sum);
+        return [...totals].map(([customer, total]) => `${customer}: ${total}`);
+    }
+}
+
+const shop = new Shop();
+shop.handle({ type: "place", id: 1, customer: "Ори", sum: 300 });
+shop.handle({ type: "place", id: 2, customer: "Ори", sum: 200 });
+shop.handle({ type: "cancel", id: 1 });
+console.log(shop.customerTotals().join("; "));
+
+=== dp-ex-071 starter
+class Inbox {
+    #messages;
+    #read = 0;
+
+    constructor(messages) {
+        this.#messages = messages;
+    }
+
+    unread() {
+        const result = this.#messages.slice(this.#read);
+        this.#read = this.#messages.length;
+        return result;
+    }
+
+    markRead(count) {
+        if (count < 0) return;
+    }
+}
+
+const inbox = new Inbox(["дым", "дождь", "груз"]);
+console.log(inbox.unread().join(","));
+console.log(inbox.unread().join(","));
+inbox.markRead(1);
+console.log(`осталось: ${inbox.unread().join(",")}`);
+
+=== dp-ex-071 solution
+class Inbox {
+    #messages;
+    #read = 0;
+
+    constructor(messages) {
+        this.#messages = messages;
+    }
+
+    unread() {
+        return this.#messages.slice(this.#read);
+    }
+
+    markRead(count) {
+        this.#read = Math.min(this.#read + count, this.#messages.length);
+    }
+}
+
+const inbox = new Inbox(["дым", "дождь", "груз"]);
+console.log(inbox.unread().join(","));
+console.log(inbox.unread().join(","));
+inbox.markRead(1);
+console.log(`осталось: ${inbox.unread().join(",")}`);
+
+=== dp-ex-071 statement
+`unread` возвращает сообщения и сразу помечает их прочитанными. Раздели его: запрос `unread` только читает, команда `markRead` меняет состояние для первых `count` сообщений.
+
+=== dp-ex-071 hint 3
+this.#read = Math.min(this.#read + count, this.#messages.length);
+
+=== dp-ex-071 data
+inbox.markRead(1); ==> inbox.markRead(99);
+["дым", "дождь", "груз"] ==> ["дым"]
+
+=== dp-ex-072 starter
+function sumByPlayer(battles) {
+    const totals = new Map();
+    for (const { player, points } of battles)
+        totals.set(player, (totals.get(player) ?? 0) + points);
+    return totals;
+}
+
+function lines(totals) {
+    return [...totals].sort((a, b) => b[1] - a[1]).map(([player, points]) => `${player} ${points}`);
+}
+
+class Game {
+    #battles = [];
+    recounts = 0;
+
+    handle(command) {
+        this.#battles.push(command);
+    }
+
+    top() {
+        this.recounts++;
+        return lines(sumByPlayer(this.#battles));
+    }
+}
+
+const commands = [
+    { player: "Кай", points: 25 },
+    { player: "Ида", points: 30 },
+    { player: "Кай", points: 10 },
+];
+const game = new Game();
+for (const command of commands) {
+    try {
+        game.handle(command);
+    } catch {
+        console.log(`отклонено: ${command.player}`);
+    }
+}
+console.log(game.top().join(", "));
+console.log(`пересчётов: ${game.recounts}`);
+
+=== dp-ex-072 solution
+function sumByPlayer(battles) {
+    const totals = new Map();
+    for (const { player, points } of battles)
+        totals.set(player, (totals.get(player) ?? 0) + points);
+    return totals;
+}
+
+function lines(totals) {
+    return [...totals].sort((a, b) => b[1] - a[1]).map(([player, points]) => `${player} ${points}`);
+}
+
+class Game {
+    #battles = [];
+    #totals = new Map();
+    recounts = 0;
+
+    handle(command) {
+        const { player, points } = command;
+        if (points < 0) throw new RangeError("очки не бывают отрицательными");
+        this.#battles.push(command);
+        this.#totals.set(player, (this.#totals.get(player) ?? 0) + points);
+    }
+
+    top() {
+        return lines(this.#totals);
+    }
+}
+
+const commands = [
+    { player: "Кай", points: 25 },
+    { player: "Ида", points: 30 },
+    { player: "Кай", points: 10 },
+];
+const game = new Game();
+for (const command of commands) {
+    try {
+        game.handle(command);
+    } catch {
+        console.log(`отклонено: ${command.player}`);
+    }
+}
+console.log(game.top().join(", "));
+console.log(`пересчётов: ${game.recounts}`);
+
+=== dp-ex-072 statement
+Таблица лидеров каждый раз пересчитывается по всем боям. Заведи `Map` с именем `#totals`: команда `handle` прибавляет очки игроку, а `top` читает готовые суммы. Правило: отрицательные очки команда отклоняет через `RangeError`, и таблица не меняется.
+
+=== dp-ex-072 hint 2
+Сначала проверка, потом `battles.push`, потом обновление `#totals`.
+
+=== dp-ex-072 hint 3
+this.#totals.set(player, (this.#totals.get(player) ?? 0) + points);
+
+=== dp-ex-072 data
+points: 30 ==> points: -5
+points: 25 ==> points: 0
+
+=== rename
+ArgumentException argumentException
+CustomerTotals customerTotals
+Handle handle
+MarkRead markRead
+Player player
+Points points
+Top top
+Unread unread

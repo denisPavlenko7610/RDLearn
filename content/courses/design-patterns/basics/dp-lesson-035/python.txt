@@ -1,0 +1,217 @@
+=== example 1
+from dataclasses import dataclass
+
+
+@dataclass
+class Item:
+    name: str
+    weight: int
+    dangerous: bool
+
+
+class Rule:
+    def __init__(self, check):
+        self.is_match = check
+
+    def __and__(self, other):
+        return Rule(lambda value: self.is_match(value) and other.is_match(value))
+
+    def __or__(self, other):
+        return Rule(lambda value: self.is_match(value) or other.is_match(value))
+
+    def __invert__(self):
+        return Rule(lambda value: not self.is_match(value))
+
+
+items = [Item("масло", 40, True), Item("кабель", 5, False), Item("баллон", 5, True)]
+heavy = Rule(lambda item: item.weight > 20)
+dangerous = Rule(lambda item: item.dangerous)
+
+
+def show(title, rule):
+    print(f"{title}: {', '.join(item.name for item in items if rule.is_match(item))}")
+
+
+show("тяжёлые или опасные", heavy | dangerous)
+show("опасные, но лёгкие", dangerous & ~heavy)
+
+=== example 2
+for heavy in [False, True]:
+    for dangerous in [False, True]:
+        print(f"тяжёлый {heavy!s:<5} опасный {dangerous!s:<5} -> {dangerous and not heavy}")
+
+=== dp-q-353
+Порядок соединения важен. Что напечатает программа?
+---
+a, b, c = True, False, False
+first = a or (b and c)
+second = (a or b) and c
+print(first, second)
+= True False
+> `a | (b & c)` и `(a | b) & c` — разные правила. У `&` приоритет выше, чем у `|`, но со скобками смысл виден сразу. Ещё лучше сначала назвать сложную часть.
+
+=== dp-q-354
+Правило хранится как лямбда, а заказов в базе миллион. Что произойдёт с `[o for o in orders if rule.is_match(o)]`?
+- [x] Программа прочитает из базы все строки и отфильтрует их у себя
+- [ ] SQLAlchemy сама переведёт лямбду в SQL
+- [ ] Запрос вернёт пустой результат
+> Лямбда работает в Python, поэтому через сеть проедет весь миллион, хотя ответ будет верным.
+
+=== text `Func` нельзя превратить в SQL: это уже скомпилированный код. Чтобы EF Core отфильтровал в базе, правило хранят как `Expression<Func<T, bool>>` — описание условия, которое можно разобрать и перевести.
+Лямбду нельзя превратить в SQL: это уже готовый код. Чтобы отфильтровала база, правило хранят как выражение SQLAlchemy: `Order.sum > 100`. Это описание условия, которое библиотека умеет переводить, и его тоже соединяют через `&` и `|`.
+
+=== text хватает лямбды или метода `IsOverdue`
+хватает лямбды или метода `is_overdue`
+
+=== dp-ex-069 starter
+from dataclasses import dataclass
+
+
+@dataclass
+class Product:
+    name: str
+    price: int
+    count: int
+    popular: bool
+
+
+class Rule:
+    def __init__(self, check):
+        self.is_match = check
+
+    def __and__(self, other):
+        return self
+
+    def __or__(self, other):
+        return self
+
+
+products = [
+    Product("фильтр", 80, 4, False),
+    Product("лампа", 900, 5, True),
+    Product("кабель", 50, 0, True),
+    Product("насос", 700, 2, False),
+]
+cheap = Rule(lambda product: product.price < 100)
+popular = Rule(lambda product: product.popular)
+in_stock = Rule(lambda product: product.count > 0)
+offer = cheap
+print("в витрине:", ", ".join(product.name for product in products if offer.is_match(product)))
+
+=== dp-ex-069 solution
+from dataclasses import dataclass
+
+
+@dataclass
+class Product:
+    name: str
+    price: int
+    count: int
+    popular: bool
+
+
+class Rule:
+    def __init__(self, check):
+        self.is_match = check
+
+    def __and__(self, other):
+        return Rule(lambda value: self.is_match(value) and other.is_match(value))
+
+    def __or__(self, other):
+        return Rule(lambda value: self.is_match(value) or other.is_match(value))
+
+
+products = [
+    Product("фильтр", 80, 4, False),
+    Product("лампа", 900, 5, True),
+    Product("кабель", 50, 0, True),
+    Product("насос", 700, 2, False),
+]
+cheap = Rule(lambda product: product.price < 100)
+popular = Rule(lambda product: product.popular)
+in_stock = Rule(lambda product: product.count > 0)
+offer = in_stock & (cheap | popular)
+print("в витрине:", ", ".join(product.name for product in products if offer.is_match(product)))
+
+=== dp-ex-069 statement
+Собери правило `offer` из готовых: товар `in_stock` и при этом `cheap` или `popular`. Методы `__and__` и `__or__` допиши: они работают, когда правила соединяют знаками `&` и `|`.
+
+=== dp-ex-069 hint 2
+Сначала соедини `cheap | popular` в скобках, потом добавь `in_stock`.
+
+=== dp-ex-069 hint 3
+offer = in_stock & (cheap | popular)
+
+=== dp-ex-069 data
+Product("лампа", 900, 5, True) ==> Product("лампа", 900, 5, False)
+Product("кабель", 50, 0, True) ==> Product("кабель", 50, 3, False)
+
+=== dp-ex-070 starter
+from dataclasses import dataclass
+from typing import Callable
+
+
+@dataclass
+class Pilot:
+    name: str
+    age: int
+    hours: int
+
+
+@dataclass
+class Rule:
+    name: str
+    check: Callable[[Pilot], bool]
+
+
+rules = [
+    Rule("возраст 18–65", lambda pilot: 18 <= pilot.age <= 65),
+    Rule("налёт от 10 часов", lambda pilot: pilot.hours >= 10),
+]
+for pilot in [Pilot("Ори", 30, 200), Pilot("Кай", 17, 5)]:
+    print(f"{pilot.name}: {'допущен' if rules[0].check(pilot) else 'отказ'}")
+
+=== dp-ex-070 solution
+from dataclasses import dataclass
+from typing import Callable
+
+
+@dataclass
+class Pilot:
+    name: str
+    age: int
+    hours: int
+
+
+@dataclass
+class Rule:
+    name: str
+    check: Callable[[Pilot], bool]
+
+
+rules = [
+    Rule("возраст 18–65", lambda pilot: 18 <= pilot.age <= 65),
+    Rule("налёт от 10 часов", lambda pilot: pilot.hours >= 10),
+]
+for pilot in [Pilot("Ори", 30, 200), Pilot("Кай", 17, 5)]:
+    failed = [rule.name for rule in rules if not rule.check(pilot)]
+    print(f"{pilot.name}: {', '.join(failed) or 'допущен'}")
+
+=== dp-ex-070 hint 2
+Отбери правила, у которых `check` вернул `False`, и возьми их имена.
+
+=== dp-ex-070 hint 3
+failed = [rule.name for rule in rules if not rule.check(pilot)]
+
+=== dp-ex-070 data
+Pilot("Кай", 17, 5) ==> Pilot("Кай", 18, 10)
+Pilot("Ори", 30, 200) ==> Pilot("Ори", 70, 9)
+
+=== rename
+And __and__
+Check check
+Func func
+IsMatch is_match
+Name name
+Not __invert__
+Or __or__

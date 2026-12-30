@@ -1,0 +1,324 @@
+=== example 1
+class Pipe:
+    def __init__(self, length):
+        self.length = length
+
+    def accept(self, visitor):
+        visitor.visit_pipe(self)
+
+
+class Valve:
+    def __init__(self, name):
+        self.name = name
+
+    def accept(self, visitor):
+        visitor.visit_valve(self)
+
+
+class CostVisitor:
+    def __init__(self):
+        self.total = 0
+
+    def visit_pipe(self, pipe):
+        self.total += pipe.length * 10
+
+    def visit_valve(self, valve):
+        self.total += 500
+
+
+plan = [Pipe(12), Valve("главный"), Pipe(8)]
+cost = CostVisitor()
+for node in plan:
+    node.accept(cost)
+print("смета", cost.total)
+
+=== text Узел в `Accept` вызывает `visitor.Visit(this)`, и компилятор уже знает точный тип `this`, поэтому выбирает нужную перегрузку. Это называют **двойной диспетчеризацией**: метод выбирается и по узлу, и по посетителю.
+Узел в `accept` сам называет нужный метод: труба вызывает `visit_pipe`, клапан — `visit_valve`. Это называют **двойной диспетчеризацией**: метод выбирается и по узлу, и по посетителю.
+
+=== dp-q-313
+Зачем нужен `accept`, если посетителя можно вызвать и снаружи?
+- [x] Снаружи пришлось бы проверять тип узла, а сам узел его и так знает
+- [ ] Посетителя нельзя передавать в функции
+- [ ] `accept` делает обход быстрее
+> Без `accept` в цикле стояла бы лестница `isinstance`. Каждый узел знает о себе ровно одно: какой метод посетителя его касается.
+
+=== text Сопоставление с образцом в C# делает то же без `Accept`:
+Сопоставление с образцом в Python делает то же без `accept`:
+
+=== example 2
+from dataclasses import dataclass
+
+
+@dataclass
+class Pipe:
+    length: int
+
+
+@dataclass
+class Valve:
+    name: str
+
+
+def cost(node):
+    match node:
+        case Pipe(length=length):
+            return length * 10
+        case Valve():
+            return 500
+        case _:
+            raise TypeError(type(node).__name__)
+
+
+def describe(node):
+    match node:
+        case Pipe(length=length) if length > 10:
+            return "длинная труба"
+        case Pipe():
+            return "труба"
+        case Valve(name=name):
+            return f"клапан {name}"
+        case _:
+            raise TypeError(type(node).__name__)
+
+
+plan = [Pipe(12), Valve("главный")]
+print(sum(cost(node) for node in plan))
+print(", ".join(describe(node) for node in plan))
+
+=== mode 3
+crash
+
+=== example 3
+from abc import ABC, abstractmethod
+
+
+class Visitor(ABC):
+    @abstractmethod
+    def visit_pipe(self, pipe): ...
+
+    @abstractmethod
+    def visit_pump(self, pump): ...
+
+
+class CostVisitor(Visitor):
+    def visit_pipe(self, pipe):
+        pass
+
+
+CostVisitor()
+
+=== text С Visitor компилятор называет каждую операцию, где новый тип не обработан. Допиши `Visit(Pump pump)`.
+С базовым классом посетителя Python не даст даже создать операцию, где новый тип не обработан. Допиши `visit_pump`.
+
+=== text - `Accept` нужен, чтобы выбрать метод по настоящему типу.
+- `accept` нужен, чтобы выбрать метод по настоящему типу.
+
+=== text - Для небольшого набора типов в C# обычно хватает `switch`.
+- Для небольшого набора типов в Python обычно хватает `match`.
+
+=== dp-ex-061 starter
+class Pipe:
+    def __init__(self, length):
+        self.length = length
+
+    def accept(self, visitor):
+        visitor.visit_pipe(self)
+
+
+class Valve:
+    def accept(self, visitor):
+        visitor.visit_valve(self)
+
+
+class Section:
+    def __init__(self, *nodes):
+        self.nodes = nodes
+
+    def accept(self, visitor):
+        visitor.visit_section(self)
+
+
+class StatsVisitor:
+    def __init__(self):
+        self.length = 0
+        self.valves = 0
+
+    def visit_pipe(self, pipe):
+        self.length += 1
+
+    def visit_valve(self, valve):
+        pass
+
+    def visit_section(self, section):
+        pass
+
+
+plan = Section(Pipe(12), Section(Pipe(8), Valve()))
+stats = StatsVisitor()
+plan.accept(stats)
+print(f"труб {stats.length} м, клапанов {stats.valves}")
+
+=== dp-ex-061 solution
+class Pipe:
+    def __init__(self, length):
+        self.length = length
+
+    def accept(self, visitor):
+        visitor.visit_pipe(self)
+
+
+class Valve:
+    def accept(self, visitor):
+        visitor.visit_valve(self)
+
+
+class Section:
+    def __init__(self, *nodes):
+        self.nodes = nodes
+
+    def accept(self, visitor):
+        visitor.visit_section(self)
+
+
+class StatsVisitor:
+    def __init__(self):
+        self.length = 0
+        self.valves = 0
+
+    def visit_pipe(self, pipe):
+        self.length += pipe.length
+
+    def visit_valve(self, valve):
+        self.valves += 1
+
+    def visit_section(self, section):
+        for node in section.nodes:
+            node.accept(self)
+
+
+plan = Section(Pipe(12), Section(Pipe(8), Valve()))
+stats = StatsVisitor()
+plan.accept(stats)
+print(f"труб {stats.length} м, клапанов {stats.valves}")
+
+=== dp-ex-061 hint 2
+В `visit_section` вызови `accept(self)` у каждого вложенного узла.
+
+=== dp-ex-061 hint 3
+for node in section.nodes: node.accept(self)
+
+=== dp-ex-061 data
+Pipe(8) ==> Pipe(100)
+Valve() ==> Section()
+
+=== dp-ex-062 starter
+from dataclasses import dataclass
+
+
+@dataclass
+class Number:
+    value: int
+
+
+@dataclass
+class Add:
+    left: object
+    right: object
+
+
+@dataclass
+class Multiply:
+    left: object
+    right: object
+
+
+def evaluate(node):
+    match node:
+        case Number(value):
+            return value
+        case _:
+            raise TypeError(type(node).__name__)
+
+
+def show(node):
+    match node:
+        case Number(value):
+            return str(value)
+        case _:
+            raise TypeError(type(node).__name__)
+
+
+formula = Add(Number(2), Multiply(Number(3), Number(4)))
+print(show(formula), "=", evaluate(formula))
+
+=== dp-ex-062 solution
+from dataclasses import dataclass
+
+
+@dataclass
+class Number:
+    value: int
+
+
+@dataclass
+class Add:
+    left: object
+    right: object
+
+
+@dataclass
+class Multiply:
+    left: object
+    right: object
+
+
+def evaluate(node):
+    match node:
+        case Number(value):
+            return value
+        case Add(left, right):
+            return evaluate(left) + evaluate(right)
+        case Multiply(left, right):
+            return evaluate(left) * evaluate(right)
+        case _:
+            raise TypeError(type(node).__name__)
+
+
+def show(node):
+    match node:
+        case Number(value):
+            return str(value)
+        case Add(left, right):
+            return f"({show(left)} + {show(right)})"
+        case Multiply(left, right):
+            return f"({show(left)} * {show(right)})"
+        case _:
+            raise TypeError(type(node).__name__)
+
+
+formula = Add(Number(2), Multiply(Number(3), Number(4)))
+print(show(formula), "=", evaluate(formula))
+
+=== dp-ex-062 statement
+Напиши `evaluate` и `show` для дерева выражений. `show` ставит скобки вокруг каждой операции: `(2 + (3 * 4))`. Неизвестный узел — `TypeError`.
+
+=== dp-ex-062 hint 2
+Классы `@dataclass` раскладываются прямо в образце: `case Add(left, right):`.
+
+=== dp-ex-062 hint 3
+case Multiply(left, right): return f"({show(left)} * {show(right)})"
+
+=== dp-ex-062 data
+Number(4) ==> Add(Number(1), Number(1))
+Number(2) ==> Multiply(Number(0), Number(9))
+
+=== rename
+Accept accept
+Evaluate evaluate
+INode Node
+IVisitor Visitor
+Nodes nodes
+NotSupportedException not_supported_exception
+Print print
+Total total
+Visit visit

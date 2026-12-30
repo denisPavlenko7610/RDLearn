@@ -1,0 +1,209 @@
+=== example 1
+#include <iostream>
+
+int cost(int litres) {
+    int total = litres * 10;
+    if (litres > 10) total -= 15;
+    if (total % 2 == 1) total -= 1;
+    return total;
+}
+
+int main() {
+    for (int litres : {0, 1, 10, 11, 100}) std::cout << '(' << litres << ", " << cost(litres) << "),\n";
+}
+
+=== example 2
+#include <iostream>
+#include <utility>
+#include <vector>
+
+int discount(int litres) { return litres > 10 ? 15 : 0; }
+int roundDownToEven(int value) { return value - value % 2; }
+int cost(int litres) { return roundDownToEven(litres * 10 - discount(litres)); }
+
+int main() {
+    std::vector<std::pair<int, int>> cases = {{0, 0}, {1, 10}, {10, 100}, {11, 94}, {100, 984}};
+    int changed = 0;
+    for (auto [litres, expected] : cases)
+        if (cost(litres) != expected) changed++;
+    if (changed == 0) std::cout << "поведение прежнее\n";
+    else std::cout << "изменилось: " << changed << '\n';
+}
+
+=== dp-q-423
+Отрицательный вход и остаток от деления. Что напечатает новая версия округления?
+---
+#include <iostream>
+
+int main() {
+    int value = -3;
+    std::cout << (value % 2 == 1 ? value - 1 : value) << '\n';
+    std::cout << value - value % 2 << '\n';
+}
+= -3
+= -2
+> Остаток отрицательного числа в C++ отрицательный: `-3 % 2` равно -1. Старая проверка `== 1` не сработала бы, а новая формула изменила ответ. Вот зачем нужен случай с минусом.
+
+=== order 1
+Расставь работу со старым методом.
+1. собрать входные данные, которые проходят по всем веткам
+2. записать текущие ответы
+3. сделать один маленький шаг рефакторинга
+4. сравнить ответы с записанными
+5. повторять, пока код не станет понятным
+> Чем мельче шаг, тем меньше искать, если ответ изменился.
+
+=== dp-ex-083 starter
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int base(int km) { return km * 0; }
+int nightPrice(int sum, bool night) { return night ? sum * 0 : 0; }
+
+int fee(int km, bool night) {
+    int r = km * 7;
+    if (r < 30) r = 30;
+    if (night) r = r + r / 2;
+    return r;
+}
+
+struct Trip {
+    int km;
+    bool night;
+};
+
+int main() {
+    std::vector<Trip> trips = {{1, false}, {1, true}, {5, true}, {9, true}};
+    for (auto [km, night] : trips)
+        std::cout << km << " км, " << (night ? "ночь" : "день") << ": " << fee(km, night) << '\n';
+    std::cout << "части: " << base(9) << " и " << nightPrice(63, true) << '\n';
+}
+
+=== dp-ex-083 solution
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int base(int km) { return std::max(30, km * 7); }
+int nightPrice(int sum, bool night) { return night ? sum + sum / 2 : sum; }
+int fee(int km, bool night) { return nightPrice(base(km), night); }
+
+struct Trip {
+    int km;
+    bool night;
+};
+
+int main() {
+    std::vector<Trip> trips = {{1, false}, {1, true}, {5, true}, {9, true}};
+    for (auto [km, night] : trips)
+        std::cout << km << " км, " << (night ? "ночь" : "день") << ": " << fee(km, night) << '\n';
+    std::cout << "части: " << base(9) << " и " << nightPrice(63, true) << '\n';
+}
+
+=== dp-ex-083 output output
+1 км, день: 30
+1 км, ночь: 45
+5 км, ночь: 52
+9 км, ночь: 94
+части: 63 и 94
+
+
+=== dp-ex-083 output other-data
+0 км, ночь: 45
+4 км, ночь: 45
+части: 63 и 94
+
+
+=== dp-ex-083 output other-data-2
+100 км, день: 700
+части: 63 и 94
+
+
+=== dp-ex-083 statement
+Перепиши `fee` так, чтобы она состояла из вызова двух функций: `base` (по 7 за километр, но не меньше 30) и `nightPrice` (ночью плюс половина, целочисленно). Ни один ответ не должен измениться.
+
+=== dp-ex-083 hint 2
+Сначала `base` с `std::max`, потом `nightPrice` получает готовую сумму.
+
+=== dp-ex-083 hint 3
+int fee(int km, bool night) { return nightPrice(base(km), night); }
+
+=== dp-ex-083 data
+{{1, false}, {1, true}, {5, true}, {9, true}} ==> {{0, true}, {4, true}}
+{{1, false}, {1, true}, {5, true}, {9, true}} ==> {{100, false}}
+
+=== dp-ex-084 starter
+#include <iostream>
+#include <string>
+
+int old(int litres) {
+    int price = 10;
+    if (litres >= 10) price = 9;
+    if (litres >= 20) price = 8;
+    return litres * price;
+}
+
+int fast(int litres) {
+    if (litres > 20) return litres * 8;
+    if (litres >= 10) return litres * 9;
+    return litres * 10;
+}
+
+std::string compare(int limit) {
+    return old(limit) == fast(limit) ? "совпадают" : "различаются";
+}
+
+int main() {
+    int limit = 30;
+    std::cout << compare(limit) << '\n';
+    std::cout << fast(20) << '\n';
+}
+
+=== dp-ex-084 solution
+#include <iostream>
+#include <string>
+
+int old(int litres) {
+    int price = 10;
+    if (litres >= 10) price = 9;
+    if (litres >= 20) price = 8;
+    return litres * price;
+}
+
+int fast(int litres) {
+    if (litres >= 20) return litres * 8;
+    if (litres >= 10) return litres * 9;
+    return litres * 10;
+}
+
+std::string compare(int limit) {
+    for (int litres = 0; litres <= limit; litres++)
+        if (old(litres) != fast(litres))
+            return std::to_string(litres) + ": было " + std::to_string(old(litres)) + ", стало " +
+                   std::to_string(fast(litres));
+    return "совпадают";
+}
+
+int main() {
+    int limit = 30;
+    std::cout << compare(limit) << '\n';
+    std::cout << fast(20) << '\n';
+}
+
+=== dp-ex-084 hint 2
+Найди первое число литров, для которого ответы различаются, и посмотри на границы 10 и 20.
+
+=== dp-ex-084 hint 3
+if (litres >= 20) return litres * 8;
+
+=== dp-ex-084 data
+int limit = 30; ==> int limit = 19;
+fast(20) ==> fast(25)
+
+=== rename
+Base base
+Fast fast
+Fee fee
+Night nightPrice
+Old old

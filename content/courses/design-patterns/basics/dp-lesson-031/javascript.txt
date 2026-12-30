@@ -1,0 +1,314 @@
+=== example 1
+class Pipe {
+    length;
+
+    constructor(length) {
+        this.length = length;
+    }
+
+    accept(visitor) {
+        visitor.visitPipe(this);
+    }
+}
+
+class Valve {
+    name;
+
+    constructor(name) {
+        this.name = name;
+    }
+
+    accept(visitor) {
+        visitor.visitValve(this);
+    }
+}
+
+class CostVisitor {
+    total = 0;
+
+    visitPipe(pipe) {
+        this.total += pipe.length * 10;
+    }
+
+    visitValve() {
+        this.total += 500;
+    }
+}
+
+const plan = [new Pipe(12), new Valve("главный"), new Pipe(8)];
+const cost = new CostVisitor();
+for (const node of plan) node.accept(cost);
+console.log(`смета ${cost.total}`);
+
+=== text Узел в `Accept` вызывает `visitor.Visit(this)`, и компилятор уже знает точный тип `this`, поэтому выбирает нужную перегрузку. Это называют **двойной диспетчеризацией**: метод выбирается и по узлу, и по посетителю.
+Узел в `accept` сам называет нужный метод: труба вызывает `visitPipe`, клапан — `visitValve`. Это называют **двойной диспетчеризацией**: метод выбирается и по узлу, и по посетителю.
+
+=== dp-q-313
+Зачем нужен `accept`, если посетителя можно вызвать и снаружи?
+- [x] Снаружи пришлось бы проверять тип узла, а сам узел его и так знает
+- [ ] Посетителя нельзя передавать в функции
+- [ ] `accept` делает обход быстрее
+> Без `accept` в цикле стояла бы лестница `instanceof`. Каждый узел знает о себе ровно одно: какой метод посетителя его касается.
+
+=== text Сопоставление с образцом в C# делает то же без `Accept`:
+Поле `kind` и `switch` делают то же без `accept`:
+
+=== example 2
+function cost(node) {
+    switch (node.kind) {
+        case "pipe":
+            return node.length * 10;
+        case "valve":
+            return 500;
+        default:
+            throw new TypeError("неизвестный узел");
+    }
+}
+
+function describe(node) {
+    switch (node.kind) {
+        case "pipe":
+            return node.length > 10 ? "длинная труба" : "труба";
+        case "valve":
+            return `клапан ${node.name}`;
+        default:
+            throw new TypeError("неизвестный узел");
+    }
+}
+
+const plan = [
+    { kind: "pipe", length: 12 },
+    { kind: "valve", name: "главный" },
+];
+console.log(plan.reduce((sum, node) => sum + cost(node), 0));
+console.log(plan.map(describe).join(", "));
+
+=== example 3
+class Visitor {
+    visitPipe() {
+        throw new Error("Допиши visitPipe");
+    }
+    visitPump() {
+        throw new Error("Допиши visitPump");
+    }
+}
+
+class CostVisitor extends Visitor {
+    visitPipe(pipe) {
+        console.log(pipe.length * 10);
+    }
+}
+
+const cost = new CostVisitor();
+cost.visitPipe({length: 12});
+cost.visitPump({power: 3});
+
+=== text Допиши `Visit(Pump pump)`.
+Допиши `visitPump(pump)`.
+
+=== text - Для небольшого набора типов в C# обычно хватает `switch`.
+- Для небольшого набора типов обычно хватает `switch` по полю `kind`.
+
+=== dp-ex-061 starter
+class Pipe {
+    length;
+
+    constructor(length) {
+        this.length = length;
+    }
+
+    accept(visitor) {
+        visitor.visitPipe(this);
+    }
+}
+
+class Valve {
+    accept(visitor) {
+        visitor.visitValve(this);
+    }
+}
+
+class Section {
+    nodes;
+
+    constructor(...nodes) {
+        this.nodes = nodes;
+    }
+
+    accept(visitor) {
+        visitor.visitSection(this);
+    }
+}
+
+class StatsVisitor {
+    length = 0;
+    valves = 0;
+
+    visitPipe(pipe) {
+        this.length++;
+    }
+
+    visitValve() {}
+
+    visitSection(section) {}
+}
+
+const plan = new Section(new Pipe(12), new Section(new Pipe(8), new Valve()));
+const stats = new StatsVisitor();
+plan.accept(stats);
+console.log(`труб ${stats.length} м, клапанов ${stats.valves}`);
+
+=== dp-ex-061 solution
+class Pipe {
+    length;
+
+    constructor(length) {
+        this.length = length;
+    }
+
+    accept(visitor) {
+        visitor.visitPipe(this);
+    }
+}
+
+class Valve {
+    accept(visitor) {
+        visitor.visitValve(this);
+    }
+}
+
+class Section {
+    nodes;
+
+    constructor(...nodes) {
+        this.nodes = nodes;
+    }
+
+    accept(visitor) {
+        visitor.visitSection(this);
+    }
+}
+
+class StatsVisitor {
+    length = 0;
+    valves = 0;
+
+    visitPipe(pipe) {
+        this.length += pipe.length;
+    }
+
+    visitValve() {
+        this.valves++;
+    }
+
+    visitSection(section) {
+        for (const node of section.nodes) node.accept(this);
+    }
+}
+
+const plan = new Section(new Pipe(12), new Section(new Pipe(8), new Valve()));
+const stats = new StatsVisitor();
+plan.accept(stats);
+console.log(`труб ${stats.length} м, клапанов ${stats.valves}`);
+
+=== dp-ex-061 hint 2
+В `visitSection` вызови `accept(this)` у каждого вложенного узла.
+
+=== dp-ex-061 hint 3
+for (const node of section.nodes) node.accept(this);
+
+=== dp-ex-062 starter
+const number = value => ({ kind: "number", value });
+const add = (left, right) => ({ kind: "add", left, right });
+const multiply = (left, right) => ({ kind: "multiply", left, right });
+
+function evaluate(node) {
+    switch (node.kind) {
+        case "number":
+            return node.value;
+        default:
+            throw new TypeError("неизвестный узел");
+    }
+}
+
+function show(node) {
+    switch (node.kind) {
+        case "number":
+            return String(node.value);
+        default:
+            throw new TypeError("неизвестный узел");
+    }
+}
+
+const formula = add(number(2), multiply(number(3), number(4)));
+console.log(`${show(formula)} = ${evaluate(formula)}`);
+
+=== dp-ex-062 solution
+const number = value => ({ kind: "number", value });
+const add = (left, right) => ({ kind: "add", left, right });
+const multiply = (left, right) => ({ kind: "multiply", left, right });
+
+function evaluate(node) {
+    switch (node.kind) {
+        case "number":
+            return node.value;
+        case "add":
+            return evaluate(node.left) + evaluate(node.right);
+        case "multiply":
+            return evaluate(node.left) * evaluate(node.right);
+        default:
+            throw new TypeError("неизвестный узел");
+    }
+}
+
+function show(node) {
+    switch (node.kind) {
+        case "number":
+            return String(node.value);
+        case "add":
+            return `(${show(node.left)} + ${show(node.right)})`;
+        case "multiply":
+            return `(${show(node.left)} * ${show(node.right)})`;
+        default:
+            throw new TypeError("неизвестный узел");
+    }
+}
+
+const formula = add(number(2), multiply(number(3), number(4)));
+console.log(`${show(formula)} = ${evaluate(formula)}`);
+
+=== dp-ex-062 statement
+Напиши `evaluate` и `show` для дерева выражений. `show` ставит скобки вокруг каждой операции: `(2 + (3 * 4))`. Неизвестный узел — `TypeError`.
+
+=== dp-ex-062 hint 1
+Какие значения нужны из узла и по какому полю узнать его вид?
+
+=== dp-ex-062 hint 2
+Добавь ветки `case "add"` и `case "multiply"`: обе вызывают ту же функцию для `node.left` и `node.right`.
+
+=== dp-ex-062 hint 3
+case "multiply": return `(${show(node.left)} * ${show(node.right)})`;
+
+=== dp-ex-062 data
+number(4) ==> add(number(1), number(1))
+number(2) ==> multiply(number(0), number(9))
+
+=== rename
+Accept accept
+Evaluate evaluate
+INode Node
+IVisitor Visitor
+Nodes nodes
+NotSupportedException notSupportedException
+Print show
+Total total
+Visit visit
+
+=== mode 3
+crash
+
+=== text С Visitor компилятор называет каждую операцию, где новый тип не обработан.
+Базовый класс с заглушками хотя бы громко назовёт метод, которого не хватает.
+
+=== dp-ex-061 statement
+Напиши `StatsVisitor`: он считает общую длину труб и число клапанов. Для папки-участка `Section` он обходит вложенные узлы. Узлы не меняй.

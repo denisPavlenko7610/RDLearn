@@ -1,0 +1,298 @@
+=== example 1
+type Status = "New" | "Paid" | "Shipped" | "Cancelled";
+
+class Order {
+    readonly id: number;
+    readonly sum: number;
+    #status: Status = "New";
+    #refund = 0;
+
+    constructor(id: number, sum: number) {
+        this.id = id;
+        this.sum = sum;
+    }
+
+    get status(): Status {
+        return this.#status;
+    }
+
+    get refund(): number {
+        return this.#refund;
+    }
+
+    pay(): boolean {
+        return this.#move("New", "Paid");
+    }
+
+    ship(): boolean {
+        return this.#move("Paid", "Shipped");
+    }
+
+    cancel(): boolean {
+        if (this.#status === "Shipped" || this.#status === "Cancelled") return false;
+        if (this.#status === "Paid") this.#refund = this.sum;
+        this.#status = "Cancelled";
+        return true;
+    }
+
+    #move(from: Status, to: Status): boolean {
+        if (this.#status !== from) return false;
+        this.#status = to;
+        return true;
+    }
+}
+
+const order = new Order(1, 300);
+console.log(order.ship());
+console.log(order.pay());
+console.log(order.ship());
+console.log(order.cancel());
+console.log(`${order.status}, вернуть ${order.refund}`);
+
+=== text Статус меняется только методами заказа: `private set` закрывает остальные пути.
+Статус меняется только методами заказа: поле с решёткой закрывает остальные пути.
+
+=== example 2
+class Order {
+    readonly id: number;
+    status = "New";
+
+    constructor(id: number) {
+        this.id = id;
+    }
+
+    pay(): boolean {
+        return this.#move("New", "Paid");
+    }
+
+    ship(): boolean {
+        return this.#move("Paid", "Shipped");
+    }
+
+    #move(from: string, to: string): boolean {
+        if (this.status !== from) return false;
+        this.status = to;
+        return true;
+    }
+}
+
+interface Orders {
+    find(id: number): Order | undefined;
+    add(order: Order): void;
+}
+
+class MemoryOrders implements Orders {
+    #items = new Map<number, Order>();
+
+    find(id: number): Order | undefined {
+        return this.#items.get(id);
+    }
+
+    add(order: Order): void {
+        this.#items.set(order.id, order);
+    }
+}
+
+class OrderService {
+    #orders: Orders;
+
+    constructor(orders: Orders) {
+        this.#orders = orders;
+    }
+
+    create(id: number): void {
+        this.#orders.add(new Order(id));
+    }
+
+    run(id: number, action: (order: Order) => boolean): string {
+        const order = this.#orders.find(id);
+        if (!order) return `${id}: нет такого заказа`;
+        return action(order) ? `${id}: ${order.status}` : `${id}: нельзя, сейчас ${order.status}`;
+    }
+}
+
+const service = new OrderService(new MemoryOrders());
+service.create(1);
+service.create(2);
+console.log(service.run(1, order => order.pay()));
+console.log(service.run(2, order => order.ship()));
+console.log(service.run(9, order => order.pay()));
+
+=== dp-ex-089 starter
+type Status = "New" | "Paid" | "Shipped" | "Cancelled";
+
+class Order {
+    #sum: number;
+    status: Status = "New";
+    refund = 0;
+
+    constructor(sum: number) {
+        this.#sum = sum;
+    }
+
+    pay(): boolean {
+        this.status = "Paid";
+        return true;
+    }
+
+    ship(): boolean {
+        this.status = "Shipped";
+        return true;
+    }
+
+    cancel(): boolean {
+        this.refund += this.#sum;
+        this.status = "Cancelled";
+        return true;
+    }
+}
+
+const script = "pay cancel cancel";
+const order = new Order(300);
+
+function run(action: string): boolean {
+    if (action === "pay") return order.pay();
+    if (action === "ship") return order.ship();
+    return order.cancel();
+}
+
+for (const action of script.split(" ")) {
+    const ok = run(action);
+    console.log(`${action}: ${ok}, ${order.status}, возврат ${order.refund}`);
+}
+
+=== dp-ex-089 solution
+type Status = "New" | "Paid" | "Shipped" | "Cancelled";
+
+class Order {
+    #sum: number;
+    status: Status = "New";
+    refund = 0;
+
+    constructor(sum: number) {
+        this.#sum = sum;
+    }
+
+    pay(): boolean {
+        return this.#move("New", "Paid");
+    }
+
+    ship(): boolean {
+        return this.#move("Paid", "Shipped");
+    }
+
+    cancel(): boolean {
+        if (this.status === "Shipped" || this.status === "Cancelled") return false;
+        if (this.status === "Paid") this.refund = this.#sum;
+        this.status = "Cancelled";
+        return true;
+    }
+
+    #move(from: Status, to: Status): boolean {
+        if (this.status !== from) return false;
+        this.status = to;
+        return true;
+    }
+}
+
+const script = "pay cancel cancel";
+const order = new Order(300);
+
+function run(action: string): boolean {
+    if (action === "pay") return order.pay();
+    if (action === "ship") return order.ship();
+    return order.cancel();
+}
+
+for (const action of script.split(" ")) {
+    const ok = run(action);
+    console.log(`${action}: ${ok}, ${order.status}, возврат ${order.refund}`);
+}
+
+=== dp-ex-089 hint 3
+if (this.status === "Shipped" || this.status === "Cancelled") return false;
+
+=== dp-ex-089 output output
+pay: true, Paid, возврат 0
+cancel: true, Cancelled, возврат 300
+cancel: false, Cancelled, возврат 300
+
+=== dp-ex-089 output other-data
+ship: false, New, возврат 0
+pay: true, Paid, возврат 0
+ship: true, Shipped, возврат 0
+cancel: false, Shipped, возврат 0
+
+=== dp-ex-089 output other-data-2
+cancel: true, Cancelled, возврат 0
+pay: false, Cancelled, возврат 0
+
+=== dp-ex-090 starter
+const statuses = ["New", "Paid", "Shipped", "Cancelled"] as const;
+type Status = (typeof statuses)[number];
+type Order = {id: number; status: Status; sum: number};
+
+const orders: Order[] = [
+    {id: 1, status: "Paid", sum: 100},
+    {id: 2, status: "Cancelled", sum: 70},
+    {id: 3, status: "Paid", sum: 50},
+    {id: 4, status: "New", sum: 10},
+];
+const total = (list: Order[]): number => list.reduce((sum, order) => sum + order.sum, 0);
+
+for (const status of new Set(orders.map(order => order.status)))
+    console.log(`${status}: ${orders.filter(order => order.status === status).length}`);
+console.log(`всего: ${orders.length}, ${total(orders)}`);
+
+=== dp-ex-090 solution
+const statuses = ["New", "Paid", "Shipped", "Cancelled"] as const;
+type Status = (typeof statuses)[number];
+type Order = {id: number; status: Status; sum: number};
+
+const orders: Order[] = [
+    {id: 1, status: "Paid", sum: 100},
+    {id: 2, status: "Cancelled", sum: 70},
+    {id: 3, status: "Paid", sum: 50},
+    {id: 4, status: "New", sum: 10},
+];
+const total = (list: Order[]): number => list.reduce((sum, order) => sum + order.sum, 0);
+
+for (const status of statuses) {
+    const group = orders.filter(order => order.status === status);
+    console.log(`${status}: ${group.length}, ${total(group)}`);
+}
+const active = orders.filter(order => order.status !== "Cancelled");
+console.log(`всего: ${active.length}, ${total(active)}`);
+
+=== dp-ex-090 statement
+Выведи для каждого статуса из `statuses` число заказов и сумму, включая пустые статусы. Последняя строка — `всего`: число и сумма всех, кроме отменённых. Порядок — как в `statuses`.
+
+=== dp-ex-090 hint 2
+Проходи по массиву `statuses`, а заказы отбирай через `filter`.
+
+=== dp-ex-090 hint 3
+for (const status of statuses) { const group = orders.filter(order => order.status === status); … }
+
+=== dp-ex-090 explanation
+Группировка по заказам пропустила бы пустые статусы. Проход по списку статусов показывает ноль, и его видно.
+
+=== dp-ex-090 data
+id: 3, status: "Paid" ==> id: 3, status: "Shipped"
+id: 1, status: "Paid" ==> id: 1, status: "Cancelled"
+
+=== output 1
+false
+true
+true
+false
+Shipped, вернуть 0
+
+=== rename
+Cancel cancel
+Do do
+Find find
+IOrders Orders
+Move move
+Pay pay
+Refund refund
+Ship ship

@@ -1,0 +1,273 @@
+=== example 1
+#include <functional>
+#include <iostream>
+#include <map>
+#include <string>
+#include <utility>
+
+class Report {
+public:
+    explicit Report(std::function<std::string(const std::string&)> change) : change(std::move(change)) {}
+    std::string text(const std::string& line) const { return change(line); }
+
+private:
+    std::function<std::string(const std::string&)> change;
+};
+
+class Lamp {
+public:
+    std::string press() {
+        const std::map<std::string, std::string> after = {
+            {"выкл", "тускло"}, {"тускло", "ярко"}, {"ярко", "выкл"}};
+        state = after.at(state);
+        return state;
+    }
+
+private:
+    std::string state = "выкл";
+};
+
+int main() {
+    Report report([](const std::string& line) { return "*** " + line + " ***"; });
+    std::cout << report.text("смена") << '\n';
+
+    Lamp lamp;
+    for (int i = 0; i < 3; i++) std::cout << lamp.press() << '\n';
+}
+
+=== output 1
+*** смена ***
+тускло
+ярко
+выкл
+
+=== order 1
+Расставь вопросы перед тем, как вводить паттерн.
+1. что именно меняется или повторяется?
+2. случалось ли это уже?
+3. хватит ли метода, функции или switch?
+4. какой паттерн отвечает на этот вопрос?
+5. чем мы за него заплатим?
+> Большинство задач заканчивается на третьем вопросе.
+
+=== dp-ex-085 starter
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+#include <functional>
+#include <iostream>
+#include <string>
+#include <utility>
+
+class Signal {
+public:
+    std::string next() {
+        return color;
+    }
+
+private:
+    std::string color = "красный";
+};
+
+class Route {
+public:
+    explicit Route(std::function<int(int, int)> distance) : distance(std::move(distance)) {}
+
+    int length(int dx, int dy) const {
+        return static_cast<int>(std::hypot(dx, dy));
+    }
+
+private:
+    std::function<int(int, int)> distance;
+};
+
+int main() {
+    int steps = 4;
+    Signal signal;
+    for (int i = 0; i < steps; i++) std::cout << (i ? " " : "") << signal.next();
+    std::cout << '\n';
+    Route route([](int dx, int dy) { return std::abs(dx) + std::abs(dy); });
+    std::cout << "путь " << route.length(3, -4) << '\n';
+}
+
+=== dp-ex-085 solution
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+#include <functional>
+#include <iostream>
+#include <string>
+#include <utility>
+
+class Signal {
+public:
+    std::string next() {
+        if (color == "красный") color = "зелёный";
+        else if (color == "зелёный") color = "жёлтый";
+        else color = "красный";
+        return color;
+    }
+
+private:
+    std::string color = "красный";
+};
+
+class Route {
+public:
+    explicit Route(std::function<int(int, int)> distance) : distance(std::move(distance)) {}
+
+    int length(int dx, int dy) const {
+        return distance(dx, dy);
+    }
+
+private:
+    std::function<int(int, int)> distance;
+};
+
+int main() {
+    int steps = 4;
+    Signal signal;
+    for (int i = 0; i < steps; i++) std::cout << (i ? " " : "") << signal.next();
+    std::cout << '\n';
+    Route route([](int dx, int dy) { return std::abs(dx) + std::abs(dy); });
+    std::cout << "путь " << route.length(3, -4) << '\n';
+}
+
+=== dp-ex-085 output output
+зелёный жёлтый красный зелёный
+путь 7
+
+
+=== dp-ex-085 output other-data
+зелёный жёлтый
+путь 7
+
+
+=== dp-ex-085 output other-data-2
+зелёный жёлтый красный зелёный
+путь 4
+
+
+=== dp-ex-085 hint 2
+В `Signal` — проверка текущего цвета, в `Route` — вызов поля-функции.
+
+=== dp-ex-085 hint 3
+return distance(dx, dy);
+
+=== dp-ex-085 data
+int steps = 4; ==> int steps = 2;
+std::abs(dx) + std::abs(dy) ==> std::max(std::abs(dx), std::abs(dy))
+
+=== dp-ex-086 starter
+#include <cmath>
+#include <iostream>
+#include <string>
+#include <utility>
+
+class Sensor {
+public:
+    virtual ~Sensor() = default;
+    virtual int read() const = 0;
+};
+
+class OldSensor {
+public:
+    explicit OldSensor(std::string raw) : raw(std::move(raw)) {}
+    const std::string& get() const { return raw; }
+
+private:
+    std::string raw;
+};
+
+class SensorAdapter : public Sensor {
+public:
+    explicit SensorAdapter(OldSensor old) : old(std::move(old)) {}
+    int read() const override { return static_cast<int>(old.get().size()); }
+
+private:
+    OldSensor old;
+};
+
+class RoundedSensor : public Sensor {
+public:
+    explicit RoundedSensor(const Sensor& inner) : inner(inner) {}
+    int read() const override { return inner.read(); }
+
+private:
+    const Sensor& inner;
+};
+
+int main() {
+    for (std::string raw : {"23C", "-5C"}) {
+        SensorAdapter sensor{OldSensor(raw)};
+        RoundedSensor rounded(sensor);
+        std::cout << raw << ": " << sensor.read() << ", до десятков " << rounded.read() << '\n';
+    }
+}
+
+=== dp-ex-086 solution
+#include <cmath>
+#include <iostream>
+#include <string>
+#include <utility>
+
+class Sensor {
+public:
+    virtual ~Sensor() = default;
+    virtual int read() const = 0;
+};
+
+class OldSensor {
+public:
+    explicit OldSensor(std::string raw) : raw(std::move(raw)) {}
+    const std::string& get() const { return raw; }
+
+private:
+    std::string raw;
+};
+
+class SensorAdapter : public Sensor {
+public:
+    explicit SensorAdapter(OldSensor old) : old(std::move(old)) {}
+    int read() const override { return std::stoi(old.get()); }
+
+private:
+    OldSensor old;
+};
+
+class RoundedSensor : public Sensor {
+public:
+    explicit RoundedSensor(const Sensor& inner) : inner(inner) {}
+    int read() const override { return static_cast<int>(std::floor(inner.read() / 10.0)) * 10; }
+
+private:
+    const Sensor& inner;
+};
+
+int main() {
+    for (std::string raw : {"23C", "-5C"}) {
+        SensorAdapter sensor{OldSensor(raw)};
+        RoundedSensor rounded(sensor);
+        std::cout << raw << ": " << sensor.read() << ", до десятков " << rounded.read() << '\n';
+    }
+}
+
+=== dp-ex-086 hint 2
+`SensorAdapter` хранит `OldSensor`, а `std::stoi` сам остановится на букве. `RoundedSensor` хранит `const Sensor&`.
+
+=== dp-ex-086 hint 3
+static_cast<int>(std::floor(inner.read() / 10.0)) * 10
+
+=== dp-ex-086 explanation
+`RoundedSensor` подойдёт любому датчику, а `SensorAdapter` — только старому. Целочисленное деление для −5 дало бы 0, поэтому нужен `std::floor`.
+
+=== dp-ex-086 data
+{"23C", "-5C"} ==> {"0C", "-10C"}
+{"23C", "-5C"} ==> {"99C"}
+
+=== rename
+INotifier Notifier
+ISensor Sensor
+Length length
+Next next
+Read read

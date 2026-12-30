@@ -1,0 +1,299 @@
+=== example 1
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+class Import {
+public:
+    virtual ~Import() = default;
+
+    void run(const std::string& text) {
+        auto values = parse(text);
+        int valid = 0;
+        for (int value : values)
+            if (value >= 0) valid++;
+        std::cout << name() << ": сохранено " << valid << " из " << values.size() << '\n';
+        finished();
+    }
+
+private:
+    virtual std::string name() const = 0;
+    virtual std::vector<int> parse(const std::string& text) const = 0;
+    virtual void finished() const {}
+};
+
+std::vector<int> split(const std::string& text, char separator) {
+    std::istringstream input(text);
+    std::vector<int> values;
+    for (std::string part; std::getline(input, part, separator);) values.push_back(std::stoi(part));
+    return values;
+}
+
+class CsvImport : public Import {
+    std::string name() const override { return "CsvImport"; }
+    std::vector<int> parse(const std::string& text) const override { return split(text, ';'); }
+};
+
+class SpaceImport : public Import {
+    std::string name() const override { return "SpaceImport"; }
+    std::vector<int> parse(const std::string& text) const override { return split(text, ' '); }
+    void finished() const override { std::cout << "архив удалён\n"; }
+};
+
+int main() {
+    CsvImport().run("5;-1;8");
+    SpaceImport().run("3 4");
+}
+
+=== text `Run` не объявлен `virtual`, поэтому пропустить проверку или поменять шаги местами наследник не может.
+`run` не объявлен `virtual`, поэтому пропустить проверку или поменять шаги местами наследник не может. Сами шаги закрыты: наследник их пишет, но вызвать отдельно не может никто.
+
+=== dp-q-303
+Наследнику нужно сохранять данные до проверки. Что это значит?
+- [x] Это другой процесс, и этот шаблон ему не подходит
+- [ ] Нужно сделать `run` виртуальным
+- [ ] Нужно написать в наследнике свой `run` с тем же именем
+> Если открыть порядок для изменения, базовый класс перестаёт что-либо гарантировать.
+
+=== dp-q-304
+Шаг вызвали из конструктора базового класса. Что напечатает программа?
+---
+#include <iostream>
+
+class Base {
+public:
+    Base() { step(); }
+    virtual ~Base() = default;
+    virtual void step() { std::cout << "шаг базового класса"; }
+};
+
+class Child : public Base {
+public:
+    void step() override { std::cout << "шаг наследника"; }
+};
+
+int main() {
+    Child child;
+}
+= шаг базового класса
+> Пока работает конструктор `Base`, объект ещё не стал `Child`, и вызывается версия базового класса. Поэтому виртуальные методы из конструктора не вызывают.
+
+=== example 2
+#include <functional>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+void run(const std::string& text, const std::function<std::vector<int>(const std::string&)>& parse) {
+    int valid = 0;
+    for (int value : parse(text))
+        if (value >= 0) valid++;
+    std::cout << "верных " << valid << '\n';
+}
+
+int main() {
+    run("5;-1;8", [](const std::string& text) {
+        std::istringstream input(text);
+        std::vector<int> values;
+        for (std::string part; std::getline(input, part, ';');) values.push_back(std::stoi(part));
+        return values;
+    });
+}
+
+=== text - Обязательные шаги — `abstract`, необязательные — пустые `virtual`.
+- Обязательные шаги — `= 0`, необязательные — пустые `virtual`.
+
+=== text На хуках построены и готовые каркасы: в Unity ты заполняешь `Start` и `Update`, а порядок вызова определяет движок.
+На хуках построены и готовые каркасы: в Unreal ты заполняешь `BeginPlay` и `Tick`, а порядок вызова определяет движок.
+
+=== dp-ex-059 starter
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+std::vector<int> split(const std::string& text, char separator) {
+    std::istringstream input(text);
+    std::vector<int> values;
+    for (std::string part; std::getline(input, part, separator);) values.push_back(std::stoi(part));
+    return values;
+}
+
+class CsvImport {
+public:
+    void run(const std::string& text) const {
+        int count = 0, total = 0;
+        for (int value : split(text, ';')) {
+            if (value < 0) continue;
+            count++;
+            total += value;
+        }
+        std::cout << "CsvImport: верных " << count << ", сумма " << total << '\n';
+    }
+};
+
+class DashImport {
+public:
+    void run(const std::string& text) const {
+        int total = 0;
+        for (int value : split(text, '-')) total += value;
+        std::cout << "DashImport: сумма " << total << '\n';
+    }
+};
+
+int main() {
+    CsvImport().run("4;-2;6");
+    DashImport().run("7-3");
+}
+
+=== dp-ex-059 solution
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+std::vector<int> split(const std::string& text, char separator) {
+    std::istringstream input(text);
+    std::vector<int> values;
+    for (std::string part; std::getline(input, part, separator);) values.push_back(std::stoi(part));
+    return values;
+}
+
+class Import {
+public:
+    virtual ~Import() = default;
+
+    void run(const std::string& text) const {
+        int count = 0, total = 0;
+        for (int value : parse(text)) {
+            if (value < 0) continue;
+            count++;
+            total += value;
+        }
+        std::cout << name() << ": верных " << count << ", сумма " << total << '\n';
+    }
+
+private:
+    virtual std::string name() const = 0;
+    virtual std::vector<int> parse(const std::string& text) const = 0;
+};
+
+class CsvImport : public Import {
+    std::string name() const override { return "CsvImport"; }
+    std::vector<int> parse(const std::string& text) const override { return split(text, ';'); }
+};
+
+class DashImport : public Import {
+    std::string name() const override { return "DashImport"; }
+    std::vector<int> parse(const std::string& text) const override { return split(text, '-'); }
+};
+
+int main() {
+    CsvImport().run("4;-2;6");
+    DashImport().run("7-3");
+}
+
+=== dp-ex-059 statement
+Перенеси общий порядок в `Import::run`: разобрать, отбросить отрицательные, напечатать `тип: верных N, сумма S`. Наследники должны содержать только `name` и `parse`.
+
+=== dp-ex-059 hint 2
+Сделай `run` обычным методом базового класса, а `name` и `parse` — чисто виртуальными.
+
+=== dp-ex-059 hint 3
+virtual std::vector<int> parse(const std::string& text) const = 0;
+
+=== dp-ex-060 starter
+#include <iostream>
+#include <memory>
+#include <vector>
+
+class Enemy {
+public:
+    virtual ~Enemy() = default;
+
+    void turn() {
+        std::cout << "осматривается\n";
+        act();
+        std::cout << "отдыхает\n";
+    }
+
+private:
+    virtual void act() = 0;
+};
+
+class Drone : public Enemy {
+    void act() override { std::cout << "стреляет\n"; }
+};
+
+class Boss : public Enemy {
+    void act() override { std::cout << "топает\n"; }
+};
+
+std::shared_ptr<Enemy> drone() { return std::make_shared<Drone>(); }
+std::shared_ptr<Enemy> boss() { return std::make_shared<Boss>(); }
+
+int main() {
+    for (const auto& enemy : {drone(), boss()}) {
+        enemy->turn();
+        std::cout << "--\n";
+    }
+}
+
+=== dp-ex-060 solution
+#include <iostream>
+#include <memory>
+#include <vector>
+
+class Enemy {
+public:
+    virtual ~Enemy() = default;
+
+    void turn() {
+        std::cout << "осматривается\n";
+        beforeAct();
+        act();
+        std::cout << "отдыхает\n";
+    }
+
+private:
+    virtual void beforeAct() {}
+    virtual void act() = 0;
+};
+
+class Drone : public Enemy {
+    void act() override { std::cout << "стреляет\n"; }
+};
+
+class Boss : public Enemy {
+    void beforeAct() override { std::cout << "рёв!\n"; }
+    void act() override { std::cout << "топает\n"; }
+};
+
+std::shared_ptr<Enemy> drone() { return std::make_shared<Drone>(); }
+std::shared_ptr<Enemy> boss() { return std::make_shared<Boss>(); }
+
+int main() {
+    for (const auto& enemy : {drone(), boss()}) {
+        enemy->turn();
+        std::cout << "--\n";
+    }
+}
+
+=== dp-ex-060 hint 2
+`virtual void beforeAct() {}` вызывается в `turn`, а `Boss` его переопределяет.
+
+=== dp-ex-060 hint 3
+void beforeAct() override { std::cout << "рёв!\n"; }
+
+=== dp-ex-060 data
+{drone(), boss()} ==> {boss(), boss()}
+{drone(), boss()} ==> {drone()}
+
+=== rename
+BeforeAct beforeAct
+Finished finished
+Parse parse
+Run run
+Turn turn

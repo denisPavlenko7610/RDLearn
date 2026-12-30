@@ -1,0 +1,284 @@
+=== example 1
+#include <functional>
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+struct Item {
+    std::string name;
+    int weight;
+    bool dangerous;
+};
+
+class Rule {
+public:
+    using Check = std::function<bool(const Item&)>;
+    explicit Rule(Check check) : check(std::move(check)) {}
+
+    bool isMatch(const Item& item) const { return check(item); }
+
+    friend Rule operator&&(Rule a, Rule b) {
+        return Rule([=](const Item& item) { return a.isMatch(item) && b.isMatch(item); });
+    }
+    friend Rule operator||(Rule a, Rule b) {
+        return Rule([=](const Item& item) { return a.isMatch(item) || b.isMatch(item); });
+    }
+    friend Rule operator!(Rule a) {
+        return Rule([=](const Item& item) { return !a.isMatch(item); });
+    }
+
+private:
+    Check check;
+};
+
+const std::vector<Item> items = {{"масло", 40, true}, {"кабель", 5, false}, {"баллон", 5, true}};
+
+void show(const std::string& title, const Rule& rule) {
+    std::cout << title << ':';
+    for (const Item& item : items)
+        if (rule.isMatch(item)) std::cout << ' ' << item.name;
+    std::cout << '\n';
+}
+
+int main() {
+    Rule heavy([](const Item& item) { return item.weight > 20; });
+    Rule dangerous([](const Item& item) { return item.dangerous; });
+    show("тяжёлые или опасные", heavy || dangerous);
+    show("опасные, но лёгкие", dangerous && !heavy);
+}
+
+=== output 1
+тяжёлые или опасные: масло баллон
+опасные, но лёгкие: баллон
+
+=== example 2
+#include <format>
+#include <iostream>
+
+int main() {
+    for (bool heavy : {false, true})
+        for (bool dangerous : {false, true})
+            std::cout << std::format("тяжёлый {:<5} опасный {:<5} -> {}\n", heavy, dangerous, dangerous && !heavy);
+}
+
+=== dp-q-353
+Порядок соединения важен. Что напечатает программа?
+---
+#include <iostream>
+
+int main() {
+    bool a = true, b = false, c = false;
+    bool first = a || (b && c);
+    bool second = (a || b) && c;
+    std::cout << std::boolalpha << first << ' ' << second;
+}
+= true false
+> У `&&` приоритет выше, чем у `||`, и это работает для любых правил с этими операторами. Но со скобками смысл виден сразу, а ещё лучше сначала назвать сложную часть.
+
+=== dp-q-354
+Правило хранится как `std::function`, а заказов в базе миллион. Что произойдёт, если отбирать заказы через `rule.isMatch`?
+- [x] Программа прочитает из базы все строки и отфильтрует их у себя
+- [ ] Библиотека сама переведёт функцию в SQL
+- [ ] Запрос вернёт пустой результат
+> Функция работает только с объектами в памяти. Ответ верный, но через сеть проедет весь миллион.
+
+=== text `Func` нельзя превратить в SQL: это уже скомпилированный код. Чтобы EF Core отфильтровал в базе, правило хранят как `Expression<Func<T, bool>>` — описание условия, которое можно разобрать и перевести.
+`std::function` нельзя превратить в SQL: это уже скомпилированный код. Чтобы отфильтровала база, правило хранят как данные: поле, знак и значение, из которых собирают условие `WHERE`.
+
+=== text хватает лямбды или метода `IsOverdue`
+хватает лямбды или функции `isOverdue`
+
+=== dp-ex-069 starter
+#include <functional>
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+struct Product {
+    std::string name;
+    int price, count;
+    bool popular;
+};
+
+class Rule {
+public:
+    using Check = std::function<bool(const Product&)>;
+    explicit Rule(Check check) : check(std::move(check)) {}
+    bool isMatch(const Product& product) const { return check(product); }
+
+private:
+    Check check;
+};
+
+Rule operator&&(Rule a, Rule) { return a; }
+Rule operator||(Rule a, Rule) { return a; }
+
+int main() {
+    std::vector<Product> products = {
+        {"фильтр", 80, 4, false},
+        {"лампа", 900, 5, true},
+        {"кабель", 50, 0, true},
+        {"насос", 700, 2, false},
+    };
+    Rule cheap([](const Product& product) { return product.price < 100; });
+    Rule popular([](const Product& product) { return product.popular; });
+    Rule inStock([](const Product& product) { return product.count > 0; });
+    Rule offer = cheap && popular && inStock;
+    std::cout << "в витрине:";
+    for (const Product& product : products)
+        if (offer.isMatch(product)) std::cout << ' ' << product.name;
+    std::cout << '\n';
+}
+
+=== dp-ex-069 solution
+#include <functional>
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+struct Product {
+    std::string name;
+    int price, count;
+    bool popular;
+};
+
+class Rule {
+public:
+    using Check = std::function<bool(const Product&)>;
+    explicit Rule(Check check) : check(std::move(check)) {}
+    bool isMatch(const Product& product) const { return check(product); }
+
+private:
+    Check check;
+};
+
+Rule operator&&(Rule a, Rule b) {
+    return Rule([=](const Product& product) { return a.isMatch(product) && b.isMatch(product); });
+}
+Rule operator||(Rule a, Rule b) {
+    return Rule([=](const Product& product) { return a.isMatch(product) || b.isMatch(product); });
+}
+
+int main() {
+    std::vector<Product> products = {
+        {"фильтр", 80, 4, false},
+        {"лампа", 900, 5, true},
+        {"кабель", 50, 0, true},
+        {"насос", 700, 2, false},
+    };
+    Rule cheap([](const Product& product) { return product.price < 100; });
+    Rule popular([](const Product& product) { return product.popular; });
+    Rule inStock([](const Product& product) { return product.count > 0; });
+    Rule offer = inStock && (cheap || popular);
+    std::cout << "в витрине:";
+    for (const Product& product : products)
+        if (offer.isMatch(product)) std::cout << ' ' << product.name;
+    std::cout << '\n';
+}
+
+=== dp-ex-069 output output
+в витрине: фильтр лампа
+
+
+=== dp-ex-069 output other-data
+в витрине: фильтр
+
+
+=== dp-ex-069 output other-data-2
+в витрине: фильтр лампа кабель
+
+
+=== dp-ex-069 statement
+Собери правило `offer` из готовых: товар `inStock` и при этом `cheap` или `popular`. Операторы `&&` и `||` для правил допиши.
+
+=== dp-ex-069 hint 2
+Сначала соедини `cheap || popular` в скобках, потом добавь `inStock`.
+
+=== dp-ex-069 hint 3
+Rule offer = inStock && (cheap || popular);
+
+=== dp-ex-069 data
+{"лампа", 900, 5, true} ==> {"лампа", 900, 5, false}
+{"кабель", 50, 0, true} ==> {"кабель", 50, 3, false}
+
+=== dp-ex-070 starter
+#include <functional>
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Pilot {
+    std::string name;
+    int age, hours;
+};
+
+struct Rule {
+    std::string name;
+    std::function<bool(const Pilot&)> check;
+};
+
+int main() {
+    std::vector<Rule> rules = {
+        {"возраст 18–65", [](const Pilot& pilot) { return pilot.age >= 18 && pilot.age <= 65; }},
+        {"налёт от 10 часов", [](const Pilot& pilot) { return pilot.hours >= 10; }},
+    };
+    std::vector<Pilot> pilots = {{"Ори", 30, 200}, {"Кай", 17, 5}};
+    for (const Pilot& pilot : pilots) {
+        std::cout << pilot.name << ": " << (rules[0].check(pilot) ? "допущен" : "отказ") << '\n';
+    }
+}
+
+=== dp-ex-070 solution
+#include <functional>
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Pilot {
+    std::string name;
+    int age, hours;
+};
+
+struct Rule {
+    std::string name;
+    std::function<bool(const Pilot&)> check;
+};
+
+int main() {
+    std::vector<Rule> rules = {
+        {"возраст 18–65", [](const Pilot& pilot) { return pilot.age >= 18 && pilot.age <= 65; }},
+        {"налёт от 10 часов", [](const Pilot& pilot) { return pilot.hours >= 10; }},
+    };
+    std::vector<Pilot> pilots = {{"Ори", 30, 200}, {"Кай", 17, 5}};
+    for (const Pilot& pilot : pilots) {
+        std::string failed;
+        for (const Rule& rule : rules)
+            if (!rule.check(pilot)) failed += (failed.empty() ? "" : ", ") + rule.name;
+        std::cout << pilot.name << ": " << (failed.empty() ? "допущен" : failed) << '\n';
+    }
+}
+
+=== dp-ex-070 hint 3
+if (!rule.check(pilot)) failed += (failed.empty() ? "" : ", ") + rule.name;
+
+=== dp-ex-070 data
+{"Кай", 17, 5} ==> {"Кай", 18, 10}
+{"Ори", 30, 200} ==> {"Ори", 70, 9}
+
+=== output 2
+тяжёлый false опасный false -> false
+тяжёлый false опасный true  -> true
+тяжёлый true  опасный false -> false
+тяжёлый true  опасный true  -> false
+
+=== rename
+And &&
+Check check
+Func func
+IsMatch isMatch
+Name name
+Not !
+Or ||

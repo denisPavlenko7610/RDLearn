@@ -1,0 +1,263 @@
+=== example 1
+#include <functional>
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+
+class Services {
+public:
+    static void add(const std::string& name, std::function<int()> service) { known()[name] = service; }
+    static int get(const std::string& name) {
+        if (!known().contains(name)) throw std::runtime_error("служба " + name + " не найдена");
+        return known()[name]();
+    }
+
+private:
+    static std::map<std::string, std::function<int()>>& known() {
+        static std::map<std::string, std::function<int()>> services;
+        return services;
+    }
+};
+
+class Printer {
+public:
+    void line(const std::string& text) const { std::cout << Services::get("clock") << ":00 " << text << '\n'; }
+};
+
+int main() {
+    Printer printer;
+    std::cout << "принтер создан\n";
+    printer.line("отчёт");
+}
+
+=== text Строка `new Printer()` обещала
+Строка `Printer printer;` обещала
+
+=== example 2
+#include <iostream>
+#include <string>
+
+class Clock {
+public:
+    virtual ~Clock() = default;
+    virtual int hour() const = 0;
+};
+
+class Printer {
+public:
+    explicit Printer(const Clock& clock) : clock(clock) {}
+    void line(const std::string& text) const { std::cout << clock.hour() << ":00 " << text << '\n'; }
+
+private:
+    const Clock& clock;
+};
+
+int main() {
+    Printer printer;
+    printer.line("отчёт");
+}
+
+=== text Та же забывчивость, но теперь её находит компилятор: «нет аргумента для параметра `clock`». Передай часы, например `new FixedClock()` с `Hour => 9`, и программа соберётся.
+Та же забывчивость, но теперь её находит компилятор: у `Printer` нет конструктора без аргументов. Напиши `FixedClock`, у которого `hour()` возвращает 9, передай его, и программа соберётся.
+
+=== text В Unity у `MonoBehaviour` конструктора нет, поэтому зависимости передают отдельным методом или через контейнер.
+В Unreal актёров создаёт движок, поэтому зависимости передают отдельным методом или берут из подсистемы: `GetSubsystem`.
+
+=== bug 1
+Где спрятана зависимость?
+---
+class OrderService {
+public:
+    OrderService(Orders& orders, Container& container) : orders(orders), container(container) {}
+    void place(int id) {
+        orders.add(id);
+        container.get<Mailer>().send(id); <-
+    }
+private:
+    Orders& orders;
+    Container& container;
+};
+> Конструктор говорит об `Orders`, но молчит о `Mailer`. Нужно `OrderService(Orders& orders, Mailer& mailer)`.
+
+=== dp-ex-079 starter
+#include <iostream>
+#include <string>
+#include <type_traits>
+#include <utility>
+
+struct Clock {
+    int hour;
+};
+
+struct User {
+    std::string name;
+};
+
+struct Services {
+    inline static Clock clock{0};
+    inline static User user;
+};
+
+class Greeter {
+public:
+    std::string greet() const {
+        std::string greeting = Services::clock.hour < 18 ? "Добрый день" : "Добрый вечер";
+        return greeting + ", " + Services::user.name;
+    }
+};
+
+int main() {
+    Services::clock = Clock{9};
+    Services::user = User{"Ори"};
+    Greeter greeter;
+    std::cout << greeter.greet() << '\n';
+    bool honest = std::is_constructible_v<Greeter, Clock, User>;
+    std::cout << "зависимости в конструкторе: " << (honest ? "да" : "нет") << '\n';
+}
+
+=== dp-ex-079 solution
+#include <iostream>
+#include <string>
+#include <type_traits>
+#include <utility>
+
+struct Clock {
+    int hour;
+};
+
+struct User {
+    std::string name;
+};
+
+class Greeter {
+public:
+    Greeter(Clock clock, User user) : clock(clock), user(std::move(user)) {}
+
+    std::string greet() const {
+        std::string greeting = clock.hour < 18 ? "Добрый день" : "Добрый вечер";
+        return greeting + ", " + user.name;
+    }
+
+private:
+    Clock clock;
+    User user;
+};
+
+int main() {
+    Greeter greeter(Clock{9}, User{"Ори"});
+    std::cout << greeter.greet() << '\n';
+    bool honest = std::is_constructible_v<Greeter, Clock, User>;
+    std::cout << "зависимости в конструкторе: " << (honest ? "да" : "нет") << '\n';
+}
+
+=== dp-ex-079 output output
+Добрый день, Ори
+зависимости в конструкторе: да
+
+
+=== dp-ex-079 output other-data
+Добрый вечер, Ори
+зависимости в конструкторе: да
+
+
+=== dp-ex-079 output other-data-2
+Добрый день, Кай
+зависимости в конструкторе: да
+
+
+=== dp-ex-079 statement
+`Greeter` берёт часы и имя из общего `Services`. Передай `Clock` и `User` через конструктор и убери реестр.
+
+=== dp-ex-079 hint 1
+Какие службы класс берёт внутри `greet`?
+
+=== dp-ex-079 hint 2
+Конструктор `Greeter(Clock clock, User user)` сохраняет оба значения в поля.
+
+=== dp-ex-079 hint 3
+Greeter greeter(Clock{9}, User{"Ори"});
+
+=== dp-ex-079 data
+Clock{9} ==> Clock{21}
+User{"Ори"} ==> User{"Кай"}
+
+=== dp-ex-080 starter
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Registry {
+    inline static std::vector<std::string> lines;
+};
+
+class Logger {
+public:
+    void write(const std::string& text) { Registry::lines = {text}; }
+};
+
+class Alarm {
+public:
+    void raise(const std::string& reason) { Logger().write("тревога: " + reason); }
+};
+
+int main() {
+    std::string prefix = "!";
+    std::vector<std::string> lines;
+    Alarm alarm;
+    alarm.raise("дым");
+    alarm.raise("вода");
+    for (const auto& line : lines) std::cout << prefix << line << '\n';
+}
+
+=== dp-ex-080 solution
+#include <iostream>
+#include <string>
+#include <vector>
+
+class Logger {
+public:
+    explicit Logger(std::vector<std::string>& lines) : lines(lines) {}
+    void write(const std::string& text) { lines.push_back(text); }
+
+private:
+    std::vector<std::string>& lines;
+};
+
+class Alarm {
+public:
+    explicit Alarm(Logger& logger) : logger(logger) {}
+    void raise(const std::string& reason) { logger.write("тревога: " + reason); }
+
+private:
+    Logger& logger;
+};
+
+int main() {
+    std::string prefix = "!";
+    std::vector<std::string> lines;
+    Logger logger(lines);
+    Alarm alarm(logger);
+    alarm.raise("дым");
+    alarm.raise("вода");
+    for (const auto& line : lines) std::cout << prefix << line << '\n';
+}
+
+=== dp-ex-080 statement
+`Alarm` сам создаёт `Logger`, а тот пишет в общий `Registry`. Собери цепочку в `main`: список, логгер, тревога. Каждый класс получает своё через конструктор по ссылке.
+
+=== dp-ex-080 hint 3
+Logger logger(lines); Alarm alarm(logger);
+
+=== dp-ex-080 data
+alarm.raise("дым"); ==> alarm.raise("пыль");
+prefix = "!"; ==> prefix = "#";
+
+=== rename
+Get get
+Greet greet
+Hour hour
+IClock Clock
+IServiceProvider Container
+IUser User
+Print print

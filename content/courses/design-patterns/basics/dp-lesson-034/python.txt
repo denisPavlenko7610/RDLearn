@@ -1,0 +1,219 @@
+=== example 1
+balances = {"А": 100, "Б": 0}
+try:
+    balances["А"] -= 60
+    raise RuntimeError("сбой питания")
+except RuntimeError:
+    print(f"А {balances['А']}, Б {balances['Б']}, всего {sum(balances.values())}")
+
+=== example 2
+class UnitOfWork:
+    def __init__(self, storage):
+        self._storage = storage
+        self._changes = {}
+
+    def set(self, name, value):
+        self._changes[name] = value
+
+    def commit(self):
+        if any(value < 0 for value in self._changes.values()):
+            raise ValueError("баланс ниже нуля")
+        self._storage.update(self._changes)
+        self._changes.clear()
+
+
+storage = {"А": 100, "Б": 0}
+work = UnitOfWork(storage)
+work.set("А", 40)
+work.set("Б", 60)
+print("до commit:", storage["А"], storage["Б"])
+work.commit()
+print("после:", storage["А"], storage["Б"])
+
+=== output 2
+до commit: 100 0
+после: 40 60
+
+=== order 1
+Расставь шаги перевода через единицу работы.
+1. прочитать оба счёта
+2. запомнить новые значения в единице работы
+3. проверить правила
+4. применить все изменения одной операцией
+5. очистить список изменений
+> Сбой на любом шаге до четвёртого оставляет данные прежними.
+
+=== text В Entity Framework Core единица работы уже есть: это `DbContext`. Он копит изменения, а `SaveChanges` записывает их в одной транзакции.
+В SQLAlchemy единица работы уже есть: это `Session`. Она копит изменения, а `commit` записывает их в одной транзакции.
+
+=== dp-q-343
+В цикле по ста заказам вызывают `session.commit()` после каждого. Что не так?
+- [x] Сбой на пятидесятом оставит половину работы сделанной, да и обращений к базе сто
+- [ ] `commit` можно вызвать только один раз
+- [ ] Ничего: каждое сохранение и так в транзакции
+> Каждый вызов — отдельная транзакция. Если заказы связаны, их сохраняют одним вызовом в конце.
+
+=== text - `DbContext` в EF Core уже единица работы.
+- `Session` в SQLAlchemy уже единица работы.
+
+=== dp-ex-067 starter
+class UnitOfWork:
+    def __init__(self, storage):
+        self._storage = storage
+        self._changes = {}
+
+    def set(self, name, value):
+        self._changes[name] = value
+
+    def commit(self):
+        self._storage.update(self._changes)
+        self._changes.clear()
+
+
+def transfer(source, target, amount):
+    storage[source] -= amount
+    storage[target] += amount
+
+
+storage = {"А": 100, "Б": 50}
+try:
+    transfer("А", "В", 60)
+    print("переведено")
+except KeyError:
+    print("нет такого счёта")
+print(f"А {storage['А']}, Б {storage['Б']}, всего {sum(storage.values())}")
+
+=== dp-ex-067 solution
+class UnitOfWork:
+    def __init__(self, storage):
+        self._storage = storage
+        self._changes = {}
+
+    def set(self, name, value):
+        self._changes[name] = value
+
+    def commit(self):
+        self._storage.update(self._changes)
+        self._changes.clear()
+
+
+def transfer(source, target, amount):
+    work = UnitOfWork(storage)
+    work.set(source, storage[source] - amount)
+    work.set(target, storage[target] + amount)
+    work.commit()
+
+
+storage = {"А": 100, "Б": 50}
+try:
+    transfer("А", "В", 60)
+    print("переведено")
+except KeyError:
+    print("нет такого счёта")
+print(f"А {storage['А']}, Б {storage['Б']}, всего {sum(storage.values())}")
+
+=== dp-ex-067 hint 3
+work.set(source, storage[source] - amount); work.set(target, storage[target] + amount); work.commit()
+
+=== dp-ex-068 starter
+class Disk:
+    def __init__(self, fail_at):
+        self._fail_at = fail_at
+        self._data = {"а": 1, "б": 2, "в": 3}
+        self._writes = 0
+
+    def read(self, key):
+        return self._data[key]
+
+    def restore(self, key, value):
+        self._data[key] = value
+
+    def write(self, key, value):
+        self._writes += 1
+        if self._writes == self._fail_at:
+            raise OSError(f"запись {self._writes}")
+        self._data[key] = value
+
+    def __str__(self):
+        return ", ".join(f"[{key}, {value}]" for key, value in self._data.items())
+
+
+def commit(disk, changes):
+    for key, value in changes.items():
+        disk.write(key, value)
+
+
+fail_at = 2
+disk = Disk(fail_at)
+try:
+    commit(disk, {"а": 10, "б": 20, "в": 30})
+    print("сохранено")
+except OSError as error:
+    print("откат:", error)
+print(disk)
+
+=== dp-ex-068 solution
+class Disk:
+    def __init__(self, fail_at):
+        self._fail_at = fail_at
+        self._data = {"а": 1, "б": 2, "в": 3}
+        self._writes = 0
+
+    def read(self, key):
+        return self._data[key]
+
+    def restore(self, key, value):
+        self._data[key] = value
+
+    def write(self, key, value):
+        self._writes += 1
+        if self._writes == self._fail_at:
+            raise OSError(f"запись {self._writes}")
+        self._data[key] = value
+
+    def __str__(self):
+        return ", ".join(f"[{key}, {value}]" for key, value in self._data.items())
+
+
+def commit(disk, changes):
+    written = []
+    try:
+        for key, value in changes.items():
+            old = disk.read(key)
+            disk.write(key, value)
+            written.append((key, old))
+    except OSError:
+        for key, old in written:
+            disk.restore(key, old)
+        raise
+
+
+fail_at = 2
+disk = Disk(fail_at)
+try:
+    commit(disk, {"а": 10, "б": 20, "в": 30})
+    print("сохранено")
+except OSError as error:
+    print("откат:", error)
+print(disk)
+
+=== dp-ex-068 statement
+Диск может отказать на любой записи (`write` бросает `OSError`). Допиши `commit`: при сбое верни уже записанным ключам прежние значения и передай исключение дальше.
+
+=== dp-ex-068 hint 2
+Сохраняй пары «ключ, старое значение» и в `except` верни их через `restore`.
+
+=== dp-ex-068 hint 3
+for key, old in written: disk.restore(key, old); raise
+
+=== dp-ex-068 data
+fail_at = 2 ==> fail_at = 1
+fail_at = 2 ==> fail_at = 9
+
+=== rename
+Commit commit
+InvalidOperationException invalid_operation_exception
+Restore restore
+Set set
+Transfer transfer
+Write write

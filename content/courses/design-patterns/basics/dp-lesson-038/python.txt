@@ -1,0 +1,225 @@
+=== example 1
+class BookingService:
+    def __init__(self, bookings):
+        self._bookings = bookings
+
+    def book(self, room, guest):
+        if self._bookings.is_taken(room):
+            return "занято"
+        self._bookings.save(room, guest)
+        return "забронировано"
+
+
+class ConsoleAdapter:
+    def __init__(self, service):
+        self._service = service
+
+    def handle(self, line):
+        match line.split():
+            case [_, room, guest]:
+                print(f"{room}: {self._service.book(room, guest)}")
+            case _:
+                print("формат: бронь ОТСЕК ИМЯ")
+
+
+class MemoryBookings:
+    def __init__(self):
+        self._rooms = {}
+
+    def is_taken(self, room):
+        return room in self._rooms
+
+    def save(self, room, guest):
+        self._rooms[room] = guest
+
+
+console = ConsoleAdapter(BookingService(MemoryBookings()))
+for command in ["бронь А1 Ори", "бронь А1 Кай", "бронь"]:
+    console.handle(command)
+
+=== text Ядро не упоминает ни `Console`, ни базу.
+Ядро не упоминает ни `print`, ни базу.
+
+=== dp-q-383
+В `BookingService` появилась строка `print("занято")`. Чем это плохо?
+- [x] Веб-экран не сможет показать этот ответ, а проверка — прочитать
+- [ ] Консоль работает медленно
+- [ ] Порты нельзя использовать вместе с консолью
+> Ядро возвращает результат, а показывает его адаптер: текстом, страницей или кодом ответа.
+
+=== bug 1
+Какая строка тянет технологию в ядро?
+---
+class Bookings(Protocol):
+    def is_taken(self, room: str) -> bool: ...
+    def save(self, room: str, guest: str) -> None: ...
+    def open(self) -> sqlite3.Connection: ... <-
+> Порт говорит словами предметной области. С `sqlite3.Connection` ядро снова зависит от базы, и хранилище в памяти уже не написать.
+
+=== dp-ex-075 starter
+from enum import Enum, auto
+
+
+class BookingResult(Enum):
+    BOOKED = auto()
+    TAKEN = auto()
+
+
+class BookingService:
+    def __init__(self):
+        self._rooms = set()
+
+    def book(self, room):
+        self._rooms.add(room)
+        print("готово")
+        return BookingResult.BOOKED
+
+
+class ConsoleAdapter:
+    def __init__(self, service):
+        self._service = service
+
+    def handle(self, room):
+        return self._service.book(room).name
+
+
+class WebAdapter:
+    def __init__(self, service):
+        self._service = service
+
+    def handle(self, room):
+        return self._service.book(room).value
+
+
+requests = ["А1", "А1", "Б2"]
+console = ConsoleAdapter(BookingService())
+web = WebAdapter(BookingService())
+for room in requests:
+    print(f"{room}: консоль '{console.handle(room)}', веб {web.handle(room)}")
+
+=== dp-ex-075 solution
+from enum import Enum, auto
+
+
+class BookingResult(Enum):
+    BOOKED = auto()
+    TAKEN = auto()
+
+
+class BookingService:
+    def __init__(self):
+        self._rooms = set()
+
+    def book(self, room):
+        if room in self._rooms:
+            return BookingResult.TAKEN
+        self._rooms.add(room)
+        return BookingResult.BOOKED
+
+
+class ConsoleAdapter:
+    def __init__(self, service):
+        self._service = service
+
+    def handle(self, room):
+        return "готово" if self._service.book(room) is BookingResult.BOOKED else "занято"
+
+
+class WebAdapter:
+    def __init__(self, service):
+        self._service = service
+
+    def handle(self, room):
+        return 201 if self._service.book(room) is BookingResult.BOOKED else 409
+
+
+requests = ["А1", "А1", "Б2"]
+console = ConsoleAdapter(BookingService())
+web = WebAdapter(BookingService())
+for room in requests:
+    print(f"{room}: консоль '{console.handle(room)}', веб {web.handle(room)}")
+
+=== dp-ex-075 statement
+Ядро печатает ответ и поэтому не подходит веб-экрану. Пусть `book` возвращает `BookingResult`, а `ConsoleAdapter` и `WebAdapter` переводят его: `BOOKED` — `готово` / `201`, `TAKEN` — `занято` / `409`.
+
+=== dp-ex-075 hint 2
+Ядро возвращает значение перечисления, каждый адаптер — своё условие.
+
+=== dp-ex-075 hint 3
+201 if self._service.book(room) is BookingResult.BOOKED else 409
+
+=== dp-ex-075 data
+["А1", "А1", "Б2"] ==> ["Б2"]
+["А1", "А1", "Б2"] ==> ["В3", "В3", "В3"]
+
+=== dp-ex-076 starter
+class FakeNotifier:
+    def __init__(self):
+        self.sent = []
+
+    def notify(self, guest, text):
+        self.sent.append(f"{guest} <- {text}")
+
+
+class BookingService:
+    def __init__(self):
+        self._rooms = set()
+
+    def book(self, room, guest):
+        if room in self._rooms:
+            return False
+        self._rooms.add(room)
+        print("SMTP: письмо для", guest)
+        return True
+
+
+outbox = FakeNotifier()
+service = BookingService()
+for room, guest in [("А1", "Ори"), ("А1", "Кай")]:
+    print(f"{room} для {guest}: {service.book(room, guest)}")
+print("уведомления:", "; ".join(outbox.sent))
+
+=== dp-ex-076 solution
+class FakeNotifier:
+    def __init__(self):
+        self.sent = []
+
+    def notify(self, guest, text):
+        self.sent.append(f"{guest} <- {text}")
+
+
+class BookingService:
+    def __init__(self, notifier):
+        self._notifier = notifier
+        self._rooms = set()
+
+    def book(self, room, guest):
+        if room in self._rooms:
+            return False
+        self._rooms.add(room)
+        self._notifier.notify(guest, f"отсек {room} ваш")
+        return True
+
+
+outbox = FakeNotifier()
+service = BookingService(outbox)
+for room, guest in [("А1", "Ори"), ("А1", "Кай")]:
+    print(f"{room} для {guest}: {service.book(room, guest)}")
+print("уведомления:", "; ".join(outbox.sent))
+
+=== dp-ex-076 statement
+После брони гостю отправляют письмо, и ядро делает это само. Передай ему порт с методом `notify(guest, text)`. Гость получает `отсек А1 ваш`, а при повторной брони уведомления нет.
+
+=== dp-ex-076 hint 2
+`BookingService` получает `notifier` в конструкторе и вызывает его только при успехе.
+
+=== dp-ex-076 hint 3
+self._notifier.notify(guest, f"отсек {room} ваш")
+
+=== rename
+Book book
+IBookings Bookings
+INotifier Notifier
+IsTaken is_taken
+Notify notify
+Save save

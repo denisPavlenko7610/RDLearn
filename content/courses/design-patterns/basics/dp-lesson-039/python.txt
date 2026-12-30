@@ -1,0 +1,181 @@
+=== example 1
+class StationManager:
+    def __init__(self):
+        self._crew = []
+        self._fuel = 0
+        self._last_value = 0
+
+    def add_crew(self, name):
+        self._crew.append(name)
+        self._last_value = len(self._crew)
+
+    def refuel(self, litres):
+        self._fuel = min(100, self._fuel + litres)
+        self._last_value = self._fuel
+
+    def report(self):
+        return f"экипаж {len(self._crew)}, топливо {self._fuel}, последнее {self._last_value}"
+
+
+manager = StationManager()
+manager.add_crew("Ори")
+manager.refuel(60)
+print(manager.report())
+
+=== text Оба дела пользовались одним полем `lastValue`.
+Оба дела пользовались одним полем `_last_value`.
+
+=== order 1
+Расставь безопасный порядок работы.
+1. записать проверками, как класс ведёт себя сейчас
+2. перенести одну группу полей и методов в новый класс
+3. старый класс вызывает новый, а его методы остаются
+4. прогнать проверки
+5. перевести вызывающий код на новый класс и удалить старый метод
+> После каждого шага программа работает. Можно остановиться в любой день и продолжить через месяц.
+
+=== example 2
+class Tank:
+    def __init__(self):
+        self.level = 0
+
+    def fill(self, litres):
+        self.level = min(100, self.level + litres)
+
+
+class StationManager:
+    def __init__(self):
+        self._tank = Tank()
+
+    @property
+    def fuel(self):
+        return self._tank.level
+
+    def refuel(self, litres):
+        self._tank.fill(litres)
+
+
+manager = StationManager()
+manager.refuel(60)
+manager.refuel(60)
+print(manager.fuel)
+
+=== dp-ex-077 starter
+class Station:
+    def __init__(self):
+        self._fuel = 0
+        self._crew = 3
+
+    def refuel(self, litres):
+        self._fuel = min(100, self._fuel + litres)
+
+    def burn(self, litres):
+        self._fuel -= litres
+
+    def report(self):
+        return f"экипаж {self._crew}, топливо {self._fuel}"
+
+
+station = Station()
+station.refuel(80)
+print(station.report())
+station.burn(150)
+print(station.report())
+
+=== dp-ex-077 solution
+class Tank:
+    def __init__(self):
+        self.level = 0
+
+    def fill(self, litres):
+        self.level = min(100, self.level + litres)
+
+    def burn(self, litres):
+        self.level = max(0, self.level - litres)
+
+
+class Station:
+    def __init__(self):
+        self._tank = Tank()
+        self._crew = 3
+
+    def refuel(self, litres):
+        self._tank.fill(litres)
+
+    def burn(self, litres):
+        self._tank.burn(litres)
+
+    def report(self):
+        return f"экипаж {self._crew}, топливо {self._tank.level}"
+
+
+station = Station()
+station.refuel(80)
+print(station.report())
+station.burn(150)
+print(station.report())
+
+=== dp-ex-077 statement
+Вынеси топливо из `Station` в класс `Tank` с полем `level` и методами `fill` и `burn`. Уровень остаётся от 0 до 100. Методы `Station` не удаляй: пусть они вызывают `Tank`.
+
+=== dp-ex-077 hint 2
+`Station` хранит `self._tank = Tank()` и передаёт ему вызовы.
+
+=== dp-ex-077 hint 3
+self.level = max(0, self.level - litres)
+
+=== dp-ex-077 data
+station.burn(150) ==> station.burn(20)
+station.refuel(80) ==> station.refuel(300)
+
+=== dp-ex-078 starter
+class Manager:
+    def __init__(self):
+        self._last = 0
+
+    def check(self, kind, value):
+        limit = 5 if kind == "t" else 30
+        alarm = abs(value - self._last) > limit
+        self._last = value
+        return alarm
+
+
+manager = Manager()
+for kind, value in [("t", 20), ("p", 700), ("t", 21), ("p", 760)]:
+    alarm = manager.check(kind, value)
+    print(f"{kind}={value}: {'тревога' if alarm else 'норма'}")
+
+=== dp-ex-078 solution
+class Monitor:
+    def __init__(self, limit):
+        self._limit = limit
+        self._last = None
+
+    def check(self, value):
+        alarm = self._last is not None and abs(value - self._last) > self._limit
+        self._last = value
+        return alarm
+
+
+monitors = {"t": Monitor(limit=5), "p": Monitor(limit=30)}
+for kind, value in [("t", 20), ("p", 700), ("t", 21), ("p", 760)]:
+    alarm = monitors[kind].check(value)
+    print(f"{kind}={value}: {'тревога' if alarm else 'норма'}")
+
+=== dp-ex-078 hint 2
+Каждому датчику нужен свой `Monitor` со своим `_last`, который начинается с `None`.
+
+=== dp-ex-078 hint 3
+alarm = self._last is not None and abs(value - self._last) > self._limit
+
+=== dp-ex-078 data
+[("t", 20), ("p", 700), ("t", 21), ("p", 760)] ==> [("t", 20), ("t", 90)]
+[("t", 20), ("p", 700), ("t", 21), ("p", 760)] ==> [("p", 700), ("p", 703)]
+
+=== rename
+AddCrew add_crew
+Burn burn
+Fill fill
+Level level
+Refuel refuel
+Report report

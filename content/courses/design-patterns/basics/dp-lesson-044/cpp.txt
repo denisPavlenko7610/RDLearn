@@ -1,0 +1,393 @@
+=== example 1
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+class Channel {
+public:
+    virtual ~Channel() = default;
+    virtual void send(const std::string& text) = 0;
+};
+
+class FlakyChannel : public Channel {
+public:
+    int attempts = 0;
+    explicit FlakyChannel(int failures) : failures(failures) {}
+
+    void send(const std::string& text) override {
+        if (++attempts <= failures) throw std::runtime_error("нет связи");
+        std::cout << "спутник: " << text << '\n';
+    }
+
+private:
+    int failures;
+};
+
+class Retry : public Channel {
+public:
+    Retry(Channel& inner, int attempts) : inner(inner), attempts(attempts) {}
+
+    void send(const std::string& text) override {
+        for (int attempt = 1;; attempt++) {
+            try {
+                inner.send(text);
+                return;
+            } catch (const std::runtime_error&) {
+                if (attempt == attempts) throw;
+            }
+        }
+    }
+
+private:
+    Channel& inner;
+    int attempts;
+};
+
+int main() {
+    FlakyChannel satellite(1);
+    Retry reliable(satellite, 3);
+    reliable.send("дым");
+    std::cout << "попыток: " << satellite.attempts << '\n';
+}
+
+=== text `catch … when` ловит ошибку, только если условие верно. На последней попытке условие ложно, и исключение уходит наружу: повтор не скрывает окончательный отказ.
+`throw;` на последней попытке передаёт исключение наружу: повтор не скрывает окончательный отказ.
+
+=== example 2
+#include <functional>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Channel {
+public:
+    virtual ~Channel() = default;
+    virtual void send(const std::string& text) = 0;
+};
+
+class MemoryChannel : public Channel {
+public:
+    std::vector<std::string> sent;
+    void send(const std::string& text) override { sent.push_back(text); }
+};
+
+class BrokenChannel : public Channel {
+public:
+    void send(const std::string&) override { throw std::runtime_error("нет связи"); }
+};
+
+struct Named {
+    std::string name;
+    Channel* channel;
+};
+
+class Notifier {
+public:
+    using Rule = std::function<bool(const std::string&, bool)>;
+    explicit Notifier(std::vector<Named> channels) : channels(std::move(channels)) {}
+
+    std::vector<std::string> send(const std::string& text, const Rule& rule, bool urgent) const {
+        std::vector<std::string> log;
+        for (const auto& [name, channel] : channels) {
+            if (!rule(name, urgent)) continue;
+            try {
+                channel->send(text);
+                log.push_back(name + ": отправлено");
+            } catch (const std::runtime_error& error) {
+                log.push_back(name + ": " + error.what());
+            }
+        }
+        return log;
+    }
+
+private:
+    std::vector<Named> channels;
+};
+
+int main() {
+    MemoryChannel panel, radio;
+    BrokenChannel satellite;
+    Notifier notifier({{"панель", &panel}, {"спутник", &satellite}, {"радио", &radio}});
+    auto rule = [](const std::string& name, bool urgent) { return urgent || name == "панель"; };
+    for (const auto& line : notifier.send("дым в отсеке 3", rule, true)) std::cout << line << '\n';
+    std::cout << "радио получило: " << radio.sent.size() << '\n';
+}
+
+=== dp-ex-087 starter
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+struct Channel {
+    std::string name;
+    bool always, works;
+
+    void send(const std::string& text) const {
+        if (!works) throw std::runtime_error("не отправлено: " + text);
+    }
+};
+
+class Notifier {
+public:
+    explicit Notifier(std::vector<Channel> channels) : channels(std::move(channels)) {}
+
+    std::vector<std::string> send(const std::string& text, bool urgent) const {
+        std::vector<std::string> log;
+        try {
+            for (const auto& channel : channels) {
+                channel.send(text);
+                log.push_back(channel.name + ": ок");
+            }
+        } catch (const std::runtime_error&) {
+            log.push_back(urgent ? "срочный сбой" : "сбой");
+        }
+        return log;
+    }
+
+private:
+    std::vector<Channel> channels;
+};
+
+int main() {
+    bool urgent = true;
+    Notifier notifier({
+        {"панель", true, false},
+        {"спутник", false, false},
+        {"радио", false, true},
+    });
+    for (const auto& line : notifier.send("дым", urgent)) std::cout << line << '\n';
+}
+
+=== dp-ex-087 solution
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+struct Channel {
+    std::string name;
+    bool always, works;
+
+    void send(const std::string& text) const {
+        if (!works) throw std::runtime_error("не отправлено: " + text);
+    }
+};
+
+class Notifier {
+public:
+    explicit Notifier(std::vector<Channel> channels) : channels(std::move(channels)) {}
+
+    std::vector<std::string> send(const std::string& text, bool urgent) const {
+        std::vector<std::string> log;
+        int delivered = 0;
+        for (const auto& channel : channels) {
+            if (!urgent && !channel.always) continue;
+            try {
+                channel.send(text);
+                log.push_back(channel.name + ": ок");
+                delivered++;
+            } catch (const std::runtime_error&) {
+                log.push_back(channel.name + ": сбой");
+            }
+        }
+        if (delivered == 0) log.push_back("ВНИМАНИЕ: не доставлено");
+        return log;
+    }
+
+private:
+    std::vector<Channel> channels;
+};
+
+int main() {
+    bool urgent = true;
+    Notifier notifier({
+        {"панель", true, false},
+        {"спутник", false, false},
+        {"радио", false, true},
+    });
+    for (const auto& line : notifier.send("дым", urgent)) std::cout << line << '\n';
+}
+
+=== dp-ex-087 hint 3
+if (delivered == 0) log.push_back("ВНИМАНИЕ: не доставлено");
+
+=== dp-ex-087 data
+bool urgent = true; ==> bool urgent = false;
+{"радио", false, true} ==> {"радио", false, false}
+
+=== dp-ex-088 starter
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+struct NoSignal : std::runtime_error {
+    using std::runtime_error::runtime_error;
+};
+
+struct EmptyText : std::runtime_error {
+    using std::runtime_error::runtime_error;
+};
+
+class Channel {
+public:
+    virtual ~Channel() = default;
+    virtual void send(const std::string& text) = 0;
+};
+
+class Flaky : public Channel {
+public:
+    int calls = 0;
+    explicit Flaky(int failures) : left(failures) {}
+
+    void send(const std::string& text) override {
+        calls++;
+        if (text.empty()) throw EmptyText("пустой текст");
+        if (left-- > 0) throw NoSignal("нет связи");
+    }
+
+private:
+    int left;
+};
+
+class Retry : public Channel {
+public:
+    Retry(Channel& inner, int attempts) : inner(inner), attempts(attempts) {}
+
+    void send(const std::string& text) override {
+        if (attempts > 0) inner.send(text);
+    }
+
+private:
+    Channel& inner;
+    int attempts;
+};
+
+int main() {
+    int failures = 2, attempts = 3;
+    Flaky satellite(failures);
+    Retry channel(satellite, attempts);
+    for (std::string text : {"", "дым"}) {
+        try {
+            channel.send(text);
+            std::cout << "'" << text << "': доставлено\n";
+        } catch (const std::runtime_error& error) {
+            std::cout << "'" << text << "': " << error.what() << '\n';
+        }
+        std::cout << "обращений: " << satellite.calls << '\n';
+    }
+}
+
+=== dp-ex-088 solution
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+struct NoSignal : std::runtime_error {
+    using std::runtime_error::runtime_error;
+};
+
+struct EmptyText : std::runtime_error {
+    using std::runtime_error::runtime_error;
+};
+
+class Channel {
+public:
+    virtual ~Channel() = default;
+    virtual void send(const std::string& text) = 0;
+};
+
+class Flaky : public Channel {
+public:
+    int calls = 0;
+    explicit Flaky(int failures) : left(failures) {}
+
+    void send(const std::string& text) override {
+        calls++;
+        if (text.empty()) throw EmptyText("пустой текст");
+        if (left-- > 0) throw NoSignal("нет связи");
+    }
+
+private:
+    int left;
+};
+
+class Retry : public Channel {
+public:
+    Retry(Channel& inner, int attempts) : inner(inner), attempts(attempts) {}
+
+    void send(const std::string& text) override {
+        for (int attempt = 1;; attempt++) {
+            try {
+                inner.send(text);
+                return;
+            } catch (const NoSignal&) {
+                if (attempt == attempts) throw;
+            }
+        }
+    }
+
+private:
+    Channel& inner;
+    int attempts;
+};
+
+int main() {
+    int failures = 2, attempts = 3;
+    Flaky satellite(failures);
+    Retry channel(satellite, attempts);
+    for (std::string text : {"", "дым"}) {
+        try {
+            channel.send(text);
+            std::cout << "'" << text << "': доставлено\n";
+        } catch (const std::runtime_error& error) {
+            std::cout << "'" << text << "': " << error.what() << '\n';
+        }
+        std::cout << "обращений: " << satellite.calls << '\n';
+    }
+}
+
+=== dp-ex-088 output output
+'': пустой текст
+обращений: 1
+'дым': доставлено
+обращений: 4
+
+
+=== dp-ex-088 output other-data
+'': пустой текст
+обращений: 1
+'дым': нет связи
+обращений: 2
+
+
+=== dp-ex-088 output other-data-2
+'': пустой текст
+обращений: 1
+'дым': нет связи
+обращений: 4
+
+
+=== dp-ex-088 statement
+Напиши `Retry`: до `attempts` попыток, после последней неудачи исключение уходит наружу. Повторяется только `NoSignal`; `EmptyText` (пустой текст) повторять бессмысленно.
+
+=== dp-ex-088 hint 2
+Лови только `NoSignal`, а на последней попытке заверши `catch` словом `throw;`.
+
+=== dp-ex-088 hint 3
+catch (const NoSignal&) { if (attempt == attempts) throw; }
+
+=== dp-ex-088 data
+attempts = 3; ==> attempts = 1;
+failures = 2, ==> failures = 5,
+
+=== rename
+Always always
+ArgumentException argumentException
+IChannel Channel
+InvalidOperationException invalidOperationException
+Send send

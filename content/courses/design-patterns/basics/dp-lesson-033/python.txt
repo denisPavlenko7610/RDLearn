@@ -1,0 +1,236 @@
+=== example 1
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Order:
+    id: int
+    title: str
+
+
+class MemoryOrders:
+    def __init__(self):
+        self._items = {}
+
+    def find(self, order_id):
+        return self._items.get(order_id)
+
+    def add(self, order):
+        self._items[order.id] = order
+
+
+orders = MemoryOrders()
+orders.add(Order(1, "фильтр"))
+for order_id in [1, 7]:
+    order = orders.find(order_id)
+    print(order.title if order else "нет")
+
+=== text Интерфейс принадлежит правилам и говорит их словами: `Find`, `Add`, `FindOverdue`, а не `ExecuteSql`.
+Имена методов принадлежат правилам и говорят их словами: `find`, `add`, `find_overdue`, а не `execute_sql`.
+
+=== text Знак `?` в `Order?` — часть договора: заказа может не быть, и вызывающий обязан это учесть. Другой честный вариант — бросать исключение, но тогда метод лучше назвать `Get`.
+`find` возвращает `None`, если заказа нет, и вызывающий обязан это учесть. В подсказке типа это видно: `Order | None`. Другой честный вариант — бросать исключение, но тогда метод лучше назвать `get`.
+
+=== dp-q-333
+Почему `find` не должен возвращать пустой `Order` с `id=0`, если заказа нет?
+- [x] Его примут за настоящий заказ и продолжат с ним работать
+- [ ] Объект нельзя создать с нулевым номером
+- [ ] Пустой объект занимает лишнюю память
+> Отсутствие должно быть видно сразу или остановить программу, а не притворяться данными.
+
+=== text Соблазнительно добавить метод `IQueryable<Order> All()` и собирать любые запросы снаружи.
+Соблазнительно вернуть наружу сам запрос, `select(Order)` из SQLAlchemy, и дописывать условия в любом месте программы.
+
+=== dp-q-334
+Чем плох репозиторий, который отдаёт наружу недостроенный запрос к базе?
+- [x] Условия снова пишут по всей программе, и хранилище ничего не скрывает
+- [ ] Такой запрос работает только в памяти
+- [ ] Такой репозиторий нельзя передать в конструктор
+> Условия поиска утекут в чужой код, и сменить хранилище уже не выйдет. Лучше метод с именем: `find_overdue(today)`.
+
+=== text `DbSet` в Entity Framework Core уже ведёт себя как репозиторий: `Add`, `Find`, запросы. Обёртка вида `GenericRepository<T>`, которая повторяет его методы один в один, ничего не добавляет.
+`Session` в SQLAlchemy уже умеет `add` и `get`. Обёртка `GenericRepository`, которая повторяет её методы один в один, ничего не добавляет.
+
+=== dp-ex-065 starter
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Order:
+    id: int
+    title: str
+
+
+class MemoryOrders:
+    def __init__(self):
+        self._items = {}
+
+    def find(self, order_id):
+        return Order(0, "")
+
+    def add(self, order):
+        self._items[order.id] = order
+
+    def remove(self, order_id):
+        return True
+
+
+def title(order):
+    return order.title if order else "нет"
+
+
+orders = MemoryOrders()
+for order_id in [1, 2, 1]:
+    try:
+        orders.add(Order(order_id, f"груз {order_id}"))
+        print(f"{order_id}: добавлен")
+    except ValueError as error:
+        print(error)
+print(title(orders.find(2)))
+print(orders.remove(2), orders.remove(2), title(orders.find(2)))
+
+=== dp-ex-065 solution
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Order:
+    id: int
+    title: str
+
+
+class MemoryOrders:
+    def __init__(self):
+        self._items = {}
+
+    def find(self, order_id):
+        return self._items.get(order_id)
+
+    def add(self, order):
+        if order.id in self._items:
+            raise ValueError(f"номер {order.id} занят")
+        self._items[order.id] = order
+
+    def remove(self, order_id):
+        return self._items.pop(order_id, None) is not None
+
+
+def title(order):
+    return order.title if order else "нет"
+
+
+orders = MemoryOrders()
+for order_id in [1, 2, 1]:
+    try:
+        orders.add(Order(order_id, f"груз {order_id}"))
+        print(f"{order_id}: добавлен")
+    except ValueError as error:
+        print(error)
+print(title(orders.find(2)))
+print(orders.remove(2), orders.remove(2), title(orders.find(2)))
+
+=== dp-ex-065 statement
+Допиши `MemoryOrders`: `find` возвращает `None`, если заказа нет; `add` бросает `ValueError` с текстом `номер N занят`, если номер уже есть; `remove` возвращает, был ли заказ.
+
+=== dp-ex-065 hint 2
+Перед записью проверь `in`, а `pop` со вторым аргументом не падает, если ключа нет.
+
+=== dp-ex-065 hint 3
+return self._items.pop(order_id, None) is not None
+
+=== dp-ex-065 data
+[1, 2, 1] ==> [3, 3]
+[1, 2, 1] ==> [2]
+
+=== dp-ex-066 starter
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Order:
+    id: int
+    due: int
+    done: bool
+
+
+class Orders:
+    def __init__(self, items):
+        self._items = items
+
+    def all(self):
+        return self._items
+
+
+today = 10
+orders = Orders(
+    [
+        Order(1, 8, False),
+        Order(2, 3, True),
+        Order(3, 10, False),
+        Order(4, 2, False),
+        Order(5, 25, False),
+    ]
+)
+for order in [order for order in orders.all() if order.due < today]:
+    print(f"заказ {order.id}, срок {order.due}")
+print("конец списка")
+
+=== dp-ex-066 solution
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Order:
+    id: int
+    due: int
+    done: bool
+
+
+class Orders:
+    def __init__(self, items):
+        self._items = items
+
+    def find_overdue(self, today):
+        overdue = [order for order in self._items if order.due < today and not order.done]
+        return sorted(overdue, key=lambda order: order.due)
+
+
+today = 10
+orders = Orders(
+    [
+        Order(1, 8, False),
+        Order(2, 3, True),
+        Order(3, 10, False),
+        Order(4, 2, False),
+        Order(5, 25, False),
+    ]
+)
+for order in orders.find_overdue(today):
+    print(f"заказ {order.id}, срок {order.due}")
+print("конец списка")
+
+=== dp-ex-066 statement
+Правило «просрочен» повторяется снаружи и потеряло условие про доставленные. Добавь в хранилище `find_overdue(today)`: день доставки раньше сегодняшнего и заказ не доставлен. Порядок — от самого старого.
+
+=== dp-ex-066 hint 2
+Два условия в списочном выражении, затем `sorted` по дню.
+
+=== dp-ex-066 hint 3
+sorted(overdue, key=lambda order: order.due)
+
+=== dp-ex-066 data
+today = 10 ==> today = 4
+today = 10 ==> today = 30
+
+=== rename
+Add add
+All all
+Done done
+Due due
+Find find
+FindOverdue find_overdue
+GenericRepository<T> GenericRepository
+IOrders Orders
+Id id
+InvalidOperationException invalid_operation_exception
+Remove remove

@@ -1,0 +1,288 @@
+=== example 1
+#include <chrono>
+#include <iostream>
+
+using Time = std::chrono::system_clock::time_point;
+
+class Pass {
+public:
+    explicit Pass(Time until) : until(until) {}
+    bool isValid() const { return std::chrono::system_clock::now() <= until; }
+
+private:
+    Time until;
+};
+
+int main() {
+    Pass pass(std::chrono::sys_days(std::chrono::year(2020) / 1 / 1));
+    std::cout << std::boolalpha << pass.isValid() << '\n';
+}
+
+=== example 2
+#include <chrono>
+#include <iostream>
+
+using namespace std::chrono_literals;
+using Time = std::chrono::system_clock::time_point;
+
+class Clock {
+public:
+    virtual ~Clock() = default;
+    virtual Time now() const = 0;
+};
+
+class SystemClock : public Clock {
+public:
+    Time now() const override { return std::chrono::system_clock::now(); }
+};
+
+class FixedClock : public Clock {
+public:
+    explicit FixedClock(Time moment) : moment(moment) {}
+    Time now() const override { return moment; }
+
+private:
+    Time moment;
+};
+
+class Pass {
+public:
+    Pass(Time until, const Clock& clock) : until(until), clock(clock) {}
+    bool isValid() const { return clock.now() <= until; }
+
+private:
+    Time until;
+    const Clock& clock;
+};
+
+int main() {
+    Time until = std::chrono::sys_days(std::chrono::year(2030) / 5 / 1) + 12h;
+    for (int shift : {-1, 0, 1}) {
+        FixedClock clock(until + shift * 1s);
+        std::cout << shift << " с: " << std::boolalpha << Pass(until, clock).isValid() << '\n';
+    }
+}
+
+=== text В .NET 8 и новее для этого есть готовый класс `TimeProvider` со свойством `System`, так что свой интерфейс часто не нужен.
+В C++ часы часто передают параметром шаблона, `template <class Clock>`: все часы из `std::chrono` устроены одинаково, и виртуальный метод не нужен.
+
+=== dp-q-324
+Нужно ли внедрять `std::sqrt` или `std::vector`?
+- [x] Нет: они предсказуемы, быстры и ни от чего не зависят
+- [ ] Да: любые вызовы библиотеки мешают проверкам
+- [ ] Да: иначе класс нарушает DIP
+> Снаружи получают то, что непредсказуемо или медленно: время, случайность, сеть, диск.
+
+=== dp-ex-063 starter
+#include <chrono>
+#include <iostream>
+#include <string>
+
+class Clock {
+public:
+    virtual ~Clock() = default;
+    virtual int hour() const = 0;
+};
+
+class FixedClock : public Clock {
+public:
+    explicit FixedClock(int value) : value(value) {}
+    int hour() const override { return value; }
+
+private:
+    int value;
+};
+
+class Greeter {
+public:
+    std::string greet() const {
+        auto now = std::chrono::system_clock::now().time_since_epoch();
+        auto hour = std::chrono::duration_cast<std::chrono::hours>(now).count() % 24;
+        return hour < 12 ? "Доброе утро" : "Добрый день";
+    }
+};
+
+int main() {
+    for (int hour : {5, 6, 12, 18}) {
+        Greeter greeter;
+        std::cout << hour << ": " << greeter.greet() << '\n';
+    }
+}
+
+=== dp-ex-063 solution
+#include <chrono>
+#include <iostream>
+#include <string>
+
+class Clock {
+public:
+    virtual ~Clock() = default;
+    virtual int hour() const = 0;
+};
+
+class FixedClock : public Clock {
+public:
+    explicit FixedClock(int value) : value(value) {}
+    int hour() const override { return value; }
+
+private:
+    int value;
+};
+
+class Greeter {
+public:
+    explicit Greeter(const Clock& clock) : clock(clock) {}
+
+    std::string greet() const {
+        int hour = clock.hour();
+        if (hour >= 6 && hour < 12) return "Доброе утро";
+        if (hour >= 12 && hour < 18) return "Добрый день";
+        return "Доброй ночи";
+    }
+
+private:
+    const Clock& clock;
+};
+
+int main() {
+    for (int hour : {5, 6, 12, 18}) {
+        FixedClock clock(hour);
+        Greeter greeter(clock);
+        std::cout << hour << ": " << greeter.greet() << '\n';
+    }
+}
+
+=== dp-ex-063 hint 2
+Часы приходят в конструктор по ссылке, внутри — `clock.hour()`.
+
+=== dp-ex-063 hint 3
+if (hour >= 6 && hour < 12) return "Доброе утро";
+
+=== dp-ex-063 data
+{5, 6, 12, 18} ==> {11, 17}
+{5, 6, 12, 18} ==> {0, 23}
+
+=== dp-ex-064 starter
+#include <iostream>
+#include <random>
+#include <utility>
+#include <vector>
+
+class Dice {
+public:
+    virtual ~Dice() = default;
+    virtual int roll() = 0;
+};
+
+class FixedDice : public Dice {
+public:
+    explicit FixedDice(std::vector<int> rolls) : rolls(std::move(rolls)) {}
+    int roll() override { return rolls.at(next++); }
+
+private:
+    std::vector<int> rolls;
+    std::size_t next = 0;
+};
+
+class RandomDice : public Dice {
+public:
+    int roll() override { return std::uniform_int_distribution(1, 6)(engine); }
+
+private:
+    std::mt19937 engine{std::random_device{}()};
+};
+
+class Fight {
+public:
+    int hit() { return RandomDice().roll(); }
+};
+
+int main() {
+    std::vector<int> rolls = {1, 6, 4};
+    Fight fight;
+    for (std::size_t i = 0; i < rolls.size(); i++) std::cout << "урон " << fight.hit() << '\n';
+}
+
+=== dp-ex-064 solution
+#include <iostream>
+#include <random>
+#include <utility>
+#include <vector>
+
+class Dice {
+public:
+    virtual ~Dice() = default;
+    virtual int roll() = 0;
+};
+
+class FixedDice : public Dice {
+public:
+    explicit FixedDice(std::vector<int> rolls) : rolls(std::move(rolls)) {}
+    int roll() override { return rolls.at(next++); }
+
+private:
+    std::vector<int> rolls;
+    std::size_t next = 0;
+};
+
+class RandomDice : public Dice {
+public:
+    int roll() override { return std::uniform_int_distribution(1, 6)(engine); }
+
+private:
+    std::mt19937 engine{std::random_device{}()};
+};
+
+class Fight {
+public:
+    explicit Fight(Dice& dice) : dice(dice) {}
+
+    int hit() {
+        int roll = dice.roll();
+        if (roll == 1) return 0;
+        return roll == 6 ? 12 : roll;
+    }
+
+private:
+    Dice& dice;
+};
+
+int main() {
+    std::vector<int> rolls = {1, 6, 4};
+    FixedDice dice(rolls);
+    Fight fight(dice);
+    for (std::size_t i = 0; i < rolls.size(); i++) std::cout << "урон " << fight.hit() << '\n';
+}
+
+=== dp-ex-064 statement
+`Fight` сам создаёт случайную кость, и бой нельзя повторить. Передай ему `Dice`. Правило: 1 — промах (0 урона), 6 — двойной урон, иначе урон равен броску.
+
+=== dp-ex-064 hint 2
+Кость приходит в конструктор по ссылке, а бросок — `dice.roll()`.
+
+=== dp-ex-064 hint 3
+if (roll == 1) return 0; return roll == 6 ? 12 : roll;
+
+=== dp-ex-064 data
+{1, 6, 4} ==> {2, 3, 5}
+{1, 6, 4} ==> {6, 6}
+
+=== text Соедини время жизни в ASP.NET Core и его смысл.
+Соедини время жизни объекта и его смысл.
+
+=== output 1
+false
+
+=== output 2
+-1 с: true
+0 с: true
+1 с: false
+
+=== rename
+Hour hour
+IClock Clock
+IDice Dice
+IsValid isValid
+Random random
+Roll roll
+UtcNow utcNow

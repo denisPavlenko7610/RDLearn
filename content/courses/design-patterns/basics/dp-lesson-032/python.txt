@@ -1,0 +1,189 @@
+=== example 1
+from datetime import datetime
+
+
+class Pass:
+    def __init__(self, until):
+        self._until = until
+
+    def is_valid(self):
+        return datetime.now() <= self._until
+
+
+card = Pass(datetime(2020, 1, 1))
+print(card.is_valid())
+
+=== example 2
+from datetime import datetime, timedelta
+
+
+class SystemClock:
+    def now(self):
+        return datetime.now()
+
+
+class FixedClock:
+    def __init__(self, moment):
+        self._moment = moment
+
+    def now(self):
+        return self._moment
+
+
+class Pass:
+    def __init__(self, until, clock):
+        self._until = until
+        self._clock = clock
+
+    def is_valid(self):
+        return self._clock.now() <= self._until
+
+
+until = datetime(2030, 5, 1, 12)
+for shift in [-1, 0, 1]:
+    clock = FixedClock(until + timedelta(seconds=shift))
+    print(f"{shift} с: {Pass(until, clock).is_valid()}")
+
+=== text В .NET 8 и новее для этого есть готовый класс `TimeProvider` со свойством `System`, так что свой интерфейс часто не нужен.
+В Python часы часто передают просто функцией: `Pass(until, now=datetime.now)`, а в проверке — `now=lambda: moment`. Отдельный класс нужен, когда часы умеют больше.
+
+=== dp-q-324
+Нужно ли внедрять модуль `math` или обычный список?
+- [x] Нет: они предсказуемы, быстры и ни от чего не зависят
+- [ ] Да: любые вызовы модулей мешают проверкам
+- [ ] Да: иначе класс нарушает DIP
+> Снаружи получают то, что непредсказуемо или медленно: время, случайность, сеть, диск.
+
+=== dp-ex-063 starter
+from datetime import datetime
+
+
+class FixedClock:
+    def __init__(self, hour):
+        self.hour = hour
+
+
+class Greeter:
+    def greet(self):
+        return "Доброе утро" if datetime.now().hour < 12 else "Добрый день"
+
+
+for hour in [5, 6, 12, 18]:
+    print(f"{hour}: {Greeter().greet()}")
+
+=== dp-ex-063 solution
+class FixedClock:
+    def __init__(self, hour):
+        self.hour = hour
+
+
+class Greeter:
+    def __init__(self, clock):
+        self._clock = clock
+
+    def greet(self):
+        if 6 <= self._clock.hour < 12:
+            return "Доброе утро"
+        if 12 <= self._clock.hour < 18:
+            return "Добрый день"
+        return "Доброй ночи"
+
+
+for hour in [5, 6, 12, 18]:
+    print(f"{hour}: {Greeter(FixedClock(hour)).greet()}")
+
+=== dp-ex-063 statement
+`Greeter` смотрит на системные часы. Передай ему часы с полем `hour`: с 6 до 12 — `Доброе утро`, с 12 до 18 — `Добрый день`, иначе `Доброй ночи`. Верхняя граница не входит.
+
+=== dp-ex-063 hint 2
+Часы приходят в `__init__`, внутри — `self._clock.hour`.
+
+=== dp-ex-063 hint 3
+if 6 <= self._clock.hour < 12: return "Доброе утро"
+
+=== dp-ex-063 data
+[5, 6, 12, 18] ==> [11, 17]
+[5, 6, 12, 18] ==> [0, 23]
+
+=== dp-ex-064 starter
+import random
+
+
+class FixedDice:
+    def __init__(self, rolls):
+        self._rolls = iter(rolls)
+
+    def roll(self):
+        return next(self._rolls)
+
+
+class RandomDice:
+    def roll(self):
+        return random.randint(1, 6)
+
+
+class Fight:
+    def hit(self):
+        return random.randint(1, 6)
+
+
+rolls = [1, 6, 4]
+fight = Fight()
+for _ in rolls:
+    print("урон", fight.hit())
+
+=== dp-ex-064 solution
+import random
+
+
+class FixedDice:
+    def __init__(self, rolls):
+        self._rolls = iter(rolls)
+
+    def roll(self):
+        return next(self._rolls)
+
+
+class RandomDice:
+    def roll(self):
+        return random.randint(1, 6)
+
+
+class Fight:
+    def __init__(self, dice):
+        self._dice = dice
+
+    def hit(self):
+        roll = self._dice.roll()
+        return {1: 0, 6: 12}.get(roll, roll)
+
+
+rolls = [1, 6, 4]
+fight = Fight(FixedDice(rolls))
+for _ in rolls:
+    print("урон", fight.hit())
+
+=== dp-ex-064 statement
+`Fight` бросает кость через `random`, и бой нельзя повторить. Передай ему кость. Правило: 1 — промах (0 урона), 6 — двойной урон, иначе урон равен броску.
+
+=== dp-ex-064 hint 2
+Кость приходит в `__init__`, а бросок — `self._dice.roll()`.
+
+=== dp-ex-064 hint 3
+return {1: 0, 6: 12}.get(roll, roll)
+
+=== dp-ex-064 data
+[1, 6, 4] ==> [2, 3, 5]
+[1, 6, 4] ==> [6, 6]
+
+=== text Соедини время жизни в ASP.NET Core и его смысл.
+Соедини время жизни объекта и его смысл.
+
+=== rename
+Hour hour
+IClock Clock
+IDice Dice
+IsValid is_valid
+Random random
+Roll roll
+UtcNow utc_now

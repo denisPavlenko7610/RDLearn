@@ -1,0 +1,172 @@
+=== example 1
+#include <iostream>
+#include <memory>
+
+class SumStrategy {
+public:
+    virtual ~SumStrategy() = default;
+    virtual int sum(int a, int b) const = 0;
+};
+
+class PlainSumStrategy : public SumStrategy {
+public:
+    int sum(int a, int b) const override { return a + b; }
+};
+
+class SumStrategyFactory {
+public:
+    std::unique_ptr<SumStrategy> create() const { return std::make_unique<PlainSumStrategy>(); }
+};
+
+int main() {
+    auto strategy = SumStrategyFactory().create();
+    std::cout << strategy->sum(3, 4) << '\n';
+}
+
+=== order 1
+Как убрать лишний слой, ничего не сломав?
+1. найти все места, где он используется
+2. убедиться, что поведение закреплено проверками
+3. подставить содержимое вместо вызова
+4. удалить опустевший тип
+5. прогнать проверки
+> Упрощение — такой же рефакторинг, как и усложнение.
+
+=== dp-q-415
+Настройка, которую никто не меняет, — тоже слой. Что напечатает программа?
+---
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, int> settings = {{"retries", 3}};
+    int retries = settings.contains("retry") ? settings["retry"] : 1;
+    std::cout << retries;
+}
+= 1
+> Ключ написан с ошибкой, и программа молча взяла запасное значение. Константу `constexpr int retries = 3;` проверил бы компилятор.
+
+=== dp-ex-081 starter
+#include <iostream>
+#include <map>
+#include <memory>
+#include <string>
+
+struct Settings {
+    std::map<std::string, int> values = {{"tax", 20}};
+};
+
+class TaxStrategy {
+public:
+    virtual ~TaxStrategy() = default;
+    virtual int apply(int price) const = 0;
+};
+
+class PercentTax : public TaxStrategy {
+public:
+    explicit PercentTax(int percent) : percent(percent) {}
+    int apply(int price) const override { return price + price * percent / 100; }
+
+private:
+    int percent;
+};
+
+class TaxStrategyFactory {
+public:
+    std::unique_ptr<TaxStrategy> create(const Settings& settings) const {
+        std::cout << "(создаю стратегию) ";
+        return std::make_unique<PercentTax>(settings.values.at("tax"));
+    }
+};
+
+int main() {
+    for (int price : {100, 55})
+        std::cout << price << " -> " << TaxStrategyFactory().create(Settings())->apply(price) << '\n';
+}
+
+=== dp-ex-081 solution
+#include <iostream>
+#include <map>
+#include <memory>
+#include <string>
+
+int total(int price) { return price + price * 20 / 100; }
+
+int main() {
+    for (int price : {100, 55})
+        std::cout << price << " -> " << total(price) << '\n';
+}
+
+=== dp-ex-081 output output
+100 -> 120
+55 -> 66
+
+
+=== dp-ex-081 output other-data
+0 -> 0
+9 -> 10
+
+
+=== dp-ex-081 output other-data-2
+1000 -> 1200
+
+
+=== dp-ex-081 statement
+У фабрики один продукт, у базового класса один наследник, а настройка никогда не меняется. Замени всё это одной функцией `total` с тем же результатом: сумма плюс 20% налога, деление целочисленное. Сообщение о создании стратегии тоже больше не нужно.
+
+=== dp-ex-081 hint 2
+Собери вычисление в `int total(int price)`, остальные типы удали.
+
+=== dp-ex-081 hint 3
+int total(int price) { return price + price * 20 / 100; }
+
+=== dp-ex-081 data
+{100, 55} ==> {0, 9}
+{100, 55} ==> {1'000}
+
+=== dp-ex-082 starter
+#include <functional>
+#include <iostream>
+#include <map>
+#include <string>
+
+int total(const std::string& zone, int price) { return zone == "порт" ? price : price + price * 20 / 100; }
+
+int main() {
+    int price = 50;
+    for (std::string zone : {"город", "порт", "сувенир", "луна"})
+        std::cout << zone << ": " << total(zone, price) << '\n';
+}
+
+=== dp-ex-082 solution
+#include <functional>
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    int price = 50;
+    std::map<std::string, std::function<int(int)>> rules = {
+        {"город", [](int p) { return p + p * 20 / 100; }},
+        {"порт", [](int p) { return p; }},
+        {"сувенир", [](int p) { return p + 5; }},
+    };
+    for (std::string zone : {"город", "порт", "сувенир", "луна"}) {
+        const auto& rule = rules.contains(zone) ? rules[zone] : rules["город"];
+        std::cout << zone << ": " << rule(price) << '\n';
+    }
+}
+
+=== dp-ex-082 hint 2
+Тип значения — `std::function<int(int)>`; для неизвестного ключа возьми `rules["город"]`.
+
+=== dp-ex-082 hint 3
+const auto& rule = rules.contains(zone) ? rules[zone] : rules["город"];
+
+=== dp-ex-082 data
+{"город", "порт", "сувенир", "луна"} ==> {"сувенир"}
+int price = 50; ==> int price = 200;
+
+=== rename
+Total total

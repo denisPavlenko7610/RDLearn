@@ -1,0 +1,345 @@
+=== example 1
+class FlakyChannel {
+    #failures;
+    attempts = 0;
+
+    constructor(failures) {
+        this.#failures = failures;
+    }
+
+    send(text) {
+        this.attempts++;
+        if (this.attempts <= this.#failures) throw new Error("нет связи");
+        console.log(`спутник: ${text}`);
+    }
+}
+
+class Retry {
+    #inner;
+    #attempts;
+
+    constructor(inner, attempts) {
+        this.#inner = inner;
+        this.#attempts = attempts;
+    }
+
+    send(text) {
+        for (let attempt = 1; ; attempt++) {
+            try {
+                this.#inner.send(text);
+                return;
+            } catch (error) {
+                if (attempt >= this.#attempts) throw error;
+            }
+        }
+    }
+}
+
+const satellite = new FlakyChannel(1);
+const reliable = new Retry(satellite, 3);
+reliable.send("дым");
+console.log(`попыток: ${satellite.attempts}`);
+
+=== text `catch … when` ловит ошибку, только если условие верно. На последней попытке условие ложно, и исключение уходит наружу: повтор не скрывает окончательный отказ.
+`throw error` на последней попытке передаёт исключение наружу: повтор не скрывает окончательный отказ.
+
+=== dp-q-443
+Почему `Retry` — отдельный класс, а не цикл внутри рассылки?
+- [x] Повторы нужны одному каналу, и рассылка не должна об этом знать
+- [ ] Цикл внутри рассылки не запустится
+- [ ] Декоратор отправляет быстрее
+> Завтра повторы понадобятся почте: хватит обернуть и её.
+
+=== example 2
+class MemoryChannel {
+    sent = [];
+
+    send(text) {
+        this.sent.push(text);
+    }
+}
+
+class BrokenChannel {
+    send() {
+        throw new Error("нет связи");
+    }
+}
+
+class Notifier {
+    #channels;
+
+    constructor(channels) {
+        this.#channels = channels;
+    }
+
+    send(text, rule, urgent) {
+        const log = [];
+        for (const [name, channel] of Object.entries(this.#channels)) {
+            if (!rule(name, urgent)) continue;
+            try {
+                channel.send(text);
+                log.push(`${name}: отправлено`);
+            } catch {
+                log.push(`${name}: нет связи`);
+            }
+        }
+        return log;
+    }
+}
+
+const radio = new MemoryChannel();
+const notifier = new Notifier({
+    панель: new MemoryChannel(),
+    спутник: new BrokenChannel(),
+    радио: radio,
+});
+const rule = (name, urgent) => urgent || name === "панель";
+for (const line of notifier.send("дым в отсеке 3", rule, true)) console.log(line);
+console.log(`радио получило: ${radio.sent.length}`);
+
+=== dp-ex-087 starter
+class Channel {
+    name;
+    always;
+    #works;
+
+    constructor(name, always, works) {
+        this.name = name;
+        this.always = always;
+        this.#works = works;
+    }
+
+    send(text) {
+        if (!this.#works) throw new Error(`не отправлено: ${text}`);
+    }
+}
+
+class Notifier {
+    #channels;
+
+    constructor(channels) {
+        this.#channels = channels;
+    }
+
+    send(text, urgent) {
+        const log = [];
+        try {
+            for (const channel of this.#channels) {
+                channel.send(text);
+                log.push(`${channel.name}: ок`);
+            }
+        } catch {
+            log.push(urgent ? "срочный сбой" : "сбой");
+        }
+        return log;
+    }
+}
+
+const urgent = true;
+const notifier = new Notifier([
+    new Channel("панель", true, false),
+    new Channel("спутник", false, false),
+    new Channel("радио", false, true),
+]);
+for (const line of notifier.send("дым", urgent)) console.log(line);
+
+=== dp-ex-087 solution
+class Channel {
+    name;
+    always;
+    #works;
+
+    constructor(name, always, works) {
+        this.name = name;
+        this.always = always;
+        this.#works = works;
+    }
+
+    send(text) {
+        if (!this.#works) throw new Error(`не отправлено: ${text}`);
+    }
+}
+
+class Notifier {
+    #channels;
+
+    constructor(channels) {
+        this.#channels = channels;
+    }
+
+    send(text, urgent) {
+        const log = [];
+        let delivered = 0;
+        for (const channel of this.#channels) {
+            if (!urgent && !channel.always) continue;
+            try {
+                channel.send(text);
+                log.push(`${channel.name}: ок`);
+                delivered++;
+            } catch {
+                log.push(`${channel.name}: сбой`);
+            }
+        }
+        if (delivered === 0) log.push("ВНИМАНИЕ: не доставлено");
+        return log;
+    }
+}
+
+const urgent = true;
+const notifier = new Notifier([
+    new Channel("панель", true, false),
+    new Channel("спутник", false, false),
+    new Channel("радио", false, true),
+]);
+for (const line of notifier.send("дым", urgent)) console.log(line);
+
+=== dp-ex-087 hint 3
+if (delivered === 0) log.push("ВНИМАНИЕ: не доставлено");
+
+=== dp-ex-087 data
+const urgent = true; ==> const urgent = false;
+new Channel("радио", false, true) ==> new Channel("радио", false, false)
+
+=== dp-ex-088 starter
+class NoSignal extends Error {}
+
+class EmptyText extends Error {}
+
+class Flaky {
+    #left;
+    calls = 0;
+
+    constructor(failures) {
+        this.#left = failures;
+    }
+
+    send(text) {
+        this.calls++;
+        if (text === "") throw new EmptyText("пустой текст");
+        if (this.#left-- > 0) throw new NoSignal("нет связи");
+    }
+}
+
+class Retry {
+    #inner;
+    #attempts;
+
+    constructor(inner, attempts) {
+        this.#inner = inner;
+        this.#attempts = attempts;
+    }
+
+    send(text) {
+        if (this.#attempts > 0) this.#inner.send(text);
+    }
+}
+
+const failures = 2;
+const attempts = 3;
+const satellite = new Flaky(failures);
+const channel = new Retry(satellite, attempts);
+for (const text of ["", "дым"]) {
+    try {
+        channel.send(text);
+        console.log(`'${text}': доставлено`);
+    } catch (error) {
+        if (error instanceof Error) console.log(`'${text}': ${error.message}`);
+    }
+    console.log(`обращений: ${satellite.calls}`);
+}
+
+=== dp-ex-088 solution
+class NoSignal extends Error {}
+
+class EmptyText extends Error {}
+
+class Flaky {
+    #left;
+    calls = 0;
+
+    constructor(failures) {
+        this.#left = failures;
+    }
+
+    send(text) {
+        this.calls++;
+        if (text === "") throw new EmptyText("пустой текст");
+        if (this.#left-- > 0) throw new NoSignal("нет связи");
+    }
+}
+
+class Retry {
+    #inner;
+    #attempts;
+
+    constructor(inner, attempts) {
+        this.#inner = inner;
+        this.#attempts = attempts;
+    }
+
+    send(text) {
+        for (let attempt = 1; ; attempt++) {
+            try {
+                this.#inner.send(text);
+                return;
+            } catch (error) {
+                if (!(error instanceof NoSignal) || attempt >= this.#attempts) throw error;
+            }
+        }
+    }
+}
+
+const failures = 2;
+const attempts = 3;
+const satellite = new Flaky(failures);
+const channel = new Retry(satellite, attempts);
+for (const text of ["", "дым"]) {
+    try {
+        channel.send(text);
+        console.log(`'${text}': доставлено`);
+    } catch (error) {
+        if (error instanceof Error) console.log(`'${text}': ${error.message}`);
+    }
+    console.log(`обращений: ${satellite.calls}`);
+}
+
+=== dp-ex-088 output output
+'': пустой текст
+обращений: 1
+'дым': доставлено
+обращений: 4
+
+
+=== dp-ex-088 output other-data
+'': пустой текст
+обращений: 1
+'дым': нет связи
+обращений: 2
+
+
+=== dp-ex-088 output other-data-2
+'': пустой текст
+обращений: 1
+'дым': нет связи
+обращений: 4
+
+
+=== dp-ex-088 statement
+Напиши `Retry`: до `attempts` попыток, после последней неудачи исключение уходит наружу. Повторяется только `NoSignal`; `EmptyText` (пустой текст) повторять бессмысленно.
+
+=== dp-ex-088 hint 2
+В `catch` сразу передай ошибку дальше, если это не `NoSignal` или попытки кончились.
+
+=== dp-ex-088 hint 3
+if (!(error instanceof NoSignal) || attempt >= this.#attempts) throw error;
+
+=== dp-ex-088 data
+const attempts = 3; ==> const attempts = 1;
+const failures = 2; ==> const failures = 5;
+
+=== rename
+Always always
+ArgumentException argumentException
+IChannel Channel
+InvalidOperationException invalidOperationException
+Send send

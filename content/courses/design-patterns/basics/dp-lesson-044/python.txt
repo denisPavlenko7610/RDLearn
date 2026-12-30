@@ -1,0 +1,286 @@
+=== example 1
+class FlakyChannel:
+    def __init__(self, failures):
+        self._failures = failures
+        self.attempts = 0
+
+    def send(self, text):
+        self.attempts += 1
+        if self.attempts <= self._failures:
+            raise ConnectionError("нет связи")
+        print("спутник:", text)
+
+
+class Retry:
+    def __init__(self, inner, attempts):
+        self._inner = inner
+        self._attempts = attempts
+
+    def send(self, text):
+        for attempt in range(1, self._attempts + 1):
+            try:
+                self._inner.send(text)
+                return
+            except ConnectionError:
+                if attempt == self._attempts:
+                    raise
+
+
+satellite = FlakyChannel(failures=1)
+reliable = Retry(satellite, attempts=3)
+reliable.send("дым")
+print("попыток:", satellite.attempts)
+
+=== text `catch … when` ловит ошибку, только если условие верно. На последней попытке условие ложно, и исключение уходит наружу: повтор не скрывает окончательный отказ.
+`raise` на последней попытке передаёт исключение наружу: повтор не скрывает окончательный отказ.
+
+=== dp-q-443
+Почему `Retry` — отдельный класс, а не цикл внутри рассылки?
+- [x] Повторы нужны одному каналу, и рассылка не должна об этом знать
+- [ ] Цикл внутри рассылки не запустится
+- [ ] Декоратор отправляет быстрее
+> Завтра повторы понадобятся почте: хватит обернуть и её.
+
+=== example 2
+class MemoryChannel:
+    def __init__(self):
+        self.sent = []
+
+    def send(self, text):
+        self.sent.append(text)
+
+
+class BrokenChannel:
+    def send(self, text):
+        raise ConnectionError("нет связи")
+
+
+class Notifier:
+    def __init__(self, channels):
+        self._channels = channels
+
+    def send(self, text, rule, urgent):
+        log = []
+        for name, channel in self._channels.items():
+            if not rule(name, urgent):
+                continue
+            try:
+                channel.send(text)
+                log.append(f"{name}: отправлено")
+            except ConnectionError as error:
+                log.append(f"{name}: {error}")
+        return log
+
+
+radio = MemoryChannel()
+notifier = Notifier({"панель": MemoryChannel(), "спутник": BrokenChannel(), "радио": radio})
+for line in notifier.send("дым в отсеке 3", lambda name, urgent: urgent or name == "панель", urgent=True):
+    print(line)
+print("радио получило:", len(radio.sent))
+
+=== dp-ex-087 starter
+class Channel:
+    def __init__(self, name, always, works):
+        self.name = name
+        self.always = always
+        self._works = works
+
+    def send(self, text):
+        if not self._works:
+            raise ConnectionError("нет связи")
+
+
+class Notifier:
+    def __init__(self, channels):
+        self._channels = channels
+
+    def send(self, text, urgent):
+        log = []
+        try:
+            for channel in self._channels:
+                channel.send(text)
+                log.append(f"{channel.name}: ок")
+        except ConnectionError:
+            log.append("сбой")
+        return log
+
+
+urgent = True
+notifier = Notifier(
+    [
+        Channel("панель", True, False),
+        Channel("спутник", False, False),
+        Channel("радио", False, True),
+    ]
+)
+for line in notifier.send("дым", urgent):
+    print(line)
+
+=== dp-ex-087 solution
+class Channel:
+    def __init__(self, name, always, works):
+        self.name = name
+        self.always = always
+        self._works = works
+
+    def send(self, text):
+        if not self._works:
+            raise ConnectionError("нет связи")
+
+
+class Notifier:
+    def __init__(self, channels):
+        self._channels = channels
+
+    def send(self, text, urgent):
+        log = []
+        delivered = 0
+        for channel in self._channels:
+            if not urgent and not channel.always:
+                continue
+            try:
+                channel.send(text)
+                log.append(f"{channel.name}: ок")
+                delivered += 1
+            except ConnectionError:
+                log.append(f"{channel.name}: сбой")
+        if delivered == 0:
+            log.append("ВНИМАНИЕ: не доставлено")
+        return log
+
+
+urgent = True
+notifier = Notifier(
+    [
+        Channel("панель", True, False),
+        Channel("спутник", False, False),
+        Channel("радио", False, True),
+    ]
+)
+for line in notifier.send("дым", urgent):
+    print(line)
+
+=== dp-ex-087 statement
+Допиши `Notifier.send`: обычное сообщение идёт только каналам, где `always` равно `True`, срочное — всем. Сбой записывается как `имя: сбой`, успех — `имя: ок`. Если не дошло никуда, добавь строку `ВНИМАНИЕ: не доставлено`.
+
+=== dp-ex-087 hint 3
+if delivered == 0: log.append("ВНИМАНИЕ: не доставлено")
+
+=== dp-ex-087 data
+urgent = True ==> urgent = False
+Channel("радио", False, True) ==> Channel("радио", False, False)
+
+=== dp-ex-088 starter
+class Flaky:
+    def __init__(self, failures):
+        self._left = failures
+        self.calls = 0
+
+    def send(self, text):
+        self.calls += 1
+        if text == "":
+            raise ValueError("пустой текст")
+        if self._left > 0:
+            self._left -= 1
+            raise ConnectionError("нет связи")
+
+
+class Retry:
+    def __init__(self, inner, attempts):
+        self._inner = inner
+        self._attempts = attempts
+
+    def send(self, text):
+        self._inner.send(text)
+
+
+satellite = Flaky(failures=2)
+channel = Retry(satellite, attempts=3)
+for text in ["", "дым"]:
+    try:
+        channel.send(text)
+        print(f"'{text}': доставлено")
+    except Exception as error:
+        print(f"'{text}': {type(error).__name__}")
+    print("обращений:", satellite.calls)
+
+=== dp-ex-088 solution
+class Flaky:
+    def __init__(self, failures):
+        self._left = failures
+        self.calls = 0
+
+    def send(self, text):
+        self.calls += 1
+        if text == "":
+            raise ValueError("пустой текст")
+        if self._left > 0:
+            self._left -= 1
+            raise ConnectionError("нет связи")
+
+
+class Retry:
+    def __init__(self, inner, attempts):
+        self._inner = inner
+        self._attempts = attempts
+
+    def send(self, text):
+        for attempt in range(1, self._attempts + 1):
+            try:
+                self._inner.send(text)
+                return
+            except ConnectionError:
+                if attempt == self._attempts:
+                    raise
+
+
+satellite = Flaky(failures=2)
+channel = Retry(satellite, attempts=3)
+for text in ["", "дым"]:
+    try:
+        channel.send(text)
+        print(f"'{text}': доставлено")
+    except Exception as error:
+        print(f"'{text}': {type(error).__name__}")
+    print("обращений:", satellite.calls)
+
+=== dp-ex-088 output output
+'': ValueError
+обращений: 1
+'дым': доставлено
+обращений: 4
+
+
+=== dp-ex-088 output other-data
+'': ValueError
+обращений: 1
+'дым': ConnectionError
+обращений: 2
+
+
+=== dp-ex-088 output other-data-2
+'': ValueError
+обращений: 1
+'дым': ConnectionError
+обращений: 4
+
+
+=== dp-ex-088 statement
+Напиши `Retry`: до `attempts` попыток, после последней неудачи исключение уходит наружу. Повторяется только `ConnectionError`; `ValueError` (пустой текст) повторять бессмысленно.
+
+=== dp-ex-088 hint 2
+Лови только `ConnectionError`, а на последней попытке заверши `except` словом `raise`.
+
+=== dp-ex-088 hint 3
+except ConnectionError: if attempt == self._attempts: raise
+
+=== dp-ex-088 data
+attempts=3 ==> attempts=1
+failures=2 ==> failures=5
+
+=== rename
+Always always
+ArgumentException argument_exception
+IChannel Channel
+InvalidOperationException invalid_operation_exception
+Send send

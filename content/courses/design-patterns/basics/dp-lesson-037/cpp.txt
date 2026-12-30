@@ -1,0 +1,252 @@
+=== example 1
+#include <expected>
+#include <iostream>
+#include <string>
+
+std::expected<int, std::string> checkCode(const std::string& text) {
+    if (text.size() != 4) return std::unexpected("нужно 4 цифры");
+    if (text.find_first_not_of("0123456789") != std::string::npos) return std::unexpected("только цифры");
+    return std::stoi(text);
+}
+
+int main() {
+    for (std::string code : {"7421", "12"}) {
+        auto result = checkCode(code);
+        if (result) std::cout << "вход разрешён: " << *result << '\n';
+        else std::cout << "отказ: " << result.error() << '\n';
+    }
+}
+
+=== text По типу `Result<int>` видно, что отказ возможен. Закрытый конструктор не даёт создать «и успех, и ошибку сразу», а `Value` при отказе бросает исключение: взять несуществующее значение молча не выйдет.
+Свой класс писать не пришлось: в C++23 есть `std::expected<int, std::string>`. По типу видно, что отказ возможен. Внутри либо значение, либо ошибка, а `value()` при отказе бросает исключение: взять несуществующее значение молча не выйдет.
+
+=== text Метод `Then` выполняет следующий шаг, только если предыдущий удался:
+Метод `and_then` выполняет следующий шаг, только если предыдущий удался:
+
+=== example 2
+#include <expected>
+#include <iostream>
+#include <string>
+
+using Result = std::expected<int, std::string>;
+
+Result parse(const std::string& text) {
+    if (text.empty() || text.find_first_not_of("-0123456789") != std::string::npos) return std::unexpected("не число");
+    return std::stoi(text);
+}
+
+Result positive(int value) {
+    if (value <= 0) return std::unexpected("не больше нуля");
+    return value;
+}
+
+int main() {
+    for (std::string text : {"20", "x", "-5"}) {
+        Result result = parse(text).and_then(positive).transform([](int value) { return value * 2; });
+        std::cout << (result ? std::to_string(*result) : result.error()) << '\n';
+    }
+}
+
+=== dp-q-373
+Шагов три, второй отказал. Что напечатает программа?
+---
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string error;
+    int runs = 0;
+    for (std::string step : {"адрес", "оплата!", "доставка"}) {
+        if (!error.empty()) continue;
+        runs++;
+        if (step.ends_with('!')) error = step;
+    }
+    std::cout << runs << ' ' << error;
+}
+= 2 оплата!
+> После отказа оставшиеся шаги пропускаются, а причина доходит до конца.
+
+=== bug 1
+Отказ потерян. На какой строке?
+---
+Result reserve(int seats) {
+    checkLimit(seats); <-
+    return seats;
+}
+> `checkLimit` вернул `Result`, но его никто не посмотрел. Исключение так не потеряешь, а значение — легко. Поэтому таким функциям ставят `[[nodiscard]]`: компилятор предупредит о забытом ответе.
+
+=== dp-ex-073 starter
+#include <expected>
+#include <iostream>
+#include <string>
+#include <vector>
+
+using Result = std::expected<int, std::string>;
+
+Result validate(const std::string& name, int weight) {
+    if (name.empty()) std::cout << "(имя пустое) ";
+    return weight * 3;
+}
+
+struct Request {
+    std::string name;
+    int weight;
+};
+
+int main() {
+    std::vector<Request> requests = {{"ящик", 100}, {"", 5}, {"камень", 0}};
+    for (const auto& [name, weight] : requests) {
+        Result result = validate(name, weight);
+        if (result) std::cout << name << ": " << *result << '\n';
+        else std::cout << "отказ: " << result.error() << '\n';
+    }
+}
+
+=== dp-ex-073 solution
+#include <expected>
+#include <iostream>
+#include <string>
+#include <vector>
+
+using Result = std::expected<int, std::string>;
+
+Result validate(const std::string& name, int weight) {
+    if (name.empty()) return std::unexpected("нет имени");
+    if (weight <= 0) return std::unexpected("неверный вес");
+    if (weight > 100) return std::unexpected("слишком тяжело");
+    return weight * 3;
+}
+
+struct Request {
+    std::string name;
+    int weight;
+};
+
+int main() {
+    std::vector<Request> requests = {{"ящик", 100}, {"", 5}, {"камень", 0}};
+    for (const auto& [name, weight] : requests) {
+        Result result = validate(name, weight);
+        if (result) std::cout << name << ": " << *result << '\n';
+        else std::cout << "отказ: " << result.error() << '\n';
+    }
+}
+
+=== dp-ex-073 statement
+Допиши `validate`: пустое имя — `нет имени`, вес не больше нуля — `неверный вес`, вес больше 100 — `слишком тяжело`. Верная заявка возвращает стоимость: вес умножить на 3.
+
+=== dp-ex-073 hint 2
+Каждая проверка заканчивается `return std::unexpected("…")`, успех — в самом конце.
+
+=== dp-ex-073 hint 3
+if (weight > 100) return std::unexpected("слишком тяжело");
+
+=== dp-ex-073 data
+{"ящик", 100} ==> {"ящик", 101}
+{"", 5} ==> {"бак", -1}
+
+=== dp-ex-074 starter
+#include <expected>
+#include <iostream>
+#include <string>
+
+using Result = std::expected<int, std::string>;
+
+int charged = 0;
+
+Result parse(const std::string& text) {
+    if (text.find_first_not_of("0123456789") != std::string::npos) return std::unexpected("не число");
+    return std::stoi(text);
+}
+
+Result checkSeats(int seats) {
+    if (seats < 1 || seats > 5) return std::unexpected("мест от 1 до 5");
+    return seats;
+}
+
+Result charge(int seats) {
+    charged++;
+    return seats * 100;
+}
+
+Result book(const std::string& text) {
+    int seats = parse(text).value_or(0);
+    checkSeats(seats);
+    return charge(seats);
+}
+
+int main() {
+    for (std::string text : {"3", "x", "9"}) {
+        Result result = book(text);
+        if (result) std::cout << "оплачено " << *result << '\n';
+        else std::cout << result.error() << '\n';
+    }
+    std::cout << "списаний: " << charged << '\n';
+}
+
+=== dp-ex-074 solution
+#include <expected>
+#include <iostream>
+#include <string>
+
+using Result = std::expected<int, std::string>;
+
+int charged = 0;
+
+Result parse(const std::string& text) {
+    if (text.find_first_not_of("0123456789") != std::string::npos) return std::unexpected("не число");
+    return std::stoi(text);
+}
+
+Result checkSeats(int seats) {
+    if (seats < 1 || seats > 5) return std::unexpected("мест от 1 до 5");
+    return seats;
+}
+
+Result charge(int seats) {
+    charged++;
+    return seats * 100;
+}
+
+Result book(const std::string& text) {
+    return parse(text).and_then(checkSeats).and_then(charge);
+}
+
+int main() {
+    for (std::string text : {"3", "x", "9"}) {
+        Result result = book(text);
+        if (result) std::cout << "оплачено " << *result << '\n';
+        else std::cout << result.error() << '\n';
+    }
+    std::cout << "списаний: " << charged << '\n';
+}
+
+=== dp-ex-074 statement
+`book` теряет отказы и списывает деньги всегда. Собери его из `parse`, `checkSeats` и `charge` в одну цепочку через `and_then`: при ошибке следующие шаги не вызываются.
+
+=== dp-ex-074 hint 1
+Что сделает `and_then`, если внутри уже ошибка?
+
+=== dp-ex-074 hint 2
+Функцию `checkSeats` можно передать прямо по имени.
+
+=== dp-ex-074 hint 3
+parse(text).and_then(checkSeats).and_then(charge)
+
+=== dp-ex-074 explanation
+Деньги списываются, только если прошли все предыдущие шаги. Ни одного `if` в `book` не понадобилось.
+
+=== dp-ex-074 data
+{"3", "x", "9"} ==> {"0", "5"}
+{"3", "x", "9"} ==> {"6", "1"}
+
+=== rename
+Book book
+Charge charge
+CheckSeats checkSeats
+Fail fail
+Ok ok
+Parse parse
+Positive positive
+Then and_then
+Validate validate
+Value value

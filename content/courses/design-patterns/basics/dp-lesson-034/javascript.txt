@@ -1,0 +1,290 @@
+=== example 1
+const balances = { А: 100, Б: 0 };
+try {
+    balances.А -= 60;
+    throw new Error("сбой питания");
+} catch {
+    console.log(`А ${balances.А}, Б ${balances.Б}, всего ${balances.А + balances.Б}`);
+}
+
+=== example 2
+class UnitOfWork {
+    #storage;
+    #changes = new Map();
+
+    constructor(storage) {
+        this.#storage = storage;
+    }
+
+    set(name, value) {
+        this.#changes.set(name, value);
+    }
+
+    commit() {
+        for (const value of this.#changes.values())
+            if (value < 0) throw new RangeError("баланс ниже нуля");
+        for (const [name, value] of this.#changes) this.#storage.set(name, value);
+        this.#changes.clear();
+    }
+}
+
+const storage = new Map([
+    ["А", 100],
+    ["Б", 0],
+]);
+const work = new UnitOfWork(storage);
+work.set("А", 40);
+work.set("Б", 60);
+console.log(`до commit: ${storage.get("А")} ${storage.get("Б")}`);
+work.commit();
+console.log(`после: ${storage.get("А")} ${storage.get("Б")}`);
+
+=== output 2
+до commit: 100 0
+после: 40 60
+
+=== order 1
+Расставь шаги перевода через единицу работы.
+1. прочитать оба счёта
+2. запомнить новые значения в единице работы
+3. проверить правила
+4. применить все изменения одной операцией
+5. очистить список изменений
+> Сбой на любом шаге до четвёртого оставляет данные прежними.
+
+=== text В Entity Framework Core единица работы уже есть: это `DbContext`. Он копит изменения, а `SaveChanges` записывает их в одной транзакции.
+В TypeORM и Prisma единица работы уже есть: `$transaction` получает список изменений или функцию и записывает всё в одной транзакции.
+
+=== dp-q-343
+В цикле по ста заказам вызывают `await order.save()` для каждого. Что не так?
+- [x] Сбой на пятидесятом оставит половину работы сделанной, да и обращений к базе сто
+- [ ] `save` можно вызвать только один раз
+- [ ] Ничего: каждое сохранение и так в транзакции
+> Каждый вызов — отдельная транзакция. Если заказы связаны, их сохраняют вместе, в одной.
+
+=== text - `DbContext` в EF Core уже единица работы.
+- `$transaction` в Prisma уже единица работы.
+
+=== dp-ex-067 starter
+class UnitOfWork {
+    #storage;
+    #changes = new Map();
+
+    constructor(storage) {
+        this.#storage = storage;
+    }
+
+    set(name, value) {
+        this.#changes.set(name, value);
+    }
+
+    commit() {
+        for (const [name, value] of this.#changes) this.#storage.set(name, value);
+        this.#changes.clear();
+    }
+}
+
+const storage = new Map();
+storage.set("А", 100);
+storage.set("Б", 50);
+
+function read(name) {
+    const balance = storage.get(name);
+    if (balance === undefined) throw new RangeError("нет такого счёта");
+    return balance;
+}
+
+function transfer(from, to, amount) {
+    storage.set(from, read(from) - amount);
+    storage.set(to, read(to) + amount);
+}
+
+try {
+    transfer("А", "В", 60);
+    console.log("переведено");
+} catch (error) {
+    if (error instanceof RangeError) console.log(error.message);
+}
+console.log(`А ${read("А")}, Б ${read("Б")}, всего ${read("А") + read("Б")}`);
+
+=== dp-ex-067 solution
+class UnitOfWork {
+    #storage;
+    #changes = new Map();
+
+    constructor(storage) {
+        this.#storage = storage;
+    }
+
+    set(name, value) {
+        this.#changes.set(name, value);
+    }
+
+    commit() {
+        for (const [name, value] of this.#changes) this.#storage.set(name, value);
+        this.#changes.clear();
+    }
+}
+
+const storage = new Map();
+storage.set("А", 100);
+storage.set("Б", 50);
+
+function read(name) {
+    const balance = storage.get(name);
+    if (balance === undefined) throw new RangeError("нет такого счёта");
+    return balance;
+}
+
+function transfer(from, to, amount) {
+    const work = new UnitOfWork(storage);
+    work.set(from, read(from) - amount);
+    work.set(to, read(to) + amount);
+    work.commit();
+}
+
+try {
+    transfer("А", "В", 60);
+    console.log("переведено");
+} catch (error) {
+    if (error instanceof RangeError) console.log(error.message);
+}
+console.log(`А ${read("А")}, Б ${read("Б")}, всего ${read("А") + read("Б")}`);
+
+=== dp-ex-067 hint 2
+Читай через `read`, а записывай через `work.set`.
+
+=== dp-ex-067 hint 3
+work.set(from, read(from) - amount); work.set(to, read(to) + amount); work.commit();
+
+=== dp-ex-068 starter
+class DiskError extends Error {}
+
+class Disk {
+    #failAt;
+    #data = { а: 1, б: 2, в: 3 };
+    #writes = 0;
+
+    constructor(failAt) {
+        this.#failAt = failAt;
+    }
+
+    read(key) {
+        return this.#data[key];
+    }
+
+    restore(key, value) {
+        this.#data[key] = value;
+    }
+
+    write(key, value) {
+        this.#writes++;
+        if (this.#writes === this.#failAt) throw new DiskError(`запись ${this.#writes}`);
+        this.#data[key] = value;
+    }
+
+    toString() {
+        return Object.entries(this.#data)
+            .map(([key, value]) => `[${key}, ${value}]`)
+            .join(", ");
+    }
+}
+
+function commit(disk, changes) {
+    for (const { key, value } of changes) disk.write(key, value);
+}
+
+const failAt = 2;
+const disk = new Disk(failAt);
+const changes = [
+    { key: "а", value: 10 },
+    { key: "б", value: 20 },
+    { key: "в", value: 30 },
+];
+try {
+    commit(disk, changes);
+    console.log("сохранено");
+} catch (error) {
+    if (error instanceof DiskError) console.log(`откат: ${error.message}`);
+}
+console.log(`${disk}`);
+
+=== dp-ex-068 solution
+class DiskError extends Error {}
+
+class Disk {
+    #failAt;
+    #data = { а: 1, б: 2, в: 3 };
+    #writes = 0;
+
+    constructor(failAt) {
+        this.#failAt = failAt;
+    }
+
+    read(key) {
+        return this.#data[key];
+    }
+
+    restore(key, value) {
+        this.#data[key] = value;
+    }
+
+    write(key, value) {
+        this.#writes++;
+        if (this.#writes === this.#failAt) throw new DiskError(`запись ${this.#writes}`);
+        this.#data[key] = value;
+    }
+
+    toString() {
+        return Object.entries(this.#data)
+            .map(([key, value]) => `[${key}, ${value}]`)
+            .join(", ");
+    }
+}
+
+function commit(disk, changes) {
+    const written = [];
+    try {
+        for (const { key, value } of changes) {
+            const old = disk.read(key);
+            disk.write(key, value);
+            written.push({ key, value: old });
+        }
+    } catch (error) {
+        for (const { key, value } of written) disk.restore(key, value);
+        throw error;
+    }
+}
+
+const failAt = 2;
+const disk = new Disk(failAt);
+const changes = [
+    { key: "а", value: 10 },
+    { key: "б", value: 20 },
+    { key: "в", value: 30 },
+];
+try {
+    commit(disk, changes);
+    console.log("сохранено");
+} catch (error) {
+    if (error instanceof DiskError) console.log(`откат: ${error.message}`);
+}
+console.log(`${disk}`);
+
+=== dp-ex-068 statement
+Диск может отказать на любой записи (`write` бросает `DiskError`). Допиши `commit`: при сбое верни уже записанным ключам прежние значения и передай исключение дальше.
+
+=== dp-ex-068 hint 3
+for (const {key, value} of written) disk.restore(key, value); throw error;
+
+=== dp-ex-068 data
+const failAt = 2; ==> const failAt = 1;
+const failAt = 2; ==> const failAt = 9;
+
+=== rename
+Commit commit
+InvalidOperationException invalidOperationException
+Restore restore
+Set set
+Transfer transfer
+Write write

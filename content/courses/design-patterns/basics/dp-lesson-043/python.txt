@@ -1,0 +1,208 @@
+=== example 1
+class Report:
+    def __init__(self, change):
+        self._change = change
+
+    def show(self, text):
+        return self._change(text)
+
+
+class Lamp:
+    def __init__(self):
+        self._state = "выкл"
+
+    def press(self):
+        after = {"выкл": "тускло", "тускло": "ярко", "ярко": "выкл"}
+        self._state = after[self._state]
+        return self._state
+
+
+report = Report(str.upper)
+print(report.show("смена"))
+
+lamp = Lamp()
+print(lamp.press(), lamp.press(), lamp.press())
+
+=== dp-q-433
+Нужно, чтобы сторонняя библиотека отправки писем работала там, где ждут объект с методом `notify`. Что это?
+- [x] Adapter
+- [ ] Decorator
+- [ ] Proxy
+> У библиотеки свои методы, а нужны наши. Если бы мы добавляли повторы к готовому объекту с `notify`, это был бы Decorator.
+
+=== order 1
+Расставь вопросы перед тем, как вводить паттерн.
+1. что именно меняется или повторяется?
+2. случалось ли это уже?
+3. хватит ли функции, словаря или match?
+4. какой паттерн отвечает на этот вопрос?
+5. чем мы за него заплатим?
+> Большинство задач заканчивается на третьем вопросе.
+
+=== dp-q-434
+В коде три вложенных `if` по типу клиента, и типы не менялись пять лет. Что сделать?
+- [x] Заменить на один `match` или словарь
+- [ ] Ввести Strategy с тремя классами
+- [ ] Ввести Abstract Factory для клиентов
+> Проблема в том, что код трудно читать, а не в изменчивости. Для неё хватает языка.
+
+=== text - Сначала проверяют, хватит ли функции или `switch`.
+- Сначала проверяют, хватит ли функции или словаря.
+
+=== dp-ex-085 starter
+class Signal:
+    def __init__(self):
+        self._color = "красный"
+
+    def next(self):
+        return self._color
+
+
+class Route:
+    def __init__(self, distance):
+        self._distance = distance
+
+    def length(self, dx, dy):
+        return int((dx * dx + dy * dy) ** 0.5)
+
+
+steps = 4
+signal = Signal()
+print(" ".join(signal.next() for _ in range(steps)))
+route = Route(lambda dx, dy: abs(dx) + abs(dy))
+print("путь", route.length(3, -4))
+
+=== dp-ex-085 solution
+class Signal:
+    def __init__(self):
+        self._color = "красный"
+
+    def next(self):
+        after = {"красный": "зелёный", "зелёный": "жёлтый", "жёлтый": "красный"}
+        self._color = after[self._color]
+        return self._color
+
+
+class Route:
+    def __init__(self, distance):
+        self._distance = distance
+
+    def length(self, dx, dy):
+        return self._distance(dx, dy)
+
+
+steps = 4
+signal = Signal()
+print(" ".join(signal.next() for _ in range(steps)))
+route = Route(lambda dx, dy: abs(dx) + abs(dy))
+print("путь", route.length(3, -4))
+
+=== dp-ex-085 output output
+зелёный жёлтый красный зелёный
+путь 7
+
+
+=== dp-ex-085 output other-data
+зелёный жёлтый
+путь 7
+
+
+=== dp-ex-085 output other-data-2
+зелёный жёлтый красный зелёный
+путь 4
+
+
+=== dp-ex-085 hint 2
+В `Signal` — словарь «текущий цвет → следующий», в `Route` — вызов поля-функции.
+
+=== dp-ex-085 hint 3
+return self._distance(dx, dy)
+
+=== dp-ex-085 data
+steps = 4 ==> steps = 2
+abs(dx) + abs(dy) ==> max(abs(dx), abs(dy))
+
+=== dp-ex-086 starter
+class OldSensor:
+    def __init__(self, raw):
+        self._raw = raw
+
+    def get(self):
+        return self._raw
+
+
+class SensorAdapter:
+    def __init__(self, old):
+        self._old = old
+
+    def read(self):
+        return len(self._old.get())
+
+
+class RoundedSensor:
+    def __init__(self, inner):
+        self._inner = inner
+
+    def read(self):
+        return self._inner.read()
+
+
+for raw in ["23C", "-5C"]:
+    sensor = SensorAdapter(OldSensor(raw))
+    rounded = RoundedSensor(sensor)
+    print(f"{raw}: {sensor.read()}, до десятков {rounded.read()}")
+
+=== dp-ex-086 solution
+class OldSensor:
+    def __init__(self, raw):
+        self._raw = raw
+
+    def get(self):
+        return self._raw
+
+
+class SensorAdapter:
+    def __init__(self, old):
+        self._old = old
+
+    def read(self):
+        return int(self._old.get().rstrip("C"))
+
+
+class RoundedSensor:
+    def __init__(self, inner):
+        self._inner = inner
+
+    def read(self):
+        return self._inner.read() // 10 * 10
+
+
+for raw in ["23C", "-5C"]:
+    sensor = SensorAdapter(OldSensor(raw))
+    rounded = RoundedSensor(sensor)
+    print(f"{raw}: {sensor.read()}, до десятков {rounded.read()}")
+
+=== dp-ex-086 statement
+Старый датчик отдаёт строку `"-5C"`, а коду нужен метод `read` с числом. Напиши `SensorAdapter`, а затем `RoundedSensor` — декоратор, который округляет показание вниз до десятков.
+
+=== dp-ex-086 hint 1
+У какой обёртки внутри те же методы, что и снаружи?
+
+=== dp-ex-086 hint 2
+`SensorAdapter` хранит `OldSensor`, `RoundedSensor` хранит любой объект с `read`.
+
+=== dp-ex-086 hint 3
+return self._inner.read() // 10 * 10
+
+=== dp-ex-086 explanation
+`RoundedSensor` подойдёт любому датчику, а `SensorAdapter` — только старому. Оператор `//` округляет вниз и для отрицательных чисел, поэтому −5 даёт −10.
+
+=== dp-ex-086 data
+["23C", "-5C"] ==> ["0C", "-10C"]
+["23C", "-5C"] ==> ["99C"]
+
+=== rename
+ISensor Sensor
+Length length
+Next next
+Read read
