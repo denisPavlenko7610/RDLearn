@@ -182,14 +182,20 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
-      - name: Check that this commit is still the tip of master
+        with:
+          fetch-depth: 0
+      # A newer push does not hold this commit back: every checked commit goes live, but never an older one over a newer.
+      - name: Check that the site has nothing newer
         id: candidate
         run: |
           git fetch --no-tags origin refs/heads/master
-          if [ "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA" ]; then
-            echo 'current=true' >> "$GITHUB_OUTPUT"
+          published=$(curl -fsS --retry 3 "https://rdlearn.pages.dev/release.json?check=$GITHUB_SHA" | jq -r .commit)
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then
+            echo 'Skipping: master no longer holds this commit.'
+          elif [ "$published" != "$GITHUB_SHA" ] && git merge-base --is-ancestor "$GITHUB_SHA" "$published"; then
+            echo "Skipping: the site already shows a newer $published."
           else
-            echo 'Skipping a superseded release candidate.'
+            echo 'current=true' >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-node@v4
         if: steps.candidate.outputs.current == 'true'
