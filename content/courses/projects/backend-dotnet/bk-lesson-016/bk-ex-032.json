@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Поверить или нет",
+  "purpose": "Проверять чужие запросы в правильном порядке",
+  "statement": "Пришёл вебхук. Настоящий отпечаток заменим простым: `Sign(secret, time, body)` уже написан. Допиши `Accept(...)`: верни «чужой», если подпись не сходится, «старый», если запрос старше 300 секунд, «повтор», если номер уже был, иначе запомни номер и верни «принято».",
+  "starterCode": "using System.Collections.Generic;\n\nvar seen = new HashSet<string>();\nvar (id, time, body) = (\"m1\", 1000, \"down\");\nstring signature = Sign(\"ключ\", time, \"down\");\nConsole.WriteLine(Accept(id, time, body, signature, now: 1100));\nConsole.WriteLine(Accept(id, time, body, signature, now: 1200));\n\nstatic string Sign(string secret, int time, string body)\n{\n    uint hash = 17;\n    foreach (char c in $\"{secret}.{time}.{body}\")\n        hash = hash * 31 + c;\n    return hash.ToString(\"x8\");\n}\n\nstring Accept(string id, int time, string body, string signature, int now)\n{\n    // Чей он? Не старый ли? Не повтор ли?\n    return \"принято\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "принято\nповтор\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(\"m1\", 1000, \"down\")",
+          "to": "(\"m1\", 1000, \"up\")"
+        }
+      ],
+      "expectedStdout": "чужой\nчужой\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(\"m1\", 1000, \"down\")",
+          "to": "(\"m2\", 100, \"down\")"
+        }
+      ],
+      "expectedStdout": "старый\nстарый\n"
+    }
+  ],
+  "hints": [
+    "Какую проверку сделать первой? Не запоминай номер, пока не поверил подписи.",
+    "Сравни `Sign(secret, time, body)` с `signature`, потом `now - time > 300`, потом `seen.Add(id)`.",
+    "`HashSet.Add` вернёт `false`, если номер уже был."
+  ],
+  "solution": "using System.Collections.Generic;\n\nvar seen = new HashSet<string>();\nvar (id, time, body) = (\"m1\", 1000, \"down\");\nstring signature = Sign(\"ключ\", time, \"down\");\nConsole.WriteLine(Accept(id, time, body, signature, now: 1100));\nConsole.WriteLine(Accept(id, time, body, signature, now: 1200));\n\nstatic string Sign(string secret, int time, string body)\n{\n    uint hash = 17;\n    foreach (char c in $\"{secret}.{time}.{body}\")\n        hash = hash * 31 + c;\n    return hash.ToString(\"x8\");\n}\n\nstring Accept(string id, int time, string body, string signature, int now)\n{\n    if (Sign(\"ключ\", time, body) != signature)\n        return \"чужой\";\n    if (now - time > 300)\n        return \"старый\";\n    return seen.Add(id) ? \"принято\" : \"повтор\";\n}\n",
+  "explanation": "Порядок важен. Если запомнить номер до проверки подписи, чужой пришлёт выдуманный номер заранее, и настоящий запрос отвергнут как повтор.",
+  "difficulty": "hard"
+}

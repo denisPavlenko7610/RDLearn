@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Первая строка тревоги",
+  "purpose": "Писать тревоги, понятные с одного взгляда",
+  "statement": "Напиши `Title(site, isDown, minutes)`: для поломки верни `{site} не работает`, для починки — `{site} снова работает, простой {minutes} мин`, а если минут шестьдесят и больше, то `{часы} ч {минуты} мин`.",
+  "starterCode": "Console.WriteLine(Title(\"Табло\", true, 0));\n\nstatic string Title(string site, bool isDown, int minutes)\n{\n    // Сломалось или ожило? Сколько длилось?\n    return site;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Табло не работает\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Title(\"Табло\", true, 0)",
+          "to": "Title(\"Табло\", false, 17)"
+        }
+      ],
+      "expectedStdout": "Табло снова работает, простой 17 мин\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Title(\"Табло\", true, 0)",
+          "to": "Title(\"Касса\", false, 125)"
+        }
+      ],
+      "expectedStdout": "Касса снова работает, простой 2 ч 5 мин\n"
+    }
+  ],
+  "hints": [
+    "Часы — целая часть от деления на 60, минуты — остаток.",
+    "`minutes / 60` и `minutes % 60`",
+    "Сначала реши, как написать длительность, потом собери строку."
+  ],
+  "solution": "Console.WriteLine(Title(\"Табло\", true, 0));\n\nstatic string Title(string site, bool isDown, int minutes)\n{\n    if (isDown)\n        return $\"{site} не работает\";\n    string time = minutes < 60 ? $\"{minutes} мин\" : $\"{minutes / 60} ч {minutes % 60} мин\";\n    return $\"{site} снова работает, простой {time}\";\n}\n",
+  "explanation": "Человек на бегу прочитает только начало. Поэтому сначала имя и состояние, а подробности потом.",
+  "difficulty": "easy"
+}

@@ -282,9 +282,10 @@ namespace Beacon.Notifications;
 /// <summary>Takes notes out of the outbox and sends them. A note may arrive twice, but it is never lost.</summary>
 public sealed class MessageRelay(IServiceScopeFactory scopes, TimeProvider time, ILogger<MessageRelay> log)
 {
-    private const int Portion = 20;
+    /// <summary>Five messages of ten seconds each still fit into the lease.</summary>
+    private const int Portion = 5;
     private static readonly TimeSpan Lease = TimeSpan.FromMinutes(1);
-    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
 
     /// <returns>How many notes were taken.</returns>
     public async Task<int> SendDue(CancellationToken cancel)
@@ -346,6 +347,8 @@ public sealed class MessageRelay(IServiceScopeFactory scopes, TimeProvider time,
     }
 }
 ```
+
+Почему берём только пять? Каждая отправка может ждать десять секунд, а аренда длится минуту. Взяли бы двадцать — последние успели бы стать «ничьими», и их отправил бы ещё кто-то.
 
 Сортировка в конце не случайна. `RETURNING` отдаёт строки в любом порядке, а номера седьмой версии упорядочены по времени. Без неё «ожил» могло бы уйти раньше, чем «сломался».
 
@@ -421,7 +424,7 @@ foreach (var message in claims)
 ```
 
 ```quiz bk-q-156
-Почему почтальон отправляет по одному, а не все двадцать разом?
+Почему почтальон отправляет по одному, а не все сразу?
 - [ ] Иначе не скомпилируется
 - [x] Так сохраняется порядок, а сообщений мало: десятки в день, а не тысячи в секунду
 - [ ] Telegram запрещает
@@ -452,6 +455,7 @@ using Beacon.Notifications;
 using Beacon.Sites;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Beacon.Tests;
 
@@ -464,7 +468,7 @@ public sealed class OutboxTests : IAsyncLifetime
 
     public OutboxTests() => _app = new BeaconApp
     {
-        Replace = services => services.AddSingleton<IMessenger>(_messenger),
+        Replace = services => services.RemoveAll<IMessenger>().AddSingleton<IMessenger>(_messenger),
     };
 
     public async ValueTask InitializeAsync()
