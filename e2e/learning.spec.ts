@@ -1182,14 +1182,15 @@ test("fill and bug steps work from the keyboard and keep the code as written", a
     );
 
     const bug = page.locator(".lesson-bug");
-    await expect(bug.getByRole("button")).toHaveCount(3);
+    // The empty line keeps its number but is nothing to choose.
+    await expect(bug.getByRole("button")).toHaveCount(2);
     await bug.getByRole("button", {name: /^1 /}).press("Enter");
     await expect(bug.locator("[aria-live]")).toContainText("в другой строке");
     await bug.getByRole("button", {name: /^3 /}).press("Enter");
     await expect(bug.locator("[aria-live]")).toContainText(
         "Верно. Счёт начинается с нуля.",
     );
-    expect(await bug.locator("code").nth(2).textContent()).toBe(
+    expect(await bug.locator("code").nth(1).textContent()).toBe(
         "    Console.WriteLine(a[1]);",
     );
     expect(
