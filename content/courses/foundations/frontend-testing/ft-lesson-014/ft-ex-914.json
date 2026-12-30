@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Директор пробовал дважды",
+  "purpose": "Найти лишние проверки и дыры.",
+  "request": {
+    "programId": "director-tasted-twice",
+    "speaker": "aravind",
+    "mood": "laugh",
+    "text": "Хлеб проверили шесть человек, а покупателю досталась корка. Зато сырость не проверил никто! Посмотри, что у нас проверяют по три раза, а что ни разу. Корку я доел. Для науки.",
+    "after": {
+      "mood": "happy",
+      "text": "Каждое проверяют один раз, и хлеб доезжает целым. Наука грустит, корок больше нет."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Посчитай, сколько уровней проверяет каждый риск. Ноль это дыра, больше одного это лишнее."
+    }
+  },
+  "statement": "Для каждого риска из `risks` посчитай, сколько уровней в `layers` его проверяют. Ноль: выведи `дыра: риск`. Больше одного: выведи `лишнее: риск, оставить на УРОВЕНЬ`, где уровень самый дешёвый (в `layers` они идут от дешёвых к дорогим). Один: ничего. Если всё ровно, выведи `каждому по одному`.",
+  "starterCode": "const risks = [\"вкус\", \"вес\", \"сырость\", \"доставка\"];\nconst layers = [\n    { name: \"функции\", checks: [\"вкус\", \"вес\"] },\n    { name: \"компоненты\", checks: [\"вес\"] },\n    { name: \"браузер\", checks: [\"вкус\", \"доставка\"] },\n];\n\nconst result = [];\nfor (const risk of risks) {\n    if (!layers[0].checks.includes(risk)) result.push(`дыра: ${risk}`);\n}\nconsole.log(result.join(\"\\n\") || \"каждому по одному\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "лишнее: вкус, оставить на функции\nлишнее: вес, оставить на функции\nдыра: сырость\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "checks: [\"вкус\", \"доставка\"]",
+          "to": "checks: [\"сырость\", \"доставка\"]"
+        }
+      ],
+      "expectedStdout": "лишнее: вес, оставить на функции\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "checks: [\"вкус\", \"вес\"]",
+          "to": "checks: [\"вес\"]"
+        }
+      ],
+      "expectedStdout": "лишнее: вес, оставить на функции\nдыра: сырость\n"
+    }
+  ],
+  "hints": [
+    "`layers.filter(layer => layer.checks.includes(risk))`.",
+    "Первый найденный уровень и есть самый дешёвый.",
+    "if (found.length > 1) result.push(`лишнее: ${risk}, оставить на ${found[0].name}`);"
+  ],
+  "solution": "const risks = [\"вкус\", \"вес\", \"сырость\", \"доставка\"];\nconst layers = [\n    { name: \"функции\", checks: [\"вкус\", \"вес\"] },\n    { name: \"компоненты\", checks: [\"вес\"] },\n    { name: \"браузер\", checks: [\"вкус\", \"доставка\"] },\n];\n\nconst result = [];\nfor (const risk of risks) {\n    const found = layers.filter(layer => layer.checks.includes(risk));\n    if (!found.length) result.push(`дыра: ${risk}`);\n    if (found.length > 1) result.push(`лишнее: ${risk}, оставить на ${found[0].name}`);\n}\nconsole.log(result.join(\"\\n\") || \"каждому по одному\");\n",
+  "explanation": "Такую таблицу полезно нарисовать для своего проекта: удивишься обеим колонкам.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Нарисованный огонёк",
+  "purpose": "Усилить слабые тесты, чтобы они ловили поломки.",
+  "request": {
+    "programId": "painted-light",
+    "speaker": "aravind",
+    "mood": "laugh",
+    "text": "Тесты зелёные год подряд. Подозрительно! Я сломал код в трёх местах, и никто не покраснел. Нарисованные, как тот огонёк. Сделай так, чтобы кричали. Тосты потом съем, я ответственный.",
+    "after": {
+      "mood": "happy",
+      "text": "Закричали все! Соседи пришли с вёдрами. Угостил тостами."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Замени слабые ожидания точными: какой именно список и какая именно сумма."
+    }
+  },
+  "statement": "`checkout(items)` убирает товары с `count` 0 и считает сумму. Исправь ожидания: в первом тесте весь результат `{ names: [\"чай\"], sum: 60 }` для списка из чая (30 за штуку, 2 штуки) и сока (50, 0 штук); во втором для пустого списка `{ names: [], sum: 0 }`.",
+  "starterCode": "import { test, expect } from \"vitest\";\n\nfunction checkout(items) {\n    const bought = items.filter(item => item.count > 0);\n    return {\n        names: bought.map(item => item.name),\n        sum: bought.reduce((total, item) => total + item.price * item.count, 0),\n    };\n}\n\nconst items = [\n    { name: \"чай\", price: 30, count: 2 },\n    { name: \"сок\", price: 50, count: 0 },\n];\n\ntest(\"считает только то, что взяли\", () => {\n    expect(checkout(items)).toBeDefined();\n    expect(checkout(items)).toBe(\"что-нибудь точнее\");\n});\n\ntest(\"ничего не взяли\", () => {\n    expect(checkout([])).toBeTruthy();\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ считает только то, что взяли\n✓ ничего не взяли\nТесты: прошло 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "item.count > 0",
+          "to": "item.count >= 0"
+        }
+      ],
+      "expectedStdout": "✗ считает только то, что взяли\n✓ ничего не взяли\nТесты: прошло 1, упало 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "item.price * item.count",
+          "to": "item.price + item.count"
+        }
+      ],
+      "expectedStdout": "✗ считает только то, что взяли\n✓ ничего не взяли\nТесты: прошло 1, упало 1\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "total + item",
+          "to": "total - item"
+        }
+      ],
+      "expectedStdout": "✗ считает только то, что взяли\n✓ ничего не взяли\nТесты: прошло 1, упало 1\n"
+    }
+  ],
+  "hints": [
+    "Сравнивай весь объект через `toEqual`.",
+    "В первом тесте нужны оба товара.",
+    "expect(checkout([])).toEqual({ names: [], sum: 0 });"
+  ],
+  "solution": "import { test, expect } from \"vitest\";\n\nfunction checkout(items) {\n    const bought = items.filter(item => item.count > 0);\n    return {\n        names: bought.map(item => item.name),\n        sum: bought.reduce((total, item) => total + item.price * item.count, 0),\n    };\n}\n\nconst items = [\n    { name: \"чай\", price: 30, count: 2 },\n    { name: \"сок\", price: 50, count: 0 },\n];\n\ntest(\"считает только то, что взяли\", () => {\n    expect(checkout(items)).toEqual({ names: [\"чай\"], sum: 60 });\n});\n\ntest(\"ничего не взяли\", () => {\n    expect(checkout([])).toEqual({ names: [], sum: 0 });\n});\n",
+  "explanation": "Слабое `toBeDefined` пропускало всё. Точное ожидание ловит каждую подмену.",
+  "difficulty": "hard"
+}

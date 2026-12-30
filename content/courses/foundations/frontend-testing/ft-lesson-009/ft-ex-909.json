@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Опять он",
+  "purpose": "Сделать надёжным набор с тремя виновниками.",
+  "request": {
+    "programId": "him-again",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Датчик опять кричит через раз. Народ кладёт на него шапку. А каша, между прочим, была моя! Найди, почему проверки то проходят, то нет. Пусть кричит, только когда горит.",
+    "after": {
+      "mood": "happy",
+      "text": "Сто запусков, сто галочек. Шапку сняли, кашу сварил новую."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Список собирай в `beforeEach`, случайность передай дублёром с заранее известным числом."
+    }
+  },
+  "statement": "Почини три места: `sensors` создавай заново в `beforeEach` как `[\"кухня\", \"зал\"]`; в тесте выбора передай `random` дублёра, который возвращает `0.9` (выпадет `зал`); в последнем тесте добавь датчик сам, не надеясь на первый тест.",
+  "starterCode": "import { test, expect, vi, beforeEach } from \"vitest\";\n\nlet sensors = [\"кухня\", \"зал\"];\nconst install = name => sensors.push(name);\nconst pick = random => sensors[Math.floor(random() * sensors.length)];\n\ntest(\"ставит датчик\", () => {\n    install(\"порт\");\n    expect(sensors).toEqual([\"кухня\", \"зал\", \"порт\"]);\n});\n\ntest(\"выбирает датчик для проверки\", () => {\n    const random = vi.fn().mockReturnValue(Math.random());\n    expect([pick(random), sensors.length]).toEqual([\"зал\", 2]);\n});\n\ntest(\"новый датчик последний\", () => {\n    expect(sensors.at(-1)).toBe(\"порт\");\n    expect(sensors).toHaveLength(3);\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ ставит датчик\n✓ выбирает датчик для проверки\n✓ новый датчик последний\nТесты: прошло 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Math.floor(random() * sensors.length)",
+          "to": "Math.ceil(random() * sensors.length)"
+        }
+      ],
+      "expectedStdout": "✓ ставит датчик\n✗ выбирает датчик для проверки\n✓ новый датчик последний\nТесты: прошло 2, упало 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "sensors.push(name)",
+          "to": "sensors.unshift(name)"
+        }
+      ],
+      "expectedStdout": "✗ ставит датчик\n✓ выбирает датчик для проверки\n✗ новый датчик последний\nТесты: прошло 1, упало 2\n"
+    }
+  ],
+  "hints": [
+    "`beforeEach(() => { sensors = [\"кухня\", \"зал\"]; });`",
+    "Дублёр: `const random = vi.fn().mockReturnValue(0.9);`",
+    "Последний тест: `install(\"порт\");` перед ожиданием."
+  ],
+  "solution": "import { test, expect, vi, beforeEach } from \"vitest\";\n\nlet sensors;\nbeforeEach(() => {\n    sensors = [\"кухня\", \"зал\"];\n});\nconst install = name => sensors.push(name);\nconst pick = random => sensors[Math.floor(random() * sensors.length)];\n\ntest(\"ставит датчик\", () => {\n    install(\"порт\");\n    expect(sensors).toEqual([\"кухня\", \"зал\", \"порт\"]);\n});\n\ntest(\"выбирает датчик для проверки\", () => {\n    const random = vi.fn().mockReturnValue(0.9);\n    expect(pick(random)).toBe(\"зал\");\n});\n\ntest(\"новый датчик последний\", () => {\n    install(\"порт\");\n    expect(sensors.at(-1)).toBe(\"порт\");\n    expect(sensors).toHaveLength(3);\n});\n",
+  "explanation": "Каждый тест теперь можно запустить один, в любом порядке и сколько угодно раз.",
+  "difficulty": "hard"
+}

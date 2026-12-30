@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Отказали вежливо",
+  "purpose": "Проверить отказ асинхронной функции.",
+  "statement": "`order(part, stock)` отказывает, если детали нет на складе. Допиши два теста: `order(\"болт\", [\"болт\"])` даёт `\"едет\"` (через `resolves`), `order(\"гусь\", [\"болт\"])` отказывает с текстом `гусь`.",
+  "starterCode": "import { test, expect } from \"vitest\";\n\nasync function order(part, stock) {\n    if (!stock.includes(part)) throw new Error(`нет на складе: ${part}`);\n    return \"едет\";\n}\n\ntest(\"есть на складе\", async () => {\n    expect(order(\"болт\", [\"болт\"])).toBe(`едет`);\n});\n\ntest(\"гуся нет\", async () => {\n    await expect(order(\"гусь\", [\"болт\"])).resolves.toBeDefined();\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ есть на складе\n✓ гуся нет\nТесты: прошло 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "!stock.includes(part)",
+          "to": "false"
+        }
+      ],
+      "expectedStdout": "✓ есть на складе\n✗ гуся нет\nТесты: прошло 1, упало 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "return \"едет\";",
+          "to": "return \"летит\";"
+        }
+      ],
+      "expectedStdout": "✗ есть на складе\n✓ гуся нет\nТесты: прошло 1, упало 1\n"
+    }
+  ],
+  "hints": [
+    "`await expect(обещание).resolves.toBe(…)`.",
+    "`await expect(обещание).rejects.toThrow(…)`.",
+    "await expect(order(\"гусь\", [\"болт\"])).rejects.toThrow(\"гусь\");"
+  ],
+  "solution": "import { test, expect } from \"vitest\";\n\nasync function order(part, stock) {\n    if (!stock.includes(part)) throw new Error(`нет на складе: ${part}`);\n    return \"едет\";\n}\n\ntest(\"есть на складе\", async () => {\n    await expect(order(\"болт\", [\"болт\"])).resolves.toBe(`едет`);\n});\n\ntest(\"гуся нет\", async () => {\n    await expect(order(\"гусь\", [\"болт\"])).rejects.toThrow(\"гусь\");\n});\n",
+  "explanation": "Подмена убирает отказ. Тест с `try/catch` её бы пропустил.",
+  "difficulty": "medium"
+}

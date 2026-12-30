@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Четыре ночи без сна",
+  "purpose": "Проверить debounce со всех сторон.",
+  "request": {
+    "programId": "four-nights",
+    "speaker": "ren",
+    "mood": "laugh",
+    "text": "Я проверял сирену ночами и теперь засыпаю стоя. Сделай проверку на секунду. Сирена ждёт, пока все накричатся, и гудит один раз. Не раньше, не позже и не дважды. Я пока присяду.",
+    "after": {
+      "mood": "happy",
+      "text": "Проверено за миг. Рен спит. Сирена не гудит, чтобы не разбудить."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Между нажатиями двигай часы меньше чем на 300, а в конце ровно на 300."
+    }
+  },
+  "statement": "Допиши тест для `debounce(siren, 300)`: крикни `\"а\"`, пройди 299 мс, крикни `\"аа\"`, пройди 299 мс и проверь, что `siren` ещё **не** вызвана; пройди ещё 1 мс и проверь, что вызвана `1` раз с `\"аа\"`.",
+  "starterCode": "import { test, expect, vi } from \"vitest\";\n\nfunction debounce(action, delay) {\n    let timer;\n    return value => {\n        clearTimeout(timer);\n        timer = setTimeout(() => action(value), delay);\n    };\n}\n\ntest(\"гудит один раз, когда все замолчали\", () => {\n    vi.useFakeTimers();\n    const siren = vi.fn();\n    const shout = debounce(siren, 300);\n    shout(\"аа\");\n    expect(siren).toHaveBeenCalledTimes(1);\n    vi.useRealTimers();\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ гудит один раз, когда все замолчали\nТесты: прошло 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "clearTimeout(timer);",
+          "to": "timer;"
+        }
+      ],
+      "expectedStdout": "✗ гудит один раз, когда все замолчали\nТесты: упало 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "delay);",
+          "to": "delay / 2);"
+        }
+      ],
+      "expectedStdout": "✗ гудит один раз, когда все замолчали\nТесты: упало 1\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "action(value)",
+          "to": "action(\"тишина\")"
+        }
+      ],
+      "expectedStdout": "✗ гудит один раз, когда все замолчали\nТесты: упало 1\n"
+    }
+  ],
+  "hints": [
+    "Крик: `shout(\"а\")`.",
+    "После второго крика отсчёт идёт заново.",
+    "expect(siren).toHaveBeenCalledWith(\"аа\");"
+  ],
+  "solution": "import { test, expect, vi } from \"vitest\";\n\nfunction debounce(action, delay) {\n    let timer;\n    return value => {\n        clearTimeout(timer);\n        timer = setTimeout(() => action(value), delay);\n    };\n}\n\ntest(\"гудит один раз, когда все замолчали\", () => {\n    vi.useFakeTimers();\n    const siren = vi.fn();\n    const shout = debounce(siren, 300);\n    shout(\"а\");\n    vi.advanceTimersByTime(299);\n    shout(\"аа\");\n    vi.advanceTimersByTime(299);\n    expect(siren).not.toHaveBeenCalled();\n    vi.advanceTimersByTime(1);\n    expect(siren).toHaveBeenCalledTimes(1);\n    expect(siren).toHaveBeenCalledWith(\"аа\");\n    vi.useRealTimers();\n});\n",
+  "explanation": "Подмена без `clearTimeout` гудит дважды, подмена с первым криком гудит не то.",
+  "difficulty": "hard"
+}

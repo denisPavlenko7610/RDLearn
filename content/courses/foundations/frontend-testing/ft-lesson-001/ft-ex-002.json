@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Красная строка подсказала",
+  "purpose": "Починить код по упавшему тесту.",
+  "statement": "Тесты верные, а функция `discount` нет. Запусти, прочитай обе красные строки и исправь **функцию**: скидка `percent` процентов от цены.",
+  "starterCode": "import { test, expect } from \"vitest\";\n\nfunction discount(price, percent) {\n    return price - percent;\n}\n\ntest(\"десять процентов от двухсот\", () => {\n    expect(discount(200, 10)).toBe(180);\n});\n\ntest(\"другая цена\", () => {\n    console.log(discount(50, 0));\n    expect(discount(1000, 50)).toBe(500);\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ десять процентов от двухсот\n50\n✓ другая цена\nТесты: прошло 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "discount(50, 0)",
+          "to": "discount(80, 25)"
+        }
+      ],
+      "expectedStdout": "✓ десять процентов от двухсот\n60\n✓ другая цена\nТесты: прошло 2\n"
+    }
+  ],
+  "hints": [
+    "Сравни полученное и ожидаемое в сообщении.",
+    "Скидка вычитается из цены.",
+    "return price - price * percent / 100;"
+  ],
+  "solution": "import { test, expect } from \"vitest\";\n\nfunction discount(price, percent) {\n    return price - price * percent / 100;\n}\n\ntest(\"десять процентов от двухсот\", () => {\n    expect(discount(200, 10)).toBe(180);\n});\n\ntest(\"другая цена\", () => {\n    console.log(discount(50, 0));\n    expect(discount(1000, 50)).toBe(500);\n});\n",
+  "explanation": "Тесты не трогаем: они описывают, как должно быть.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Марк ждал до четверга",
+  "purpose": "Дождаться ответа в тесте.",
+  "statement": "Допиши тест: дождись `repair(\"лифт\")` и проверь, что результат это `\"лифт работает\"`.",
+  "starterCode": "import { test, expect } from \"vitest\";\n\nconst repair = async name => `${name} работает`;\n\ntest(\"починили\", async () => {\n    expect(repair(\"лифт\")).toBe(\"лифт работает\");\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ починили\nТесты: прошло 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "работает`;",
+          "to": "почти работает`;"
+        }
+      ],
+      "expectedStdout": "✗ починили\nТесты: упало 1\n"
+    }
+  ],
+  "hints": [
+    "Функция теста уже `async`.",
+    "`const result = await repair(\"лифт\");`",
+    "expect(await repair(\"лифт\")).toBe(\"лифт работает\");"
+  ],
+  "solution": "import { test, expect } from \"vitest\";\n\nconst repair = async name => `${name} работает`;\n\ntest(\"починили\", async () => {\n    expect(await repair(\"лифт\")).toBe(\"лифт работает\");\n});\n",
+  "explanation": "Без `await` сравнивалось бы обещание, а не ответ.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кубик на заказ",
+  "purpose": "Управлять случайностью в тесте.",
+  "statement": "`attack(roll)` бросает кубик: 6 это `критический удар`, 1 это `промах`, иначе `попал`. Допиши тесты: создай `roll` через `vi.fn().mockReturnValue(…)` с нужным числом.",
+  "starterCode": "import { test, expect, vi } from \"vitest\";\n\nfunction attack(roll) {\n    const value = roll();\n    if (value === 6) return \"критический удар\";\n    if (value === 1) return \"промах\";\n    return \"попал\";\n}\n\ntest(\"шестёрка\", () => {\n    const roll = vi.fn();\n    expect(attack(roll)).toBe(\"критический удар\");\n});\n\ntest(\"единица\", () => {\n    const roll = vi.fn();\n    expect(attack(roll)).toBe(\"промах\");\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ шестёрка\n✓ единица\nТесты: прошло 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "value === 6",
+          "to": "value === 5"
+        }
+      ],
+      "expectedStdout": "✗ шестёрка\n✓ единица\nТесты: прошло 1, упало 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "value === 1",
+          "to": "value === 2"
+        }
+      ],
+      "expectedStdout": "✓ шестёрка\n✗ единица\nТесты: прошло 1, упало 1\n"
+    }
+  ],
+  "hints": [
+    "Для критического удара кубик всегда возвращает 6.",
+    "Для промаха 1.",
+    "const roll = vi.fn().mockReturnValue(6);"
+  ],
+  "solution": "import { test, expect, vi } from \"vitest\";\n\nfunction attack(roll) {\n    const value = roll();\n    if (value === 6) return \"критический удар\";\n    if (value === 1) return \"промах\";\n    return \"попал\";\n}\n\ntest(\"шестёрка\", () => {\n    const roll = vi.fn().mockReturnValue(6);\n    expect(attack(roll)).toBe(\"критический удар\");\n});\n\ntest(\"единица\", () => {\n    const roll = vi.fn().mockReturnValue(1);\n    expect(attack(roll)).toBe(\"промах\");\n});\n",
+  "explanation": "С настоящим кубиком тест падал бы пять раз из шести.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Триста Ренов",
+  "purpose": "Проверить форму с дублёром вместо базы.",
+  "request": {
+    "programId": "three-hundred-rens",
+    "speaker": "ren",
+    "mood": "shy",
+    "text": "В базе живёт триста Ренов, и всем накрыли ужин. Повар плачет, я сыт. Проверь форму без базы: имя уходит один раз, пустое не уходит, а во время сохранения кнопка молчит. Рен 7 хороший, его не трогай.",
+    "after": {
+      "mood": "happy",
+      "text": "Ни одного нового Рена. Повар улыбнулся. Рен 7 остаётся ужинать."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "`onSave` это `vi.fn()`. Проверь и число вызовов, и аргумент."
+    }
+  },
+  "statement": "Допиши три теста. 1) напечатай `Кай`, нажми `Готово`: `onSave` вызван `1` раз с `\"Кай\"`; 2) нажми `Готово` с пустым полем: `onSave` не вызван и виден `alert` с текстом `Нужно имя`; 3) с пропсом `saving` кнопка `Готово` выключена.",
+  "starterCode": "import {useState} from 'react';\n\nexport default function GuestForm({onSave = () => {}, saving = false}) {\n    const [name, setName] = useState('');\n    const [error, setError] = useState('');\n    const submit = event => {\n        event.preventDefault();\n        setError(name.trim() ? '' : 'Нужно имя');\n        if (name.trim()) onSave(name.trim());\n    };\n    return (\n        <form onSubmit={submit}>\n            <label>Имя <input value={name} onChange={event => setName(event.target.value)} /></label>\n            <button disabled={saving}>Готово</button>\n            {error && <p role=\"alert\">{error}</p>}\n        </form>\n    );\n}\n// GuestForm.test.jsx\nimport {test, expect, vi} from 'vitest';\nimport {render, screen} from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport GuestForm from './App';\n\ntest('отдаёт имя один раз', async () => {\n    const user = userEvent.setup();\n    const onSave = vi.fn();\n    render(<GuestForm onSave={onSave} />);\n    expect(onSave).toHaveBeenCalledTimes(1);\n    expect(onSave).toHaveBeenCalledWith('Кай');\n});\n\ntest('без имени не отдаёт', async () => {\n    const user = userEvent.setup();\n    const onSave = vi.fn();\n    render(<GuestForm onSave={onSave} />);\n    expect(screen.getByRole('alert')).toHaveTextContent('Нужно имя');\n    expect(onSave).not.toHaveBeenCalled();\n});\n\ntest('пока сохраняем, кнопка выключена', () => {\n    render(<GuestForm />);\n    expect(screen.getByRole('button', {name: 'Готово'})).toBeDisabled();\n});\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Имя уходит один раз",
+      "select": "#tests li[data-status=\"passed\"] span",
+      "text": "отдаёт имя один раз",
+      "steps": [
+        "wait 500"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Пустое не уходит",
+      "select": "#tests li[data-status=\"passed\"] span",
+      "text": "без имени не отдаёт",
+      "steps": [
+        "wait 500"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Кнопка ждёт сохранения",
+      "select": "#tests li[data-status=\"passed\"] span",
+      "text": "пока сохраняем, кнопка выключена",
+      "steps": [
+        "wait 500"
+      ]
+    }
+  ],
+  "hints": [
+    "Печать: `await user.type(screen.getByLabelText('Имя'), 'Кай')`.",
+    "Предупреждение: `screen.getByRole('alert')`.",
+    "expect(screen.getByRole('button', {name: 'Готово'})).toBeDisabled();"
+  ],
+  "solution": "import {useState} from 'react';\n\nexport default function GuestForm({onSave = () => {}, saving = false}) {\n    const [name, setName] = useState('');\n    const [error, setError] = useState('');\n    const submit = event => {\n        event.preventDefault();\n        setError(name.trim() ? '' : 'Нужно имя');\n        if (name.trim()) onSave(name.trim());\n    };\n    return (\n        <form onSubmit={submit}>\n            <label>Имя <input value={name} onChange={event => setName(event.target.value)} /></label>\n            <button disabled={saving}>Готово</button>\n            {error && <p role=\"alert\">{error}</p>}\n        </form>\n    );\n}\n// GuestForm.test.jsx\nimport {test, expect, vi} from 'vitest';\nimport {render, screen} from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport GuestForm from './App';\n\ntest('отдаёт имя один раз', async () => {\n    const user = userEvent.setup();\n    const onSave = vi.fn();\n    render(<GuestForm onSave={onSave} />);\n    await user.type(screen.getByLabelText('Имя'), 'Кай');\n    await user.click(screen.getByRole('button', {name: 'Готово'}));\n    expect(onSave).toHaveBeenCalledTimes(1);\n    expect(onSave).toHaveBeenCalledWith('Кай');\n});\n\ntest('без имени не отдаёт', async () => {\n    const user = userEvent.setup();\n    const onSave = vi.fn();\n    render(<GuestForm onSave={onSave} />);\n    await user.click(screen.getByRole('button', {name: 'Готово'}));\n    expect(screen.getByRole('alert')).toHaveTextContent('Нужно имя');\n    expect(onSave).not.toHaveBeenCalled();\n});\n\ntest('пока сохраняем, кнопка выключена', () => {\n    render(<GuestForm saving />);\n    expect(screen.getByRole('button', {name: 'Готово'})).toBeDisabled();\n});\n",
+  "explanation": "Форма проверена целиком, а база и повар ничего не заметили.",
+  "difficulty": "hard"
+}

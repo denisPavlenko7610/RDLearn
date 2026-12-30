@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Третий элемент второго ряда",
+  "purpose": "Переписать хрупкие тесты на поиск глазами человека.",
+  "request": {
+    "programId": "third-of-second-row",
+    "speaker": "vera",
+    "mood": "laugh",
+    "text": "Мебель опять переставили. Инструкция велит нажать третий элемент, а там теперь фикус. Он не нажимается, я пробовала. Пусть проверки ищут по словам, а не по местам. Фикус уже нервничает.",
+    "after": {
+      "mood": "happy",
+      "text": "Проверки пережили перестановку. Фикус тоже. Полила из уважения."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пустая полка: текста «Полка пуста» нет, когда книги есть. Это `queryByText` и `toBeNull`."
+    }
+  },
+  "statement": "Допиши три теста без классов и номеров: 1) у полки две книги: `getAllByRole(\"listitem\")` длиной 2; 2) у пустой полки (`books={[]}`) виден текст `Полка пуста`; 3) у полной полки текста `Полка пуста` **нет**.",
+  "starterCode": "export default function Shelf({books = ['Чайники', 'Мосты']}) {\n    if (!books.length) return <p>Полка пуста</p>;\n    return <ul>{books.map(book => <li key={book}>{book}</li>)}</ul>;\n}\n// Shelf.test.jsx\nimport {test, expect} from 'vitest';\nimport {render, screen} from '@testing-library/react';\nimport Shelf from './App';\n\ntest('две книги', () => {\n    render(<Shelf />);\n    expect(screen.getByTestId('second-row')).toBeVisible();\n});\n\ntest('пустая полка', () => {\n    render(<Shelf />);\n    expect(screen.getByText('Полка пуста')).toBeVisible();\n});\n\ntest('полная полка не пуста', () => {\n    render(<Shelf />);\n    expect(screen.getByText('Полка пуста')).toBeNull();\n});\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Книги посчитаны",
+      "select": "#tests li[data-status=\"passed\"] span",
+      "text": "две книги",
+      "steps": [
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Пустая полка проверена",
+      "select": "#tests li[data-status=\"passed\"] span",
+      "text": "пустая полка",
+      "steps": [
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Лишнего текста нет",
+      "select": "#tests li[data-status=\"passed\"] span",
+      "text": "полная полка не пуста",
+      "steps": [
+        "wait 300"
+      ]
+    }
+  ],
+  "hints": [
+    "Текст: `screen.getByText('Полка пуста')`.",
+    "Отсутствие: `screen.queryByText(…)` и `toBeNull()`.",
+    "expect(screen.queryByText('Полка пуста')).toBeNull();"
+  ],
+  "solution": "export default function Shelf({books = ['Чайники', 'Мосты']}) {\n    if (!books.length) return <p>Полка пуста</p>;\n    return <ul>{books.map(book => <li key={book}>{book}</li>)}</ul>;\n}\n// Shelf.test.jsx\nimport {test, expect} from 'vitest';\nimport {render, screen} from '@testing-library/react';\nimport Shelf from './App';\n\ntest('две книги', () => {\n    render(<Shelf />);\n    expect(screen.getAllByRole('listitem')).toHaveLength(2);\n});\n\ntest('пустая полка', () => {\n    render(<Shelf books={[]} />);\n    expect(screen.getByText('Полка пуста')).toBeVisible();\n});\n\ntest('полная полка не пуста', () => {\n    render(<Shelf />);\n    expect(screen.queryByText('Полка пуста')).toBeNull();\n});\n",
+  "explanation": "Разметку можно переделать целиком: пока человек видит то же самое, тесты спокойны.",
+  "difficulty": "hard"
+}

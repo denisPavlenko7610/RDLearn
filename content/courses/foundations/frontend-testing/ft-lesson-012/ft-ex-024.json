@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Экран, которого никто не видел",
+  "purpose": "Добавить в компонент вид ошибки по тесту.",
+  "statement": "Тест на ошибку падает: компонент вечно показывает `Загрузка…`. Допиши **компонент**: если `load` отказал, покажи `<p role=\"alert\">Погода не пришла</p>`.",
+  "starterCode": "import {useEffect, useState} from 'react';\n\nconst sunny = async () => 'Солнечно';\n\nexport default function Weather({load = sunny}) {\n    const [text, setText] = useState('');\n    useEffect(() => {\n        load().then(setText, () => {});\n    }, [load]);\n    return <p>{text || 'Загрузка…'}</p>;\n}\n// Weather.test.jsx\nimport {test, expect, vi} from 'vitest';\nimport {render, screen} from '@testing-library/react';\nimport Weather from './App';\n\ntest('показывает погоду', async () => {\n    render(<Weather />);\n    expect(await screen.findByText('Солнечно')).toBeVisible();\n});\n\ntest('честно говорит об ошибке', async () => {\n    const load = vi.fn().mockRejectedValue(new Error('туман'));\n    render(<Weather load={load} />);\n    expect(await screen.findByRole('alert')).toHaveTextContent('Погода не пришла');\n});\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Успех виден",
+      "select": "#tests li[data-status=\"passed\"] span",
+      "text": "показывает погоду",
+      "steps": [
+        "wait 600"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Ошибка видна",
+      "select": "#tests li[data-status=\"passed\"] span",
+      "text": "честно говорит об ошибке",
+      "steps": [
+        "wait 1400"
+      ]
+    }
+  ],
+  "hints": [
+    "Заведи второе состояние `failed`.",
+    "`.then(setText, () => setFailed(true))`.",
+    "if (failed) return <p role=\"alert\">Погода не пришла</p>;"
+  ],
+  "solution": "import {useEffect, useState} from 'react';\n\nconst sunny = async () => 'Солнечно';\n\nexport default function Weather({load = sunny}) {\n    const [text, setText] = useState('');\n    const [failed, setFailed] = useState(false);\n    useEffect(() => {\n        load().then(setText, () => setFailed(true));\n    }, [load]);\n    if (failed) return <p role=\"alert\">Погода не пришла</p>;\n    return <p>{text || 'Загрузка…'}</p>;\n}\n// Weather.test.jsx\nimport {test, expect, vi} from 'vitest';\nimport {render, screen} from '@testing-library/react';\nimport Weather from './App';\n\ntest('показывает погоду', async () => {\n    render(<Weather />);\n    expect(await screen.findByText('Солнечно')).toBeVisible();\n});\n\ntest('честно говорит об ошибке', async () => {\n    const load = vi.fn().mockRejectedValue(new Error('туман'));\n    render(<Weather load={load} />);\n    expect(await screen.findByRole('alert')).toHaveTextContent('Погода не пришла');\n});\n",
+  "explanation": "Вечная загрузка хуже ошибки: человек не знает, ждать ему или уходить.",
+  "difficulty": "medium"
+}

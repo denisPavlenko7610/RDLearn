@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-013",
+  "locale": "ru",
+  "revision": 2,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Сирена до шести",
+  "purpose": "Проверить функцию с датой через параметр.",
+  "statement": "`isQuiet(hour)` возвращает `true` с 23 до 6 (в 6 уже шумно). Дополни таблицу строками: `23` даёт `true`, `22` даёт `false`, `5` даёт `true`, `6` даёт `false`.",
+  "starterCode": "import { test, expect } from \"vitest\";\n\nconst isQuiet = hour => hour >= 23 || hour < 6;\n\ntest.each([\n    [12, false],\n    [2, true],\n])(\"%i:00, тихо: %s\", (hour, expected) => {\n    expect(isQuiet(hour)).toBe(expected);\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ 12:00, тихо: false\n✓ 2:00, тихо: true\n✓ 23:00, тихо: true\n✓ 22:00, тихо: false\n✓ 5:00, тихо: true\n✓ 6:00, тихо: false\nТесты: прошло 6\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "hour >= 23",
+          "to": "hour > 23"
+        }
+      ],
+      "expectedStdout": "✓ 12:00, тихо: false\n✓ 2:00, тихо: true\n✗ 23:00, тихо: true\n✓ 22:00, тихо: false\n✓ 5:00, тихо: true\n✓ 6:00, тихо: false\nТесты: прошло 5, упало 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "hour < 6",
+          "to": "hour <= 6"
+        }
+      ],
+      "expectedStdout": "✓ 12:00, тихо: false\n✓ 2:00, тихо: true\n✓ 23:00, тихо: true\n✓ 22:00, тихо: false\n✓ 5:00, тихо: true\n✗ 6:00, тихо: false\nТесты: прошло 5, упало 1\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "hour >= 23",
+          "to": "hour >= 22"
+        }
+      ],
+      "expectedStdout": "✓ 12:00, тихо: false\n✓ 2:00, тихо: true\n✓ 23:00, тихо: true\n✗ 22:00, тихо: false\n✓ 5:00, тихо: true\n✓ 6:00, тихо: false\nТесты: прошло 5, упало 1\n"
+    },
+    {
+      "id": "other-data-4",
+      "replace": [
+        {
+          "from": "hour < 6",
+          "to": "hour < 5"
+        }
+      ],
+      "expectedStdout": "✓ 12:00, тихо: false\n✓ 2:00, тихо: true\n✓ 23:00, тихо: true\n✓ 22:00, тихо: false\n✗ 5:00, тихо: true\n✓ 6:00, тихо: false\nТесты: прошло 5, упало 1\n"
+    }
+  ],
+  "hints": [
+    "Каждая строка: `[час, ответ]`.",
+    "Нужны все четыре границы.",
+    "[23, true],"
+  ],
+  "solution": "import { test, expect } from \"vitest\";\n\nconst isQuiet = hour => hour >= 23 || hour < 6;\n\ntest.each([\n    [12, false],\n    [2, true],\n    [23, true],\n    [22, false],\n    [5, true],\n    [6, false],\n])(\"%i:00, тихо: %s\", (hour, expected) => {\n    expect(isQuiet(hour)).toBe(expected);\n});\n",
+  "explanation": "Час передают снаружи, и подменять часы вообще не пришлось.",
+  "difficulty": "easy"
+}

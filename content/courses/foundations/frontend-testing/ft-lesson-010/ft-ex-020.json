@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Поле без подписи",
+  "purpose": "Сделать компонент доступным, чтобы тесты его нашли.",
+  "statement": "Тесты верные и падают не зря: у поля нет подписи, а у кнопки с крестиком нет имени. Почини **компонент**: свяжи `label` «Имя гостя» с полем и дай кнопке `aria-label=\"Закрыть\"`.",
+  "starterCode": "export default function Guest() {\n    return (\n        <form>\n            <p>Имя гостя</p>\n            <input />\n            <button type=\"button\">×</button>\n        </form>\n    );\n}\n// Guest.test.jsx\nimport {test, expect} from 'vitest';\nimport {render, screen} from '@testing-library/react';\nimport Guest from './App';\n\ntest('поле подписано', () => {\n    render(<Guest />);\n    expect(screen.getByLabelText('Имя гостя')).toHaveValue('');\n});\n\ntest('окно можно закрыть', () => {\n    render(<Guest />);\n    expect(screen.getByRole('button', {name: 'Закрыть'})).toBeEnabled();\n});\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Поле находится по подписи",
+      "select": "#tests li[data-status=\"passed\"] span",
+      "text": "поле подписано",
+      "steps": [
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Кнопка находится по имени",
+      "select": "#tests li[data-status=\"passed\"] span",
+      "text": "окно можно закрыть",
+      "steps": [
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Подпись видна на странице",
+      "select": "#root label",
+      "count": 1
+    }
+  ],
+  "hints": [
+    "Самое простое: положи `input` внутрь `label`.",
+    "Имя кнопки без слов: `aria-label`.",
+    "<label>Имя гостя <input /></label>"
+  ],
+  "solution": "export default function Guest() {\n    return (\n        <form>\n            <label>Имя гостя <input /></label>\n            <button type=\"button\" aria-label=\"Закрыть\">×</button>\n        </form>\n    );\n}\n// Guest.test.jsx\nimport {test, expect} from 'vitest';\nimport {render, screen} from '@testing-library/react';\nimport Guest from './App';\n\ntest('поле подписано', () => {\n    render(<Guest />);\n    expect(screen.getByLabelText('Имя гостя')).toHaveValue('');\n});\n\ntest('окно можно закрыть', () => {\n    render(<Guest />);\n    expect(screen.getByRole('button', {name: 'Закрыть'})).toBeEnabled();\n});\n",
+  "explanation": "Теперь окно поймёт и программа для незрячих. Тест стоял на стороне человека.",
+  "difficulty": "medium"
+}

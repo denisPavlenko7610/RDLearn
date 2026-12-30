@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Корка отличного качества",
+  "purpose": "Посчитать, на что уходит время тестов.",
+  "statement": "Допиши `slowest(layers)`: верни имя уровня, который занимает больше всего времени (`count * seconds`).",
+  "starterCode": "const layers = [\n    { name: \"функции\", count: 500, seconds: 0.005 },\n    { name: \"компоненты\", count: 300, seconds: 0.1 },\n    { name: \"браузер\", count: 12, seconds: 9 },\n];\n\nfunction slowest(layers) {\n    return layers[0].name;\n}\n\nconsole.log(slowest(layers));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "браузер\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "count: 12",
+          "to": "count: 2"
+        }
+      ],
+      "expectedStdout": "компоненты\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "count: 500",
+          "to": "count: 50000"
+        }
+      ],
+      "expectedStdout": "функции\n"
+    }
+  ],
+  "hints": [
+    "Сравнивай произведения, а не число тестов.",
+    "`reduce` или сортировка копии.",
+    "return [...layers].sort((a, b) => b.count * b.seconds - a.count * a.seconds)[0].name;"
+  ],
+  "solution": "const layers = [\n    { name: \"функции\", count: 500, seconds: 0.005 },\n    { name: \"компоненты\", count: 300, seconds: 0.1 },\n    { name: \"браузер\", count: 12, seconds: 9 },\n];\n\nfunction slowest(layers) {\n    return [...layers].sort((a, b) => b.count * b.seconds - a.count * a.seconds)[0].name;\n}\n\nconsole.log(slowest(layers));\n",
+  "explanation": "Хочешь ускорить проверки, начинай отсюда, а не с самых многочисленных.",
+  "difficulty": "easy"
+}

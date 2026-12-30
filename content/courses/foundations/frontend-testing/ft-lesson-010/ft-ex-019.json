@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Кай не включился",
+  "purpose": "Найти элементы по роли и имени.",
+  "statement": "Замени `???` в тестах: найди заголовок `Пульт` и кнопку `Свет` по роли и имени. Компонент не меняй.",
+  "starterCode": "export default function Panel() {\n    return (\n        <main>\n            <h1>Пульт</h1>\n            <button>Гудок</button>\n            <button>Свет</button>\n        </main>\n    );\n}\n// Panel.test.jsx\nimport {test, expect} from 'vitest';\nimport {render, screen} from '@testing-library/react';\nimport Panel from './App';\n\ntest('есть заголовок', () => {\n    render(<Panel />);\n    expect(screen.getByRole('???', {name: '???'})).toBeVisible();\n});\n\ntest('есть кнопка света', () => {\n    render(<Panel />);\n    expect(screen.getByRole('???', {name: '???'})).toBeEnabled();\n});\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Находится заголовок",
+      "select": "#tests li[data-status=\"passed\"] span",
+      "text": "есть заголовок",
+      "steps": [
+        "wait 300"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Находится кнопка",
+      "select": "#tests li[data-status=\"passed\"] span",
+      "text": "есть кнопка света",
+      "steps": [
+        "wait 300"
+      ]
+    }
+  ],
+  "hints": [
+    "Роль заголовка: `heading`.",
+    "Роль кнопки: `button`.",
+    "screen.getByRole('button', {name: 'Свет'})"
+  ],
+  "solution": "export default function Panel() {\n    return (\n        <main>\n            <h1>Пульт</h1>\n            <button>Гудок</button>\n            <button>Свет</button>\n        </main>\n    );\n}\n// Panel.test.jsx\nimport {test, expect} from 'vitest';\nimport {render, screen} from '@testing-library/react';\nimport Panel from './App';\n\ntest('есть заголовок', () => {\n    render(<Panel />);\n    expect(screen.getByRole('heading', {name: 'Пульт'})).toBeVisible();\n});\n\ntest('есть кнопка света', () => {\n    render(<Panel />);\n    expect(screen.getByRole('button', {name: 'Свет'})).toBeEnabled();\n});\n",
+  "explanation": "Переставят кнопку в другой ряд, и тест этого даже не заметит.",
+  "difficulty": "easy"
+}

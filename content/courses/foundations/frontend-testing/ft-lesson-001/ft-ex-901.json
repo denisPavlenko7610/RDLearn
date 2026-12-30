@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Одна важная чашка",
+  "purpose": "Проверить функцию с нескольких сторон.",
+  "request": {
+    "programId": "one-important-cup",
+    "speaker": "mira",
+    "mood": "laugh",
+    "text": "Градусник работает, а я высыпаюсь. Но вчера он назвал кипяток «приятным», и три человека теперь говорят шёпотом. Проверь все случаи: холодный, приятный, кипяток. И границы, там он и ошибся.",
+    "after": {
+      "mood": "happy",
+      "text": "Градусник честный. Трое снова говорят громко. Немного жаль, было тихо."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Проверь ровно 50 и ровно 75: на границах ошибаются чаще всего."
+    }
+  },
+  "statement": "Функция `label`: меньше 50 `холодный`, от 50 до 75 включительно `приятный`, больше 75 `кипяток`. Допиши три теста так, чтобы в каждом было по два ожидания: для `холодный` 20 и 49, для `приятный` 50 и 75, для `кипяток` 76 и 100.",
+  "starterCode": "import { test, expect } from \"vitest\";\n\nfunction label(degrees) {\n    if (degrees < 50) return \"холодный\";\n    if (degrees <= 75) return \"приятный\";\n    return \"кипяток\";\n}\n\ntest(\"холодный\", () => {\n    expect(label(10)).toBe(\"холодный\");\n});\n\ntest(\"приятный\", () => {\n    expect(label(60)).toBe(\"приятный\");\n});\n\ntest(\"кипяток\", () => {\n    expect(label(75)).toBe(\"кипяток\");\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ холодный\n✓ приятный\n✓ кипяток\nТесты: прошло 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "degrees < 50",
+          "to": "degrees <= 50"
+        }
+      ],
+      "expectedStdout": "✓ холодный\n✗ приятный\n✓ кипяток\nТесты: прошло 2, упало 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "degrees <= 75",
+          "to": "degrees < 75"
+        }
+      ],
+      "expectedStdout": "✓ холодный\n✗ приятный\n✓ кипяток\nТесты: прошло 2, упало 1\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "degrees <= 75",
+          "to": "degrees <= 76"
+        }
+      ],
+      "expectedStdout": "✓ холодный\n✓ приятный\n✗ кипяток\nТесты: прошло 2, упало 1\n"
+    },
+    {
+      "id": "other-data-4",
+      "replace": [
+        {
+          "from": "degrees < 50",
+          "to": "degrees < 49"
+        }
+      ],
+      "expectedStdout": "✗ холодный\n✓ приятный\n✓ кипяток\nТесты: прошло 2, упало 1\n"
+    }
+  ],
+  "hints": [
+    "В одном тесте может быть несколько `expect`.",
+    "Границы: 49, 50, 75, 76.",
+    "expect(label(50)).toBe(\"приятный\");"
+  ],
+  "solution": "import { test, expect } from \"vitest\";\n\nfunction label(degrees) {\n    if (degrees < 50) return \"холодный\";\n    if (degrees <= 75) return \"приятный\";\n    return \"кипяток\";\n}\n\ntest(\"холодный\", () => {\n    expect(label(20)).toBe(\"холодный\");\n    expect(label(49)).toBe(\"холодный\");\n});\n\ntest(\"приятный\", () => {\n    expect(label(50)).toBe(\"приятный\");\n    expect(label(75)).toBe(\"приятный\");\n});\n\ntest(\"кипяток\", () => {\n    expect(label(76)).toBe(\"кипяток\");\n    expect(label(100)).toBe(\"кипяток\");\n});\n",
+  "explanation": "Четыре подмены функции, и каждая сдвигает границу на градус. Тест без граничных чисел их бы не заметил.",
+  "difficulty": "hard"
+}

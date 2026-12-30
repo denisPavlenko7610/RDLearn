@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Ручка со стороны стены",
+  "purpose": "Написать ожидание, которое пробует снова.",
+  "statement": "Допиши `waitFor(check, limit)`: пробуй до `limit` раз. Вернула `true`, верни номер попытки. Не дождались, верни `0`. Между попытками `await pause()`.",
+  "starterCode": "const pause = () => new Promise(resolve => setTimeout(resolve, 5));\n\nasync function waitFor(check, limit) {\n    await pause();\n    return check() ? 1 : 0;\n}\n\nlet ready = 0;\nconst attempt = await waitFor(() => ++ready && ready >= 3, 10);\nconsole.log(attempt ? `открылась с попытки ${attempt}` : \"дверь не открылась\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "открылась с попытки 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "ready >= 3",
+          "to": "ready >= 1"
+        }
+      ],
+      "expectedStdout": "открылась с попытки 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "ready >= 3",
+          "to": "ready >= 100"
+        }
+      ],
+      "expectedStdout": "дверь не открылась\n"
+    }
+  ],
+  "hints": [
+    "Цикл от 1 до `limit`.",
+    "Проверка идёт раньше паузы.",
+    "if (check()) return attempt;"
+  ],
+  "solution": "const pause = () => new Promise(resolve => setTimeout(resolve, 5));\n\nasync function waitFor(check, limit) {\n    for (let attempt = 1; attempt <= limit; attempt++) {\n        if (check()) return attempt;\n        await pause();\n    }\n    return 0;\n}\n\nlet ready = 0;\nconst attempt = await waitFor(() => ++ready && ready >= 3, 10);\nconsole.log(attempt ? `открылась с попытки ${attempt}` : \"дверь не открылась\");\n",
+  "explanation": "Так работают `findBy`, `waitFor` и все ожидания Playwright.",
+  "difficulty": "easy"
+}

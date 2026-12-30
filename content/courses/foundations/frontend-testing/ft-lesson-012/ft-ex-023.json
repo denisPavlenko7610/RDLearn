@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Город Загрузка",
+  "purpose": "Дождаться данных в тесте.",
+  "statement": "Тест не дождался города. Исправь поиск, чтобы он подождал появления текста `Порт`.",
+  "starterCode": "import {useEffect, useState} from 'react';\n\nexport default function City() {\n    const [city, setCity] = useState('Загрузка…');\n    useEffect(() => {\n        const timer = setTimeout(() => setCity('Порт'), 100);\n        return () => clearTimeout(timer);\n    }, []);\n    return <p>{city}</p>;\n}\n// City.test.jsx\nimport {test, expect} from 'vitest';\nimport {render, screen} from '@testing-library/react';\nimport City from './App';\n\ntest('показывает город', async () => {\n    render(<City />);\n    expect(screen.getByText('Порт')).toBeVisible();\n});\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Тест дождался",
+      "select": "#tests li[data-status=\"passed\"] span",
+      "text": "показывает город",
+      "steps": [
+        "wait 600"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Город виден на странице",
+      "select": "#root p",
+      "text": "Порт",
+      "steps": [
+        "wait 300"
+      ]
+    }
+  ],
+  "hints": [
+    "`getBy` смотрит сразу, `findBy` ждёт.",
+    "Перед `findBy` нужен `await`, функция уже `async`.",
+    "expect(await screen.findByText('Порт')).toBeVisible();"
+  ],
+  "solution": "import {useEffect, useState} from 'react';\n\nexport default function City() {\n    const [city, setCity] = useState('Загрузка…');\n    useEffect(() => {\n        const timer = setTimeout(() => setCity('Порт'), 100);\n        return () => clearTimeout(timer);\n    }, []);\n    return <p>{city}</p>;\n}\n// City.test.jsx\nimport {test, expect} from 'vitest';\nimport {render, screen} from '@testing-library/react';\nimport City from './App';\n\ntest('показывает город', async () => {\n    render(<City />);\n    expect(await screen.findByText('Порт')).toBeVisible();\n});\n",
+  "explanation": "На странице город появляется через десятую долю секунды. Тест ждёт ровно столько.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Каша за дверью",
+  "purpose": "Убрать общие данные между тестами.",
+  "statement": "Второй тест падает из-за первого. Перенеси создание журнала в `beforeEach`, чтобы у каждого теста был свой пустой `journal`.",
+  "starterCode": "import { test, expect, beforeEach } from \"vitest\";\n\nconst journal = [];\nconst write = line => journal.push(line);\n\ntest(\"одна запись\", () => {\n    write(\"дым\");\n    expect(journal).toHaveLength(1);\n});\n\ntest(\"тоже одна запись\", () => {\n    write(\"искра\");\n    console.log(journal.join(\", \"));\n    expect(journal).toHaveLength(1);\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ одна запись\nискра\n✓ тоже одна запись\nТесты: прошло 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"дым\"",
+          "to": "\"пар\""
+        }
+      ],
+      "expectedStdout": "✓ одна запись\nискра\n✓ тоже одна запись\nТесты: прошло 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "write(\"искра\");",
+          "to": "write(\"искра\"); write(\"искра\");"
+        }
+      ],
+      "expectedStdout": "✓ одна запись\nискра, искра\n✗ тоже одна запись\nТесты: прошло 1, упало 1\n"
+    }
+  ],
+  "hints": [
+    "`let journal;` снаружи, присваивание внутри `beforeEach`.",
+    "Массив каждый раз новый.",
+    "beforeEach(() => { journal = []; });"
+  ],
+  "solution": "import { test, expect, beforeEach } from \"vitest\";\n\nlet journal;\nbeforeEach(() => {\n    journal = [];\n});\nconst write = line => journal.push(line);\n\ntest(\"одна запись\", () => {\n    write(\"дым\");\n    expect(journal).toHaveLength(1);\n});\n\ntest(\"тоже одна запись\", () => {\n    write(\"искра\");\n    console.log(journal.join(\", \"));\n    expect(journal).toHaveLength(1);\n});\n",
+  "explanation": "Тесты больше не зависят друг от друга: меняй их местами сколько хочешь.",
+  "difficulty": "easy"
+}

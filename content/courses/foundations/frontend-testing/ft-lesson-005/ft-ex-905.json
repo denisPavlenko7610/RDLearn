@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Девятьсот поздравлений",
+  "purpose": "Проверить отправку с повтором и без лишних писем.",
+  "request": {
+    "programId": "nine-hundred-greetings",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Мне до сих пор пишут «и тебя, Рен». В августе! Почта иногда падает, и тогда надо попробовать ещё раз. Но если письмо ушло, второй раз не слать! Проверь на дублёре, на живых я уже проверил.",
+    "after": {
+      "mood": "happy",
+      "text": "Одно письмо, один ответ. Начальник спросил, всё ли со мной хорошо."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Первый вызов дублёра пусть бросит ошибку: `mockImplementationOnce(() => { throw new Error() })`."
+    }
+  },
+  "statement": "`deliver(send, text)` пробует отправить до двух раз и возвращает `ушло` или `не ушло`. Допиши: в первом тесте обычный дублёр, вызван `1` раз; во втором первый вызов бросает ошибку, итог `ушло`, вызовов `2`; в третьем бросает всегда (`mockImplementation`), итог `не ушло`, вызовов `2`.",
+  "starterCode": "import { test, expect, vi } from \"vitest\";\n\nfunction deliver(send, text) {\n    for (let attempt = 0; attempt < 2; attempt++) {\n        try {\n            send(text);\n            return \"ушло\";\n        } catch {\n            // попробуем ещё раз\n        }\n    }\n    return \"не ушло\";\n}\n\ntest(\"ушло сразу\", () => {\n    const send = vi.fn();\n    expect(deliver(send, \"привет\")).toBe(`ушло`);\n    expect(send).toHaveBeenCalledTimes(9);\n});\n\ntest(\"ушло со второго раза\", () => {\n    const send = vi.fn();\n    expect(deliver(send, \"привет\")).toBe(`ушло`);\n    expect(send).toHaveBeenCalledTimes(2);\n});\n\ntest(\"почта спит\", () => {\n    const send = vi.fn();\n    expect(deliver(send, \"привет\")).toBe(\"не ушло\");\n    expect(send).toHaveBeenCalledTimes(2);\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ ушло сразу\n✓ ушло со второго раза\n✓ почта спит\nТесты: прошло 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "attempt < 2",
+          "to": "attempt < 5"
+        }
+      ],
+      "expectedStdout": "✓ ушло сразу\n✓ ушло со второго раза\n✗ почта спит\nТесты: прошло 2, упало 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "attempt < 2",
+          "to": "attempt < 1"
+        }
+      ],
+      "expectedStdout": "✓ ушло сразу\n✗ ушло со второго раза\n✗ почта спит\nТесты: прошло 1, упало 2\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "return \"ушло\";",
+          "to": "attempt += 0;"
+        }
+      ],
+      "expectedStdout": "✗ ушло сразу\n✗ ушло со второго раза\n✓ почта спит\nТесты: прошло 1, упало 2\n"
+    }
+  ],
+  "hints": [
+    "Создай `send` для каждого теста свой.",
+    "Всегда падает: `vi.fn().mockImplementation(() => { throw new Error(\"почта спит\"); })`.",
+    "expect(send).toHaveBeenCalledTimes(2);"
+  ],
+  "solution": "import { test, expect, vi } from \"vitest\";\n\nfunction deliver(send, text) {\n    for (let attempt = 0; attempt < 2; attempt++) {\n        try {\n            send(text);\n            return \"ушло\";\n        } catch {\n            // попробуем ещё раз\n        }\n    }\n    return \"не ушло\";\n}\n\ntest(\"ушло сразу\", () => {\n    const send = vi.fn();\n    expect(deliver(send, \"привет\")).toBe(`ушло`);\n    expect(send).toHaveBeenCalledTimes(1);\n});\n\ntest(\"ушло со второго раза\", () => {\n    const send = vi.fn().mockImplementationOnce(() => {\n        throw new Error(\"почта спит\");\n    });\n    expect(deliver(send, \"привет\")).toBe(`ушло`);\n    expect(send).toHaveBeenCalledTimes(2);\n});\n\ntest(\"почта спит\", () => {\n    const send = vi.fn().mockImplementation(() => {\n        throw new Error(\"почта спит\");\n    });\n    expect(deliver(send, \"привет\")).toBe(\"не ушло\");\n    expect(send).toHaveBeenCalledTimes(2);\n});\n",
+  "explanation": "Три случая: сразу, со второго раза и никогда. Для повтора нужны все три.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Сервер упал по расписанию",
+  "purpose": "Проверить пустой ответ и ошибку сервера.",
+  "statement": "`describeMenu()` возвращает `Блюд: N`, для пустого списка `Кухня отдыхает`, для ошибки сервера `Попробуй позже`. Допиши в трёх тестах, что ответит сеть: `answer(200, [\"суп\", \"чай\"])`, `answer(200, [])`, `answer(500)`.",
+  "starterCode": "import { test, expect, vi } from \"vitest\";\n\nasync function describeMenu() {\n    const response = await fetch(\"/api/menu\");\n    if (!response.ok) return \"Попробуй позже\";\n    const dishes = await response.json();\n    if (!dishes.length) return \"Кухня отдыхает\";\n    return `Блюд: ${dishes.length}`;\n}\n\nconst answer = (status, body = {}) => vi.fn().mockResolvedValue({ ok: status < 400, status, json: async () => body });\n\ntest(\"есть что поесть\", async () => {\n    vi.stubGlobal(\"fetch\", answer(200, [\"суп\", \"чай\"]));\n    expect(await describeMenu()).toBe(\"Блюд: 2\");\n});\n\ntest(\"пустое меню\", async () => {\n    vi.stubGlobal(\"fetch\", answer(200, [\"суп\"]));\n    expect(await describeMenu()).toBe(`Кухня отдыхает`);\n});\n\ntest(\"сервер упал\", async () => {\n    vi.stubGlobal(\"fetch\", answer(200, [\"суп\"]));\n    expect(await describeMenu()).toBe(`Попробуй позже`);\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ есть что поесть\n✓ пустое меню\n✓ сервер упал\nТесты: прошло 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "!response.ok",
+          "to": "response.status === 404"
+        }
+      ],
+      "expectedStdout": "✓ есть что поесть\n✓ пустое меню\n✗ сервер упал\nТесты: прошло 2, упало 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "!dishes.length",
+          "to": "dishes.length === 1"
+        }
+      ],
+      "expectedStdout": "✓ есть что поесть\n✗ пустое меню\n✓ сервер упал\nТесты: прошло 2, упало 1\n"
+    }
+  ],
+  "hints": [
+    "`answer` уже готов: код и тело.",
+    "Подмена: `vi.stubGlobal(\"fetch\", answer(200, []));`",
+    "vi.stubGlobal(\"fetch\", answer(500));"
+  ],
+  "solution": "import { test, expect, vi } from \"vitest\";\n\nasync function describeMenu() {\n    const response = await fetch(\"/api/menu\");\n    if (!response.ok) return \"Попробуй позже\";\n    const dishes = await response.json();\n    if (!dishes.length) return \"Кухня отдыхает\";\n    return `Блюд: ${dishes.length}`;\n}\n\nconst answer = (status, body = {}) => vi.fn().mockResolvedValue({ ok: status < 400, status, json: async () => body });\n\ntest(\"есть что поесть\", async () => {\n    vi.stubGlobal(\"fetch\", answer(200, [\"суп\", \"чай\"]));\n    expect(await describeMenu()).toBe(\"Блюд: 2\");\n});\n\ntest(\"пустое меню\", async () => {\n    vi.stubGlobal(\"fetch\", answer(200, []));\n    expect(await describeMenu()).toBe(`Кухня отдыхает`);\n});\n\ntest(\"сервер упал\", async () => {\n    vi.stubGlobal(\"fetch\", answer(500));\n    expect(await describeMenu()).toBe(`Попробуй позже`);\n});\n",
+  "explanation": "Три ответа, три разных экрана. Человеку важен каждый.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Все смотрели на дым",
+  "purpose": "Проверить отправку данных и обрыв связи.",
+  "request": {
+    "programId": "everyone-watched-smoke",
+    "speaker": "iona",
+    "mood": "laugh",
+    "text": "Ронять сервер больше не дают. Говорят, «в прошлый раз хватило». Проверь понарошку: заказ ушёл, сервер отказал, связь оборвалась. На каждый случай человек видит своё. И без дыма, пожалуйста.",
+    "after": {
+      "mood": "happy",
+      "text": "Три беды проверены, ничего не горит. Даже скучно. Мне нравится."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Обрыв связи это `vi.fn().mockRejectedValue(new TypeError(\"Failed to fetch\"))`."
+    }
+  },
+  "statement": "`sendOrder(dish)` шлёт `POST` и возвращает `принят`, `отказ 409` или `нет связи`. Допиши: первый тест проверяет ответ `принят` и что `fetch` вызван с `\"/api/orders\"` и `{ method: \"POST\", body: JSON.stringify({ dish: \"суп\" }) }`; второй: сервер отвечает 409; третий: `fetch` отклоняется.",
+  "starterCode": "import { test, expect, vi } from \"vitest\";\n\nasync function sendOrder(dish) {\n    try {\n        const response = await fetch(\"/api/orders\", { method: \"POST\", body: JSON.stringify({ dish }) });\n        return response.ok ? \"принят\" : `отказ ${response.status}`;\n    } catch {\n        return \"нет связи\";\n    }\n}\n\ntest(\"заказ принят\", async () => {\n    vi.stubGlobal(\"fetch\", vi.fn().mockResolvedValue({ ok: true, status: 201 }));\n    expect(await sendOrder(\"суп\")).toBe(\"принят\");\n    expect(fetch).toHaveBeenCalledWith(\"/api/orders\");\n});\n\ntest(\"сервер отказал\", async () => {\n    vi.stubGlobal(\"fetch\", vi.fn().mockResolvedValue({ ok: true, status: 201 }));\n    expect(await sendOrder(\"суп\")).toBe(\"отказ 409\");\n});\n\ntest(\"связь оборвалась\", async () => {\n    vi.stubGlobal(\"fetch\", vi.fn().mockResolvedValue({ ok: true, status: 201 }));\n    expect(await sendOrder(\"суп\")).toBe(`нет связи`);\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ заказ принят\n✓ сервер отказал\n✓ связь оборвалась\nТесты: прошло 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "method: \"POST\",",
+          "to": "method: \"PUT\","
+        }
+      ],
+      "expectedStdout": "✗ заказ принят\n✓ сервер отказал\n✓ связь оборвалась\nТесты: прошло 2, упало 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "`отказ ${response.status}`",
+          "to": "\"принят\""
+        }
+      ],
+      "expectedStdout": "✓ заказ принят\n✗ сервер отказал\n✓ связь оборвалась\nТесты: прошло 2, упало 1\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "return \"нет связи\";",
+          "to": "throw new Error(\"ой\");"
+        }
+      ],
+      "expectedStdout": "✓ заказ принят\n✓ сервер отказал\n✗ связь оборвалась\nТесты: прошло 2, упало 1\n"
+    }
+  ],
+  "hints": [
+    "Ответ сервера: `{ ok: false, status: 409 }`.",
+    "Аргументов у `fetch` два, проверь оба.",
+    "vi.stubGlobal(\"fetch\", vi.fn().mockRejectedValue(new TypeError(\"Failed to fetch\")));"
+  ],
+  "solution": "import { test, expect, vi } from \"vitest\";\n\nasync function sendOrder(dish) {\n    try {\n        const response = await fetch(\"/api/orders\", { method: \"POST\", body: JSON.stringify({ dish }) });\n        return response.ok ? \"принят\" : `отказ ${response.status}`;\n    } catch {\n        return \"нет связи\";\n    }\n}\n\ntest(\"заказ принят\", async () => {\n    vi.stubGlobal(\"fetch\", vi.fn().mockResolvedValue({ ok: true, status: 201 }));\n    expect(await sendOrder(\"суп\")).toBe(\"принят\");\n    expect(fetch).toHaveBeenCalledWith(\"/api/orders\", { method: `POST`, body: JSON.stringify({ dish: \"суп\" }) });\n});\n\ntest(\"сервер отказал\", async () => {\n    vi.stubGlobal(\"fetch\", vi.fn().mockResolvedValue({ ok: false, status: 409 }));\n    expect(await sendOrder(\"суп\")).toBe(\"отказ 409\");\n});\n\ntest(\"связь оборвалась\", async () => {\n    vi.stubGlobal(\"fetch\", vi.fn().mockRejectedValue(new TypeError(\"Failed to fetch\")));\n    expect(await sendOrder(\"суп\")).toBe(`нет связи`);\n});\n",
+  "explanation": "Тело запроса проверяют строго: сервер прочитает именно его.",
+  "difficulty": "hard"
+}

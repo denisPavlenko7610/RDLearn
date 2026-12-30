@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Пустой рюкзак",
+  "purpose": "Добавить случай, который все забывают.",
+  "statement": "`average` верно считает среднее, кроме пустого списка. Поправь функцию, чтобы для пустого списка она вернула `0`, и допиши последний тест.",
+  "starterCode": "import { test, expect } from \"vitest\";\n\nfunction average(numbers) {\n    const sum = numbers.reduce((total, number) => total + number, 0);\n    return sum / numbers.length;\n}\n\ntest(\"среднее трёх чисел\", () => {\n    expect(average([2, 4, 6])).toBe(4);\n});\n\ntest(\"пустой список даёт ноль\", () => {\n    expect(average([])).toBeDefined();\n    throw new Error(\"допиши ожидание\");\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ среднее трёх чисел\n✓ пустой список даёт ноль\nТесты: прошло 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "return sum / numbers.length",
+          "to": "return sum / (numbers.length + 1)"
+        }
+      ],
+      "expectedStdout": "✗ среднее трёх чисел\n✓ пустой список даёт ноль\nТесты: прошло 1, упало 1\n"
+    }
+  ],
+  "hints": [
+    "Деление нуля на ноль даёт `NaN`.",
+    "Проверь `numbers.length` до деления.",
+    "expect(average([])).toBe(0);"
+  ],
+  "solution": "import { test, expect } from \"vitest\";\n\nfunction average(numbers) {\n    if (!numbers.length) return 0;\n    const sum = numbers.reduce((total, number) => total + number, 0);\n    return sum / numbers.length;\n}\n\ntest(\"среднее трёх чисел\", () => {\n    expect(average([2, 4, 6])).toBe(4);\n});\n\ntest(\"пустой список даёт ноль\", () => {\n    expect(average([])).toBe(0);\n});\n",
+  "explanation": "`NaN` на экране выглядит как ругательство. Теперь это правило записано.",
+  "difficulty": "easy"
+}

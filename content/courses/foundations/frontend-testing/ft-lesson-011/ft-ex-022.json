@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Тест просит кнопку",
+  "purpose": "Написать компонент по готовым тестам.",
+  "statement": "Тесты уже есть, а компонент почти пуст. Допиши его: поле с подписью `Дело`, кнопка `Добавить`, по нажатию дело попадает в список, поле очищается, а пустое дело не добавляется.",
+  "starterCode": "import {useState} from 'react';\n\nexport default function Todo() {\n    return <button>Добавить</button>;\n}\n// Todo.test.jsx\nimport {test, expect} from 'vitest';\nimport {render, screen} from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport Todo from './App';\n\ntest('добавляет дело и очищает поле', async () => {\n    const user = userEvent.setup();\n    render(<Todo />);\n    await user.type(screen.getByLabelText('Дело'), 'спать');\n    await user.click(screen.getByRole('button', {name: 'Добавить'}));\n    expect(screen.getByRole('listitem')).toHaveTextContent('спать');\n    expect(screen.getByLabelText('Дело')).toHaveValue('');\n});\n\ntest('пустое дело не добавляет', async () => {\n    const user = userEvent.setup();\n    render(<Todo />);\n    expect(screen.getByLabelText('Дело')).toHaveValue('');\n    await user.click(screen.getByRole('button', {name: 'Добавить'}));\n    expect(screen.queryAllByRole('listitem')).toHaveLength(0);\n});\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Дело добавляется, поле пустеет",
+      "select": "#tests li[data-status=\"passed\"] span",
+      "text": "добавляет дело и очищает поле",
+      "steps": [
+        "wait 500"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Пустое дело не нужно",
+      "select": "#tests li[data-status=\"passed\"] span",
+      "text": "пустое дело не добавляет",
+      "steps": [
+        "wait 500"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "Работает и на самой странице",
+      "select": "#root li",
+      "text": "полить фикус",
+      "steps": [
+        "type #root input = полить фикус",
+        "click #root button"
+      ]
+    }
+  ],
+  "hints": [
+    "Состояния два: список и текст поля.",
+    "Очистить: `setText('')`.",
+    "if (!text.trim()) return;"
+  ],
+  "solution": "import {useState} from 'react';\n\nexport default function Todo() {\n    const [items, setItems] = useState([]);\n    const [text, setText] = useState('');\n    const add = () => {\n        if (!text.trim()) return;\n        setItems([...items, text.trim()]);\n        setText('');\n    };\n    return (\n        <main>\n            <label>Дело <input value={text} onChange={event => setText(event.target.value)} /></label>\n            <button onClick={add}>Добавить</button>\n            <ul>{items.map(item => <li key={item}>{item}</li>)}</ul>\n        </main>\n    );\n}\n// Todo.test.jsx\nimport {test, expect} from 'vitest';\nimport {render, screen} from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport Todo from './App';\n\ntest('добавляет дело и очищает поле', async () => {\n    const user = userEvent.setup();\n    render(<Todo />);\n    await user.type(screen.getByLabelText('Дело'), 'спать');\n    await user.click(screen.getByRole('button', {name: 'Добавить'}));\n    expect(screen.getByRole('listitem')).toHaveTextContent('спать');\n    expect(screen.getByLabelText('Дело')).toHaveValue('');\n});\n\ntest('пустое дело не добавляет', async () => {\n    const user = userEvent.setup();\n    render(<Todo />);\n    expect(screen.getByLabelText('Дело')).toHaveValue('');\n    await user.click(screen.getByRole('button', {name: 'Добавить'}));\n    expect(screen.queryAllByRole('listitem')).toHaveLength(0);\n});\n",
+  "explanation": "Сначала тесты, потом код: это называют TDD. Тесты стали техническим заданием.",
+  "difficulty": "medium"
+}

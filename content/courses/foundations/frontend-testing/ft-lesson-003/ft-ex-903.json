@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Спорили неделю",
+  "purpose": "Проверить важное и не цепляться за случайное.",
+  "request": {
+    "programId": "week-of-dispute",
+    "speaker": "vera",
+    "mood": "laugh",
+    "text": "Каталоги сличали неделю: то дата другая, то номер. А важны только название и полка! Пусть проверка смотрит на важное и не ссорится из-за мелочей. Библиотекари не разговаривают. Стало идеально.",
+    "after": {
+      "mood": "happy",
+      "text": "Помирились! Снова разговаривают. Пришлось повесить табличку «Тише»."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Для меняющихся полей есть `expect.any(Number)` и `expect.any(String)`."
+    }
+  },
+  "statement": "`register(title)` возвращает карточку: `title`, `shelf`, случайный `id` и дату `createdAt`. Допиши: первый тест через `toMatchObject` проверяет только `title: \"Мосты\"` и `shelf: \"М\"`; второй через `toEqual` проверяет все поля, где `id` любое число, а `createdAt` любая строка.",
+  "starterCode": "import { test, expect } from \"vitest\";\n\nconst register = title => ({\n    title,\n    shelf: title[0],\n    id: Math.random(),\n    createdAt: new Date().toISOString(),\n});\n\ntest(\"важное на месте\", () => {\n    expect(register(\"Мосты\")).toEqual({ title: \"Мосты\", shelf: \"М\" });\n});\n\ntest(\"все поля своих типов\", () => {\n    expect(register(\"Мосты\")).toEqual(register(\"Мосты\"));\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ важное на месте\n✓ все поля своих типов\nТесты: прошло 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "title[0]",
+          "to": "title[1]"
+        }
+      ],
+      "expectedStdout": "✗ важное на месте\n✗ все поля своих типов\nТесты: упало 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Math.random()",
+          "to": "String(Math.random())"
+        }
+      ],
+      "expectedStdout": "✓ важное на месте\n✗ все поля своих типов\nТесты: прошло 1, упало 1\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "createdAt: new",
+          "to": "updatedAt: new"
+        }
+      ],
+      "expectedStdout": "✓ важное на месте\n✗ все поля своих типов\nТесты: прошло 1, упало 1\n"
+    }
+  ],
+  "hints": [
+    "`toMatchObject` смотрит только на перечисленные поля.",
+    "Второй: `{ title: \"Мосты\", shelf: \"М\", id: expect.any(Number), createdAt: expect.any(String) }`.",
+    "expect(register(\"Мосты\")).toMatchObject({ title: \"Мосты\", shelf: \"М\" });"
+  ],
+  "solution": "import { test, expect } from \"vitest\";\n\nconst register = title => ({\n    title,\n    shelf: title[0],\n    id: Math.random(),\n    createdAt: new Date().toISOString(),\n});\n\ntest(\"важное на месте\", () => {\n    expect(register(\"Мосты\")).toMatchObject({ title: \"Мосты\", shelf: \"М\" });\n});\n\ntest(\"все поля своих типов\", () => {\n    expect(register(\"Мосты\")).toEqual({\n        title: \"Мосты\",\n        shelf: \"М\",\n        id: expect.any(Number),\n        createdAt: expect.any(String),\n    });\n});\n",
+  "explanation": "Первый тест переживёт новое поле, второй заметит лишнее. Нужны оба вида, и ты теперь выбираешь осознанно.",
+  "difficulty": "hard"
+}

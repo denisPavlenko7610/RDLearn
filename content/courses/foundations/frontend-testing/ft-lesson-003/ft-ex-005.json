@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Две копии каталога",
+  "purpose": "Выбрать проверку для объекта и дроби.",
+  "statement": "Допиши ожидания: `card()` должна вернуть объект `{ title: \"Чайники\", tags: [\"чай\"] }`, а `rate(1, 3)` должно быть близко к `0.33`.",
+  "starterCode": "import { test, expect } from \"vitest\";\n\nconst card = () => ({ title: \"Чайники\", tags: [\"чай\"] });\nconst rate = (part, whole) => part / whole;\n\ntest(\"карточка целиком\", () => {\n    expect(card()).toBe(\"Чайники\");\n});\n\ntest(\"треть\", () => {\n    expect(rate(1, 3)).toBe(0.33);\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ карточка целиком\n✓ треть\nТесты: прошло 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "tags: [\"чай\"] });",
+          "to": "tags: [] });"
+        }
+      ],
+      "expectedStdout": "✗ карточка целиком\n✓ треть\nТесты: прошло 1, упало 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "part / whole",
+          "to": "whole / part"
+        }
+      ],
+      "expectedStdout": "✓ карточка целиком\n✗ треть\nТесты: прошло 1, упало 1\n"
+    }
+  ],
+  "hints": [
+    "Объект: `toEqual`.",
+    "Дробь: `toBeCloseTo(0.33)`, по умолчанию две цифры.",
+    "expect(card()).toEqual({ title: \"Чайники\", tags: [\"чай\"] });"
+  ],
+  "solution": "import { test, expect } from \"vitest\";\n\nconst card = () => ({ title: \"Чайники\", tags: [\"чай\"] });\nconst rate = (part, whole) => part / whole;\n\ntest(\"карточка целиком\", () => {\n    expect(card()).toEqual({ title: \"Чайники\", tags: [`чай`] });\n});\n\ntest(\"треть\", () => {\n    expect(rate(1, 3)).toBeCloseTo(0.33);\n});\n",
+  "explanation": "`toEqual` заглядывает и во вложенный список: подмена тега не проскочит.",
+  "difficulty": "easy"
+}

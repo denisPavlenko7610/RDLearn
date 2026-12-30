@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-018",
+  "locale": "ru",
+  "revision": 2,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Первое число",
+  "purpose": "Остановить время в тесте.",
+  "statement": "`greeting()` смотрит на часы: до 12 `Доброе утро`, позже `Добрый день`. Останови время: в первом тесте 15 марта 2027 года, 8:00, во втором 13:00. Используй `vi.setSystemTime(new Date(2027, 2, 15, час))` и поддельные часы.",
+  "starterCode": "import { test, expect, vi, beforeEach, afterEach } from \"vitest\";\n\nfunction greeting() {\n    const hour = new Date().getHours();\n    return hour < 12 ? \"Доброе утро\" : \"Добрый день\";\n}\n\nbeforeEach(() => vi.useFakeTimers());\nafterEach(() => vi.useRealTimers());\n\ntest(\"утром\", () => {\n    vi.setSystemTime(new Date(2027, 2, 15, 20));\n    expect(greeting()).toBe(`Доброе утро`);\n});\n\ntest(\"днём\", () => {\n    vi.setSystemTime(new Date(2027, 2, 15, 3));\n    expect(greeting()).toBe(`Добрый день`);\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ утром\n✓ днём\nТесты: прошло 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "hour < 12",
+          "to": "hour < 14"
+        }
+      ],
+      "expectedStdout": "✓ утром\n✗ днём\nТесты: прошло 1, упало 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "hour < 12",
+          "to": "hour < 7"
+        }
+      ],
+      "expectedStdout": "✗ утром\n✓ днём\nТесты: прошло 1, упало 1\n"
+    }
+  ],
+  "hints": [
+    "Сначала `vi.useFakeTimers()`.",
+    "Месяцы считаются с нуля, март это 2.",
+    "vi.setSystemTime(new Date(2027, 2, 15, 8));"
+  ],
+  "solution": "import { test, expect, vi, beforeEach, afterEach } from \"vitest\";\n\nfunction greeting() {\n    const hour = new Date().getHours();\n    return hour < 12 ? \"Доброе утро\" : \"Добрый день\";\n}\n\nbeforeEach(() => vi.useFakeTimers());\nafterEach(() => vi.useRealTimers());\n\ntest(\"утром\", () => {\n    vi.setSystemTime(new Date(2027, 2, 15, 8));\n    expect(greeting()).toBe(`Доброе утро`);\n});\n\ntest(\"днём\", () => {\n    vi.setSystemTime(new Date(2027, 2, 15, 13));\n    expect(greeting()).toBe(`Добрый день`);\n});\n",
+  "explanation": "Без этого утром упал бы второй тест, а вечером первый.",
+  "difficulty": "medium"
+}

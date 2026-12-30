@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Сделай своего мутанта",
+  "purpose": "Проверить набор тестов на сломанных версиях.",
+  "statement": "`suite(shout)` возвращает `true`, если все проверки прошли. Для каждого мутанта из `mutants` запусти `suite`: вернул `false`, значит `пойман`, вернул `true`, значит `выжил`. Допиши `hunt` и добавь в `suite` проверку, чтобы не выжил никто: `shout(\"\")` это `\"\"`.",
+  "starterCode": "const shout = text => (text ? text.toUpperCase() + \"!\" : \"\");\n\nconst mutants = {\n    \"без знака\": text => text.toUpperCase(),\n    \"без заглавных\": text => (text ? text + \"!\" : \"\"),\n    \"знак всегда\": text => text.toUpperCase() + \"!\",\n};\n\nconst suite = shout => [\n    shout(\"чай\") === \"ЧАЙ!\",\n].every(Boolean);\n\nfunction hunt() {\n    return [\"охота не началась\"];\n}\n\nconsole.log(\"настоящая:\", suite(shout) ? \"прошла\" : \"упала\");\nconsole.log(hunt().join(\"\\n\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "настоящая: прошла\nбез знака: пойман\nбез заглавных: пойман\nзнак всегда: пойман\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"без заглавных\"",
+          "to": "\"шёпот\""
+        }
+      ],
+      "expectedStdout": "настоящая: прошла\nбез знака: пойман\nшёпот: пойман\nзнак всегда: пойман\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"знак всегда\"",
+          "to": "\"вопль\""
+        },
+        {
+          "from": "\"без знака\"",
+          "to": "\"без точки\""
+        }
+      ],
+      "expectedStdout": "настоящая: прошла\nбез точки: пойман\nбез заглавных: пойман\nвопль: пойман\n"
+    }
+  ],
+  "hints": [
+    "`suite` получает функцию и вызывает её сама.",
+    "Пустая строка: восклицательный знак ставить не к чему.",
+    "return Object.entries(mutants).map(([name, mutant]) => `${name}: ${suite(mutant) ? \"выжил\" : \"пойман\"}`);"
+  ],
+  "solution": "const shout = text => (text ? text.toUpperCase() + \"!\" : \"\");\n\nconst mutants = {\n    \"без знака\": text => text.toUpperCase(),\n    \"без заглавных\": text => (text ? text + \"!\" : \"\"),\n    \"знак всегда\": text => text.toUpperCase() + \"!\",\n};\n\nconst suite = shout => [\n    shout(\"чай\") === \"ЧАЙ!\",\n    shout(\"\") === \"\",\n].every(Boolean);\n\nfunction hunt() {\n    return Object.entries(mutants).map(([name, mutant]) => `${name}: ${suite(mutant) ? \"выжил\" : \"пойман\"}`);\n}\n\nconsole.log(\"настоящая:\", suite(shout) ? \"прошла\" : \"упала\");\nconsole.log(hunt().join(\"\\n\"));\n",
+  "explanation": "Это и есть Stryker в десять строк.",
+  "difficulty": "medium"
+}

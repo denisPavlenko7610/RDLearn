@@ -1113,3 +1113,22 @@
 | Сэм | gardener-watered-server | ad-ex-910 |
 | Вера | roof-view | ad-ex-911 |
 | Аравинд | name-every-grain | ad-ex-912 |
+
+### Тестирование фронтенда
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Мира | one-important-cup | ft-ex-901 |
+| Кай | offended-backpack | ft-ex-902 |
+| Вера | week-of-dispute | ft-ex-903 |
+| Аравинд | painted-light | ft-ex-904 |
+| Рен | nine-hundred-greetings | ft-ex-905 |
+| Дельта | elevator-report | ft-ex-906 |
+| Рен | four-nights | ft-ex-907 |
+| Иона | everyone-watched-smoke | ft-ex-908 |
+| Сэм | him-again | ft-ex-909 |
+| Вера | third-of-second-row | ft-ex-910 |
+| Рен | three-hundred-rens | ft-ex-911 |
+| Иона | ticket-to-loading | ft-ex-912 |
+| Сэм | third-floor-window | ft-ex-913 |
+| Аравинд | director-tasted-twice | ft-ex-914 |

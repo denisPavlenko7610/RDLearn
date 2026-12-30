@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Ровно тысяча",
+  "purpose": "Поймать ошибку на границе.",
+  "statement": "Доставка бесплатна, если сумма **от 1000**, иначе стоит 90. Допиши ожидания: в первом тесте `delivery(1000)`, во втором `delivery(999)`, в третьем `delivery(0)` (пустой заказ никто не везёт, доставка `0`).",
+  "starterCode": "import { test, expect } from \"vitest\";\n\nconst delivery = sum => (sum === 0 || sum >= 1000 ? 0 : 90);\n\ntest(\"ровно с тысячи бесплатно\", () => {\n    expect(delivery(5000)).toBe(0);\n});\n\ntest(\"чуть меньше тысячи платно\", () => {\n    expect(delivery(10)).toBe(0);\n});\n\ntest(\"пустой заказ не везут\", () => {\n    expect(delivery(0)).toBeDefined();\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ ровно с тысячи бесплатно\n✓ чуть меньше тысячи платно\n✓ пустой заказ не везут\nТесты: прошло 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "sum >= 1000",
+          "to": "sum > 1000"
+        }
+      ],
+      "expectedStdout": "✗ ровно с тысячи бесплатно\n✓ чуть меньше тысячи платно\n✓ пустой заказ не везут\nТесты: прошло 2, упало 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "sum >= 1000",
+          "to": "sum >= 500"
+        }
+      ],
+      "expectedStdout": "✓ ровно с тысячи бесплатно\n✗ чуть меньше тысячи платно\n✓ пустой заказ не везут\nТесты: прошло 2, упало 1\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "sum === 0",
+          "to": "sum < 0"
+        }
+      ],
+      "expectedStdout": "✓ ровно с тысячи бесплатно\n✓ чуть меньше тысячи платно\n✗ пустой заказ не везут\nТесты: прошло 2, упало 1\n"
+    }
+  ],
+  "hints": [
+    "Ровно тысяча: уже бесплатно.",
+    "999: ещё 90.",
+    "expect(delivery(999)).toBe(90);"
+  ],
+  "solution": "import { test, expect } from \"vitest\";\n\nconst delivery = sum => (sum === 0 || sum >= 1000 ? 0 : 90);\n\ntest(\"ровно с тысячи бесплатно\", () => {\n    expect(delivery(1000)).toBe(0);\n});\n\ntest(\"чуть меньше тысячи платно\", () => {\n    expect(delivery(999)).toBe(90);\n});\n\ntest(\"пустой заказ не везут\", () => {\n    expect(delivery(0)).toBe(0);\n});\n",
+  "explanation": "Каждая подмена меняет одно условие. Если тест её пропустил, в этом месте дыра.",
+  "difficulty": "medium"
+}

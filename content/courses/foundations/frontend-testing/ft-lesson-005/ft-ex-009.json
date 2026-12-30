@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Июльский Новый год",
+  "purpose": "Проверить, что дублёра вызвали верно.",
+  "statement": "Допиши ожидания: в первом тесте `send` вызвали с `\"Мира\"` и `\"С праздником\"`; во втором `send` вызвали ровно `2` раза.",
+  "starterCode": "import { test, expect, vi } from \"vitest\";\n\nfunction congratulate(names, send) {\n    for (const name of names) send(name, \"С праздником\");\n}\n\ntest(\"текст и имя\", () => {\n    const send = vi.fn();\n    congratulate([\"Мира\"], send);\n    expect(send).toHaveBeenCalledWith(\"Мира\");\n});\n\ntest(\"каждому по одному\", () => {\n    const send = vi.fn();\n    congratulate([\"Мира\", \"Кай\"], send);\n    expect(send).toHaveBeenCalledTimes(20);\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ текст и имя\n✓ каждому по одному\nТесты: прошло 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "send(name, \"С праздником\");",
+          "to": "send(name, \"Привет\");"
+        }
+      ],
+      "expectedStdout": "✗ текст и имя\n✓ каждому по одному\nТесты: прошло 1, упало 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "send(name, \"С праздником\");",
+          "to": "{ send(name, \"С праздником\"); send(name, \"С праздником\"); }"
+        }
+      ],
+      "expectedStdout": "✓ текст и имя\n✗ каждому по одному\nТесты: прошло 1, упало 1\n"
+    }
+  ],
+  "hints": [
+    "`toHaveBeenCalledWith(…аргументы)`.",
+    "`toHaveBeenCalledTimes(число)`.",
+    "expect(send).toHaveBeenCalledTimes(2);"
+  ],
+  "solution": "import { test, expect, vi } from \"vitest\";\n\nfunction congratulate(names, send) {\n    for (const name of names) send(name, \"С праздником\");\n}\n\ntest(\"текст и имя\", () => {\n    const send = vi.fn();\n    congratulate([\"Мира\"], send);\n    expect(send).toHaveBeenCalledWith(\"Мира\", `С праздником`);\n});\n\ntest(\"каждому по одному\", () => {\n    const send = vi.fn();\n    congratulate([\"Мира\", \"Кай\"], send);\n    expect(send).toHaveBeenCalledTimes(2);\n});\n",
+  "explanation": "Девять лишних писем поймал бы второй тест.",
+  "difficulty": "easy"
+}

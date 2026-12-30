@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Какие тесты запускать",
+  "purpose": "Выбрать тесты по изменённым файлам.",
+  "statement": "`tests` это имя теста и файлы, от которых он зависит. Допиши `affected(changed)`: верни имена тестов, у которых хотя бы один файл из `files` есть в `changed`. Если среди изменённых есть `package.json`, верни все тесты.",
+  "starterCode": "const tests = [\n    { name: \"скидка\", files: [\"price.js\"] },\n    { name: \"корзина\", files: [\"cart.js\", \"price.js\"] },\n    { name: \"вход\", files: [\"login.js\"] },\n];\n\nfunction affected(changed) {\n    return tests.filter(test => test.files[0] === changed[0]).map(test => test.name);\n}\n\nconsole.log(affected([\"price.js\"]).join(\", \") || \"ничего не запускаем\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "скидка, корзина\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "affected([\"price.js\"])",
+          "to": "affected([\"package.json\"])"
+        }
+      ],
+      "expectedStdout": "скидка, корзина, вход\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "affected([\"price.js\"])",
+          "to": "affected([\"cart.js\", \"login.js\"])"
+        }
+      ],
+      "expectedStdout": "корзина, вход\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "affected([\"price.js\"])",
+          "to": "affected([\"readme.md\"])"
+        }
+      ],
+      "expectedStdout": "ничего не запускаем\n"
+    }
+  ],
+  "hints": [
+    "`files.some(file => changed.includes(file))`.",
+    "Общий файл настроек трогает всё.",
+    "if (changed.includes(\"package.json\")) return tests.map(test => test.name);"
+  ],
+  "solution": "const tests = [\n    { name: \"скидка\", files: [\"price.js\"] },\n    { name: \"корзина\", files: [\"cart.js\", \"price.js\"] },\n    { name: \"вход\", files: [\"login.js\"] },\n];\n\nfunction affected(changed) {\n    if (changed.includes(\"package.json\")) return tests.map(test => test.name);\n    return tests.filter(({ files }) => files.some(file => changed.includes(file))).map(test => test.name);\n}\n\nconsole.log(affected([\"price.js\"]).join(\", \") || \"ничего не запускаем\");\n",
+  "explanation": "`npx vitest --changed` делает то же самое: зачем гонять тысячу тестов ради одной буквы.",
+  "difficulty": "medium"
+}

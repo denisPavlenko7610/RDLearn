@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Отчёт о лифте",
+  "purpose": "Проверить загрузку с повтором.",
+  "request": {
+    "programId": "elevator-report",
+    "speaker": "delta",
+    "mood": "laugh",
+    "text": "В отчёте лифт работает. В шахте Марк. Тесты не дождались ответа и всё одобрили. Научи их ждать: успех сразу, успех с третьего раза и полный отказ. Марку я отнесла термос.",
+    "after": {
+      "mood": "happy",
+      "text": "Отчёт честный, лифт едет, Марк в нём. Термос пустой."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Дублёр: `vi.fn().mockRejectedValueOnce(ошибка)` откажет один раз, цепочку можно продолжать."
+    }
+  },
+  "statement": "`retry(load)` зовёт `load` до трёх раз. Допиши: в первом тесте `load` сразу даёт `\"ок\"`, вызовов `1`; во втором два отказа и потом `\"ок\"`, вызовов `3`; в третьем отказывает всегда, `retry` отклоняется с `\"связи нет\"`, вызовов `3`.",
+  "starterCode": "import { test, expect, vi } from \"vitest\";\n\nasync function retry(load) {\n    for (let attempt = 1; ; attempt++) {\n        try {\n            return await load();\n        } catch (error) {\n            if (attempt === 3) throw error;\n        }\n    }\n}\n\nconst error = new Error(\"связи нет\");\n\ntest(\"сразу\", async () => {\n    const load = vi.fn().mockResolvedValue(\"ок\");\n    expect(retry(load)).toBeDefined();\n    expect(load).toHaveBeenCalledTimes(1);\n});\n\ntest(\"с третьего раза\", async () => {\n    const load = vi.fn().mockResolvedValue(\"ок\");\n    expect(await retry(load)).toBe(\"ок\");\n    expect(load).toHaveBeenCalledTimes(3);\n});\n\ntest(\"никогда\", async () => {\n    const load = vi.fn().mockRejectedValue(error);\n    expect(retry(load)).rejects.toThrow(\"связи нет\");\n    expect(load).toHaveBeenCalledTimes(3);\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ сразу\n✓ с третьего раза\n✓ никогда\nТесты: прошло 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "attempt === 3",
+          "to": "attempt === 2"
+        }
+      ],
+      "expectedStdout": "✓ сразу\n✗ с третьего раза\n✗ никогда\nТесты: прошло 1, упало 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "attempt === 3",
+          "to": "attempt === 4"
+        }
+      ],
+      "expectedStdout": "✓ сразу\n✓ с третьего раза\n✗ никогда\nТесты: прошло 2, упало 1\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "return await load();",
+          "to": "await load(); return \"пусто\";"
+        }
+      ],
+      "expectedStdout": "✗ сразу\n✗ с третьего раза\n✓ никогда\nТесты: прошло 1, упало 2\n"
+    }
+  ],
+  "hints": [
+    "Два отказа: `.mockRejectedValueOnce(error).mockRejectedValueOnce(error).mockResolvedValue(\"ок\")`.",
+    "Всегда отказ: `vi.fn().mockRejectedValue(error)`.",
+    "await expect(retry(load)).rejects.toThrow(\"связи нет\");"
+  ],
+  "solution": "import { test, expect, vi } from \"vitest\";\n\nasync function retry(load) {\n    for (let attempt = 1; ; attempt++) {\n        try {\n            return await load();\n        } catch (error) {\n            if (attempt === 3) throw error;\n        }\n    }\n}\n\nconst error = new Error(\"связи нет\");\n\ntest(\"сразу\", async () => {\n    const load = vi.fn().mockResolvedValue(\"ок\");\n    expect(await retry(load)).toBe(\"ок\");\n    expect(load).toHaveBeenCalledTimes(1);\n});\n\ntest(\"с третьего раза\", async () => {\n    const load = vi.fn().mockRejectedValueOnce(error).mockRejectedValueOnce(error).mockResolvedValue(\"ок\");\n    expect(await retry(load)).toBe(\"ок\");\n    expect(load).toHaveBeenCalledTimes(3);\n});\n\ntest(\"никогда\", async () => {\n    const load = vi.fn().mockRejectedValue(error);\n    await expect(retry(load)).rejects.toThrow(\"связи нет\");\n    expect(load).toHaveBeenCalledTimes(3);\n});\n",
+  "explanation": "Число вызовов проверять обязательно: лишняя попытка снаружи не видна, а серверу больно.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Палец отдыхает",
+  "purpose": "Нажать кнопку в тесте и проверить экран.",
+  "statement": "Допиши тест: нажми кнопку `Включить` и проверь, что на экране появился текст `Свет горит`.",
+  "starterCode": "import {useState} from 'react';\n\nexport default function Lamp() {\n    const [on, setOn] = useState(false);\n    return (\n        <main>\n            <button onClick={() => setOn(!on)}>{on ? 'Выключить' : 'Включить'}</button>\n            <p>{on ? 'Свет горит' : 'Темно'}</p>\n        </main>\n    );\n}\n// Lamp.test.jsx\nimport {test, expect} from 'vitest';\nimport {render, screen} from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport Lamp from './App';\n\ntest('свет включается', async () => {\n    const user = userEvent.setup();\n    render(<Lamp />);\n    expect(screen.getByText('Свет горит')).toBeVisible();\n});\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Тест нажимает и видит свет",
+      "select": "#tests li[data-status=\"passed\"] span",
+      "text": "свет включается",
+      "steps": [
+        "wait 400"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Лампа работает и на странице",
+      "select": "#root p",
+      "text": "Свет горит",
+      "steps": [
+        "click #root button"
+      ]
+    }
+  ],
+  "hints": [
+    "`await user.click(screen.getByRole(…))`.",
+    "Потом `expect(screen.getByText('Свет горит')).toBeVisible();`",
+    "await user.click(screen.getByRole('button', {name: 'Включить'}));"
+  ],
+  "solution": "import {useState} from 'react';\n\nexport default function Lamp() {\n    const [on, setOn] = useState(false);\n    return (\n        <main>\n            <button onClick={() => setOn(!on)}>{on ? 'Выключить' : 'Включить'}</button>\n            <p>{on ? 'Свет горит' : 'Темно'}</p>\n        </main>\n    );\n}\n// Lamp.test.jsx\nimport {test, expect} from 'vitest';\nimport {render, screen} from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport Lamp from './App';\n\ntest('свет включается', async () => {\n    const user = userEvent.setup();\n    render(<Lamp />);\n    await user.click(screen.getByRole('button', {name: 'Включить'}));\n    expect(screen.getByText('Свет горит')).toBeVisible();\n});\n",
+  "explanation": "До нажатия этого текста нет, поэтому тест без `click` не пройдёт.",
+  "difficulty": "easy"
+}

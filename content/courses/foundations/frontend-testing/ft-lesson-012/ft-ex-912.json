@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "react",
+  "kind": "WebPage",
+  "title": "Билет в Загрузку",
+  "purpose": "Проверить повтор после ошибки.",
+  "request": {
+    "programId": "ticket-to-loading",
+    "speaker": "iona",
+    "mood": "laugh",
+    "text": "Двенадцать человек уехали в город Загрузка. Пишут, что довольны, но связи нет. Табло должно признаться в ошибке и дать кнопку «Ещё раз». Проверь, что она правда просит снова.",
+    "after": {
+      "mood": "happy",
+      "text": "Кнопка работает, табло честное. Двенадцать прислали открытку. Она грузится."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Дублёр: сначала отказ, потом ответ. `mockRejectedValueOnce(…).mockResolvedValue([\"Порт\"])`."
+    }
+  },
+  "statement": "Допиши тест: `load` сначала отказывает, потом отдаёт `[\"Порт\"]`. Дождись `alert`, нажми кнопку `Ещё раз`, дождись `listitem` с текстом `Порт` и проверь, что `load` вызван `2` раза.",
+  "starterCode": "import {useEffect, useState} from 'react';\n\nconst loadTrains = async () => ['Порт', 'Маяк'];\n\nexport default function Board({load = loadTrains}) {\n    const [state, setState] = useState({});\n    const [attempt, setAttempt] = useState(1);\n    useEffect(() => {\n        load().then(trains => setState({trains}), () => setState({failed: true}));\n    }, [load, attempt]);\n    if (state.failed) {\n        return (\n            <p role=\"alert\">\n                Нет связи <button onClick={() => { setState({}); setAttempt(attempt + 1); }}>Ещё раз</button>\n            </p>\n        );\n    }\n    if (!state.trains) return <p>Загрузка…</p>;\n    return <ul>{state.trains.map(train => <li key={train}>{train}</li>)}</ul>;\n}\n// Board.test.jsx\nimport {test, expect, vi} from 'vitest';\nimport {render, screen} from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport Board from './App';\n\ntest('просит ещё раз после ошибки', async () => {\n    const user = userEvent.setup();\n    const load = vi.fn().mockResolvedValue(['Порт']);\n    render(<Board load={load} />);\n    expect(await screen.findByRole('listitem')).toHaveTextContent('Порт');\n    expect(load).toHaveBeenCalledTimes(2);\n});\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Повтор проверен",
+      "select": "#tests li[data-status=\"passed\"] span",
+      "text": "просит ещё раз после ошибки",
+      "steps": [
+        "wait 1400"
+      ]
+    }
+  ],
+  "hints": [
+    "Дождаться ошибки: `await screen.findByRole('alert')`.",
+    "Потом клик и `await screen.findByRole('listitem')`.",
+    "const load = vi.fn().mockRejectedValueOnce(new Error('туман')).mockResolvedValue(['Порт']);"
+  ],
+  "solution": "import {useEffect, useState} from 'react';\n\nconst loadTrains = async () => ['Порт', 'Маяк'];\n\nexport default function Board({load = loadTrains}) {\n    const [state, setState] = useState({});\n    const [attempt, setAttempt] = useState(1);\n    useEffect(() => {\n        load().then(trains => setState({trains}), () => setState({failed: true}));\n    }, [load, attempt]);\n    if (state.failed) {\n        return (\n            <p role=\"alert\">\n                Нет связи <button onClick={() => { setState({}); setAttempt(attempt + 1); }}>Ещё раз</button>\n            </p>\n        );\n    }\n    if (!state.trains) return <p>Загрузка…</p>;\n    return <ul>{state.trains.map(train => <li key={train}>{train}</li>)}</ul>;\n}\n// Board.test.jsx\nimport {test, expect, vi} from 'vitest';\nimport {render, screen} from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport Board from './App';\n\ntest('просит ещё раз после ошибки', async () => {\n    const user = userEvent.setup();\n    const load = vi.fn().mockRejectedValueOnce(new Error('туман')).mockResolvedValue(['Порт']);\n    render(<Board load={load} />);\n    await screen.findByRole('alert');\n    await user.click(screen.getByRole('button', {name: 'Ещё раз'}));\n    expect(await screen.findByRole('listitem')).toHaveTextContent('Порт');\n    expect(load).toHaveBeenCalledTimes(2);\n});\n",
+  "explanation": "Ошибка, действие, успех: целая история в пяти строках.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Сообщение исчезнет само",
+  "purpose": "Проверить таймер с обеих сторон.",
+  "statement": "`flash(show, hide)` показывает сообщение сразу и прячет через 5 секунд. Допиши тест: сразу `show` вызван, `hide` нет; через `4999` мс `hide` ещё не вызван; ещё через `1` мс вызван.",
+  "starterCode": "import { test, expect, vi } from \"vitest\";\n\nfunction flash(show, hide) {\n    show();\n    setTimeout(hide, 5000);\n}\n\ntest(\"прячет через пять секунд\", () => {\n    vi.useFakeTimers();\n    const showSpy = vi.fn();\n    const hideSpy = vi.fn();\n    flash(showSpy, hideSpy);\n    expect(showSpy).toBeDefined();\n    vi.useRealTimers();\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ прячет через пять секунд\nТесты: прошло 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "5000",
+          "to": "3000"
+        }
+      ],
+      "expectedStdout": "✗ прячет через пять секунд\nТесты: упало 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "5000",
+          "to": "8000"
+        }
+      ],
+      "expectedStdout": "✗ прячет через пять секунд\nТесты: упало 1\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "show();",
+          "to": "hide();"
+        }
+      ],
+      "expectedStdout": "✗ прячет через пять секунд\nТесты: упало 1\n"
+    }
+  ],
+  "hints": [
+    "`vi.advanceTimersByTime(4999)`.",
+    "«Не вызван» это `.not.toHaveBeenCalled()`.",
+    "vi.advanceTimersByTime(1);"
+  ],
+  "solution": "import { test, expect, vi } from \"vitest\";\n\nfunction flash(show, hide) {\n    show();\n    setTimeout(hide, 5000);\n}\n\ntest(\"прячет через пять секунд\", () => {\n    vi.useFakeTimers();\n    const showSpy = vi.fn();\n    const hideSpy = vi.fn();\n    flash(showSpy, hideSpy);\n    expect(showSpy).toHaveBeenCalled();\n    vi.advanceTimersByTime(4999);\n    expect(hideSpy).not.toHaveBeenCalled();\n    vi.advanceTimersByTime(1);\n    expect(hideSpy).toHaveBeenCalled();\n    vi.useRealTimers();\n});\n",
+  "explanation": "Подмена на 3 секунды проваливает середину теста, на 8 секунд конец.",
+  "difficulty": "medium"
+}

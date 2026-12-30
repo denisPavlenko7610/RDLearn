@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Окно на третьем этаже",
+  "purpose": "Пройти сценарий по шагам и показать, где он сломался.",
+  "request": {
+    "programId": "third-floor-window",
+    "speaker": "sam",
+    "mood": "laugh",
+    "text": "Дверь, ручка и замок по отдельности отличные. А вместе не выйти. Я хожу через окно, голуби здороваются. Проверь весь путь целиком и скажи, на каком шаге он ломается. Голубям я всё объяснил.",
+    "after": {
+      "mood": "happy",
+      "text": "Ручку перевесили, вышел через дверь. Голуби обиделись, ношу им крошки."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Выполняй шаги по порядку. Первый отказ останавливает путь, остальные не запускаются."
+    }
+  },
+  "statement": "`steps` это пары `[название, действие]`, действие меняет `door` и возвращает `true` или `false`. Допиши `walk(steps)`: иди по порядку, на каждый успешный шаг выводи `✓ название`, на первом отказе выведи `✗ название` и верни `застряли на шаге N`. Прошли все, верни `вышли`.",
+  "starterCode": "const door = { locked: true, handle: \"стена\", open: false };\nconst steps = [\n    [\"подойти\", () => true],\n    [\"повернуть ключ\", () => { door.locked = !door.locked; return !door.locked; }],\n    [\"нажать ручку\", () => door.handle === \"комната\"],\n    [\"открыть\", () => (door.open = !door.locked)],\n];\n\nfunction walk(steps) {\n    for (const [name] of steps) console.log(`✓ ${name}`);\n    return \"вышли\";\n}\n\nconsole.log(walk(steps));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ подойти\n✓ повернуть ключ\n✗ нажать ручку\nзастряли на шаге 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "handle: \"стена\"",
+          "to": "handle: \"комната\""
+        }
+      ],
+      "expectedStdout": "✓ подойти\n✓ повернуть ключ\n✓ нажать ручку\n✓ открыть\nвышли\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "locked: true",
+          "to": "locked: false"
+        }
+      ],
+      "expectedStdout": "✓ подойти\n✗ повернуть ключ\nзастряли на шаге 2\n"
+    }
+  ],
+  "hints": [
+    "`for (const [index, [name, act]] of steps.entries())`.",
+    "Номер шага это `index + 1`.",
+    "if (!act()) { console.log(`✗ ${name}`); return `застряли на шаге ${index + 1}`; }"
+  ],
+  "solution": "const door = { locked: true, handle: \"стена\", open: false };\nconst steps = [\n    [\"подойти\", () => true],\n    [\"повернуть ключ\", () => { door.locked = !door.locked; return !door.locked; }],\n    [\"нажать ручку\", () => door.handle === \"комната\"],\n    [\"открыть\", () => (door.open = !door.locked)],\n];\n\nfunction walk(steps) {\n    for (const [index, [name, act]] of steps.entries()) {\n        if (!act()) {\n            console.log(`✗ ${name}`);\n            return `застряли на шаге ${index + 1}`;\n        }\n        console.log(`✓ ${name}`);\n    }\n    return \"вышли\";\n}\n\nconsole.log(walk(steps));\n",
+  "explanation": "По частям всё работало, а путь сломан. Ради этого и нужны сквозные тесты.",
+  "difficulty": "hard"
+}

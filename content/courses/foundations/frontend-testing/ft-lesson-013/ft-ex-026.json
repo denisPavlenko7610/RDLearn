@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Две кнопки «Купить»",
+  "purpose": "Сделать строгий поиск с уточнением.",
+  "statement": "Страница это список строк `{ text, buttons }`. Допиши `locate(rows, text, button)`: возьми строки, где `row.text` содержит `text`, а в `row.buttons` есть `button`. Найдена одна, верни `нажал: текст строки`. Ни одной: `не нашёл`. Больше одной: `нашёл N, уточни`.",
+  "starterCode": "const rows = [\n    { text: \"Чай чёрный\", buttons: [\"Купить\"] },\n    { text: \"Мёд\", buttons: [\"Купить\", \"Подарить\"] },\n    { text: \"Чайник\", buttons: [\"Скоро\"] },\n];\n\nfunction locate(rows, text, button) {\n    const [first] = rows.filter(row => row.text.includes(text));\n    return first ? `нажал: ${first.text}` : \"не нашёл\";\n}\n\nconsole.log(locate(rows, \"Чай\", \"Купить\"));\nconsole.log(locate(rows, \"Чай\", \"Подарить\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "нажал: Чай чёрный\nне нашёл\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "locate(rows, \"Чай\", \"Купить\")",
+          "to": "locate(rows, \"\", \"Купить\")"
+        }
+      ],
+      "expectedStdout": "нашёл 2, уточни\nне нашёл\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "locate(rows, \"Чай\", \"Купить\")",
+          "to": "locate(rows, \"Кофе\", \"Купить\")"
+        }
+      ],
+      "expectedStdout": "не нашёл\nне нашёл\n"
+    }
+  ],
+  "hints": [
+    "`rows.filter(row => row.text.includes(text) && row.buttons.includes(button))`.",
+    "Дальше три случая по длине.",
+    "if (found.length > 1) return `нашёл ${found.length}, уточни`;"
+  ],
+  "solution": "const rows = [\n    { text: \"Чай чёрный\", buttons: [\"Купить\"] },\n    { text: \"Мёд\", buttons: [\"Купить\", \"Подарить\"] },\n    { text: \"Чайник\", buttons: [\"Скоро\"] },\n];\n\nfunction locate(rows, text, button) {\n    const found = rows.filter(row => row.text.includes(text) && row.buttons.includes(button));\n    if (!found.length) return \"не нашёл\";\n    if (found.length > 1) return `нашёл ${found.length}, уточни`;\n    return `нажал: ${found[0].text}`;\n}\n\nconsole.log(locate(rows, \"Чай\", \"Купить\"));\nconsole.log(locate(rows, \"Чай\", \"Подарить\"));\n",
+  "explanation": "Строгость раздражает первый день, а потом спасает: тест не нажмёт чужую кнопку молча.",
+  "difficulty": "medium"
+}

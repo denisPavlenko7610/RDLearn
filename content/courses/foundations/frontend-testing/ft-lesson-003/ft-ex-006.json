@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Нет такой книги",
+  "purpose": "Проверить, что функция ругается правильно.",
+  "statement": "Допиши два теста: выдача книги, которой нет (`borrow(shelf, \"Мосты\", 1)`), бросает ошибку с текстом `нет на полке`; срок ноль дней (`borrow(shelf, \"Чайники\", 0)`) бросает ошибку с текстом `срок`.",
+  "starterCode": "import { test, expect } from \"vitest\";\n\nconst shelf = [\"Чайники\", \"Носики\"];\n\nfunction borrow(shelf, title, days) {\n    if (!shelf.includes(title)) throw new Error(`«${title}»: нет на полке`);\n    if (days < 1) throw new Error(\"срок от одного дня\");\n    return `${title} на ${days}`;\n}\n\ntest(\"книги нет\", () => {\n    expect(borrow(shelf, \"Мосты\", 1)).toThrow(\"нет на полке\");\n});\n\ntest(\"ноль дней\", () => {\n    expect(borrow(shelf, \"Чайники\", 0)).toThrow(\"срок\");\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ книги нет\n✓ ноль дней\nТесты: прошло 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "days < 1",
+          "to": "days < 0"
+        }
+      ],
+      "expectedStdout": "✓ книги нет\n✗ ноль дней\nТесты: прошло 1, упало 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "!shelf.includes(title)",
+          "to": "shelf.includes(title)"
+        }
+      ],
+      "expectedStdout": "✗ книги нет\n✗ ноль дней\nТесты: упало 2\n"
+    }
+  ],
+  "hints": [
+    "Оберни вызов в стрелку.",
+    "`toThrow(\"часть текста\")` ищет часть сообщения.",
+    "expect(() => borrow(shelf, \"Мосты\", 1)).toThrow(\"нет на полке\");"
+  ],
+  "solution": "import { test, expect } from \"vitest\";\n\nconst shelf = [\"Чайники\", \"Носики\"];\n\nfunction borrow(shelf, title, days) {\n    if (!shelf.includes(title)) throw new Error(`«${title}»: нет на полке`);\n    if (days < 1) throw new Error(\"срок от одного дня\");\n    return `${title} на ${days}`;\n}\n\ntest(\"книги нет\", () => {\n    expect(() => borrow(shelf, \"Мосты\", 1)).toThrow(\"нет на полке\");\n});\n\ntest(\"ноль дней\", () => {\n    expect(() => borrow(shelf, \"Чайники\", 0)).toThrow(\"срок\");\n});\n",
+  "explanation": "Проверяй текст: иначе тест зачтёт и опечатку в имени переменной, она ведь тоже ошибка.",
+  "difficulty": "medium"
+}

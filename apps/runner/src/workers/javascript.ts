@@ -5,6 +5,7 @@ import {
     type QuickJSHandle,
     type QuickJSSyncVariant,
 } from 'quickjs-emscripten-core';
+import {testKit, testKitNames} from '../../../../packages/test-kit/test-kit.ts';
 import {javascriptPrelude} from './javascript-prelude.ts';
 import type {ScriptResult} from './script-worker.ts';
 import type {Place} from './source-map.ts';
@@ -13,6 +14,23 @@ const fileName = 'solution.js';
 const memoryLimit = 32 * 1024 * 1024;
 /** QuickJS must notice deep recursion before the browser does: its own error can be caught by the program. */
 const stackLimit = 256 * 1024;
+/** `import {test, expect} from 'vitest'`: names go to the output, the reasons of failures to the errors. */
+const vitestModule = `
+let passed = 0, failed = 0, skipped = 0;
+const kit = ${testKit}(result => {
+    if (!result) {
+        const parts = [passed && 'прошло ' + passed, failed && 'упало ' + failed, skipped && 'пропущено ' + skipped];
+        console.log('Тесты: ' + (parts.filter(Boolean).join(', ') || 'ни одного'));
+        return;
+    }
+    if (result.status === 'passed') passed++;
+    else if (result.status === 'failed') failed++;
+    else skipped++;
+    console.log({passed: '✓ ', failed: '✗ ', skipped: '- '}[result.status] + result.name);
+    if (result.message) console.error('✗ ' + result.name + '\\n  ' + result.message);
+});
+export const {${testKitNames.join(', ')}} = kit;
+`;
 const recursionMessage = 'RangeError: слишком глубокая рекурсия. Проверь, остановится ли она.';
 
 function describeError(context: QuickJSContext, handle: QuickJSHandle, findPlace: (place: Place) => Place): ScriptResult {
@@ -60,6 +78,9 @@ export function createJavaScript(variant: QuickJSSyncVariant, wasmModule: WebAss
         const runtime = quickjs.newRuntime();
         runtime.setMemoryLimit(memoryLimit);
         runtime.setMaxStackSize(stackLimit);
+        runtime.setModuleLoader(name =>
+            name === 'vitest' ? vitestModule : {error: new ReferenceError(`could not load module '${name}'`)},
+        );
         const context = runtime.newContext();
         let stopped = false;
         // Unlike an exception, an interrupt cannot be caught by the program.

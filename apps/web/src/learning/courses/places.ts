@@ -205,6 +205,11 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'gp-contact': 'testRange',
     'gp-spin': 'bridge',
     'gp-engine': 'laboratory',
+    // frontend-testing
+    'ft-logic': 'laboratory',
+    'ft-time': 'clockTower',
+    'ft-components': 'testRange',
+    'ft-whole': 'securityPost',
     // api-design
     'ad-words': 'reception',
     'ad-lists': 'archive',

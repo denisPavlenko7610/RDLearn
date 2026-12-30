@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Тост рядом с датчиком",
+  "purpose": "Дополнить таблицу граничным случаем.",
+  "statement": "Датчик кричит, если температура **от 70**. Дополни таблицу двумя строками: `70` даёт `true`, `69` даёт `false`.",
+  "starterCode": "import { test, expect } from \"vitest\";\n\nconst alarm = degrees => degrees >= 70;\n\ntest.each([\n    { degrees: 200, expected: true },\n    { degrees: 20, expected: false },\n])(\"$degrees градусов: $expected\", ({ degrees, expected }) => {\n    expect(alarm(degrees)).toBe(expected);\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ 200 градусов: true\n✓ 20 градусов: false\n✓ 70 градусов: true\n✓ 69 градусов: false\nТесты: прошло 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "degrees >= 70",
+          "to": "degrees > 70"
+        }
+      ],
+      "expectedStdout": "✓ 200 градусов: true\n✓ 20 градусов: false\n✗ 70 градусов: true\n✓ 69 градусов: false\nТесты: прошло 3, упало 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "degrees >= 70",
+          "to": "degrees >= 69"
+        }
+      ],
+      "expectedStdout": "✓ 200 градусов: true\n✓ 20 градусов: false\n✓ 70 градусов: true\n✗ 69 градусов: false\nТесты: прошло 3, упало 1\n"
+    }
+  ],
+  "hints": [
+    "Строка таблицы: `{ degrees: …, expected: … }`.",
+    "Имена тестов соберутся сами.",
+    "{ degrees: 70, expected: true },"
+  ],
+  "solution": "import { test, expect } from \"vitest\";\n\nconst alarm = degrees => degrees >= 70;\n\ntest.each([\n    { degrees: 200, expected: true },\n    { degrees: 20, expected: false },\n    { degrees: 70, expected: true },\n    { degrees: 69, expected: false },\n])(\"$degrees градусов: $expected\", ({ degrees, expected }) => {\n    expect(alarm(degrees)).toBe(expected);\n});\n",
+  "explanation": "Подмены сдвигают порог на градус в обе стороны. Без этих двух строк обе выжили бы.",
+  "difficulty": "easy"
+}

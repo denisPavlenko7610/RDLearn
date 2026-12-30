@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ft-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Меню пришло",
+  "purpose": "Проверить функцию с подставной сетью.",
+  "statement": "Дублёр уже отвечает двумя блюдами. Допиши ожидания: `loadPrices()` вернёт `[30, 25]`, и `fetch` вызвали с `\"/api/prices\"`.",
+  "starterCode": "import { test, expect, vi } from \"vitest\";\n\nasync function loadPrices() {\n    const response = await fetch(\"/api/prices\");\n    return (await response.json()).map(dish => dish.price);\n}\n\ntest(\"отдаёт цены\", async () => {\n    const dishes = [{ name: \"чай\", price: 30 }, { name: \"мёд\", price: 25 }];\n    vi.stubGlobal(\"fetch\", vi.fn().mockResolvedValue({ ok: true, json: async () => dishes }));\n    expect(loadPrices()).toBeDefined();\n    vi.unstubAllGlobals();\n});\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "✓ отдаёт цены\nТесты: прошло 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "dish.price",
+          "to": "dish.name"
+        }
+      ],
+      "expectedStdout": "✗ отдаёт цены\nТесты: упало 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"/api/prices\"",
+          "to": "\"/api/price\""
+        },
+        {
+          "from": "\"чай\", price",
+          "to": "\"сок\", price"
+        }
+      ],
+      "expectedStdout": "✗ отдаёт цены\nТесты: упало 1\n"
+    }
+  ],
+  "hints": [
+    "Не забудь `await`.",
+    "Список сравнивает `toEqual`.",
+    "expect(await loadPrices()).toEqual([30, 25]);"
+  ],
+  "solution": "import { test, expect, vi } from \"vitest\";\n\nasync function loadPrices() {\n    const response = await fetch(\"/api/prices\");\n    return (await response.json()).map(dish => dish.price);\n}\n\ntest(\"отдаёт цены\", async () => {\n    const dishes = [{ name: \"чай\", price: 30 }, { name: \"мёд\", price: 25 }];\n    vi.stubGlobal(\"fetch\", vi.fn().mockResolvedValue({ ok: true, json: async () => dishes }));\n    expect(await loadPrices()).toEqual([30, 25]);\n    expect(fetch).toHaveBeenCalledWith(`/api/prices`);\n    vi.unstubAllGlobals();\n});\n",
+  "explanation": "Адрес тоже часть обещания: ошибся в букве, и на сайте пусто.",
+  "difficulty": "easy"
+}
