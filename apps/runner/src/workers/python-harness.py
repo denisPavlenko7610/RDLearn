@@ -1,4 +1,5 @@
 import builtins
+import importlib
 import io
 import os
 import sys
@@ -77,15 +78,26 @@ def run_program(source, stdin, describe=describe_error):
     return result
 
 
+def forget_modules(folder):
+    """The learner's own modules, and logging, whose loggers would keep their handlers and levels."""
+    for name, module in list(sys.modules.items()):
+        origin = getattr(module, "__file__", None) or ""
+        if name.partition(".")[0] == "logging" or os.path.abspath(origin).startswith(folder + os.sep):
+            del sys.modules[name]
+
+
 def run_in_new_folder(source, stdin):
-    """Files of one run must not appear in the next one: the same program gives the same answer again."""
-    before = os.getcwd()
+    """Files and modules of one run must not appear in the next one: the same program gives the same answer again."""
+    before, path = os.getcwd(), list(sys.path)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         os.chdir(folder)
+        importlib.invalidate_caches()
         try:
             return run_program(source, stdin)
         finally:
+            forget_modules(os.getcwd())
             os.chdir(before)
+            sys.path[:] = path
 
 
 def run_web_program(source, requests):

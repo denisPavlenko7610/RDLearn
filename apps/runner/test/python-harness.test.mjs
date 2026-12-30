@@ -39,7 +39,12 @@ test('stops endless output and gives the next run clean builtins', () => {
     assert.equal(results[2].stdout, 'False\n');
 });
 
-test('gives every run an empty folder', () => {
-    const program = 'open("log.txt", "a").write("x")\nprint(open("log.txt").read())';
-    assert.deepEqual(run(program, program).map(result => result.stdout), ['x\n', 'x\n']);
+test('gives every run an empty folder and fresh modules and loggers', () => {
+    const files = 'open("log.txt", "a").write("x")\nprint(open("log.txt").read())';
+    const modules = value => `import sys\nopen("report.py", "w").write("print(${value})")\nsys.path.insert(0, ".")\nimport report\nprint(len(sys.path))`;
+    const loggers = 'import logging\nlog = logging.getLogger("a")\nprint(len(log.handlers))\nlog.addHandler(logging.NullHandler())';
+    const [first, second, one, two, before, after] = run(files, files, modules(1), modules(2), loggers, loggers).map(result => result.stdout);
+    assert.deepEqual([first, second], ['x\n', 'x\n']);
+    assert.equal(two, one.replace('1', '2'));
+    assert.deepEqual([before, after], ['0\n', '0\n']);
 });
