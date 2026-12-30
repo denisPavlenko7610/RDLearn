@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import {selectSource} from "./editor-helper";
 
 test("companion reactions move only while motion is allowed and the tab is visible", async ({
   page,
@@ -31,11 +32,8 @@ test("companion reactions move only while motion is allowed and the tab is visib
   await setReaction("proud", "passed");
   await expect.poll(animationName).toBe("companion-success");
 
-  const isMac = await page.evaluate(() =>
-    navigator.userAgent.includes("Macintosh"),
-  );
   await editor.click();
-  await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+  await selectSource(page);
   await page.keyboard.insertText(
     'Console.WriteLine("Typing while the portrait reacts");',
   );

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import {selectSource} from "./editor-helper";
 
 test("internal links navigate without replacing the document and history restores routes", async ({
   page,
@@ -51,7 +52,7 @@ test("navigation preserves an edited draft when leaving immediately", async ({
   await page.goto("/practice/cs-ex-001");
   const editor = page.locator(".cm-content");
   await editor.click();
-  await page.keyboard.press("Control+A");
+  await selectSource(page);
   await page.keyboard.insertText('Console.WriteLine("SAVED");');
   await page
     .getByRole("link", { name: /К уроку/ })

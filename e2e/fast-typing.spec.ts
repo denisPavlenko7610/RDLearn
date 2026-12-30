@@ -1,4 +1,5 @@
 import {expect, test} from "@playwright/test";
+import {selectSource} from "./editor-helper";
 
 // With a trace, which snapshots the page around every key press, WebKit needed up to four minutes here.
 test.use({trace: "off"});
@@ -8,8 +9,7 @@ test("fast typing keeps every character in order", async ({page}) => {
     const editor = page.locator(".cm-content");
     await expect(page.locator("#runner-stdin")).toBeEnabled();
     await editor.click();
-    const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
-    await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+    await selectSource(page);
     await page.keyboard.insertText("// ");
     // Without a pause between keys React returns older text while newer keys arrive.
     const text = "abcdefghijklmnopqrstuvwxyz0123456789".repeat(2);

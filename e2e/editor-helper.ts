@@ -18,3 +18,10 @@ export async function replaceSource(page: Page, source: string) {
 
 export const readSource = (page: Page) =>
     page.evaluate(() => (window as unknown as {codeEditor?: Editor}).codeEditor?.state.doc.toString());
+
+/** The editor asks for the platform; the user agent of WebKit names a Mac on every system. */
+export const isMacEditor = (page: Page) => page.evaluate(() => navigator.platform.startsWith("Mac"));
+
+export async function selectSource(page: Page) {
+    await page.keyboard.press((await isMacEditor(page)) ? "Meta+A" : "Control+A");
+}

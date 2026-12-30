@@ -1,4 +1,5 @@
 import {expect, test, type Locator, type Page} from "@playwright/test";
+import {isMacEditor, selectSource} from "./editor-helper";
 import {finishLesson, openHomeAfterIntroduction} from "./introduction";
 
 // The longest file: its tests do not depend on each other and are shared by several machines in CI.
@@ -63,15 +64,14 @@ test("learner completes the first C# exercise in the browser runtime", async ({
     await expect(editor).toBeVisible();
     await editor.click();
     // The editor follows the platform of the browser, and Playwright WebKit reports macOS.
-    const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
-    await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+    await selectSource(page);
     // insertText skips the closing brackets that the editor adds to typed code.
     await page.keyboard.insertText('Console.WriteLine("WRONG");');
     await checkButton.click();
 
     await expect(page.locator(".result-state")).toHaveText("ЕСТЬ РАСХОЖДЕНИЯ");
     await editor.click();
-    await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+    await selectSource(page);
     await page.keyboard.insertText('Console.WriteLine("READY");');
     await checkButton.click();
 
@@ -342,8 +342,7 @@ test("playground runs the starter and the learner's own program", async ({
 
     await page.locator(".cm-content").click();
     // The editor follows the platform of the browser, and Playwright WebKit reports macOS.
-    const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
-    await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+    await selectSource(page);
     await page.keyboard.insertText(
         'Console.Write("Сумма: "); Console.WriteLine(19 + 23);',
     );
@@ -511,10 +510,9 @@ test("a constant answer fails with other data and a changed data line is explain
     await expect(checkButton).toBeEnabled({timeout: 360_000});
     await expect(page.locator(".task-copy")).toContainText(dataLine);
 
-    const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
     const check = async (source: string) => {
         await page.locator(".cm-content").click();
-        await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+        await selectSource(page);
         await page.keyboard.insertText(source);
         await checkButton.click();
     };
@@ -548,8 +546,7 @@ async function loadRunner(page: Page) {
 
 async function runInPlayground(page: Page, source: string) {
     await page.locator(".cm-content").click();
-    const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
-    await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+    await selectSource(page);
     await page.keyboard.insertText(source);
     const runButton = page.getByRole("button", {name: /Запустить/});
     await expect(runButton).toBeEnabled({timeout: 360_000});
@@ -607,8 +604,7 @@ test("stopped and timed out checks do not complete the exercise", async ({
             return result;
         });
     await loadRunner(page);
-    const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
-    await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+    await selectSource(page);
     await page.keyboard.insertText('Console.WriteLine("READY"); while (true) { }');
 
     await checkButton.click();
@@ -781,9 +777,8 @@ test("learned blocks open after their lesson and are inserted as one undo step",
         page.locator(".cm-line").evaluateAll((elements) =>
             elements.map((element) => (element.textContent ?? "").replaceAll("\u00a0", " ")),
         );
-    const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
     await page.locator(".cm-content").click();
-    await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+    await selectSource(page);
     await page.keyboard.insertText("int total = 0;");
 
     await blocks.getByRole("button", {name: "for"}).click();
@@ -810,7 +805,7 @@ test("learned blocks open after their lesson and are inserted as one undo step",
 
     await blocks.getByRole("button", {name: "Вывод"}).click();
     await expect.poll(lines).toEqual([...filled, 'Console.WriteLine("текст");']);
-    await page.keyboard.press(isMac ? "Meta+Z" : "Control+Z");
+    await page.keyboard.press((await isMacEditor(page)) ? "Meta+Z" : "Control+Z");
     await expect.poll(lines).toEqual(filled);
     await blocks.getByRole("button", {name: "Вывод"}).click();
     await page.keyboard.insertText("total");
@@ -1055,8 +1050,7 @@ test("a long sitting offers a break only under a solved exercise", async ({page}
     const editor = page.locator(".cm-content");
     await expect(editor).toBeVisible({timeout: 360_000});
     await editor.click();
-    const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
-    await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+    await selectSource(page);
     await page.keyboard.insertText('Console.WriteLine("READY");');
     await expect(offer).toBeHidden();
     await page.getByRole("button", {name: /Проверить/}).click({timeout: 360_000});
@@ -1259,8 +1253,7 @@ test("practice keeps one main action, help in one place and rare actions in a me
     const code = 'Console.WriteLine("ONLINE"); Console.WriteLine("SYSTEM OK");';
     await page.getByRole("button", {name: "Код", exact: true}).click();
     await page.locator(".cm-content").click();
-    const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
-    await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+    await selectSource(page);
     await page.keyboard.press("Backspace");
     await page.keyboard.insertText(code);
     await checkButton.click({timeout: 360_000});
@@ -1274,7 +1267,7 @@ test("practice keeps one main action, help in one place and rare actions in a me
     const nextLink = output.locator("a.button-primary");
     await expect(nextLink).toBeVisible();
     // WebKit skips links on Tab by default.
-    if (!isMac) {
+    if (page.context().browser()?.browserType().name() !== "webkit") {
         await page.keyboard.press("Tab");
         await expect(nextLink).toBeFocused();
     }
@@ -1330,8 +1323,7 @@ test("the story line of a lesson is said once, when the lesson is completed", as
         await expect(checkButton).toBeEnabled({timeout: 360_000});
         const editor = page.locator(".cm-content");
         await editor.click();
-        const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
-        await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
+        await selectSource(page);
         await page.keyboard.insertText(source);
         await expect(editor).toHaveText(source);
         await checkButton.click();
