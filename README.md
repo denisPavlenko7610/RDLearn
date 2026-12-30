@@ -14,7 +14,7 @@ RDLearn — образовательная платформа для практ�
 
 В Windows PowerShell с запретом запуска `npm.ps1` используй `npm.cmd`.
 
-Для работы с медиа, перечисленными в `.gitattributes`, установи Git LFS и выполни `git lfs install`.
+Картинки, звук, шрифты и сжатые библиотеки лежат в Git LFS (список — в `.gitattributes`): до клонирования установи Git LFS и выполни `git lfs install`, в готовой копии — `git lfs pull`.
 
 ## Установка и проверка
 
