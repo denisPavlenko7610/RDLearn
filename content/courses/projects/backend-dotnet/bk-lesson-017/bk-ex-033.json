@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Пауза перед повтором",
+  "purpose": "Считать паузы, которые не взорвутся на сотой попытке",
+  "statement": "Напиши `Pause(attempts, asked)`: первая пауза 10 секунд, каждая следующая втрое больше, но не больше 3600. Если получатель попросил подождать дольше (`asked`, ноль значит «не просил»), верни его число.",
+  "starterCode": "Console.WriteLine(Pause(3, 0));\n\nstatic int Pause(int attempts, int asked)\n{\n    // Втрое больше с каждым разом, но с потолком\n    return 10 * attempts;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "90\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Pause(3, 0)",
+          "to": "Pause(1000, 0)"
+        }
+      ],
+      "expectedStdout": "3600\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Pause(3, 0)",
+          "to": "Pause(1, 45)"
+        }
+      ],
+      "expectedStdout": "45\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "Pause(3, 0)",
+          "to": "Pause(6, 45)"
+        }
+      ],
+      "expectedStdout": "2430\n"
+    }
+  ],
+  "hints": [
+    "Начни с 10 и умножай на 3 `attempts - 1` раз, следя за потолком.",
+    "Потолок ставь внутри цикла: тогда число не переполнится и при тысяче попыток.",
+    "В конце `Math.Max(pause, asked)`."
+  ],
+  "solution": "Console.WriteLine(Pause(3, 0));\n\nstatic int Pause(int attempts, int asked)\n{\n    int pause = 10;\n    for (int i = 1; i < attempts && pause < 3600; i++)\n        pause = Math.Min(pause * 3, 3600);\n    return Math.Max(pause, asked);\n}\n",
+  "explanation": "Потолок внутри цикла — не мелочь. `10 * 3^20` уже не помещается в `int`, и пауза стала бы отрицательной.",
+  "difficulty": "medium"
+}

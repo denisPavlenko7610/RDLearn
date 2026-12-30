@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Кого обслужить сейчас",
+  "purpose": "Сохранять порядок внутри и независимость снаружи",
+  "statement": "Записки в порядке создания: `канал:состояние`, где состояние `готова` или `ждёт`. Напиши `Next(notes)`: из каждого канала возьми самую старую записку, и если она `готова`, добавь имя канала в ответ. Каналы по алфавиту через запятую, если никого нет — `никого`.",
+  "starterCode": "using System.Linq;\n\nConsole.WriteLine(Next([\"tg:готова\", \"hook:ждёт\", \"hook:готова\"]));\n\nstatic string Next(string[] notes)\n{\n    // У каждого канала смотри только на самую старую\n    return string.Join(\",\", notes.Where(n => n.EndsWith(\"готова\")).Select(n => n.Split(':')[0]).Order());\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "tg\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"tg:готова\", \"hook:ждёт\", \"hook:готова\"",
+          "to": "\"tg:ждёт\", \"tg:готова\", \"hook:ждёт\""
+        }
+      ],
+      "expectedStdout": "никого\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"tg:готова\", \"hook:ждёт\", \"hook:готова\"",
+          "to": "\"tg:готова\", \"hook:готова\", \"tg:ждёт\""
+        }
+      ],
+      "expectedStdout": "hook,tg\n"
+    }
+  ],
+  "hints": [
+    "Сгруппируй по каналу: `notes.GroupBy(n => n.Split(':')[0])`.",
+    "У группы важна только первая записка: `group.First()`.",
+    "Если первая ждёт, весь канал ждёт, даже если дальше есть готовые."
+  ],
+  "solution": "using System.Linq;\n\nConsole.WriteLine(Next([\"tg:готова\", \"hook:ждёт\", \"hook:готова\"]));\n\nstatic string Next(string[] notes)\n{\n    var ready = notes\n        .GroupBy(note => note.Split(':')[0])\n        .Where(channel => channel.First().EndsWith(\":готова\"))\n        .Select(channel => channel.Key)\n        .Order()\n        .ToList();\n    return ready.Count == 0 ? \"никого\" : string.Join(\",\", ready);\n}\n",
+  "explanation": "Так порядок внутри канала сохраняется, а каналы друг друга не держат.",
+  "difficulty": "medium"
+}
