@@ -89,13 +89,20 @@ jobs:
           overwrite: true
 
   e2e:
-    name: Playwright E2E (${{ matrix.browser }})
+    name: Playwright E2E (${{ matrix.browser }} ${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 50
     strategy:
       fail-fast: false
+      # The slowest browser decides when the site is published, so its tests are shared by three machines.
       matrix:
-        browser: [ chromium, firefox, webkit ]
+        include:
+          - { browser: chromium, part: 1/2 }
+          - { browser: chromium, part: 2/2 }
+          - { browser: firefox, part: 1/1 }
+          - { browser: webkit, part: 1/3 }
+          - { browser: webkit, part: 2/3 }
+          - { browser: webkit, part: 3/3 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -109,18 +116,23 @@ jobs:
       - run: npx playwright install ${{ matrix.browser }}
       # The image already has what Chromium and Firefox need; Ubuntu mirrors can take a quarter of an hour.
       - if: matrix.browser == 'webkit'
-        run: npx playwright install-deps webkit
-      - run: npm run test:e2e -- --project=${{ matrix.browser }}
-      - if: matrix.browser == 'chromium'
+        run: |
+          for attempt in 1 2 3; do
+            timeout --kill-after=30 $((attempt * 300)) npx playwright install-deps webkit && exit 0
+            sudo dpkg --configure -a
+          done
+          exit 1
+      - run: npm run test:e2e -- --project=${{ matrix.browser }} --shard=${{ matrix.part }}
+      - if: matrix.browser == 'chromium' && matrix.part == '1/2'
         run: npm run test:e2e:static -- --project=chromium
       # The static E2E server has already built apps/runner/dist for this production check.
-      - if: matrix.browser == 'chromium'
+      - if: matrix.browser == 'chromium' && matrix.part == '1/2'
         run: npm run runner:verify-sandbox
       - name: Upload Playwright failure traces
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-failures-${{ matrix.browser }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: playwright-failures-${{ matrix.browser }}-${{ strategy.job-index }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7

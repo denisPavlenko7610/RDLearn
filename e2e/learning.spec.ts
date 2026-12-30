@@ -1,6 +1,9 @@
 import {expect, test, type Locator, type Page} from "@playwright/test";
 import {finishLesson, openHomeAfterIntroduction} from "./introduction";
 
+// The longest file: its tests do not depend on each other and are shared by several machines in CI.
+test.describe.configure({mode: "parallel"});
+
 async function tabTo(page: Page, target: Locator) {
     await target.waitFor({state: "visible"});
     for (let attempt = 0; attempt < 60; attempt += 1) {

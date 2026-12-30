@@ -72,7 +72,7 @@ for (const job of jobs) {
             continue;
         }
         // CI gives every browser a job of its own; here one run covers them all.
-        command = command.replace(' -- --project=${{ matrix.browser }}', '');
+        command = command.replace(' -- --project=${{ matrix.browser }} --shard=${{ matrix.part }}', '');
         command = command.replace('playwright install ${{ matrix.browser }}', 'playwright install chromium firefox webkit');
         // On Windows the Chromium project is Edge.
         if (process.platform === 'win32') command = command.replace('--project=chromium', '--project=edge');
