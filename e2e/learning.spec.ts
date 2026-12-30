@@ -108,7 +108,7 @@ test("deep links open directly and survive reload", async ({page}) => {
         {path: "/learn", heading: "Все курсы"},
         {path: "/learn/csharp-basic", heading: "C#: основы"},
         {
-            path: "/learn/csharp-basic/cs-lesson-001",
+            path: "/learn/csharp-basic/first-output",
             heading: "Вывод в консоль: Console.WriteLine",
         },
         {path: "/practice/cs-ex-001", heading: "Сигнал"},
@@ -1081,7 +1081,7 @@ test("predict and order steps work from the keyboard and announce the result", a
         await route.fulfill({response, json: lesson});
     });
     await page.setViewportSize({width: 360, height: 800});
-    await page.goto("/learn/csharp-basic/cs-lesson-002");
+    await page.goto("/learn/csharp-basic/variables");
 
     const predict = page.locator(".lesson-predict");
     const field = predict.getByLabel("Что выведет программа");
@@ -1135,7 +1135,7 @@ test("pairs and talk steps work from the keyboard", async ({page}) => {
         await route.fulfill({response, json: lesson});
     });
     await page.setViewportSize({width: 360, height: 800});
-    await page.goto("/learn/csharp-basic/cs-lesson-002");
+    await page.goto("/learn/csharp-basic/variables");
 
     const pairs = page.locator(".lesson-pairs");
     const press = (name: string) =>
@@ -1190,7 +1190,7 @@ test("fill and bug steps work from the keyboard and keep the code as written", a
         await route.fulfill({response, json: lesson});
     });
     await page.setViewportSize({width: 360, height: 800});
-    await page.goto("/learn/csharp-basic/cs-lesson-002");
+    await page.goto("/learn/csharp-basic/variables");
 
     const fill = page.locator(".lesson-fill");
     await fill.getByRole("button", {name: ">", exact: true}).press("Enter");
