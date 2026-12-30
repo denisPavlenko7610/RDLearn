@@ -134,6 +134,10 @@ app.MapGet("/me", (ClaimsPrincipal user) => user.Identity!.Name).RequireAuthoriz
 === express
 app.get('/me', passport.authenticate('bearer', { session: false }), (req, res) => res.send(req.user.name));
 > `req.user` это параметр `ClaimsPrincipal`, а проверка висит на адресе одним словом.
+=== fastapi
+@app.get("/me")
+def me(user: Annotated[User, Depends(current_user)]): return user.name
+> `current_user` пишут сами: она читает куку или токен и бросает 401.
 === django
 @login_required
 def me(request): return HttpResponse(request.user.username)

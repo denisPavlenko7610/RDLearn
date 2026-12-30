@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Список обещаний",
+  "purpose": "Прочитать описание сервера программой.",
+  "statement": "Пройди по описанию `app.openapi()` и выведи каждый маршрут строкой `POST /ships: 201, 422`: метод большими буквами, адрес, коды ответов через запятую.",
+  "starterCode": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass Ship(BaseModel):\n    name: str\n\n\n@app.get(\"/ships\")\ndef read() -> list[Ship]:\n    return []\n\n\n@app.post(\"/ships\", status_code=201)\ndef dock(ship: Ship) -> Ship:\n    return ship\n\n\n@app.delete(\"/ships/{ship_id}\", status_code=204)\ndef leave(ship_id: int) -> None:\n    pass\n\n\nprint(app.openapi()[\"paths\"])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "GET /ships: 200\nPOST /ships: 201, 422\nDELETE /ships/{ship_id}: 204, 422\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "status_code=201",
+          "to": "status_code=202"
+        }
+      ],
+      "expectedStdout": "GET /ships: 200\nPOST /ships: 202, 422\nDELETE /ships/{ship_id}: 204, 422\n"
+    }
+  ],
+  "hints": [
+    "Внутри `paths` лежат адреса, внутри адреса методы.",
+    "Коды это ключи словаря `responses`.",
+    "\", \".join(operation[\"responses\"])"
+  ],
+  "solution": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass Ship(BaseModel):\n    name: str\n\n\n@app.get(\"/ships\")\ndef read() -> list[Ship]:\n    return []\n\n\n@app.post(\"/ships\", status_code=201)\ndef dock(ship: Ship) -> Ship:\n    return ship\n\n\n@app.delete(\"/ships/{ship_id}\", status_code=204)\ndef leave(ship_id: int) -> None:\n    pass\n\n\nfor path, methods in app.openapi()[\"paths\"].items():\n    for method, operation in methods.items():\n        print(f\"{method.upper()} {path}: {', '.join(operation['responses'])}\")\n",
+  "explanation": "Так работают все генераторы клиентов: читают описание и пишут код.",
+  "difficulty": "medium"
+}

@@ -154,6 +154,9 @@ db.Stops.Select(stop => new { stop.Name, count = stop.Guests.Count })
 === express
 prisma.stop.findMany({ include: { _count: { select: { guests: true } } } })
 > Количество можно попросить вместе со списком и там.
+=== fastapi
+select(Stop.name, func.count(Guest.id)).join(Stop.guests).group_by(Stop.id)
+> Считает база. Станции без гостей вернёт `outerjoin`.
 === django
 Stop.objects.annotate(count=Count("guests"))
 > `annotate` считает прямо в базе. Цикл с `stop.guests.count()` это та же беда N+1.

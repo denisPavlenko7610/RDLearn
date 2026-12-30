@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Ползунок чайника",
+  "purpose": "Описать настройки с типами.",
+  "statement": "Опиши `Settings` с префиксом `TEA_`: `grams` целое (обязательно), `hot` правда или ложь, по умолчанию `True`. Выведи `граммов: 3, горячий: False`.",
+  "starterCode": "import os\n\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\nos.environ[\"TEA_GRAMS\"] = \"3\"\nos.environ[\"TEA_HOT\"] = \"no\"\n\n\nclass Settings(BaseSettings):\n    grams: int = 0\n    hot: bool = True\n\n\nsettings = Settings()\nprint(f\"граммов: {settings.grams}, горячий: {settings.hot}\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "граммов: 3, горячий: False\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"3\"",
+          "to": "\"12\""
+        },
+        {
+          "from": "\"no\"",
+          "to": "\"on\""
+        }
+      ],
+      "expectedStdout": "граммов: 12, горячий: True\n"
+    }
+  ],
+  "hints": [
+    "Префикс задают в `SettingsConfigDict`.",
+    "Имя переменной это префикс плюс имя поля.",
+    "model_config = SettingsConfigDict(env_prefix=\"TEA_\")"
+  ],
+  "solution": "import os\n\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\nos.environ[\"TEA_GRAMS\"] = \"3\"\nos.environ[\"TEA_HOT\"] = \"no\"\n\n\nclass Settings(BaseSettings):\n    model_config = SettingsConfigDict(env_prefix=\"TEA_\")\n\n    grams: int\n    hot: bool = True\n\n\nsettings = Settings()\nprint(f\"граммов: {settings.grams}, горячий: {settings.hot}\")\n",
+  "explanation": "Слово `no` стало `False`: Pydantic понимает `yes`, `no`, `on`, `off`, `1`, `0`.",
+  "difficulty": "easy"
+}

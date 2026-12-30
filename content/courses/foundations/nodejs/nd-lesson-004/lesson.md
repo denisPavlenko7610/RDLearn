@@ -95,6 +95,10 @@ const port = Number(process.env.PORT ?? 3000);
 === aspnet
 var port = builder.Configuration.GetValue("Port", 3000);
 > Собирает сразу всё: `appsettings.json`, окружение, секреты. Числа превращает сам.
+=== fastapi
+class Settings(BaseSettings):
+    port: int = 3000
+> Строка сама станет числом, а нехватка настройки остановит запуск.
 === django
 DEBUG = os.environ.get("DEBUG") == "1"
 > Обычный код в `settings.py`, та же ловушка со строками.

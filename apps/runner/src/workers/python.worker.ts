@@ -1,6 +1,7 @@
 import {loadPyodide} from 'pyodide';
 import {checkOutput, serve, type Execution, type Outcome, type Request} from './check';
-import {capOutput, maxProducedLength, maxProducedLines, maxStderrLength, maxStdoutLength} from './output-cap';
+import {maxProducedLength, maxProducedLines} from './output-cap';
+import {toExecution, type PythonResult} from './python-result';
 import type {ConsoleOutputTest} from '../../../../packages/runner-protocol/protocol.ts';
 import harness from './python-harness.py?raw';
 
@@ -11,15 +12,7 @@ const runtimeStoppedMessage =
     'Программа остановила среду Python, поэтому среда запускается заново. ' +
     'Частая причина: очень глубокая рекурсия или слишком большие данные.';
 
-type ProgramResult = {
-    outcome: Execution['outcome'];
-    stdout: string;
-    stderr: string;
-    message: string;
-    line: number;
-    column: number;
-};
-type RunProgram = ((source: string, stdin: string) => {toJs(options: object): ProgramResult; destroy(): void}) & {
+type RunProgram = ((source: string, stdin: string) => {toJs(options: object): PythonResult; destroy(): void}) & {
     destroy(): void;
 };
 
@@ -42,16 +35,9 @@ void runtimeReady.then(
 async function execute(source: string, stdin: string): Promise<Execution> {
     const runProgram = await runtimeReady;
     const proxy = runProgram(source, stdin);
-    const {outcome, stdout, stderr, message, line, column} = proxy.toJs({dict_converter: Object.fromEntries});
+    const result = proxy.toJs({dict_converter: Object.fromEntries});
     proxy.destroy();
-    const compileError = outcome === 'compile-error';
-    return {
-        outcome,
-        stdout: capOutput(stdout, maxStdoutLength),
-        fullStdout: stdout,
-        stderr: capOutput(compileError ? stderr : stderr + message, maxStderrLength),
-        diagnostics: compileError ? [{id: 'Python', message, line, column, severity: 'Error'}] : [],
-    };
+    return toExecution(result);
 }
 
 async function handle({action, source, stdin = '', tests = []}: Request): Promise<Outcome> {

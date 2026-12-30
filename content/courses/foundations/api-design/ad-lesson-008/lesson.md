@@ -93,6 +93,10 @@ response.status(202).location(`/reports/${id}`).json({ status: 'queued' });
 === aspnet
 return TypedResults.Accepted($"/reports/{id}", new { status = "queued" });
 > Долгую работу отдают в `BackgroundService` или в очередь.
+=== fastapi
+@app.post("/reports", status_code=202)
+def create(tasks: BackgroundTasks): tasks.add_task(build, id)
+> Фон живёт в памяти сервера. Для важных отчётов берут очередь.
 === django
 report.delay(report_id); return Response(status=202)
 > `delay` это Celery, самый частый спутник Django.

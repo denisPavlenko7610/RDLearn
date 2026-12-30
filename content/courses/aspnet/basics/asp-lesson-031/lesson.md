@@ -197,6 +197,10 @@ await db.SaveChangesAsync();
 === express
 await prisma.dish.update({ where: { id }, data: { price: 35 } });
 > Prisma не следит за объектами: что поменять, говорят явно.
+=== fastapi
+dish.price = 35
+session.commit()
+> Сессия SQLAlchemy тоже следит за объектами и отправит только изменённое.
 === django
 dish.price = 35
 dish.save(update_fields=["price"])

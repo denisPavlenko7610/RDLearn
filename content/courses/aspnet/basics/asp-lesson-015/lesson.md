@@ -144,6 +144,9 @@ books.OrderBy(b => b.Id).Skip((page - 1) * size).Take(size)
 === express
 books.toSorted((a, b) => a.id - b.id).slice((page - 1) * size, page * size)
 > `Skip` и `Take` заменяют `slice`. С базой данных они превратятся в `OFFSET` и `LIMIT`.
+=== fastapi
+select(Book).order_by(Book.id).offset((page - 1) * size).limit(size)
+> Та же формула, только запрос пишут на SQLAlchemy.
 === django
 Paginator(Book.objects.order_by("id"), size).page(page)
 > Готового `Paginator` нет, зато формула короткая и видна целиком.

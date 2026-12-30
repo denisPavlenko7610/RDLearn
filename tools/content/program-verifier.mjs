@@ -22,13 +22,13 @@ export function listLessons() {
   });
 }
 
-/** `executors` maps a language to `(source, {database, setup, query, stdin}) => Execution`. */
+/** `executors` maps a language to `(source, {database, setup, query, stdin, requests}) => Execution`. */
 export function createVerifier(executors) {
   const isKnown = (language) => Object.hasOwn(executors, language ?? '');
 
   async function check({ language, database, tests, stdin }, source) {
-    return checkOutput(source, tests.map(({ id, ...rest }) => ({ name: id, ...rest })), (code, { setup, query }) =>
-      executors[language](code, { database, setup, query, stdin }));
+    return checkOutput(source, tests.map(({ id, ...rest }) => ({ name: id, ...rest })), (code, { setup, query, requests }) =>
+      executors[language](code, { database, setup, query, stdin, requests }));
   }
 
   async function verifyExercise(exercise) {
@@ -44,10 +44,10 @@ export function createVerifier(executors) {
     const language = blocks.find((block) => block.flags.includes('run'))?.language;
     if (!isKnown(language)) return;
     const database = blocks.find((block) => ['sql', 'postgres'].includes(block.language) && block.flags.includes('database'))?.source;
-    const run = (source) => executors[language](source, { database });
+    const run = (source, requests) => executors[language](source, { database, requests });
     const outcomes = { run: 'completed', broken: 'compile-error', crash: 'runtime-error' };
-    for (const { source, mode, expected } of readExamples(markdown).filter((example) => example.mode !== 'endless')) {
-      const result = await run(source);
+    for (const { source, mode, expected, requests } of readExamples(markdown).filter((example) => example.mode !== 'endless')) {
+      const result = await run(source, requests);
       assert.equal(result.outcome, outcomes[mode], `${id}: ${source}\n${result.stderr}`);
       if (expected !== undefined) assert.equal(result.fullStdout, expected, `${id}: ${source}`);
     }

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Прозвище без мусора",
+  "purpose": "Почистить и проверить поле своим валидатором.",
+  "statement": "Поле `nick` модели `Player` очищается: пробелы по краям убрать, буквы сделать маленькими. Если в нём остался пробел внутри, брось `ValueError(\"прозвище пишут слитно\")`.",
+  "starterCode": "from pydantic import BaseModel, ValidationError, field_validator\n\n\nclass Player(BaseModel):\n    nick: str\n\n    @field_validator(\"nick\")\n    @classmethod\n    def clean(cls, value: str) -> str:\n        return value\n\n\nfor nick in [\"  Рен \", \"тихий Кай\"]:\n    try:\n        print(Player(nick=nick))\n    except ValidationError as error:\n        print(error.errors()[0][\"msg\"])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "nick='рен'\nValue error, прозвище пишут слитно\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"  Рен \", \"тихий Кай\"]",
+          "to": "[\"МИРА\", \" два слова \", \"зоя\"]"
+        }
+      ],
+      "expectedStdout": "nick='мира'\nValue error, прозвище пишут слитно\nnick='зоя'\n"
+    }
+  ],
+  "hints": [
+    "Сначала почини, потом проверяй.",
+    "Не забудь вернуть значение.",
+    "raise ValueError(\"прозвище пишут слитно\")"
+  ],
+  "solution": "from pydantic import BaseModel, ValidationError, field_validator\n\n\nclass Player(BaseModel):\n    nick: str\n\n    @field_validator(\"nick\")\n    @classmethod\n    def clean(cls, value: str) -> str:\n        value = value.strip().lower()\n        if \" \" in value:\n            raise ValueError(\"прозвище пишут слитно\")\n        return value\n\n\nfor nick in [\"  Рен \", \"тихий Кай\"]:\n    try:\n        print(Player(nick=nick))\n    except ValidationError as error:\n        print(error.errors()[0][\"msg\"])\n",
+  "explanation": "Чистка в модели значит, что `Рен` и ` рен ` никогда не станут двумя игроками.",
+  "difficulty": "medium"
+}

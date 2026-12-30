@@ -212,6 +212,9 @@ db.Lines.Include(line => line.Stops)
 === express
 prisma.line.findMany({ include: { stops: true } })
 > Слово то же самое. Разница в том, что в C# опечатку в имени найдёт компилятор.
+=== fastapi
+select(Line).options(selectinload(Line.stops))
+> Второй запрос за всеми станциями сразу. Один через `JOIN` это `joinedload`.
 === django
 Line.objects.prefetch_related("stops")
 > Django привезёт станции вторым запросом, EF Core одним через `JOIN`.

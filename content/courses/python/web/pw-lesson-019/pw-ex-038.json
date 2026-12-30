@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-038",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Чужая погода",
+  "purpose": "Сходить в чужую службу и пережить её отказ.",
+  "statement": "`GET /trip?city=…` спрашивает погоду у службы `weather`. Ответ `200`: верни `{\"city\": …, \"warm\": градусы больше 10}`. Любой другой код: ответь `502`, `Погода не отвечает`.",
+  "starterCode": "import httpx2\nfrom fastapi import FastAPI, HTTPException\n\nweather = FastAPI()\ndegrees = {\"порт\": 18, \"маяк\": 4}\n\n\n@weather.get(\"/now\")\ndef now(city: str):\n    if city not in degrees:\n        raise HTTPException(500, \"сломался градусник\")\n    return {\"degrees\": degrees[city]}\n\n\nclient = httpx2.AsyncClient(transport=httpx2.ASGITransport(app=weather), base_url=\"https://weather.example\")\napp = FastAPI()\n\n\n@app.get(\"/trip\")\nasync def trip(city: str):\n    return {\"city\": city, \"warm\": True}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /trip?city=порт\n\nGET /trip?city=маяк",
+      "expectedStdout": "GET /trip?city=порт\n200 OK\n{\"city\":\"порт\",\"warm\":true}\n\nGET /trip?city=маяк\n200 OK\n{\"city\":\"маяк\",\"warm\":false}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /trip?city=луна\n\nGET /trip?city=порт",
+      "expectedStdout": "GET /trip?city=луна\n502 Bad Gateway\n{\"detail\":\"Погода не отвечает\"}\n\nGET /trip?city=порт\n200 OK\n{\"city\":\"порт\",\"warm\":true}\n"
+    }
+  ],
+  "hints": [
+    "Запрос: `await client.get(\"/now\", params={\"city\": city})`.",
+    "Удачу показывает `answer.is_success`.",
+    "raise HTTPException(502, \"Погода не отвечает\")"
+  ],
+  "solution": "import httpx2\nfrom fastapi import FastAPI, HTTPException\n\nweather = FastAPI()\ndegrees = {\"порт\": 18, \"маяк\": 4}\n\n\n@weather.get(\"/now\")\ndef now(city: str):\n    if city not in degrees:\n        raise HTTPException(500, \"сломался градусник\")\n    return {\"degrees\": degrees[city]}\n\n\nclient = httpx2.AsyncClient(transport=httpx2.ASGITransport(app=weather), base_url=\"https://weather.example\")\napp = FastAPI()\n\n\n@app.get(\"/trip\")\nasync def trip(city: str):\n    answer = await client.get(\"/now\", params={\"city\": city})\n    if not answer.is_success:\n        raise HTTPException(502, \"Погода не отвечает\")\n    return {\"city\": city, \"warm\": answer.json()[\"degrees\"] > 10}\n",
+  "explanation": "Код 502 говорит честно: у нас всё хорошо, подвёл тот, кого мы спросили.",
+  "difficulty": "medium"
+}

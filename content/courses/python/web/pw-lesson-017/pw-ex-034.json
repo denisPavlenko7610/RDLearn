@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-034",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Закрыть мастерскую",
+  "purpose": "Защитить маршруты зависимостью с токеном.",
+  "statement": "Допиши `current_user`: она берёт токен через `bearer`, возвращает имя, а если токен плохой или имени нет в `workers`, отвечает `401`, `Не узнаю тебя`. Маршрут `GET /tools` доступен только узнанным и отвечает `{\"for\": имя, \"tools\": [...]}`.",
+  "starterCode": "from typing import Annotated\n\nimport jwt\nfrom fastapi import Depends, FastAPI, HTTPException\nfrom fastapi.security import OAuth2PasswordBearer\n\nKEY = \"очень-длинный-ключ-мастерской-зои\"\nworkers = {\"zoya\": [\"отвёртка\", \"паяльник\"]}\n\napp = FastAPI()\nbearer = OAuth2PasswordBearer(tokenUrl=\"token\")\n\n\n@app.post(\"/token/{name}\")\ndef login(name: str):\n    return {\"access_token\": jwt.encode({\"sub\": name}, KEY, algorithm=\"HS256\")}\n\n\n@app.get(\"/tools\")\ndef tools():\n    return {\"for\": \"кто-то\", \"tools\": []}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /token/zoya\n\nGET /tools\nAuthorization: Bearer {{access_token}}\n\nGET /tools",
+      "expectedStdout": "POST /token/zoya\n200 OK\n{\"access_token\":\"eyJhbGciOiJI…\"}\n\nGET /tools\n200 OK\n{\"for\":\"zoya\",\"tools\":[\"отвёртка\",\"паяльник\"]}\n\nGET /tools\n401 Unauthorized\nWWW-Authenticate: Bearer\n{\"detail\":\"Not authenticated\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /token/stranger\n\nGET /tools\nAuthorization: Bearer {{access_token}}\n\nGET /tools\nAuthorization: Bearer мусор",
+      "expectedStdout": "POST /token/stranger\n200 OK\n{\"access_token\":\"eyJhbGciOiJI…\"}\n\nGET /tools\n401 Unauthorized\n{\"detail\":\"Не узнаю тебя\"}\n\nGET /tools\n401 Unauthorized\n{\"detail\":\"Не узнаю тебя\"}\n"
+    }
+  ],
+  "hints": [
+    "Токен приходит через `Annotated[str, Depends(bearer)]`.",
+    "Проверь и подпись, и то, что человек всё ещё работает.",
+    "if name not in workers:"
+  ],
+  "solution": "from typing import Annotated\n\nimport jwt\nfrom fastapi import Depends, FastAPI, HTTPException\nfrom fastapi.security import OAuth2PasswordBearer\n\nKEY = \"очень-длинный-ключ-мастерской-зои\"\nworkers = {\"zoya\": [\"отвёртка\", \"паяльник\"]}\n\napp = FastAPI()\nbearer = OAuth2PasswordBearer(tokenUrl=\"token\")\n\n\n@app.post(\"/token/{name}\")\ndef login(name: str):\n    return {\"access_token\": jwt.encode({\"sub\": name}, KEY, algorithm=\"HS256\")}\n\n\ndef current_user(token: Annotated[str, Depends(bearer)]) -> str:\n    try:\n        name = jwt.decode(token, KEY, algorithms=[\"HS256\"])[\"sub\"]\n    except jwt.InvalidTokenError:\n        raise HTTPException(401, \"Не узнаю тебя\")\n    if name not in workers:\n        raise HTTPException(401, \"Не узнаю тебя\")\n    return name\n\n\n@app.get(\"/tools\")\ndef tools(user: Annotated[str, Depends(current_user)]):\n    return {\"for\": user, \"tools\": workers[user]}\n",
+  "explanation": "Уволенный с живым токеном не войдёт: имя сверяют со списком при каждом запросе.",
+  "difficulty": "medium"
+}

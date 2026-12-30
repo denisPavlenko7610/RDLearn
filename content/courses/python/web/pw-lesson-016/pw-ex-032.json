@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Балкон без сноса",
+  "purpose": "Добавить колонку и сохранить старые строки.",
+  "statement": "В таблице `flats` уже живут люди. Добавь обязательную колонку `rooms` со значением 1 для старых строк, а Мире поставь 3. Таблицу не пересоздавай.",
+  "starterCode": "from sqlalchemy import create_engine, text\n\nowners = [\"Рен\", \"Мира\"]\n\nengine = create_engine(\"sqlite:///house.db\")\nwith engine.begin() as connection:\n    connection.execute(text(\"CREATE TABLE flats (id INTEGER PRIMARY KEY, owner TEXT NOT NULL)\"))\n    connection.execute(text(\"INSERT INTO flats (owner) VALUES (:owner)\"), [{\"owner\": owner} for owner in owners])\n\nwith engine.begin() as connection:\n    pass\n\nwith engine.begin() as connection:\n    for row in connection.execute(text(\"SELECT * FROM flats\")):\n        print(*row)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 Рен 1\n2 Мира 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"Рен\", \"Мира\"]",
+          "to": "[\"Мира\", \"Кай\", \"Зоя\"]"
+        }
+      ],
+      "expectedStdout": "1 Мира 3\n2 Кай 1\n3 Зоя 1\n"
+    }
+  ],
+  "hints": [
+    "Шаг первый: `ALTER TABLE … ADD COLUMN …`.",
+    "Шаг второй: обычный `UPDATE` с условием.",
+    "ALTER TABLE flats ADD COLUMN rooms INTEGER NOT NULL DEFAULT 1"
+  ],
+  "solution": "from sqlalchemy import create_engine, text\n\nowners = [\"Рен\", \"Мира\"]\n\nengine = create_engine(\"sqlite:///house.db\")\nwith engine.begin() as connection:\n    connection.execute(text(\"CREATE TABLE flats (id INTEGER PRIMARY KEY, owner TEXT NOT NULL)\"))\n    connection.execute(text(\"INSERT INTO flats (owner) VALUES (:owner)\"), [{\"owner\": owner} for owner in owners])\n\nwith engine.begin() as connection:\n    connection.execute(text(\"ALTER TABLE flats ADD COLUMN rooms INTEGER NOT NULL DEFAULT 1\"))\n    connection.execute(text(\"UPDATE flats SET rooms = 3 WHERE owner = 'Мира'\"))\n\nwith engine.begin() as connection:\n    for row in connection.execute(text(\"SELECT * FROM flats\")):\n        print(*row)\n",
+  "explanation": "Миграции бывают двух видов: меняют форму таблицы и меняют данные. Здесь обе.",
+  "difficulty": "medium"
+}

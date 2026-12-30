@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Не кричи пароль",
+  "purpose": "Спрятать секрет и собрать адрес базы.",
+  "statement": "Пароль `db_password` сделай `SecretStr`. Свойство `database_url` собирает `postgresql://<db_user>:<пароль>@db/city`. Печать настроек не должна показывать пароль.",
+  "starterCode": "import os\n\nfrom pydantic_settings import BaseSettings\n\nos.environ[\"DB_USER\"] = \"mark\"\nos.environ[\"DB_PASSWORD\"] = \"safe-0451\"\n\n\nclass Settings(BaseSettings):\n    db_user: str\n    db_password: str\n\n    @property\n    def database_url(self) -> str:\n        return \"\"\n\n\nsettings = Settings()\nprint(settings)\nprint(settings.database_url)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "db_user='mark' db_password=SecretStr('**********')\npostgresql://mark:safe-0451@db/city\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"mark\"",
+          "to": "\"vera\""
+        },
+        {
+          "from": "\"safe-0451\"",
+          "to": "\"qwerty\""
+        }
+      ],
+      "expectedStdout": "db_user='vera' db_password=SecretStr('**********')\npostgresql://vera:qwerty@db/city\n"
+    }
+  ],
+  "hints": [
+    "Тип берут из `pydantic`.",
+    "Настоящее значение даёт `get_secret_value()`.",
+    "return f\"postgresql://{self.db_user}:{self.db_password.get_secret_value()}@db/city\""
+  ],
+  "solution": "import os\n\nfrom pydantic import SecretStr\nfrom pydantic_settings import BaseSettings\n\nos.environ[\"DB_USER\"] = \"mark\"\nos.environ[\"DB_PASSWORD\"] = \"safe-0451\"\n\n\nclass Settings(BaseSettings):\n    db_user: str\n    db_password: SecretStr\n\n    @property\n    def database_url(self) -> str:\n        return f\"postgresql://{self.db_user}:{self.db_password.get_secret_value()}@db/city\"\n\n\nsettings = Settings()\nprint(settings)\nprint(settings.database_url)\n",
+  "explanation": "Секрет открывают в одном месте, прямо перед использованием. Остальной код видит звёздочки.",
+  "difficulty": "medium"
+}

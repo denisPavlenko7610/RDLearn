@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Подправить одно поле",
+  "purpose": "Написать частичное исправление.",
+  "statement": "`PATCH /lamps/{lamp_id}` меняет только присланные поля лампы: `color` и `power`. Модель `LampPatch` с необязательными полями готова. Верни лампу после правки.",
+  "starterCode": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass Lamp(BaseModel):\n    color: str\n    power: int\n\n\nclass LampPatch(BaseModel):\n    color: str | None = None\n    power: int | None = None\n\n\nlamps = {1: Lamp(color=\"жёлтый\", power=60)}\n\n\n@app.patch(\"/lamps/{lamp_id}\")\ndef change(lamp_id: int, patch: LampPatch) -> Lamp:\n    lamps[lamp_id] = Lamp(color=patch.color or \"\", power=patch.power or 0)\n    return lamps[lamp_id]\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "PATCH /lamps/1\n{\"power\": 15}\n\nPATCH /lamps/1\n{\"color\": \"синий\"}",
+      "expectedStdout": "PATCH /lamps/1\n200 OK\n{\"color\":\"жёлтый\",\"power\":15}\n\nPATCH /lamps/1\n200 OK\n{\"color\":\"синий\",\"power\":15}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "color=\"жёлтый\", power=60",
+          "to": "color=\"белый\", power=5"
+        }
+      ],
+      "requests": "PATCH /lamps/1\n{\"power\": 15}\n\nPATCH /lamps/1\n{\"color\": \"синий\"}",
+      "expectedStdout": "PATCH /lamps/1\n200 OK\n{\"color\":\"белый\",\"power\":15}\n\nPATCH /lamps/1\n200 OK\n{\"color\":\"синий\",\"power\":15}\n"
+    }
+  ],
+  "hints": [
+    "Нужны только присланные поля.",
+    "Копию с правками делает `model_copy(update=…)`.",
+    "changes = patch.model_dump(exclude_unset=True)"
+  ],
+  "solution": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass Lamp(BaseModel):\n    color: str\n    power: int\n\n\nclass LampPatch(BaseModel):\n    color: str | None = None\n    power: int | None = None\n\n\nlamps = {1: Lamp(color=\"жёлтый\", power=60)}\n\n\n@app.patch(\"/lamps/{lamp_id}\")\ndef change(lamp_id: int, patch: LampPatch) -> Lamp:\n    changes = patch.model_dump(exclude_unset=True)\n    lamps[lamp_id] = lamps[lamp_id].model_copy(update=changes)\n    return lamps[lamp_id]\n",
+  "explanation": "`model_copy` не проверяет типы заново, но `LampPatch` их уже проверила.",
+  "difficulty": "medium"
+}

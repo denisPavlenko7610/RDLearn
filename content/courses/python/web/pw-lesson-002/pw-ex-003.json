@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Комната по номеру",
+  "purpose": "Взять число из пути и настройку из хвоста.",
+  "statement": "Маршрут `GET /beds/{number}` отвечает `{\"bed\": number, \"floor\": floor}`. Этаж берётся из хвоста, а если его нет, то `1`. Номер это целое число.",
+  "starterCode": "from fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/beds/number\")\ndef bed(number):\n    return {\"bed\": number}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /beds/12\n\nGET /beds/3?floor=4",
+      "expectedStdout": "GET /beds/12\n200 OK\n{\"bed\":12,\"floor\":1}\n\nGET /beds/3?floor=4\n200 OK\n{\"bed\":3,\"floor\":4}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /beds/пять\n\nGET /beds/5",
+      "expectedStdout": "GET /beds/пять\n422 Unprocessable Entity\n{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"number\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"пять\"}]}\n\nGET /beds/5\n200 OK\n{\"bed\":5,\"floor\":1}\n"
+    }
+  ],
+  "hints": [
+    "Имя в фигурных скобках и имя аргумента совпадают.",
+    "Необязательный параметр получает значение через `=`.",
+    "def bed(number: int, floor: int = 1):"
+  ],
+  "solution": "from fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/beds/{number}\")\ndef bed(number: int, floor: int = 1):\n    return {\"bed\": number, \"floor\": floor}\n",
+  "explanation": "Тип `int` дал сразу две вещи: превращение и проверку.",
+  "difficulty": "easy"
+}

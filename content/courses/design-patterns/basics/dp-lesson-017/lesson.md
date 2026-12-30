@@ -148,6 +148,11 @@ app.Use(async (context, next) => { Start(); await next(context); Stop(); });
 === express
 app.use((req, res, next) => { start(); res.on('finish', stop); next(); });
 > `next()` не ждёт ответа, поэтому конец ловят событием.
+=== fastapi
+@app.middleware("http")
+async def timer(request, call_next):
+    start(); answer = await call_next(request); stop(); return answer
+> Обёртка вокруг каждого запроса, а вешает её декоратор.
 === django
 def timer(get_response):
     def wrap(request): start(); answer = get_response(request); stop(); return answer

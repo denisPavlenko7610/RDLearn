@@ -19,6 +19,7 @@ export const components: readonly (readonly [title: string, file: string])[] = [
     ['SQLitePCLRaw (Apache 2.0)', 'apache-2.0.txt'],
     ['Microsoft.OpenApi (MIT)', 'microsoft-openapi.txt'],
     ['Pyodide (MPL 2.0)', 'pyodide.txt'],
+    ['FastAPI, Pydantic, SQLAlchemy, pytest and other Python packages', 'python-packages.txt'],
     ['Lua (MIT)', 'lua.txt'],
     ['Luau (MIT)', 'luau.txt'],
     ['CPython (PSF License)', 'cpython.txt'],

@@ -12,7 +12,9 @@ export interface LanguageInfo {
     /** What really runs the code. */
     runtime: string;
     /** Highlighting in the editor when it differs from the language itself. */
-    highlighting?: 'lua' | 'csharp' | 'pgsql';
+    highlighting?: 'lua' | 'csharp' | 'pgsql' | 'python';
+    /** The program is a server: a lesson and a test send requests to it. */
+    isServer?: true;
     /** The call that reads a line of input; without it the playground has no input field. */
     readsInputWith?: string;
 }
@@ -33,6 +35,7 @@ const languages = {
         version: 'ASP.NET Core 10 · C# 15',
         runtime: 'ASP.NET Core 10 · Roslyn · WASM',
         highlighting: 'csharp',
+        isServer: true,
     },
     python: {
         name: 'Python',
@@ -41,6 +44,15 @@ const languages = {
         version: 'Python',
         runtime: 'CPython · Pyodide · WASM',
         readsInputWith: 'input()',
+    },
+    fastapi: {
+        name: 'FastAPI',
+        icon: 'API',
+        fileName: 'main.py',
+        version: 'FastAPI 0.170 · Python',
+        runtime: 'FastAPI · CPython · Pyodide',
+        highlighting: 'python',
+        isServer: true,
     },
     lua: {name: 'Lua', icon: 'Lua', fileName: 'solution.lua', version: 'Lua 5.4', runtime: 'Lua 5.4'},
     luau: {name: 'Luau', icon: 'Luau', fileName: 'solution.luau', version: 'Luau', runtime: 'Luau', highlighting: 'lua'},
@@ -92,3 +104,5 @@ export const runnerLanguages: Readonly<Record<RunnerLanguage, LanguageInfo>> = l
 export function isRunnerLanguage(value: unknown): value is RunnerLanguage {
     return typeof value === 'string' && Object.hasOwn(languages, value);
 }
+
+export const isServerLanguage = (value: unknown): boolean => isRunnerLanguage(value) && !!runnerLanguages[value].isServer;

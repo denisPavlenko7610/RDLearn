@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-047",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Кто придёт с дверью",
+  "purpose": "Выбрать инструмент по списку нужд.",
+  "statement": "Напиши `advise(needs)`: если нужна `admin`, верни `Django`; иначе если есть `async` или `docs`, верни `FastAPI`; иначе `Flask`.",
+  "starterCode": "projects = [{\"admin\", \"docs\"}, {\"async\"}, {\"templates\"}]\n\n\ndef advise(needs: set[str]) -> str:\n    return \"FastAPI\"\n\n\nfor needs in projects:\n    print(advise(needs))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Django\nFastAPI\nFlask\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[{\"admin\", \"docs\"}, {\"async\"}, {\"templates\"}]",
+          "to": "[set(), {\"docs\", \"templates\"}]"
+        }
+      ],
+      "expectedStdout": "Flask\nFastAPI\n"
+    }
+  ],
+  "hints": [
+    "`needs` это множество.",
+    "Пересечение множеств даёт `&`.",
+    "if needs & {\"async\", \"docs\"}:"
+  ],
+  "solution": "projects = [{\"admin\", \"docs\"}, {\"async\"}, {\"templates\"}]\n\n\ndef advise(needs: set[str]) -> str:\n    if \"admin\" in needs:\n        return \"Django\"\n    if needs & {\"async\", \"docs\"}:\n        return \"FastAPI\"\n    return \"Flask\"\n\n\nfor needs in projects:\n    print(advise(needs))\n",
+  "explanation": "Порядок условий это порядок важности. Готовую админку писать дольше всего, поэтому она первая.",
+  "difficulty": "easy"
+}

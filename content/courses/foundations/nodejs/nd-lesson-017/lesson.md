@@ -135,6 +135,10 @@ response.write(`data: ${text}\n\n`);
 === aspnet
 return TypedResults.ServerSentEvents(ReadHeat(token));
 > Отдаёшь `IAsyncEnumerable`, формат собирает сам.
+=== fastapi
+@app.get("/events", response_class=EventSourceResponse)
+async def events() -> AsyncIterable[Event]: yield Event(text=text)
+> Формат `data: …` собирать не нужно, просто отдавай объекты.
 === django
 return StreamingHttpResponse(events(), content_type="text/event-stream")
 > Для долгих соединений нужен асинхронный сервер.

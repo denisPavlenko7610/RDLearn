@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Я не число",
+  "purpose": "Развести похожие адреса и типы.",
+  "request": {
+    "programId": "not-a-number",
+    "speaker": "mira",
+    "mood": "laugh",
+    "text": "Рен повесил табличку и требует отдельный адрес. Пусть /rooms/ren показывает, что он спит, а номера работают как раньше. И чтобы никто не открывал комнату минус один!",
+    "after": {
+      "mood": "happy",
+      "text": "Рен доволен: у него теперь личный маршрут. Он говорит, это звучит как автобус."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Посмотри, кто стоит выше. Сервер отдаёт запрос первому, кто согласился."
+    }
+  },
+  "statement": "Сделай `GET /rooms/ren` с ответом `{\"guest\": \"Рен\", \"status\": \"спит\"}` и `GET /rooms/{number}` с ответом `{\"room\": number}`. Номер от 1 до 40, иначе `422`.",
+  "starterCode": "from typing import Annotated\n\nfrom fastapi import FastAPI, Path\n\napp = FastAPI()\n\n\n@app.get(\"/rooms/{number}\")\ndef room(number: int):\n    return {\"room\": number}\n\n\n@app.get(\"/rooms/ren\")\ndef ren():\n    return {\"guest\": \"Рен\", \"status\": \"спит\"}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /rooms/ren\n\nGET /rooms/7",
+      "expectedStdout": "GET /rooms/ren\n200 OK\n{\"guest\":\"Рен\",\"status\":\"спит\"}\n\nGET /rooms/7\n200 OK\n{\"room\":7}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /rooms/-1\n\nGET /rooms/40\n\nGET /rooms/41",
+      "expectedStdout": "GET /rooms/-1\n422 Unprocessable Entity\n{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"path\",\"number\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"-1\",\"ctx\":{\"ge\":1}}]}\n\nGET /rooms/40\n200 OK\n{\"room\":40}\n\nGET /rooms/41\n422 Unprocessable Entity\n{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"path\",\"number\"],\"msg\":\"Input should be less than or equal to 40\",\"input\":\"41\",\"ctx\":{\"le\":40}}]}\n"
+    }
+  ],
+  "hints": [
+    "Точный адрес должен стоять первым.",
+    "Границы для пути задаёт `Path`.",
+    "number: Annotated[int, Path(ge=1, le=40)]"
+  ],
+  "solution": "from typing import Annotated\n\nfrom fastapi import FastAPI, Path\n\napp = FastAPI()\n\n\n@app.get(\"/rooms/ren\")\ndef ren():\n    return {\"guest\": \"Рен\", \"status\": \"спит\"}\n\n\n@app.get(\"/rooms/{number}\")\ndef room(number: Annotated[int, Path(ge=1, le=40)]):\n    return {\"room\": number}\n",
+  "explanation": "Порядок маршрутов это часть логики. Поэтому в больших проектах точные адреса держат выше.",
+  "difficulty": "medium"
+}

@@ -76,6 +76,12 @@ app.post('/orders', (request, response) => {
 === aspnet
 app.MapPost("/orders", (Order order) => TypedResults.Created($"/orders/{Save(order)}", order));
 > `Created` сам ставит и код, и заголовок.
+=== fastapi
+@app.post("/orders", status_code=201)
+def create(order: Order, response: Response):
+    response.headers["Location"] = f"/orders/{order.id}"
+    return order
+> Код стоит в декораторе, заголовок кладут в `response`.
 === django
 return JsonResponse(order, status=201, headers={"Location": f"/orders/{order['id']}"})
 > В Django REST framework это делает готовый `CreateModelMixin`.

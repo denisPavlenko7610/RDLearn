@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Два окошка",
+  "purpose": "Держать несколько маршрутов и общие данные.",
+  "statement": "В списке `orders` лежат заказы. Маршрут `GET /orders` отдаёт весь список, `GET /orders/count` отдаёт `{\"count\": …}`.",
+  "starterCode": "from fastapi import FastAPI\n\napp = FastAPI()\norders = [\"чай\", \"какао\", \"суп\"]\n\n\n@app.get(\"/orders\")\ndef read_orders():\n    return orders[0]\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /orders\n\nGET /orders/count",
+      "expectedStdout": "GET /orders\n200 OK\n[\"чай\",\"какао\",\"суп\"]\n\nGET /orders/count\n200 OK\n{\"count\":3}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"чай\", \"какао\", \"суп\"",
+          "to": "\"вода\""
+        }
+      ],
+      "requests": "GET /orders\n\nGET /orders/count",
+      "expectedStdout": "GET /orders\n200 OK\n[\"вода\"]\n\nGET /orders/count\n200 OK\n{\"count\":1}\n"
+    }
+  ],
+  "hints": [
+    "Общий список лежит вне функций: оба маршрута видят его.",
+    "Количество считает `len(orders)`.",
+    "@app.get(\"/orders/count\")"
+  ],
+  "solution": "from fastapi import FastAPI\n\napp = FastAPI()\norders = [\"чай\", \"какао\", \"суп\"]\n\n\n@app.get(\"/orders\")\ndef read_orders():\n    return orders\n\n\n@app.get(\"/orders/count\")\ndef count_orders():\n    return {\"count\": len(orders)}\n",
+  "explanation": "Пока данные живут в памяти. Перезапустил сервер, и они забыты. База появится через несколько уроков.",
+  "difficulty": "easy"
+}

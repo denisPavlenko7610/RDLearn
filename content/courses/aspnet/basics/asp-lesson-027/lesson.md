@@ -154,6 +154,9 @@ class RepairWorker(Channel<string> queue) : BackgroundService { ... }
 === express
 const worker = new Worker('repairs', async job => repair(job.data));
 > Библиотеке BullMQ нужен Redis. `Channel` живёт в памяти и ничего не требует, но и перезапуска не переживёт.
+=== fastapi
+tasks.add_task(repair, "kettle")
+> `BackgroundTasks` делает работу после ответа. Для важного берут Celery или Taskiq.
 === django
 @shared_task
 def repair(item): ...

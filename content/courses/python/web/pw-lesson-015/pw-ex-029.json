@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Гайка по карману",
+  "purpose": "Написать выборку с условием, порядком и пределом.",
+  "statement": "Выбери имена деталей не дороже `budget`, от дешёвых к дорогим, при равной цене по имени, не больше трёх.",
+  "starterCode": "from sqlalchemy import create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\nbudget = 50\nprices = {\"болт\": 40, \"люк\": 900, \"гайка\": 10, \"шайба\": 10, \"винт\": 50}\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Part(Base):\n    __tablename__ = \"parts\"\n\n    name: Mapped[str] = mapped_column(primary_key=True)\n    price: Mapped[int]\n\n\nengine = create_engine(\"sqlite:///parts.db\")\nBase.metadata.create_all(engine)\nwith Session(engine) as session:\n    session.add_all([Part(name=name, price=price) for name, price in prices.items()])\n    session.commit()\n\n    query = select(Part.name)\n    print(session.scalars(query).all())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['гайка', 'шайба', 'болт']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "budget = 50",
+          "to": "budget = 10"
+        }
+      ],
+      "expectedStdout": "['гайка', 'шайба']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "budget = 50",
+          "to": "budget = 5"
+        }
+      ],
+      "expectedStdout": "[]\n"
+    }
+  ],
+  "hints": [
+    "Условие кладут в `where`.",
+    "В `order_by` можно передать две колонки.",
+    "select(Part.name).where(Part.price <= budget).order_by(Part.price, Part.name).limit(3)"
+  ],
+  "solution": "from sqlalchemy import create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\nbudget = 50\nprices = {\"болт\": 40, \"люк\": 900, \"гайка\": 10, \"шайба\": 10, \"винт\": 50}\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Part(Base):\n    __tablename__ = \"parts\"\n\n    name: Mapped[str] = mapped_column(primary_key=True)\n    price: Mapped[int]\n\n\nengine = create_engine(\"sqlite:///parts.db\")\nBase.metadata.create_all(engine)\nwith Session(engine) as session:\n    session.add_all([Part(name=name, price=price) for name, price in prices.items()])\n    session.commit()\n\n    query = select(Part.name).where(Part.price <= budget).order_by(Part.price, Part.name).limit(3)\n    print(session.scalars(query).all())\n",
+  "explanation": "Вторая колонка в порядке нужна всегда, когда первая повторяется: иначе порядок будет случайным.",
+  "difficulty": "easy"
+}

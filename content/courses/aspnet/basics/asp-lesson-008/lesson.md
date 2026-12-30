@@ -119,6 +119,9 @@ builder.Services.AddScoped<Cup>();
 === express
 app.use((req, res, next) => { req.cup = new Cup(); next(); });
 > Привычный приём «положить в `req`» заменяет scoped служба: создаётся один раз на запрос и убирается после него.
+=== fastapi
+CupDep = Annotated[Cup, Depends(get_cup)]
+> Зависимость и так живёт один запрос: повторная просьба вернёт тот же объект.
 === django
 def view(request):
     cup = Cup()

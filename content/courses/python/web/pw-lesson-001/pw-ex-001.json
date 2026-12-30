@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Табличка для лаборатории",
+  "purpose": "Создать первый маршрут.",
+  "statement": "Сделай маршрут `GET /door`, который отвечает `{\"open\": true, \"till\": 18}`. Остальные адреса пусть дают `404`.",
+  "starterCode": "from fastapi import FastAPI\n\napp = FastAPI()\n\n\ndef door():\n    return \"закрыто\"\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /door",
+      "expectedStdout": "GET /door\n200 OK\n{\"open\":true,\"till\":18}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /door\n\nGET /window",
+      "expectedStdout": "GET /door\n200 OK\n{\"open\":true,\"till\":18}\n\nGET /window\n404 Not Found\n{\"detail\":\"Not Found\"}\n"
+    }
+  ],
+  "hints": [
+    "Нужен декоратор над функцией.",
+    "В Python это `True`, в JSON оно само станет `true`.",
+    "@app.get(\"/door\")"
+  ],
+  "solution": "from fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/door\")\ndef door():\n    return {\"open\": True, \"till\": 18}\n",
+  "explanation": "Имя функции может быть любым: клиент видит только адрес.",
+  "difficulty": "easy"
+}

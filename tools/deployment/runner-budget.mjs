@@ -9,11 +9,12 @@ const kib = 1024;
  * PostgreSQL is the real server (ADR-030).
  * C++ is the whole compiler; its ready headers, 17 MiB of the limit, come in the background after the first run (ADR-032).
  * C++ counts the model of Unreal too, though only its lessons download these 3 MiB (ADR-033).
+ * FastAPI counts SQLAlchemy and pytest too, though only programs that name them download these 5 MiB (ADR-034).
  * ASP.NET Core counts Entity Framework Core too, though only programs with a database download its 2 MiB (ADR-029).
  */
-const limits = {csharp: 9_700 * kib, aspnet: 16_600 * kib, python: 6_600 * kib, lua: 180 * kib, luau: 800 * kib, postgres: 5_800 * kib, cpp: 45_000 * kib, c: 42_000 * kib};
+const limits = {csharp: 9_700 * kib, aspnet: 16_600 * kib, python: 6_600 * kib, fastapi: 16_000 * kib, lua: 180 * kib, luau: 800 * kib, postgres: 5_800 * kib, cpp: 45_000 * kib, c: 42_000 * kib};
 const newLanguageLimit = 3 * 1024 * kib;
-const directories = {csharp: ["dotnet"], aspnet: ["dotnet-web"], python: ["pyodide"], cpp: ["cpp", "unreal"], c: ["cpp"]};
+const directories = {csharp: ["dotnet"], aspnet: ["dotnet-web"], python: ["pyodide"], fastapi: ["pyodide", "python-kit"], cpp: ["cpp", "unreal"], c: ["cpp"]};
 
 async function readTree(directory) {
     const entries = await readdir(directory, {withFileTypes: true, recursive: true});

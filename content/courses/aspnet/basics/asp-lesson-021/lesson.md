@@ -139,6 +139,10 @@ hasher.VerifyHashedPassword(user, saved, password)
 === express
 await bcrypt.compare(password, saved)
 > `bcrypt` это такой же медленный хеш с солью. Здесь подходящий класс уже встроен.
+=== fastapi
+password_hash = PasswordHash.recommended()
+password_hash.verify(password, saved)
+> Библиотека `pwdlib` с Argon2. Своей проверки паролей во фреймворке нет.
 === django
 check_password(password, user.password)
 > Даже алгоритм общий: PBKDF2 с солью и многими повторами.

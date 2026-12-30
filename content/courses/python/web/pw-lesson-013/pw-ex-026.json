@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Полка с базой",
+  "purpose": "Связать маршруты с базой данных.",
+  "statement": "Допиши маршруты. `POST /books` сохраняет книгу и отвечает `201`. `DELETE /books/{book_id}` удаляет её: `204`, а если нет, `404` и `Нет такой книги`. `GET /books` уже готов.",
+  "starterCode": "from collections.abc import Iterator\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI, HTTPException\nfrom pydantic import BaseModel, ConfigDict\nfrom sqlalchemy import create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Book(Base):\n    __tablename__ = \"books\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str]\n\n\nclass BookCreate(BaseModel):\n    title: str\n\n\nclass BookPublic(BookCreate):\n    model_config = ConfigDict(from_attributes=True)\n\n    id: int\n\n\nengine = create_engine(\"sqlite:///books.db\")\nBase.metadata.create_all(engine)\n\n\ndef get_session() -> Iterator[Session]:\n    with Session(engine) as session:\n        yield session\n\n\nSessionDep = Annotated[Session, Depends(get_session)]\napp = FastAPI()\n\n\n@app.get(\"/books\", response_model=list[BookPublic])\ndef read(session: SessionDep):\n    return session.scalars(select(Book)).all()\n\n\n@app.post(\"/books\", response_model=BookPublic, status_code=201)\ndef create(data: BookCreate, session: SessionDep) -> Book:\n    return Book(id=1, title=data.title)\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /books\n{\"title\": \"Маяк\"}\n\nPOST /books\n{\"title\": \"Туман\"}\n\nDELETE /books/1\n\nGET /books",
+      "expectedStdout": "POST /books\n201 Created\n{\"title\":\"Маяк\",\"id\":1}\n\nPOST /books\n201 Created\n{\"title\":\"Туман\",\"id\":2}\n\nDELETE /books/1\n204 No Content\n\nGET /books\n200 OK\n[{\"title\":\"Туман\",\"id\":2}]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "DELETE /books/3\n\nGET /books",
+      "expectedStdout": "DELETE /books/3\n404 Not Found\n{\"detail\":\"Нет такой книги\"}\n\nGET /books\n200 OK\n[]\n"
+    }
+  ],
+  "hints": [
+    "Запись по номеру даёт `session.get(Book, book_id)`.",
+    "После `add` и `delete` нужен `commit`.",
+    "session.delete(book)"
+  ],
+  "solution": "from collections.abc import Iterator\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI, HTTPException\nfrom pydantic import BaseModel, ConfigDict\nfrom sqlalchemy import create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Book(Base):\n    __tablename__ = \"books\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str]\n\n\nclass BookCreate(BaseModel):\n    title: str\n\n\nclass BookPublic(BookCreate):\n    model_config = ConfigDict(from_attributes=True)\n\n    id: int\n\n\nengine = create_engine(\"sqlite:///books.db\")\nBase.metadata.create_all(engine)\n\n\ndef get_session() -> Iterator[Session]:\n    with Session(engine) as session:\n        yield session\n\n\nSessionDep = Annotated[Session, Depends(get_session)]\napp = FastAPI()\n\n\n@app.get(\"/books\", response_model=list[BookPublic])\ndef read(session: SessionDep):\n    return session.scalars(select(Book)).all()\n\n\n@app.post(\"/books\", response_model=BookPublic, status_code=201)\ndef create(data: BookCreate, session: SessionDep) -> Book:\n    book = Book(title=data.title)\n    session.add(book)\n    session.commit()\n    return book\n\n\n@app.delete(\"/books/{book_id}\", status_code=204)\ndef delete(book_id: int, session: SessionDep) -> None:\n    book = session.get(Book, book_id)\n    if book is None:\n        raise HTTPException(404, \"Нет такой книги\")\n    session.delete(book)\n    session.commit()\n",
+  "explanation": "Удаление тоже ложится на стол и ждёт `commit`.",
+  "difficulty": "medium"
+}

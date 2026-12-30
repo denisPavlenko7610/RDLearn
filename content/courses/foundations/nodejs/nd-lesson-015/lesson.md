@@ -100,6 +100,9 @@ db.prepare('SELECT * FROM debts WHERE name = ?').all(name);
 === aspnet
 await db.Debts.Where(d => d.Name == name).ToListAsync();
 > Entity Framework строит SQL из кода и сам ставит параметры.
+=== fastapi
+session.scalars(select(Debt).where(Debt.name == name)).all()
+> SQLAlchemy тоже отправит значение отдельно от запроса.
 === django
 Debt.objects.filter(name=name)
 > ORM внутри, запрос уйдёт только при чтении.

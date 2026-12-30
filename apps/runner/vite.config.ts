@@ -7,6 +7,7 @@ import {readTypeScriptLib, typeScriptLibName} from './typescript-lib.ts';
 import {nodeKit} from '../../packages/node-kit/bundle.ts';
 import {cppKit} from '../../packages/cpp-kit/toolkit.ts';
 import {unrealKit} from '../../packages/unreal-kit/toolkit.ts';
+import {pythonKit} from '../../packages/python-kit/toolkit.ts';
 import {
     cspOrigin,
     livePagePath,
@@ -98,7 +99,8 @@ export default defineConfig(({mode}) => {
             nodeKit(),
             cppKit(),
             unrealKit(),
-            pagesHeaders(headers, ['/assets/*', '/dotnet/*', '/dotnet-web/*', '/pyodide/*', '/cpp/*', '/unreal/*'], {
+            pythonKit(),
+            pagesHeaders(headers, ['/assets/*', '/dotnet/*', '/dotnet-web/*', '/pyodide/*', '/cpp/*', '/unreal/*', '/python-kit/*'], {
                 [`${livePagePath}*`]: livePage,
                 '/assets/*': openAssets,
             }),

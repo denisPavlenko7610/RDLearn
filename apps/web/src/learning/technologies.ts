@@ -18,6 +18,7 @@ export const technologies = {
     vue: {name: 'Vue', group: 'interface', code: 'xml'},
     aspnet: {name: 'ASP.NET Core', group: 'server', code: 'csharp'},
     express: {name: 'Express (Node.js)', group: 'server', code: 'javascript'},
+    fastapi: {name: 'FastAPI', group: 'server', code: 'python'},
     django: {name: 'Django', group: 'server', code: 'python'},
     spring: {name: 'Spring', group: 'server', code: 'java'},
     unity: {name: 'Unity', group: 'games', code: 'csharp'},

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Посетитель номер сорок",
+  "purpose": "Пропускать запросы по списку и считать их.",
+  "request": {
+    "programId": "pigeon-forty",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "ГОЛУБЬ ПРИВЁЛ ДРУЗЕЙ. ИХ ТРИДЦАТЬ. НУЖНА СТРАЖА: СЧИТАТЬ КАЖДОГО, БЕЗ ИМЕНИ НЕ ПУСКАТЬ, ПОСЛЕ ТРЁХ ОБЕДОВ ГОВОРИТЬ ХВАТИТ.",
+    "after": {
+      "mood": "proud",
+      "text": "ГОЛУБИ ВСТАЛИ В ОЧЕРЕДЬ. ПОРЯДОК. ДЕЛЬТА ДОВОЛЬНА."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "СТРАЖА МОЖЕТ ОТВЕТИТЬ САМА. ТОГДА ВНУТРЬ ЗАПРОС НЕ ПОЙДЁТ."
+    }
+  },
+  "statement": "Middleware `guard`: без заголовка `X-Name` сразу ответь `401` и `{\"error\": \"назовись\"}`. Считай запросы каждого имени в `visits`. Больше `limit`: ответь `429` и `{\"error\": \"хватит\"}`. Иначе пропусти и добавь заголовок `X-Visits` с номером визита.",
+  "starterCode": "from fastapi import FastAPI, Request\nfrom fastapi.responses import JSONResponse\n\napp = FastAPI()\nlimit = 2\nvisits: dict[str, int] = {}\n\n\n@app.middleware(\"http\")\nasync def guard(request: Request, call_next):\n    return await call_next(request)\n\n\n@app.get(\"/lunch\")\ndef lunch():\n    return \"крошки\"\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /lunch\n\nGET /lunch\nX-Name: pigeon\n\nGET /lunch\nX-Name: pigeon\n\nGET /lunch\nX-Name: pigeon",
+      "expectedStdout": "GET /lunch\n401 Unauthorized\n{\"error\":\"назовись\"}\n\nGET /lunch\n200 OK\nX-Visits: 1\n\"крошки\"\n\nGET /lunch\n200 OK\nX-Visits: 2\n\"крошки\"\n\nGET /lunch\n429 Too Many Requests\n{\"error\":\"хватит\"}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 2",
+          "to": "limit = 1"
+        }
+      ],
+      "requests": "GET /lunch\nX-Name: kai\n\nGET /lunch\nX-Name: kai",
+      "expectedStdout": "GET /lunch\n200 OK\nX-Visits: 1\n\"крошки\"\n\nGET /lunch\n429 Too Many Requests\n{\"error\":\"хватит\"}\n"
+    }
+  ],
+  "hints": [
+    "Заголовок берут так: `request.headers.get(\"X-Name\")`.",
+    "Чтобы не пустить, верни `JSONResponse` и не вызывай `call_next`.",
+    "visits[name] = visits.get(name, 0) + 1"
+  ],
+  "solution": "from fastapi import FastAPI, Request\nfrom fastapi.responses import JSONResponse\n\napp = FastAPI()\nlimit = 2\nvisits: dict[str, int] = {}\n\n\n@app.middleware(\"http\")\nasync def guard(request: Request, call_next):\n    name = request.headers.get(\"X-Name\")\n    if not name:\n        return JSONResponse({\"error\": \"назовись\"}, status_code=401)\n    visits[name] = visits.get(name, 0) + 1\n    if visits[name] > limit:\n        return JSONResponse({\"error\": \"хватит\"}, status_code=429)\n    response = await call_next(request)\n    response.headers[\"X-Visits\"] = str(visits[name])\n    return response\n\n\n@app.get(\"/lunch\")\ndef lunch():\n    return \"крошки\"\n",
+  "explanation": "Это простейший ограничитель частоты. На нескольких серверах счётчик держат в Redis.",
+  "difficulty": "hard"
+}

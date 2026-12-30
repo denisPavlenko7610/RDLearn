@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Поиск с пределом",
+  "purpose": "Задать границы параметрам запроса.",
+  "statement": "Маршрут `GET /parts` ищет в списке `parts` строки, где есть `q`. `q` обязателен и не короче 2 букв. `limit` от 1 до 5, по умолчанию 3. Верни найденное, не больше `limit`.",
+  "starterCode": "from typing import Annotated\n\nfrom fastapi import FastAPI, Query\n\napp = FastAPI()\nparts = [\"гайка\", \"гайка М8\", \"шайба\", \"гайковёрт\", \"гайка левая\"]\n\n\n@app.get(\"/parts\")\ndef find(q: str, limit: int = 3):\n    return parts\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /parts?q=гай\n\nGET /parts?q=гай&limit=1",
+      "expectedStdout": "GET /parts?q=гай\n200 OK\n[\"гайка\",\"гайка М8\",\"гайковёрт\"]\n\nGET /parts?q=гай&limit=1\n200 OK\n[\"гайка\"]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /parts?q=г\n\nGET /parts?q=шай&limit=9",
+      "expectedStdout": "GET /parts?q=г\n422 Unprocessable Entity\n{\"detail\":[{\"type\":\"string_too_short\",\"loc\":[\"query\",\"q\"],\"msg\":\"String should have at least 2 characters\",\"input\":\"г\",\"ctx\":{\"min_length\":2}}]}\n\nGET /parts?q=шай&limit=9\n422 Unprocessable Entity\n{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":\"9\",\"ctx\":{\"le\":5}}]}\n"
+    }
+  ],
+  "hints": [
+    "Правила пишут в `Annotated[тип, Query(…)]`.",
+    "Нужны `min_length`, `ge` и `le`.",
+    "limit: Annotated[int, Query(ge=1, le=5)] = 3"
+  ],
+  "solution": "from typing import Annotated\n\nfrom fastapi import FastAPI, Query\n\napp = FastAPI()\nparts = [\"гайка\", \"гайка М8\", \"шайба\", \"гайковёрт\", \"гайка левая\"]\n\n\n@app.get(\"/parts\")\ndef find(\n    q: Annotated[str, Query(min_length=2)],\n    limit: Annotated[int, Query(ge=1, le=5)] = 3,\n):\n    return [part for part in parts if q in part][:limit]\n",
+  "explanation": "Предел сверху спасает сервер от `limit=100000000`.",
+  "difficulty": "medium"
+}

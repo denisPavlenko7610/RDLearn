@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Анкета для чашки",
+  "purpose": "Описать тело запроса моделью.",
+  "statement": "Опиши модель `Cup`: `drink` строка, `sugar` целое, по умолчанию `0`. Маршрут `POST /cups` отвечает `{\"drink\": …, \"sweet\": …}`, где `sweet` это правда, если сахара больше нуля.",
+  "starterCode": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass Cup(BaseModel):\n    drink: str\n\n\n@app.post(\"/cups\")\ndef pour(cup: Cup):\n    return {\"drink\": cup.drink, \"sweet\": True}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /cups\n{\"drink\": \"чай\"}\n\nPOST /cups\n{\"drink\": \"какао\", \"sugar\": 2}",
+      "expectedStdout": "POST /cups\n200 OK\n{\"drink\":\"чай\",\"sweet\":false}\n\nPOST /cups\n200 OK\n{\"drink\":\"какао\",\"sweet\":true}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /cups\n{\"drink\": \"суп\", \"sugar\": \"горсть\"}\n\nPOST /cups\n{\"sugar\": 1}",
+      "expectedStdout": "POST /cups\n422 Unprocessable Entity\n{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"sugar\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"горсть\"}]}\n\nPOST /cups\n422 Unprocessable Entity\n{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"drink\"],\"msg\":\"Field required\",\"input\":{\"sugar\":1}}]}\n"
+    }
+  ],
+  "hints": [
+    "Модель наследует `BaseModel`.",
+    "Аргумент с типом модели берётся из тела.",
+    "class Cup(BaseModel):"
+  ],
+  "solution": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass Cup(BaseModel):\n    drink: str\n    sugar: int = 0\n\n\n@app.post(\"/cups\")\ndef pour(cup: Cup):\n    return {\"drink\": cup.drink, \"sweet\": cup.sugar > 0}\n",
+  "explanation": "Сравнение `cup.sugar > 0` безопасно: Pydantic уже проверил, что там число.",
+  "difficulty": "easy"
+}

@@ -142,7 +142,7 @@ function RunnableExample({source, requests: initialRequests = '', broken, childr
                 {result && (
                     <>
                         {result.stdout &&
-                            (runner.language === 'aspnet' ? (
+                            (initialRequests ? (
                                 <ServerAnswers output={result.stdout}/>
                             ) : (
                                 <pre className="lesson-example-output">

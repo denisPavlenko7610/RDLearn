@@ -129,6 +129,9 @@ builder.Services.AddAuthentication().AddJwtBearer();
 === express
 jwt.verify(token, key, { audience: 'trains-api', issuer: 'https://login.horizon.example' });
 > Проверка подписи, срока и адресата спрятана в обработчик, в коде адресов её не видно.
+=== fastapi
+payload = jwt.decode(token, KEY, algorithms=["HS256"])
+> Готовой настройки нет: подпись проверяет зависимость с PyJWT, строк десять.
 === django
 REST_FRAMEWORK = {"DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework_simplejwt.authentication.JWTAuthentication"]}
 > То же самое одной настройкой, только правила задают в `AddJwtBearer`.

@@ -176,6 +176,9 @@ builder.Services.AddScoped<RefundService>();
 === express
 export const refundService = (db) => ({ async refund(id) { … } });
 > Express не навязывает порядка, поэтому слои держатся на договорённости.
+=== fastapi
+def refund_ticket(session: Session, ticket_id: int) -> Refund: …
+> Правила держат в обычных функциях без `HTTPException`, а маршрут переводит их ошибки в коды.
 === django
 def refund_ticket(ticket_id: int) -> Refund: …
 > В Django такие функции складывают в `services.py`, а views оставляют тонкими.

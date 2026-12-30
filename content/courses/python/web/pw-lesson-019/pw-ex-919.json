@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-919",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Кай и чайник",
+  "purpose": "Собрать ответ из трёх служб с пределом ожидания.",
+  "request": {
+    "programId": "kai-kettle",
+    "speaker": "kai",
+    "mood": "surprised",
+    "text": "Мне сказали, можно ждать всё сразу! Тогда жду чайник, суп и лифт одновременно. Но лифт иногда не приходит никогда. Кто не успел, того пишем «не дождались» и живём дальше.",
+    "after": {
+      "mood": "laugh",
+      "text": "Чай есть, суп есть, лифта нет. Мой обычный вторник, только быстрее."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Предел ставят каждому делу отдельно, а не всем вместе."
+    }
+  },
+  "statement": "Напиши `wait(name, seconds)`: она ждёт `ask(name, seconds)` не дольше `limit` и возвращает `<имя>: готово`, а если срок вышел, `<имя>: не дождались`. `main` запускает все дела вместе и печатает ответы по строке.",
+  "starterCode": "import asyncio\n\nlimit = 0.05\nerrands = {\"чайник\": 0.01, \"лифт\": 9, \"суп\": 0.02}\n\n\nasync def ask(name: str, seconds: float) -> str:\n    await asyncio.sleep(seconds)\n    return f\"{name}: готово\"\n\n\nasync def wait(name: str, seconds: float) -> str:\n    return await ask(name, 0)\n\n\nasync def main():\n    for name, seconds in errands.items():\n        print(await wait(name, seconds))\n\n\nasyncio.run(main())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "чайник: готово\nлифт: не дождались\nсуп: готово\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 0.05",
+          "to": "limit = 0.015"
+        }
+      ],
+      "expectedStdout": "чайник: готово\nлифт: не дождались\nсуп: не дождались\n"
+    }
+  ],
+  "hints": [
+    "Срок ставит `asyncio.timeout(limit)` через `async with`.",
+    "Просрочка бросает `TimeoutError`.",
+    "async with asyncio.timeout(limit):"
+  ],
+  "solution": "import asyncio\n\nlimit = 0.05\nerrands = {\"чайник\": 0.01, \"лифт\": 9, \"суп\": 0.02}\n\n\nasync def ask(name: str, seconds: float) -> str:\n    await asyncio.sleep(seconds)\n    return f\"{name}: готово\"\n\n\nasync def wait(name: str, seconds: float) -> str:\n    try:\n        async with asyncio.timeout(limit):\n            return await ask(name, seconds)\n    except TimeoutError:\n        return f\"{name}: не дождались\"\n\n\nasync def main():\n    answers = await asyncio.gather(*[wait(name, seconds) for name, seconds in errands.items()])\n    print(*answers, sep=\"\\n\")\n\n\nasyncio.run(main())\n",
+  "explanation": "Без предела одно зависшее дело задержало бы весь ответ навсегда.",
+  "difficulty": "hard"
+}

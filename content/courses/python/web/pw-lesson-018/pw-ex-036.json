@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Не твоё письмо",
+  "purpose": "Закрыть доступ к чужим записям.",
+  "statement": "Все маршруты с `{note_id}` должны работать только для владельца заметки или для `vera`: она видит всё. Чужому ответь `404`, `Нет такой заметки`. Сделай зависимость `find_note` и используй её в `GET` и `DELETE`.",
+  "starterCode": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI, Header, HTTPException\n\napp = FastAPI()\nnotes = {\n    1: {\"owner\": \"ren\", \"text\": \"спрятать торт\"},\n    2: {\"owner\": \"kai\", \"text\": \"найти торт\"},\n}\n\n\ndef current_user(x_user: Annotated[str, Header()]) -> str:\n    return x_user\n\n\n@app.get(\"/notes/{note_id}\")\ndef read(note_id: int):\n    return notes[note_id]\n\n\n@app.delete(\"/notes/{note_id}\", status_code=204)\ndef delete(note_id: int):\n    del notes[note_id]\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /notes/1\nX-User: ren\n\nGET /notes/2\nX-User: ren\n\nGET /notes/2\nX-User: vera",
+      "expectedStdout": "GET /notes/1\n200 OK\n{\"owner\":\"ren\",\"text\":\"спрятать торт\"}\n\nGET /notes/2\n404 Not Found\n{\"detail\":\"Нет такой заметки\"}\n\nGET /notes/2\n200 OK\n{\"owner\":\"kai\",\"text\":\"найти торт\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "DELETE /notes/1\nX-User: kai\n\nDELETE /notes/1\nX-User: ren\n\nGET /notes/1\nX-User: ren",
+      "expectedStdout": "DELETE /notes/1\n404 Not Found\n{\"detail\":\"Нет такой заметки\"}\n\nDELETE /notes/1\n204 No Content\n\nGET /notes/1\n404 Not Found\n{\"detail\":\"Нет такой заметки\"}\n"
+    }
+  ],
+  "hints": [
+    "Одна проверка на два маршрута.",
+    "Условие отказа: не владелец и не `vera`.",
+    "if note is None or user not in (note[\"owner\"], \"vera\"):"
+  ],
+  "solution": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI, Header, HTTPException\n\napp = FastAPI()\nnotes = {\n    1: {\"owner\": \"ren\", \"text\": \"спрятать торт\"},\n    2: {\"owner\": \"kai\", \"text\": \"найти торт\"},\n}\n\n\ndef current_user(x_user: Annotated[str, Header()]) -> str:\n    return x_user\n\n\ndef find_note(note_id: int, user: Annotated[str, Depends(current_user)]) -> dict:\n    note = notes.get(note_id)\n    if note is None or user not in (note[\"owner\"], \"vera\"):\n        raise HTTPException(404, \"Нет такой заметки\")\n    return note\n\n\nNoteDep = Annotated[dict, Depends(find_note)]\n\n\n@app.get(\"/notes/{note_id}\")\ndef read(note: NoteDep):\n    return note\n\n\n@app.delete(\"/notes/{note_id}\", status_code=204)\ndef delete(note_id: int, note: NoteDep):\n    del notes[note_id]\n",
+  "explanation": "Новый маршрут возьмёт `find_note` и сразу будет защищён.",
+  "difficulty": "medium"
+}

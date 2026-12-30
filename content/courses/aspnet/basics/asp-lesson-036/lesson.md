@@ -204,6 +204,9 @@ model.Entity<Seat>().Property(seat => seat.Version).IsConcurrencyToken();
 === express
 await prisma.seat.updateMany({ where: { id, version }, data: { note, version: version + 1 } });
 > В Prisma условие с версией пишут сами и смотрят, сколько строк изменилось.
+=== fastapi
+__mapper_args__ = {"version_id_col": version}
+> SQLAlchemy проверит версию сама и бросит `StaleDataError`.
 === django
 Seat.objects.filter(id=id, version=version).update(note=note, version=version + 1)
 > Приём тот же. Ещё есть `select_for_update()`: он запирает строку до конца транзакции.

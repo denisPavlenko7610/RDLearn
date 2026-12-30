@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-037",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Чайник и суп",
+  "purpose": "Запустить ожидания вместе.",
+  "statement": "Сейчас дела ждут по очереди. Запусти `cook` для всех блюд сразу. Порядок в списке ответов должен остаться как в `dishes`, а сообщения `готово` придут по мере готовности.",
+  "starterCode": "import asyncio\n\ndishes = [(\"суп\", 5), (\"чай\", 1), (\"тост\", 3)]\n\n\nasync def cook(name: str, minutes: int) -> str:\n    await asyncio.sleep(minutes / 100)\n    print(\"готово:\", name)\n    return name.upper()\n\n\nasync def main():\n    results = [await cook(name, minutes) for name, minutes in dishes]\n    print(results)\n\n\nasyncio.run(main())\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "готово: чай\nготово: тост\nготово: суп\n['СУП', 'ЧАЙ', 'ТОСТ']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[(\"суп\", 5), (\"чай\", 1), (\"тост\", 3)]",
+          "to": "[(\"каша\", 4), (\"какао\", 2)]"
+        }
+      ],
+      "expectedStdout": "готово: какао\nготово: каша\n['КАША', 'КАКАО']\n"
+    }
+  ],
+  "hints": [
+    "`gather` принимает несколько корутин через запятую.",
+    "Список раскрывает звёздочка.",
+    "await asyncio.gather(*[cook(name, minutes) for name, minutes in dishes])"
+  ],
+  "solution": "import asyncio\n\ndishes = [(\"суп\", 5), (\"чай\", 1), (\"тост\", 3)]\n\n\nasync def cook(name: str, minutes: int) -> str:\n    await asyncio.sleep(minutes / 100)\n    print(\"готово:\", name)\n    return name.upper()\n\n\nasync def main():\n    results = await asyncio.gather(*[cook(name, minutes) for name, minutes in dishes])\n    print(results)\n\n\nasyncio.run(main())\n",
+  "explanation": "`gather` возвращает ответы в порядке запуска, даже если закончили они вразнобой.",
+  "difficulty": "easy"
+}

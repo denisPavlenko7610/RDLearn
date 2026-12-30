@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Винтик прислал открытку",
+  "purpose": "Перевести деталь между складами без потерь.",
+  "request": {
+    "programId": "screw-postcard",
+    "speaker": "zoya",
+    "mood": "worried",
+    "text": "Винтик пишет, что ему нравится нигде. А мне нет! Сделай перевод между складами, чтобы он или приехал, или никуда не уезжал. И не выпускай больше, чем лежит.",
+    "after": {
+      "mood": "happy",
+      "text": "Винтик дома. Открытку повесили на склад, числится в штате."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Все проверки и оба изменения живут внутри одной транзакции."
+    }
+  },
+  "statement": "`POST /move` принимает `{\"source\": …, \"target\": …, \"count\": …}`. Нет склада: `404`, `Нет склада <имя>`. Не хватает: `409`, `На складе <имя> только <число>`. Иначе перенеси и ответь остатками `{\"source\": …, \"target\": …}`. `GET /stores` готов.",
+  "starterCode": "from collections.abc import Iterator\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\nfrom sqlalchemy import create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Store(Base):\n    __tablename__ = \"stores\"\n\n    name: Mapped[str] = mapped_column(primary_key=True)\n    screws: Mapped[int]\n\n\nengine = create_engine(\"sqlite:///stores.db\")\nBase.metadata.create_all(engine)\nwith Session(engine) as session, session.begin():\n    session.add_all([Store(name=\"порт\", screws=5), Store(name=\"башня\", screws=1)])\n\n\ndef get_session() -> Iterator[Session]:\n    with Session(engine) as session:\n        yield session\n\n\nclass Move(BaseModel):\n    source: str\n    target: str\n    count: int = Field(ge=1)\n\n\nSessionDep = Annotated[Session, Depends(get_session)]\napp = FastAPI()\n\n\n@app.get(\"/stores\")\ndef read(session: SessionDep):\n    return {store.name: store.screws for store in session.scalars(select(Store))}\n\n\n@app.post(\"/move\")\ndef move(move: Move, session: SessionDep):\n    source = session.get(Store, move.source)\n    source.screws -= move.count\n    session.commit()\n    return {\"source\": source.screws, \"target\": 0}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /move\n{\"source\": \"порт\", \"target\": \"башня\", \"count\": 2}\n\nPOST /move\n{\"source\": \"порт\", \"target\": \"луна\", \"count\": 1}\n\nGET /stores",
+      "expectedStdout": "POST /move\n200 OK\n{\"source\":3,\"target\":3}\n\nPOST /move\n404 Not Found\n{\"detail\":\"Нет склада луна\"}\n\nGET /stores\n200 OK\n{\"порт\":3,\"башня\":3}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /move\n{\"source\": \"башня\", \"target\": \"порт\", \"count\": 4}\n\nGET /stores",
+      "expectedStdout": "POST /move\n409 Conflict\n{\"detail\":\"На складе башня только 1\"}\n\nGET /stores\n200 OK\n{\"порт\":5,\"башня\":1}\n"
+    }
+  ],
+  "hints": [
+    "`session.get(Store, name)` вернёт склад или `None`.",
+    "`HTTPException` внутри `with session.begin()` тоже отменит всё.",
+    "with session.begin():"
+  ],
+  "solution": "from collections.abc import Iterator\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\nfrom sqlalchemy import create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Store(Base):\n    __tablename__ = \"stores\"\n\n    name: Mapped[str] = mapped_column(primary_key=True)\n    screws: Mapped[int]\n\n\nengine = create_engine(\"sqlite:///stores.db\")\nBase.metadata.create_all(engine)\nwith Session(engine) as session, session.begin():\n    session.add_all([Store(name=\"порт\", screws=5), Store(name=\"башня\", screws=1)])\n\n\ndef get_session() -> Iterator[Session]:\n    with Session(engine) as session:\n        yield session\n\n\nclass Move(BaseModel):\n    source: str\n    target: str\n    count: int = Field(ge=1)\n\n\nSessionDep = Annotated[Session, Depends(get_session)]\napp = FastAPI()\n\n\n@app.get(\"/stores\")\ndef read(session: SessionDep):\n    return {store.name: store.screws for store in session.scalars(select(Store))}\n\n\ndef find(session: Session, name: str) -> Store:\n    store = session.get(Store, name)\n    if store is None:\n        raise HTTPException(404, f\"Нет склада {name}\")\n    return store\n\n\n@app.post(\"/move\")\ndef move(move: Move, session: SessionDep):\n    with session.begin():\n        source = find(session, move.source)\n        target = find(session, move.target)\n        if source.screws < move.count:\n            raise HTTPException(409, f\"На складе {source.name} только {source.screws}\")\n        source.screws -= move.count\n        target.screws += move.count\n        return {\"source\": source.screws, \"target\": target.screws}\n",
+  "explanation": "Исключение вылетело из блока, и транзакция откатилась. Своими руками ничего отменять не пришлось.",
+  "difficulty": "hard"
+}

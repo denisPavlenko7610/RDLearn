@@ -141,6 +141,9 @@ builder.Services.AddHttpClient<SkyClient>(c => c.Timeout = TimeSpan.FromSeconds(
 === express
 await fetch('http://sky.example/now', { signal: AbortSignal.timeout(2000) });
 > Предел задают один раз для клиента, а не в каждом вызове.
+=== fastapi
+client = httpx2.AsyncClient(timeout=2)
+> Один клиент на приложение, открывают его в `lifespan`. Срок задают ему же.
 === django
 httpx.get("http://sky.example/now", timeout=2)
 > Та же мысль: без `timeout` запросы наружу не пишут.

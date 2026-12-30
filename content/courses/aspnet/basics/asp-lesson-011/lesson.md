@@ -127,6 +127,10 @@ const books = express.Router();
 books.get('/:id', checkId, getBook);
 app.use('/books', books);
 > `Router` это группа. Проверку вешают сразу на всю группу, а не на каждый адрес.
+=== fastapi
+books = APIRouter(prefix="/books", dependencies=[Depends(check_id)])
+app.include_router(books)
+> `APIRouter` это группа, а общая зависимость играет роль фильтра.
 === django
 urlpatterns = [path("books/", include("books.urls"))]
 @check_id

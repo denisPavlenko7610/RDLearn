@@ -135,6 +135,11 @@ app.MapPost("/lift/call", Call).RequireRateLimiting("lift");
 === express
 app.post('/lift/call', rateLimit({ windowMs: 60_000, limit: 2 }), call);
 > Отдельный пакет не нужен. Правило получило имя, и его можно повесить на любые адреса.
+=== fastapi
+@app.post("/lift/call")
+@limiter.limit("2/minute")
+def call(request: Request): ...
+> Это сторонний пакет SlowAPI. Часто предел ставят раньше, на входном прокси.
 === django
 REST_FRAMEWORK = {"DEFAULT_THROTTLE_RATES": {"lift": "2/min"}}
 > Throttling это то же самое. Здесь доступны четыре вида счётчиков.

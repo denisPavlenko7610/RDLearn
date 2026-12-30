@@ -127,6 +127,9 @@ builder.Services.AddScoped<IClock, SystemClock>();
 === express
 const app = createApp({ clock: new SystemClock() });
 > Контейнера нет: зависимости передают в функцию, которая собирает приложение.
+=== fastapi
+ClockDep = Annotated[Clock, Depends(get_clock)]
+> В тесте часы подменяют одной строкой: `app.dependency_overrides[get_clock]`.
 === django
 def close_shift(clock=timezone.now): …
 > Чаще хватает аргумента со значением по умолчанию.

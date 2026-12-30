@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Место занято",
+  "purpose": "Разделить коды создания, спора и удаления.",
+  "statement": "`POST /seats/{seat}?guest=…` сажает гостя: `201` и `{\"seat\": …, \"guest\": …}`, а если занято, `409` и `Тут уже сидит <имя>`. `DELETE /seats/{seat}` освобождает место: `204`, а если оно пустое, `404` и `Место и так свободно`.",
+  "starterCode": "from fastapi import FastAPI, HTTPException\n\napp = FastAPI()\nseats = {3: \"Рен\"}\n\n\n@app.post(\"/seats/{seat}\")\ndef sit(seat: int, guest: str):\n    seats[seat] = guest\n    return {\"seat\": seat, \"guest\": guest}\n\n\n@app.delete(\"/seats/{seat}\")\ndef leave(seat: int):\n    del seats[seat]\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /seats/3?guest=Мира\n\nDELETE /seats/3\n\nPOST /seats/3?guest=Мира",
+      "expectedStdout": "POST /seats/3?guest=Мира\n409 Conflict\n{\"detail\":\"Тут уже сидит Рен\"}\n\nDELETE /seats/3\n204 No Content\n\nPOST /seats/3?guest=Мира\n201 Created\n{\"seat\":3,\"guest\":\"Мира\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "DELETE /seats/8\n\nPOST /seats/8?guest=Кай",
+      "expectedStdout": "DELETE /seats/8\n404 Not Found\n{\"detail\":\"Место и так свободно\"}\n\nPOST /seats/8?guest=Кай\n201 Created\n{\"seat\":8,\"guest\":\"Кай\"}\n"
+    }
+  ],
+  "hints": [
+    "Код удачи стоит в декораторе.",
+    "У каждого маршрута одна проверка в начале.",
+    "raise HTTPException(409, f\"Тут уже сидит {seats[seat]}\")"
+  ],
+  "solution": "from fastapi import FastAPI, HTTPException\n\napp = FastAPI()\nseats = {3: \"Рен\"}\n\n\n@app.post(\"/seats/{seat}\", status_code=201)\ndef sit(seat: int, guest: str):\n    if seat in seats:\n        raise HTTPException(409, f\"Тут уже сидит {seats[seat]}\")\n    seats[seat] = guest\n    return {\"seat\": seat, \"guest\": guest}\n\n\n@app.delete(\"/seats/{seat}\", status_code=204)\ndef leave(seat: int):\n    if seat not in seats:\n        raise HTTPException(404, \"Место и так свободно\")\n    del seats[seat]\n",
+  "explanation": "По коду `409` приложение поймёт, что надо предложить другое место, а не чинить анкету.",
+  "difficulty": "medium"
+}

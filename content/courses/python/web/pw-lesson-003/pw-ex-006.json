@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Коробка в коробке",
+  "purpose": "Вложить одну модель в другую.",
+  "statement": "У посылки есть `city` и список `items`. Каждая вещь это модель с `title` и `weight` (дробное). `POST /parcels` отвечает `{\"city\": …, \"count\": …, \"weight\": сумма}`.",
+  "starterCode": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass Item(BaseModel):\n    title: str\n    weight: float\n\n\nclass Parcel(BaseModel):\n    city: str\n    items: list\n\n\n@app.post(\"/parcels\")\ndef send(parcel: Parcel):\n    return {\"city\": parcel.city, \"count\": 0, \"weight\": 0}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /parcels\n{\"city\": \"Маяк\", \"items\": [{\"title\": \"лампа\", \"weight\": 1.5}, {\"title\": \"чай\", \"weight\": 0.5}]}",
+      "expectedStdout": "POST /parcels\n200 OK\n{\"city\":\"Маяк\",\"count\":2,\"weight\":2.0}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /parcels\n{\"city\": \"Порт\", \"items\": []}\n\nPOST /parcels\n{\"city\": \"Порт\", \"items\": [{\"title\": \"якорь\", \"weight\": \"тяжёлый\"}]}",
+      "expectedStdout": "POST /parcels\n200 OK\n{\"city\":\"Порт\",\"count\":0,\"weight\":0}\n\nPOST /parcels\n422 Unprocessable Entity\n{\"detail\":[{\"type\":\"float_parsing\",\"loc\":[\"body\",\"items\",0,\"weight\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"тяжёлый\"}]}\n"
+    }
+  ],
+  "hints": [
+    "Тип поля может быть списком моделей.",
+    "`items: list[Item]`",
+    "sum(item.weight for item in parcel.items)"
+  ],
+  "solution": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass Item(BaseModel):\n    title: str\n    weight: float\n\n\nclass Parcel(BaseModel):\n    city: str\n    items: list[Item]\n\n\n@app.post(\"/parcels\")\ndef send(parcel: Parcel):\n    return {\n        \"city\": parcel.city,\n        \"count\": len(parcel.items),\n        \"weight\": sum(item.weight for item in parcel.items),\n    }\n",
+  "explanation": "Ошибка в третьей вещи покажет точное место: `[\"body\", \"items\", 2, \"weight\"]`.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-043",
+  "locale": "ru",
+  "revision": 2,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Прыжок на мосту",
+  "purpose": "Написать тесты, которые ловят ошибку.",
+  "statement": "Напиши два теста для `GET /double/{number}`: для числа 4 ответ `{\"result\": 8}`, а для слова `мост` код `422`. Имена: `test_doubles` и `test_rejects_words`. Файл `pyproject.toml` просит pytest печатать каждый тест строкой.",
+  "starterCode": "# pyproject.toml\n[tool.pytest.ini_options]\naddopts = \"-vv --tb=no -rN\"\n\n\n# main.py\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/double/{number}\")\ndef double(number: int):\n    return {\"result\": number * 2}\n\n\n# test_main.py\nfrom fastapi.testclient import TestClient\n\nfrom main import app\n\nclient = TestClient(app)\n\n\ndef test_doubles():\n    client.get(\"/double/4\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "============================= test session starts ==============================\ncollecting ... collected 2 items\n\ntest_main.py::test_doubles PASSED                                        [ 50%]\ntest_main.py::test_rejects_words PASSED                                  [100%]\n\n============================== 2 passed ===============================\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "number * 2",
+          "to": "number * 3"
+        }
+      ],
+      "expectedStdout": "============================= test session starts ==============================\ncollecting ... collected 2 items\n\ntest_main.py::test_doubles FAILED                                        [ 50%]\ntest_main.py::test_rejects_words PASSED                                  [100%]\n\n========================= 1 failed, 1 passed ==========================\n"
+    }
+  ],
+  "hints": [
+    "Запрос: `client.get(\"/double/4\")`.",
+    "Тело ответа даёт `answer.json()`.",
+    "assert client.get(\"/double/мост\").status_code == 422"
+  ],
+  "solution": "# pyproject.toml\n[tool.pytest.ini_options]\naddopts = \"-vv --tb=no -rN\"\n\n\n# main.py\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/double/{number}\")\ndef double(number: int):\n    return {\"result\": number * 2}\n\n\n# test_main.py\nfrom fastapi.testclient import TestClient\n\nfrom main import app\n\nclient = TestClient(app)\n\n\ndef test_doubles():\n    assert client.get(\"/double/4\").json() == {\"result\": 8}\n\n\ndef test_rejects_words():\n    assert client.get(\"/double/мост\").status_code == 422\n",
+  "explanation": "Проверка запускает твои тесты и для сломанного сервера. Там первый обязан упасть.",
+  "difficulty": "easy"
+}

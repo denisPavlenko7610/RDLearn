@@ -84,6 +84,9 @@ console.log(user);
 === express
 router.get('/orders/:id', requireLogin, requireOwner(loadOrder), show);
 > В Express проверка это middleware. Подключи вход на весь роутер через `router.use`, тогда новый адрес закрыт сразу.
+=== fastapi
+order = session.scalar(select(Order).where(Order.id == id, Order.owner_id == user.id))
+> Хозяин стоит прямо в условии. Поиск прячут в зависимость, чтобы ни один маршрут его не забыл.
 === django
 order = get_object_or_404(request.user.orders, pk=pk)
 > Поиск начинается от заказов этого человека, поэтому чужой просто не найдётся. С Django 5.1 есть `LoginRequiredMiddleware` на весь сайт.

@@ -98,6 +98,10 @@ const app = express();
 app.get('/time', (req, res) => res.send('06:40'));
 app.listen(3000);
 > Похоже почти построчно. Но `res` не нужен: что вернула функция, то и ответ.
+=== fastapi
+@app.get("/time")
+def time(): return "06:40"
+> Адрес стоит прямо над функцией. Строка тоже уйдёт как JSON, в кавычках.
 === django
 def time(request):
     return HttpResponse("06:40")

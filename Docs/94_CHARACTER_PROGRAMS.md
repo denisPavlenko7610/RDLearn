@@ -1213,3 +1213,32 @@
 | Иона | ionas-flashlight | ue-ex-920 |
 | Зоя | shop-without-a-stonemason | ue-ex-921 |
 | Марк | a-game-for-a-friend | ue-ex-922 |
+
+### Веб-серверы на Python
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Сэм | door-crowd | pw-ex-901 |
+| Мира | not-a-number | pw-ex-902 |
+| Даша | yes-wheels | pw-ex-903 |
+| Вера | fire-is-fine | pw-ex-904 |
+| Арсен | minus-three-people | pw-ex-905 |
+| Вера | chatty-lift | pw-ex-906 |
+| Рен | ren-handwriting | pw-ex-907 |
+| Иона | page-ninety | pw-ex-908 |
+| Тимур | garage-bell | pw-ex-909 |
+| Аравинд | city-roll | pw-ex-910 |
+| Марк | safe-photo | pw-ex-911 |
+| Дельта | pigeon-forty | pw-ex-912 |
+| Иона | robot-notebook | pw-ex-913 |
+| Рен | tray-labelled-tray | pw-ex-914 |
+| Зоя | screw-postcard | pw-ex-915 |
+| Арсен | balcony-by-book | pw-ex-916 |
+| Зоя | password-song | pw-ex-917 |
+| Вера | every-door-pass | pw-ex-918 |
+| Кай | kai-kettle | pw-ex-919 |
+| Тимур | bus-flowers | pw-ex-920 |
+| Мира | lighthouse-asks | pw-ex-921 |
+| Лада | bridge-understood | pw-ex-922 |
+| Даша | laptop-server | pw-ex-923 |
+| Сэм | enter-by-window | pw-ex-924 |

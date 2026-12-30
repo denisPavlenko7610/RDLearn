@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Стереть с доски",
+  "purpose": "Написать чтение и удаление одной записи.",
+  "statement": "Дополни сервер: `GET /tasks/{task_id}` отдаёт задачу, `DELETE /tasks/{task_id}` удаляет её с кодом `204`. Если номера нет, оба отвечают `404` и `Нет такой задачи`. Проверку держи в функции `find`.",
+  "starterCode": "from fastapi import FastAPI, HTTPException\n\napp = FastAPI()\ntasks = {1: \"полить кактус\", 2: \"позвать Кая\"}\n\n\ndef find(task_id: int):\n    return tasks.get(task_id)\n\n\n@app.get(\"/tasks/{task_id}\")\ndef read(task_id: int):\n    return {\"title\": find(task_id)}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /tasks/2\n\nDELETE /tasks/2\n\nGET /tasks/2",
+      "expectedStdout": "GET /tasks/2\n200 OK\n{\"title\":\"позвать Кая\"}\n\nDELETE /tasks/2\n204 No Content\n\nGET /tasks/2\n404 Not Found\n{\"detail\":\"Нет такой задачи\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "DELETE /tasks/9\n\nGET /tasks/1",
+      "expectedStdout": "DELETE /tasks/9\n404 Not Found\n{\"detail\":\"Нет такой задачи\"}\n\nGET /tasks/1\n200 OK\n{\"title\":\"полить кактус\"}\n"
+    }
+  ],
+  "hints": [
+    "`find` бросает ошибку или возвращает задачу.",
+    "Удаление: `del tasks[task_id]`",
+    "@app.delete(\"/tasks/{task_id}\", status_code=204)"
+  ],
+  "solution": "from fastapi import FastAPI, HTTPException\n\napp = FastAPI()\ntasks = {1: \"полить кактус\", 2: \"позвать Кая\"}\n\n\ndef find(task_id: int):\n    if task_id not in tasks:\n        raise HTTPException(404, \"Нет такой задачи\")\n    return tasks[task_id]\n\n\n@app.get(\"/tasks/{task_id}\")\ndef read(task_id: int):\n    return {\"title\": find(task_id)}\n\n\n@app.delete(\"/tasks/{task_id}\", status_code=204)\ndef delete(task_id: int):\n    find(task_id)\n    del tasks[task_id]\n",
+  "explanation": "Общая проверка в одной функции: текст ошибки поменяется сразу везде.",
+  "difficulty": "easy"
+}

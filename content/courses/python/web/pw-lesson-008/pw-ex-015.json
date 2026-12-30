@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Подписать дверь",
+  "purpose": "Сделать описание маршрута понятным.",
+  "statement": "Дай маршруту группу `двери`, заголовок `Открыть дверь` и описание `Работает только днём` через строку документации функции.",
+  "starterCode": "from fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.post(\"/doors/open\")\ndef open_door() -> dict[str, bool]:\n    return {\"open\": True}\n\n\noperation = app.openapi()[\"paths\"][\"/doors/open\"][\"post\"]\nfor key in [\"tags\", \"summary\", \"description\"]:\n    print(operation.get(key))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['двери']\nОткрыть дверь\nРаботает только днём\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"tags\", \"summary\", \"description\"]",
+          "to": "[\"description\", \"tags\"]"
+        }
+      ],
+      "expectedStdout": "Работает только днём\n['двери']\n"
+    }
+  ],
+  "hints": [
+    "Группа это список `tags`.",
+    "Описание берётся из строки в тройных кавычках.",
+    "@app.post(\"/doors/open\", tags=[\"двери\"], summary=\"Открыть дверь\")"
+  ],
+  "solution": "from fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.post(\"/doors/open\", tags=[\"двери\"], summary=\"Открыть дверь\")\ndef open_door() -> dict[str, bool]:\n    \"\"\"Работает только днём\"\"\"\n    return {\"open\": True}\n\n\noperation = app.openapi()[\"paths\"][\"/doors/open\"][\"post\"]\nfor key in [\"tags\", \"summary\", \"description\"]:\n    print(operation.get(key))\n",
+  "explanation": "Строка документации работает сразу на двоих: на коллегу в редакторе и на гостя `/docs`.",
+  "difficulty": "easy"
+}

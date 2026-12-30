@@ -111,6 +111,10 @@ app.MapGet("/trains/{id:int}", (int id) => $"Поезд {id}");
 === express
 app.get('/trains/:id', (req, res) => res.send(`Поезд ${req.params.id}`));
 > Двоеточие стало фигурными скобками. Значение приходит уже числом, а не строкой.
+=== fastapi
+@app.get("/trains/{id}")
+def train(id: int): return f"Поезд {id}"
+> Тип пишут у аргумента, а не в адресе. На буквы сервер ответит 422, а не 404.
 === django
 path("trains/<int:id>", train)
 def train(request, id): return HttpResponse(f"Поезд {id}")

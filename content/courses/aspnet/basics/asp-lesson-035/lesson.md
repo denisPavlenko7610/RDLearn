@@ -152,6 +152,10 @@ dotnet ef database update
 === express
 npx prisma migrate dev --name add_shelf
 > Prisma хранит миграции готовым SQL, EF Core классами на C#.
+=== fastapi
+alembic revision --autogenerate -m "add shelf"
+alembic upgrade head
+> Alembic тоже сравнивает классы с базой и пишет черновик, который надо прочитать.
 === django
 python manage.py makemigrations
 python manage.py migrate

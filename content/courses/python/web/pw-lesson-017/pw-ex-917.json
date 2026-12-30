@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-917",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Песня из пароля",
+  "purpose": "Собрать регистрацию и вход с отпечатком пароля.",
+  "request": {
+    "programId": "password-song",
+    "speaker": "zoya",
+    "mood": "worried",
+    "text": "Про мой пароль уже второй куплет! Делай по-взрослому: пароль никуда не пишем, дверь помнит только отпечаток. И чтобы не подсказывала, что именно не так: имя или пароль. Соседи слушают.",
+    "after": {
+      "mood": "laugh",
+      "text": "Песня устарела. Они теперь поют отпечаток. Слова там так себе."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Ответ на чужое имя и на чужой пароль должен быть одинаковый, буква в букву."
+    }
+  },
+  "statement": "`POST /signup` принимает `name` и `password` (от 4 букв), хранит отпечаток, отвечает `201` и `{\"name\": …}`; занятое имя, `409`, `Имя занято`. `POST /login` принимает то же и отвечает `{\"welcome\": имя}` или `401`, `Имя или пароль не те`, одинаково для обеих бед. Функции `hash_password` и `verify` готовы.",
+  "starterCode": "import hmac\nimport secrets\n\nfrom fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\n\ndef stretch(password: str, salt: str) -> str:\n    digest = password.encode()\n    for _ in range(500):\n        digest = hmac.digest(salt.encode(), digest, \"sha256\")\n    return digest.hex()\n\n\ndef hash_password(password: str) -> str:\n    salt = secrets.token_hex(8)\n    return f\"{salt}${stretch(password, salt)}\"\n\n\ndef verify(password: str, saved: str) -> bool:\n    salt, digest = saved.split(\"$\")\n    return hmac.compare_digest(stretch(password, salt), digest)\n\n\nusers: dict[str, str] = {}\napp = FastAPI()\n\n\nclass Account(BaseModel):\n    name: str\n    password: str = Field(min_length=4)\n\n\n@app.post(\"/signup\", status_code=201)\ndef signup(data: Account):\n    users[data.name] = data.password\n    return data\n\n\n@app.post(\"/login\")\ndef login(data: Account):\n    if data.name not in users:\n        raise HTTPException(404, \"Нет такого имени\")\n    return {\"welcome\": data.name}\n\n\n@app.get(\"/leak\")\ndef leak():\n    return {\"plain\": \"песня\" in users.values()}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /signup\n{\"name\": \"zoya\", \"password\": \"песня\"}\n\nPOST /login\n{\"name\": \"zoya\", \"password\": \"песня\"}\n\nPOST /login\n{\"name\": \"zoya\", \"password\": \"куплет\"}\n\nPOST /login\n{\"name\": \"ren\", \"password\": \"песня\"}\n\nGET /leak",
+      "expectedStdout": "POST /signup\n201 Created\n{\"name\":\"zoya\"}\n\nPOST /login\n200 OK\n{\"welcome\":\"zoya\"}\n\nPOST /login\n401 Unauthorized\n{\"detail\":\"Имя или пароль не те\"}\n\nPOST /login\n401 Unauthorized\n{\"detail\":\"Имя или пароль не те\"}\n\nGET /leak\n200 OK\n{\"plain\":false}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /signup\n{\"name\": \"kai\", \"password\": \"ля\"}\n\nPOST /signup\n{\"name\": \"kai\", \"password\": \"ляля\"}\n\nPOST /signup\n{\"name\": \"kai\", \"password\": \"другая\"}",
+      "expectedStdout": "POST /signup\n422 Unprocessable Entity\n{\"detail\":[{\"type\":\"string_too_short\",\"loc\":[\"body\",\"password\"],\"msg\":\"String should have at least 4 characters\",\"input\":\"ля\",\"ctx\":{\"min_length\":4}}]}\n\nPOST /signup\n201 Created\n{\"name\":\"kai\"}\n\nPOST /signup\n409 Conflict\n{\"detail\":\"Имя занято\"}\n"
+    }
+  ],
+  "hints": [
+    "Модель одна на оба маршрута.",
+    "Отпечаток несуществующего имени: `users.get(data.name)` вернёт `None`.",
+    "if saved is None or not verify(data.password, saved):"
+  ],
+  "solution": "import hmac\nimport secrets\n\nfrom fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\n\ndef stretch(password: str, salt: str) -> str:\n    digest = password.encode()\n    for _ in range(500):\n        digest = hmac.digest(salt.encode(), digest, \"sha256\")\n    return digest.hex()\n\n\ndef hash_password(password: str) -> str:\n    salt = secrets.token_hex(8)\n    return f\"{salt}${stretch(password, salt)}\"\n\n\ndef verify(password: str, saved: str) -> bool:\n    salt, digest = saved.split(\"$\")\n    return hmac.compare_digest(stretch(password, salt), digest)\n\n\nusers: dict[str, str] = {}\napp = FastAPI()\n\n\nclass Account(BaseModel):\n    name: str\n    password: str = Field(min_length=4)\n\n\n@app.post(\"/signup\", status_code=201)\ndef signup(data: Account):\n    if data.name in users:\n        raise HTTPException(409, \"Имя занято\")\n    users[data.name] = hash_password(data.password)\n    return {\"name\": data.name}\n\n\n@app.post(\"/login\")\ndef login(data: Account):\n    saved = users.get(data.name)\n    if saved is None or not verify(data.password, saved):\n        raise HTTPException(401, \"Имя или пароль не те\")\n    return {\"welcome\": data.name}\n\n\n@app.get(\"/leak\")\ndef leak():\n    return {\"plain\": \"песня\" in users.values()}\n",
+  "explanation": "Разные ответы помогли бы собрать список имён. Одинаковый ответ не выдаёт ничего.",
+  "difficulty": "hard"
+}

@@ -75,6 +75,9 @@ app.use('/graphql', createHandler({ schema }));
 === aspnet
 app.MapGrpcService<OrderService>(); app.MapGraphQL();
 > gRPC встроен, GraphQL добавляет пакет Hot Chocolate.
+=== fastapi
+app.include_router(GraphQLRouter(schema), prefix="/graphql")
+> Роутер приходит из Strawberry, схему он читает из типов Python.
 === django
 path("graphql", GraphQLView.as_view(schema=schema))
 > Чаще берут Strawberry: схема из типов Python.

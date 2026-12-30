@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-924",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Город входит через окно",
+  "purpose": "Собрать свой крошечный фреймворк на декораторах.",
+  "request": {
+    "programId": "enter-by-window",
+    "speaker": "sam",
+    "mood": "laugh",
+    "text": "Дверь обсуждают третий месяц, а кофе стынет. Собери мне свою: крошечную, на двадцать строк. Пусть умеет адреса и отвечает словарями. Название уже есть: «Сойдёт».",
+    "after": {
+      "mood": "proud",
+      "text": "«Сойдёт» работает! Первый гость вошёл через дверь и растерялся."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Декоратор ничего не запускает. Он только записывает функцию в словарь под её адресом."
+    }
+  },
+  "statement": "Допиши класс `Doorway`. Метод `get(path)` это декоратор: он кладёт функцию в `routes` и возвращает её. `__call__` ищет функцию по `scope[\"path\"]`: нашёл, `200` и результат в JSON (`ensure_ascii=False`), нет, `404` и `{\"error\": \"нет двери\"}`.",
+  "starterCode": "import json\n\n\nclass Doorway:\n    def __init__(self):\n        self.routes = {}\n\n    def get(self, path: str):\n        def register(function):\n            return function\n\n        return register\n\n    async def __call__(self, scope, receive, send):\n        if scope[\"type\"] != \"http\":\n            return\n        status, answer = 404, {\"error\": \"нет двери\"}\n        headers = [(b\"content-type\", b\"application/json\")]\n        await send({\"type\": \"http.response.start\", \"status\": status, \"headers\": headers})\n        body = json.dumps(answer, ensure_ascii=False).encode()\n        await send({\"type\": \"http.response.body\", \"body\": body})\n\n\napp = Doorway()\n\n\n@app.get(\"/coffee\")\ndef coffee():\n    return {\"есть\": True}\n\n\n@app.get(\"/tea\")\ndef tea():\n    return {\"сорта\": [\"чёрный\", \"загадочный\"]}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /coffee\n\nGET /tea\n\nGET /door",
+      "expectedStdout": "GET /coffee\n200 OK\n{\"есть\": true}\n\nGET /tea\n200 OK\n{\"сорта\": [\"чёрный\", \"загадочный\"]}\n\nGET /door\n404 Not Found\n{\"error\": \"нет двери\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /tea",
+      "expectedStdout": "GET /tea\n200 OK\n{\"сорта\": [\"чёрный\", \"загадочный\"]}\n"
+    }
+  ],
+  "hints": [
+    "Декоратор с параметром это функция, которая возвращает функцию.",
+    "JSON для ответа: `json.dumps(…, ensure_ascii=False).encode()`.",
+    "self.routes[path] = function"
+  ],
+  "solution": "import json\n\n\nclass Doorway:\n    def __init__(self):\n        self.routes = {}\n\n    def get(self, path: str):\n        def register(function):\n            self.routes[path] = function\n            return function\n\n        return register\n\n    async def __call__(self, scope, receive, send):\n        if scope[\"type\"] != \"http\":\n            return\n        function = self.routes.get(scope[\"path\"])\n        status, answer = (200, function()) if function else (404, {\"error\": \"нет двери\"})\n        headers = [(b\"content-type\", b\"application/json\")]\n        await send({\"type\": \"http.response.start\", \"status\": status, \"headers\": headers})\n        body = json.dumps(answer, ensure_ascii=False).encode()\n        await send({\"type\": \"http.response.body\", \"body\": body})\n\n\napp = Doorway()\n\n\n@app.get(\"/coffee\")\ndef coffee():\n    return {\"есть\": True}\n\n\n@app.get(\"/tea\")\ndef tea():\n    return {\"сорта\": [\"чёрный\", \"загадочный\"]}\n",
+  "explanation": "Теперь понятно, что делает `@app.get`: ничего волшебного, запись в словарь.",
+  "difficulty": "hard"
+}

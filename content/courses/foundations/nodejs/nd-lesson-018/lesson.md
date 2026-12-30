@@ -145,6 +145,9 @@ const answer = await fetch(`${base}/teas/1`);
 === aspnet
 var client = new WebApplicationFactory<Program>().CreateClient();
 > Весь сервер поднимется в памяти, без порта.
+=== fastapi
+response = TestClient(app).get("/teas/1")
+> Порт открывать не нужно: клиент зовёт приложение напрямую.
 === django
 response = self.client.get("/teas/1")
 > Клиент встроен, а база для каждого теста своя и чистая.

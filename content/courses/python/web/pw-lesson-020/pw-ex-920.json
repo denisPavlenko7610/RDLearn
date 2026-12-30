@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-920",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Автобус и цветы",
+  "purpose": "Собрать очередь задач с повтором и защитой от дублей.",
+  "request": {
+    "programId": "bus-flowers",
+    "speaker": "timur",
+    "mood": "laugh",
+    "text": "Пассажиры дарят цветы, а квитанции за них теряются. Хочу очередь: положил и поехал. Споткнулась задача, пробуем ещё раз. А дважды одну квитанцию не слать, флорист и так в слезах.",
+    "after": {
+      "mood": "happy",
+      "text": "Квитанции доехали раньше меня. Флорист прислал цветы. Круг замкнулся."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сначала посмотри, не сделано ли уже. Потом пробуй, пока есть попытки."
+    }
+  },
+  "statement": "Напиши `work(queue)`: берёт задачи с начала. Номер уже в `done`: печатай `пропуск <номер>`. Иначе вызови `send(номер)`. Удача: `done.add` и `отправлено <номер>`. `ConnectionError`: если попыток было меньше `tries`, верни задачу в конец очереди и печатай `ещё раз <номер>`, иначе `сдались <номер>`.",
+  "starterCode": "from collections import deque\n\ntries = 2\nnumbers = [1, 2, 1, 3]\nflaky = {2: 1, 3: 5}\ndone: set[int] = set()\nattempts: dict[int, int] = {}\n\n\ndef send(number: int) -> None:\n    if flaky.get(number, 0) > 0:\n        flaky[number] -= 1\n        raise ConnectionError\n\n\ndef work(queue: deque[int]) -> None:\n    for number in queue:\n        send(number)\n        print(\"отправлено\", number)\n\n\nwork(deque(numbers))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "отправлено 1\nещё раз 2\nпропуск 1\nещё раз 3\nотправлено 2\nсдались 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "tries = 2",
+          "to": "tries = 1"
+        }
+      ],
+      "expectedStdout": "отправлено 1\nсдались 2\nпропуск 1\nсдались 3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "numbers = [1, 2, 1, 3]",
+          "to": "numbers = [5, 5, 2]"
+        }
+      ],
+      "expectedStdout": "отправлено 5\nпропуск 5\nещё раз 2\nотправлено 2\n"
+    }
+  ],
+  "hints": [
+    "Очередь это `deque`: `popleft()` и `append()`.",
+    "Попытки считай в словаре `attempts`.",
+    "attempts[number] = attempts.get(number, 0) + 1"
+  ],
+  "solution": "from collections import deque\n\ntries = 2\nnumbers = [1, 2, 1, 3]\nflaky = {2: 1, 3: 5}\ndone: set[int] = set()\nattempts: dict[int, int] = {}\n\n\ndef send(number: int) -> None:\n    if flaky.get(number, 0) > 0:\n        flaky[number] -= 1\n        raise ConnectionError\n\n\ndef work(queue: deque[int]) -> None:\n    while queue:\n        number = queue.popleft()\n        if number in done:\n            print(\"пропуск\", number)\n            continue\n        attempts[number] = attempts.get(number, 0) + 1\n        try:\n            send(number)\n        except ConnectionError:\n            if attempts[number] < tries:\n                queue.append(number)\n                print(\"ещё раз\", number)\n            else:\n                print(\"сдались\", number)\n        else:\n            done.add(number)\n            print(\"отправлено\", number)\n\n\nwork(deque(numbers))\n",
+  "explanation": "Настоящие очереди ещё и ждут между попытками, каждый раз дольше: это экспоненциальная задержка.",
+  "difficulty": "hard"
+}

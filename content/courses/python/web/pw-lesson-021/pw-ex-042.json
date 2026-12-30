@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-042",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Попугай на проводе",
+  "purpose": "Вести разговор по WebSocket.",
+  "statement": "Вебсокет `/parrot`: на `стоп` сервер отвечает `пока` и закрывает связь, на остальное отвечает `<слово>, <слово>!`. Когда страница ушла сама, напечатай `улетел`, а в конце в любом случае `клетка пуста`.",
+  "starterCode": "from fastapi import FastAPI, WebSocket, WebSocketDisconnect\n\napp = FastAPI()\n\n\n@app.websocket(\"/parrot\")\nasync def talk(socket: WebSocket):\n    await socket.accept()\n    word = await socket.receive_text()\n    await socket.send_text(word)\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "WS /parrot\nорех\nкорабль",
+      "expectedStdout": "WS /parrot\n101 Switching Protocols\n→ орех\n← орех, орех!\n→ корабль\n← корабль, корабль!\nсвязь закрыта страницей\nулетел\nклетка пуста\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "WS /parrot\nорех\nстоп",
+      "expectedStdout": "WS /parrot\n101 Switching Protocols\n→ орех\n← орех, орех!\n→ стоп\n← пока\nсвязь закрыта сервером, код 1000\nклетка пуста\n"
+    }
+  ],
+  "hints": [
+    "Закрывает `await socket.close()`, потом нужен выход из цикла.",
+    "Уход страницы это `WebSocketDisconnect`.",
+    "finally:"
+  ],
+  "solution": "from fastapi import FastAPI, WebSocket, WebSocketDisconnect\n\napp = FastAPI()\n\n\n@app.websocket(\"/parrot\")\nasync def talk(socket: WebSocket):\n    await socket.accept()\n    try:\n        while True:\n            word = await socket.receive_text()\n            if word == \"стоп\":\n                await socket.send_text(\"пока\")\n                await socket.close()\n                break\n            await socket.send_text(f\"{word}, {word}!\")\n    except WebSocketDisconnect:\n        print(\"улетел\")\n    finally:\n        print(\"клетка пуста\")\n",
+  "explanation": "Уборка в `finally` сработает при любом конце разговора.",
+  "difficulty": "medium"
+}

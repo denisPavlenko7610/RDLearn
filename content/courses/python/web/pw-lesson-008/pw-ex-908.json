@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Девяностая страница",
+  "purpose": "Найти в описании сервера маршруты без пояснений.",
+  "request": {
+    "programId": "page-ninety",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Инструкция опять врёт. Хочу сторожа: пусть читает описание сервера и выписывает маршруты, где забыли заголовок, группу или пояснение. Я буду подходить к авторам. Молча.",
+    "after": {
+      "mood": "happy",
+      "text": "Сторож нашёл троих. Они уже дописывают. Я просто стояла рядом."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Заголовок FastAPI придумывает сам из имени функции. Значит, смотреть надо на группу и описание."
+    }
+  },
+  "statement": "Напиши `find_silent(app)`: она возвращает список строк `<МЕТОД> <адрес>: нет <чего>` для маршрутов без `tags` или без `description`. Если нет обоих, пиши `нет tags, description`. Порядок как в описании.",
+  "starterCode": "from fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/gates\", tags=[\"ворота\"])\ndef gates() -> list[int]:\n    \"\"\"Номера всех ворот.\"\"\"\n    return [1, 2]\n\n\n@app.post(\"/gates/{number}/open\", tags=[\"ворота\"])\ndef open_gate(number: int) -> None:\n    pass\n\n\n@app.delete(\"/gates/{number}\")\ndef remove(number: int) -> None:\n    pass\n\n\ndef find_silent(app: FastAPI) -> list[str]:\n    return list(app.openapi()[\"paths\"])\n\n\nprint(*find_silent(app), sep=\"\\n\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "POST /gates/{number}/open: нет description\nDELETE /gates/{number}: нет tags, description\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"/gates\", tags=[\"ворота\"]",
+          "to": "\"/gates\""
+        }
+      ],
+      "expectedStdout": "GET /gates: нет tags\nPOST /gates/{number}/open: нет description\nDELETE /gates/{number}: нет tags, description\n"
+    }
+  ],
+  "hints": [
+    "`operation.get(\"tags\")` вернёт `None`, если группы нет.",
+    "Собери список недостающих ключей и склей через запятую.",
+    "missing = [key for key in (\"tags\", \"description\") if not operation.get(key)]"
+  ],
+  "solution": "from fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/gates\", tags=[\"ворота\"])\ndef gates() -> list[int]:\n    \"\"\"Номера всех ворот.\"\"\"\n    return [1, 2]\n\n\n@app.post(\"/gates/{number}/open\", tags=[\"ворота\"])\ndef open_gate(number: int) -> None:\n    pass\n\n\n@app.delete(\"/gates/{number}\")\ndef remove(number: int) -> None:\n    pass\n\n\ndef find_silent(app: FastAPI) -> list[str]:\n    silent = []\n    for path, methods in app.openapi()[\"paths\"].items():\n        for method, operation in methods.items():\n            missing = [key for key in (\"tags\", \"description\") if not operation.get(key)]\n            if missing:\n                silent.append(f\"{method.upper()} {path}: нет {', '.join(missing)}\")\n    return silent\n\n\nprint(*find_silent(app), sep=\"\\n\")\n",
+  "explanation": "Поставь такую проверку в тесты, и немых маршрутов больше не появится.",
+  "difficulty": "hard"
+}

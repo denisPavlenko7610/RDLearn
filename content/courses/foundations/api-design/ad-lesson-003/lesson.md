@@ -87,6 +87,9 @@ response.status(422).type('application/problem+json').json(problem);
 === aspnet
 return TypedResults.ValidationProblem(errors);
 > Проверка полей и `AddProblemDetails()` дают эту форму сами.
+=== fastapi
+raise HTTPException(422, {"phone": "нужно 10 цифр"})
+> Форма `{"detail": …}` своя. Для `application/problem+json` пишут обработчик исключений.
 === django
 raise ValidationError({"phone": "нужно 10 цифр"})
 > Это Django REST framework. Форма у него своя, а код будет 400.

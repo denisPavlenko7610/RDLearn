@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Не меньше щепотки",
+  "purpose": "Поставить границы полям модели.",
+  "statement": "Опиши `Soup`: `name` от 3 до 15 букв, `salt` целое от 0 до 5, `size` только `\"миска\"` или `\"ведро\"`, по умолчанию `\"миска\"`. `POST /soups` отвечает самим супом.",
+  "starterCode": "from typing import Literal\n\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\n\nclass Soup(BaseModel):\n    name: str\n    salt: int\n    size: str = \"миска\"\n\n\n@app.post(\"/soups\")\ndef cook(soup: Soup):\n    return soup\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /soups\n{\"name\": \"борщ\", \"salt\": 2}\n\nPOST /soups\n{\"name\": \"борщ\", \"salt\": 50}",
+      "expectedStdout": "POST /soups\n200 OK\n{\"name\":\"борщ\",\"salt\":2,\"size\":\"миска\"}\n\nPOST /soups\n422 Unprocessable Entity\n{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"salt\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":50,\"ctx\":{\"le\":5}}]}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /soups\n{\"name\": \"уха\", \"salt\": 1, \"size\": \"ведро\"}\n\nPOST /soups\n{\"name\": \"ух\", \"salt\": 1, \"size\": \"ванна\"}",
+      "expectedStdout": "POST /soups\n200 OK\n{\"name\":\"уха\",\"salt\":1,\"size\":\"ведро\"}\n\nPOST /soups\n422 Unprocessable Entity\n{\"detail\":[{\"type\":\"string_too_short\",\"loc\":[\"body\",\"name\"],\"msg\":\"String should have at least 3 characters\",\"input\":\"ух\",\"ctx\":{\"min_length\":3}},{\"type\":\"literal_error\",\"loc\":[\"body\",\"size\"],\"msg\":\"Input should be 'миска' or 'ведро'\",\"input\":\"ванна\",\"ctx\":{\"expected\":\"'миска' or 'ведро'\"}}]}\n"
+    }
+  ],
+  "hints": [
+    "Границы строки: `min_length`, `max_length`. Границы числа: `ge`, `le`.",
+    "Набор слов задаёт `Literal`.",
+    "size: Literal[\"миска\", \"ведро\"] = \"миска\""
+  ],
+  "solution": "from typing import Literal\n\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\n\nclass Soup(BaseModel):\n    name: str = Field(min_length=3, max_length=15)\n    salt: int = Field(ge=0, le=5)\n    size: Literal[\"миска\", \"ведро\"] = \"миска\"\n\n\n@app.post(\"/soups\")\ndef cook(soup: Soup):\n    return soup\n",
+  "explanation": "Маршрут может вернуть модель: она сама станет JSON.",
+  "difficulty": "easy"
+}

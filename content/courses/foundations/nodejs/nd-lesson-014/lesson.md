@@ -122,6 +122,9 @@ app.use('/teas', createTeaRouter(createTeaService(store)));
 === aspnet
 builder.Services.AddScoped<TeaService>();
 > Собирает контейнер: сам создаст сервис и передаст ему хранилище.
+=== fastapi
+app.include_router(teas.router, prefix="/teas")
+> Службу маршрут просит через `Depends`, собирать цепочку руками не приходится.
 === django
 path("teas/", include("teas.urls"))
 > Приложения и `include`, а модель сама и хранилище, и правила.

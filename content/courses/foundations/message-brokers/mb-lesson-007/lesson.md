@@ -81,6 +81,9 @@ while (true) { var item = consumer.Consume(token); await Handle(item.Message.Val
 === express
 await consumer.run({ eachMessage: async ({ message }) => handle(message.value.toString()) });
 > В Node.js берут `@confluentinc/kafka-javascript`. Закладка сохраняется сама, когда функция закончилась без ошибки.
+=== fastapi
+async for message in consumer: await handle(message.value)
+> `aiokafka`. Читателя запускают в `lifespan` или, чаще, отдельным процессом.
 === django
 for message in consumer: handle(message.value)
 > Отдельная команда `manage.py consume`, запущенная рядом с сайтом. Внутри запроса страницы очередь не читают.

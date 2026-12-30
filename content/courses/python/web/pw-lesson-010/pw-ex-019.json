@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Комната для ключей",
+  "purpose": "Перенести маршруты в роутер.",
+  "statement": "В файле `keys.py` создай `router` с префиксом `/keys` и двумя маршрутами: `GET /keys/` отдаёт список `keys`, `GET /keys/{number}` отдаёт `{\"key\": …}` по номеру с нуля. Подключи его в `main.py`.",
+  "starterCode": "# main.py\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n\n# keys.py\nfrom fastapi import APIRouter\n\nkeys = [\"медный\", \"ржавый\", \"от всего\"]\nrouter = APIRouter()\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /keys/\n\nGET /keys/1",
+      "expectedStdout": "GET /keys/\n200 OK\n[\"медный\",\"ржавый\",\"от всего\"]\n\nGET /keys/1\n200 OK\n{\"key\":\"ржавый\"}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"медный\", \"ржавый\", \"от всего\"]",
+          "to": "[\"золотой\"]"
+        }
+      ],
+      "requests": "GET /keys/0",
+      "expectedStdout": "GET /keys/0\n200 OK\n{\"key\":\"золотой\"}\n"
+    }
+  ],
+  "hints": [
+    "В роутере адреса пишут без префикса.",
+    "Имя ключа берётся по индексу.",
+    "router = APIRouter(prefix=\"/keys\")"
+  ],
+  "solution": "# main.py\nfrom fastapi import FastAPI\n\nfrom keys import router\n\napp = FastAPI()\napp.include_router(router)\n\n\n# keys.py\nfrom fastapi import APIRouter\n\nkeys = [\"медный\", \"ржавый\", \"от всего\"]\nrouter = APIRouter(prefix=\"/keys\")\n\n\n@router.get(\"/\")\ndef read_all():\n    return keys\n\n\n@router.get(\"/{number}\")\ndef read_one(number: int):\n    return {\"key\": keys[number]}\n",
+  "explanation": "Главный файл не знает, сколько там маршрутов. И хорошо.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Рулон города",
+  "purpose": "Разрезать сервер на роутеры с общим замком.",
+  "request": {
+    "programId": "city-roll",
+    "speaker": "aravind",
+    "mood": "thinking",
+    "text": "Рулон чертежей больше не влезает в мэрию. Разрежь его на листы: трубы отдельно, провода отдельно. К проводам пускай только электриков. Троллейбусы просили передать спасибо заранее.",
+    "after": {
+      "mood": "proud",
+      "text": "Два листа, один замок, ноль троллейбусов в канализации."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Замок повесь на весь роутер, а не на каждый маршрут."
+    }
+  },
+  "statement": "Сделай роутер `pipes` с префиксом `/pipes`: `GET /pipes/` отдаёт `[\"вода\"]`. И роутер `wires` с префиксом `/wires`: `GET /wires/` отдаёт `[\"свет\", \"связь\"]`, `DELETE /wires/{name}` отвечает `{\"cut\": имя}`. Все маршруты `wires` требуют заголовок `X-Role: electrician`, иначе `403`, `Не трогай провода`.",
+  "starterCode": "# main.py\nfrom fastapi import FastAPI\n\nimport pipes\nimport wires\n\napp = FastAPI()\napp.include_router(pipes.router)\napp.include_router(wires.router)\n\n\n# pipes.py\nfrom fastapi import APIRouter\n\nrouter = APIRouter()\n\n\n@router.get(\"/\")\ndef read():\n    return [\"вода\"]\n\n\n# wires.py\nfrom typing import Annotated\n\nfrom fastapi import APIRouter, Depends, Header, HTTPException\n\n\nrouter = APIRouter(prefix=\"/wires\")\n\n\n@router.get(\"/\")\ndef read():\n    return [\"свет\", \"связь\"]\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /pipes/\n\nGET /wires/\n\nGET /wires/\nX-Role: electrician",
+      "expectedStdout": "GET /pipes/\n200 OK\n[\"вода\"]\n\nGET /wires/\n403 Forbidden\n{\"detail\":\"Не трогай провода\"}\n\nGET /wires/\n200 OK\n[\"свет\",\"связь\"]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "DELETE /wires/свет\n\nDELETE /wires/связь\nX-Role: electrician",
+      "expectedStdout": "DELETE /wires/свет\n403 Forbidden\n{\"detail\":\"Не трогай провода\"}\n\nDELETE /wires/связь\n200 OK\n{\"cut\":\"связь\"}\n"
+    }
+  ],
+  "hints": [
+    "Зависимость роутера ничего не возвращает, она только проверяет.",
+    "`APIRouter(prefix=…, dependencies=[…])`",
+    "router = APIRouter(prefix=\"/wires\", dependencies=[Depends(only_electrician)])"
+  ],
+  "solution": "# main.py\nfrom fastapi import FastAPI\n\nimport pipes\nimport wires\n\napp = FastAPI()\napp.include_router(pipes.router)\napp.include_router(wires.router)\n\n\n# pipes.py\nfrom fastapi import APIRouter\n\nrouter = APIRouter(prefix=\"/pipes\")\n\n\n@router.get(\"/\")\ndef read():\n    return [\"вода\"]\n\n\n# wires.py\nfrom typing import Annotated\n\nfrom fastapi import APIRouter, Depends, Header, HTTPException\n\n\ndef only_electrician(x_role: Annotated[str, Header()] = \"\") -> None:\n    if x_role != \"electrician\":\n        raise HTTPException(403, \"Не трогай провода\")\n\n\nrouter = APIRouter(prefix=\"/wires\", dependencies=[Depends(only_electrician)])\n\n\n@router.get(\"/\")\ndef read():\n    return [\"свет\", \"связь\"]\n\n\n@router.delete(\"/{name}\")\ndef cut(name: str):\n    return {\"cut\": name}\n",
+  "explanation": "Новый маршрут в этом файле сразу окажется под замком, даже если о нём забыли подумать.",
+  "difficulty": "hard"
+}

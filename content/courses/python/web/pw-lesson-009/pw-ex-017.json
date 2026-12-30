@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Общая страница",
+  "purpose": "Вынести повторяющиеся параметры в зависимость.",
+  "statement": "Два маршрута одинаково берут `page` (от 1, по умолчанию 1) и возвращают кусок списка по 2 штуки. Вынеси это в зависимость `offset`: она возвращает число записей, которые надо пропустить.",
+  "starterCode": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI, Query\n\napp = FastAPI()\nships = [\"Ласточка\", \"Чайка\", \"Утюг\"]\ncrews = [\"Мира\", \"Рен\", \"Кай\"]\nsize = 2\n\n\ndef offset() -> int:\n    return 0\n\n\n@app.get(\"/ships\")\ndef read_ships():\n    return ships\n\n\n@app.get(\"/crews\")\ndef read_crews():\n    return crews\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /ships\n\nGET /crews?page=2",
+      "expectedStdout": "GET /ships\n200 OK\n[\"Ласточка\",\"Чайка\"]\n\nGET /crews?page=2\n200 OK\n[\"Кай\"]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "size = 2",
+          "to": "size = 1"
+        }
+      ],
+      "requests": "GET /ships?page=3\n\nGET /crews?page=0",
+      "expectedStdout": "GET /ships?page=3\n200 OK\n[\"Утюг\"]\n\nGET /crews?page=0\n422 Unprocessable Entity\n{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"page\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1}}]}\n"
+    }
+  ],
+  "hints": [
+    "На первой странице пропускаем 0.",
+    "Пропуск это `(page - 1) * 2`.",
+    "skip: Annotated[int, Depends(offset)]"
+  ],
+  "solution": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI, Query\n\napp = FastAPI()\nships = [\"Ласточка\", \"Чайка\", \"Утюг\"]\ncrews = [\"Мира\", \"Рен\", \"Кай\"]\nsize = 2\n\n\ndef offset(page: Annotated[int, Query(ge=1)] = 1) -> int:\n    return (page - 1) * size\n\n\nSkipDep = Annotated[int, Depends(offset)]\n\n\n@app.get(\"/ships\")\ndef read_ships(skip: SkipDep):\n    return ships[skip : skip + size]\n\n\n@app.get(\"/crews\")\ndef read_crews(skip: SkipDep):\n    return crews[skip : skip + size]\n",
+  "explanation": "Размер страницы теперь меняется в одном месте.",
+  "difficulty": "easy"
+}

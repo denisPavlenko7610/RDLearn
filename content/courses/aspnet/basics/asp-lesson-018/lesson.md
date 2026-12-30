@@ -139,6 +139,10 @@ return report;
 if (!report) return res.sendStatus(404);
 res.json(report);
 > `return` тут не украшение: ответ это значение, которое вернул метод.
+=== fastapi
+if report is None: raise HTTPException(404)
+return report
+> Вместо `return NotFound()` исключение, а тип результата остаётся чистым: `-> Report`.
 === django
 report = get_object_or_404(Report, pk=id)
 return Response(ReportSerializer(report).data)

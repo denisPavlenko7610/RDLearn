@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Квитанция потом",
+  "purpose": "Отправить работу в фон.",
+  "statement": "`POST /parcels/{number}` сразу отвечает `202` и `{\"status\": \"принято\"}`, а взвешивание делает после ответа. `GET /parcels/{number}` показывает `{\"status\": …}`: пока не взвешено, `в очереди`, потом `взвешено`.",
+  "starterCode": "from fastapi import BackgroundTasks, FastAPI\n\napp = FastAPI()\nstatuses: dict[int, str] = {}\n\n\ndef weigh(number: int) -> None:\n    print(f\"взвешиваем {number}, статус был: {statuses[number]}\")\n    statuses[number] = \"взвешено\"\n\n\n@app.post(\"/parcels/{number}\")\ndef accept(number: int):\n    statuses[number] = \"в очереди\"\n    weigh(number)\n    return {\"status\": statuses[number]}\n\n\n@app.get(\"/parcels/{number}\")\ndef read(number: int):\n    return {\"status\": statuses.get(number, \"нет такой\")}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /parcels/7\n\nGET /parcels/7",
+      "expectedStdout": "POST /parcels/7\n202 Accepted\n{\"status\":\"принято\"}\nвзвешиваем 7, статус был: в очереди\n\nGET /parcels/7\n200 OK\n{\"status\":\"взвешено\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /parcels/1\n\nPOST /parcels/1\n\nPOST /parcels/2",
+      "expectedStdout": "GET /parcels/1\n200 OK\n{\"status\":\"нет такой\"}\n\nPOST /parcels/1\n202 Accepted\n{\"status\":\"принято\"}\nвзвешиваем 1, статус был: в очереди\n\nPOST /parcels/2\n202 Accepted\n{\"status\":\"принято\"}\nвзвешиваем 2, статус был: в очереди\n"
+    }
+  ],
+  "hints": [
+    "Статус до ответа запиши сам, а смену статуса отдай фону.",
+    "`tasks.add_task(функция, аргумент)`",
+    "tasks.add_task(weigh, number)"
+  ],
+  "solution": "from fastapi import BackgroundTasks, FastAPI\n\napp = FastAPI()\nstatuses: dict[int, str] = {}\n\n\ndef weigh(number: int) -> None:\n    print(f\"взвешиваем {number}, статус был: {statuses[number]}\")\n    statuses[number] = \"взвешено\"\n\n\n@app.post(\"/parcels/{number}\", status_code=202)\ndef accept(number: int, tasks: BackgroundTasks):\n    statuses[number] = \"в очереди\"\n    tasks.add_task(weigh, number)\n    return {\"status\": \"принято\"}\n\n\n@app.get(\"/parcels/{number}\")\ndef read(number: int):\n    return {\"status\": statuses.get(number, \"нет такой\")}\n",
+  "explanation": "Код 202 значит «принял, сделаю». Результат клиент спросит позже по номеру.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "«Да» колёс",
+  "purpose": "Принять список, посчитать итог и поправить одну запись.",
+  "request": {
+    "programId": "yes-wheels",
+    "speaker": "dasha",
+    "mood": "worried",
+    "text": "В городе «да» колёс! Мэр хочет цифру. Перепиши анкету так, чтобы роботы присылали числа, а я могла докрутить кому-то колесо и увидеть новую сумму.",
+    "after": {
+      "mood": "laugh",
+      "text": "Девять колёс и ни одного «да». Мэр повесил цифру в рамку."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "У правки поле одно, и ему хватит своей маленькой модели."
+    }
+  },
+  "statement": "`POST /robots` принимает `name` и `wheels`, кладёт робота в `robots` под следующим номером и отвечает `{\"id\": …}`. `PATCH /robots/{robot_id}` принимает `{\"wheels\": …}` и меняет число колёс, отвечает роботом. `GET /wheels` отвечает `{\"total\": …}`.",
+  "starterCode": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass Robot(BaseModel):\n    name: str\n    wheels: int\n\n\nrobots: dict[int, Robot] = {}\n\n\n@app.post(\"/robots\")\ndef add(robot: Robot):\n    robots[1] = robot\n    return {\"id\": 1}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /robots\n{\"name\": \"Пых\", \"wheels\": 4}\n\nPOST /robots\n{\"name\": \"Шур\", \"wheels\": 3}\n\nGET /wheels\n\nPATCH /robots/2\n{\"wheels\": 5}\n\nGET /wheels",
+      "expectedStdout": "POST /robots\n200 OK\n{\"id\":1}\n\nPOST /robots\n200 OK\n{\"id\":2}\n\nGET /wheels\n200 OK\n{\"total\":7}\n\nPATCH /robots/2\n200 OK\n{\"name\":\"Шур\",\"wheels\":5}\n\nGET /wheels\n200 OK\n{\"total\":9}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /robots\n{\"name\": \"Бум\", \"wheels\": \"да\"}\n\nPOST /robots\n{\"name\": \"Бум\", \"wheels\": 1}\n\nGET /wheels",
+      "expectedStdout": "POST /robots\n422 Unprocessable Entity\n{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"wheels\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"да\"}]}\n\nPOST /robots\n200 OK\n{\"id\":1}\n\nGET /wheels\n200 OK\n{\"total\":1}\n"
+    }
+  ],
+  "hints": [
+    "Номер новой записи это `len(robots) + 1`.",
+    "Для правки сделай модель `Wheels` с одним полем.",
+    "robots[robot_id].wheels = change.wheels"
+  ],
+  "solution": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass Robot(BaseModel):\n    name: str\n    wheels: int\n\n\nrobots: dict[int, Robot] = {}\n\n\nclass Wheels(BaseModel):\n    wheels: int\n\n\n@app.post(\"/robots\")\ndef add(robot: Robot):\n    robot_id = len(robots) + 1\n    robots[robot_id] = robot\n    return {\"id\": robot_id}\n\n\n@app.patch(\"/robots/{robot_id}\")\ndef change(robot_id: int, change: Wheels):\n    robots[robot_id].wheels = change.wheels\n    return robots[robot_id]\n\n\n@app.get(\"/wheels\")\ndef total():\n    return {\"total\": sum(robot.wheels for robot in robots.values())}\n",
+  "explanation": "Для каждой задачи своя модель: у создания полей два, у правки одно.",
+  "difficulty": "hard"
+}

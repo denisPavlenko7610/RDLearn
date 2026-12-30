@@ -133,6 +133,9 @@ logger.LogInformation("Заказ {OrderId} принят", id);
 === express
 logger.info({ orderId: id }, 'Заказ принят');
 > Как в `pino`: поля отдельно от текста. Только имя поля стоит прямо в шаблоне.
+=== fastapi
+logger.info("Заказ %s принят", order_id)
+> Обычный журнал Python. Чтобы номер остался полем, берут `structlog`.
 === django
 logger.info("Заказ %s принят", order_id)
 > Похоже, но вместо безымянного `%s` стоит имя, и оно остаётся в журнале полем.

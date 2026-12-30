@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Чашки на этаже",
+  "purpose": "Связать две таблицы.",
+  "statement": "У этажа много чашек. Добавь `Cup` колонку `floor_id` с внешним ключом на `floors.id`, а `Floor` поле `cups`. Выведи `7: чай, какао`.",
+  "starterCode": "from sqlalchemy import ForeignKey, create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship\n\ndrinks = [\"чай\", \"какао\"]\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Floor(Base):\n    __tablename__ = \"floors\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n\n\nclass Cup(Base):\n    __tablename__ = \"cups\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    drink: Mapped[str]\n\n\nengine = create_engine(\"sqlite:///house.db\")\nBase.metadata.create_all(engine)\n\nwith Session(engine) as session:\n    session.add(Floor(id=7))\n    session.commit()\n\nwith Session(engine) as session:\n    floor = session.scalar(select(Floor))\n    print(f\"{floor.id}: пусто\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "7: чай, какао\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"чай\", \"какао\"]",
+          "to": "[\"компот\"]"
+        }
+      ],
+      "expectedStdout": "7: компот\n"
+    }
+  ],
+  "hints": [
+    "Колонка с ключом живёт на стороне «много».",
+    "Поле со списком: `Mapped[list[\"Cup\"]] = relationship()`.",
+    "floor_id: Mapped[int] = mapped_column(ForeignKey(\"floors.id\"))"
+  ],
+  "solution": "from sqlalchemy import ForeignKey, create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship\n\ndrinks = [\"чай\", \"какао\"]\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Floor(Base):\n    __tablename__ = \"floors\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    cups: Mapped[list[\"Cup\"]] = relationship()\n\n\nclass Cup(Base):\n    __tablename__ = \"cups\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    drink: Mapped[str]\n    floor_id: Mapped[int] = mapped_column(ForeignKey(\"floors.id\"))\n\n\nengine = create_engine(\"sqlite:///house.db\")\nBase.metadata.create_all(engine)\n\nwith Session(engine) as session:\n    session.add(Floor(id=7, cups=[Cup(drink=drink) for drink in drinks]))\n    session.commit()\n\nwith Session(engine) as session:\n    floor = session.scalar(select(Floor))\n    print(f\"{floor.id}: {', '.join(cup.drink for cup in floor.cups)}\")\n",
+  "explanation": "Чашки сохранились вместе с этажом: `add` этажа положил на стол и их.",
+  "difficulty": "easy"
+}

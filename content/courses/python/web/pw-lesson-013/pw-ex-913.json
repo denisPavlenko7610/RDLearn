@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Город знакомится заново",
+  "purpose": "Сохранить жителей так, чтобы они не терялись.",
+  "request": {
+    "programId": "robot-notebook",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Робот-архивариус опять всех забыл. Дай ему блокнот: пусть записывает жителей, узнаёт их по имени и считает, сколько раз с кем здоровался. Двух Ренов в блокноте быть не должно. Одного хватает.",
+    "after": {
+      "mood": "happy",
+      "text": "Он поздоровался со мной по имени. Второй раз. Я чуть не выронила архив."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сначала поищи человека. Нашёлся, прибавь. Нет, создай."
+    }
+  },
+  "statement": "`POST /hello/{name}` ищет жителя по имени. Нет такого, создаёт с `meetings = 1`; есть, прибавляет единицу. Отвечает `{\"name\": …, \"meetings\": …}`. `GET /top` отдаёт имена, кого видели чаще всех, первыми.",
+  "starterCode": "from collections.abc import Iterator\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\nfrom sqlalchemy import create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Citizen(Base):\n    __tablename__ = \"citizens\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str] = mapped_column(unique=True)\n    meetings: Mapped[int]\n\n\nengine = create_engine(\"sqlite:///city.db\")\nBase.metadata.create_all(engine)\n\n\ndef get_session() -> Iterator[Session]:\n    with Session(engine) as session:\n        yield session\n\n\nSessionDep = Annotated[Session, Depends(get_session)]\napp = FastAPI()\n\n\n@app.post(\"/hello/{name}\")\ndef hello(name: str, session: SessionDep):\n    return {\"name\": name, \"meetings\": 1}\n\n\n@app.get(\"/top\")\ndef top(session: SessionDep) -> list[str]:\n    return []\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /hello/Рен\n\nPOST /hello/Зоя\n\nPOST /hello/Зоя\n\nGET /top",
+      "expectedStdout": "POST /hello/Рен\n200 OK\n{\"name\":\"Рен\",\"meetings\":1}\n\nPOST /hello/Зоя\n200 OK\n{\"name\":\"Зоя\",\"meetings\":1}\n\nPOST /hello/Зоя\n200 OK\n{\"name\":\"Зоя\",\"meetings\":2}\n\nGET /top\n200 OK\n[\"Зоя\",\"Рен\"]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /hello/Кай\n\nGET /top",
+      "expectedStdout": "POST /hello/Кай\n200 OK\n{\"name\":\"Кай\",\"meetings\":1}\n\nGET /top\n200 OK\n[\"Кай\"]\n"
+    }
+  ],
+  "hints": [
+    "Одну запись или `None` даёт `session.scalar(select(Citizen).where(…))`.",
+    "Изменил поле объекта, сделал `commit`, и база обновилась.",
+    "citizen.meetings += 1"
+  ],
+  "solution": "from collections.abc import Iterator\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\nfrom sqlalchemy import create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Citizen(Base):\n    __tablename__ = \"citizens\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str] = mapped_column(unique=True)\n    meetings: Mapped[int]\n\n\nengine = create_engine(\"sqlite:///city.db\")\nBase.metadata.create_all(engine)\n\n\ndef get_session() -> Iterator[Session]:\n    with Session(engine) as session:\n        yield session\n\n\nSessionDep = Annotated[Session, Depends(get_session)]\napp = FastAPI()\n\n\n@app.post(\"/hello/{name}\")\ndef hello(name: str, session: SessionDep):\n    citizen = session.scalar(select(Citizen).where(Citizen.name == name))\n    if citizen is None:\n        citizen = Citizen(name=name, meetings=0)\n        session.add(citizen)\n    citizen.meetings += 1\n    session.commit()\n    return {\"name\": citizen.name, \"meetings\": citizen.meetings}\n\n\n@app.get(\"/top\")\ndef top(session: SessionDep) -> list[str]:\n    return session.scalars(select(Citizen.name).order_by(Citizen.meetings.desc())).all()\n",
+  "explanation": "Писать `UPDATE` не пришлось: сессия сама заметила, что поле изменилось.",
+  "difficulty": "hard"
+}

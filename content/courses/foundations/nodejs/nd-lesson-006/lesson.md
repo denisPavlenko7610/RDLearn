@@ -99,6 +99,9 @@ const worker = new Worker(new URL('./report.js', import.meta.url));
 === aspnet
 var report = await Task.Run(() => Build(rows));
 > Просто берёт другой поток из котла. Память общая, поэтому нужны замки.
+=== fastapi
+report = await run_in_process(build_report, rows)
+> Своя обёртка над `ProcessPoolExecutor`. Долгое обычно отдают Celery.
 === django
 build_report.delay(rows)
 > Тяжёлое отдают отдельному процессу, чаще всего через Celery.

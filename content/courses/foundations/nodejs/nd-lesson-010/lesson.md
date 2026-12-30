@@ -129,6 +129,9 @@ await pipeline(createReadStream('film.mp4'), response);
 === aspnet
 app.MapGet("/film", () => Results.File(File.OpenRead("film.mp4"), "video/mp4"));
 > Поток копируется кусками сам, и перемотка включается флагом `enableRangeProcessing`.
+=== fastapi
+return FileResponse("film.mp4")
+> Отдаёт файл частями и понимает `Range`, поэтому видео можно перематывать.
 === django
 return FileResponse(open("film.mp4", "rb"))
 > Отдаёт файл частями.

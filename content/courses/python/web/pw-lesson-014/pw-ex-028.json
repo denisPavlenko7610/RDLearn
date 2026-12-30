@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Позвать всех сразу",
+  "purpose": "Убрать N+1 запросов.",
+  "statement": "Код печатает комнаты с жильцами и число запросов. Сейчас запросов столько же, сколько комнат, плюс один. Сделай так, чтобы их было 2.",
+  "starterCode": "from sqlalchemy import ForeignKey, create_engine, event, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, selectinload\n\nplan = {1: [\"Рен\"], 2: [\"Мира\", \"Зоя\"], 3: []}\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Room(Base):\n    __tablename__ = \"rooms\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    guests: Mapped[list[\"Guest\"]] = relationship()\n\n\nclass Guest(Base):\n    __tablename__ = \"guests\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str]\n    room_id: Mapped[int] = mapped_column(ForeignKey(\"rooms.id\"))\n\n\nengine = create_engine(\"sqlite:///hotel.db\")\nBase.metadata.create_all(engine)\nwith Session(engine) as session:\n    for number, names in plan.items():\n        session.add(Room(id=number, guests=[Guest(name=name) for name in names]))\n    session.commit()\n\nqueries = 0\n\n\n@event.listens_for(engine, \"before_cursor_execute\")\ndef count(*_):\n    global queries\n    queries += 1\n\n\nwith Session(engine) as session:\n    query = select(Room)\n    for room in session.scalars(query):\n        print(room.id, [guest.name for guest in room.guests])\nprint(\"запросов:\", queries)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 ['Рен']\n2 ['Мира', 'Зоя']\n3 []\nзапросов: 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{1: [\"Рен\"], 2: [\"Мира\", \"Зоя\"], 3: []}",
+          "to": "{5: [\"Кай\"], 8: [\"Сэм\"]}"
+        }
+      ],
+      "expectedStdout": "5 ['Кай']\n8 ['Сэм']\nзапросов: 2\n"
+    }
+  ],
+  "hints": [
+    "Менять цикл не нужно, только запрос.",
+    "Подсказку загрузки передают в `.options(…)`.",
+    "select(Room).options(selectinload(Room.guests))"
+  ],
+  "solution": "from sqlalchemy import ForeignKey, create_engine, event, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, selectinload\n\nplan = {1: [\"Рен\"], 2: [\"Мира\", \"Зоя\"], 3: []}\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Room(Base):\n    __tablename__ = \"rooms\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    guests: Mapped[list[\"Guest\"]] = relationship()\n\n\nclass Guest(Base):\n    __tablename__ = \"guests\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str]\n    room_id: Mapped[int] = mapped_column(ForeignKey(\"rooms.id\"))\n\n\nengine = create_engine(\"sqlite:///hotel.db\")\nBase.metadata.create_all(engine)\nwith Session(engine) as session:\n    for number, names in plan.items():\n        session.add(Room(id=number, guests=[Guest(name=name) for name in names]))\n    session.commit()\n\nqueries = 0\n\n\n@event.listens_for(engine, \"before_cursor_execute\")\ndef count(*_):\n    global queries\n    queries += 1\n\n\nwith Session(engine) as session:\n    query = select(Room).options(selectinload(Room.guests))\n    for room in session.scalars(query):\n        print(room.id, [guest.name for guest in room.guests])\nprint(\"запросов:\", queries)\n",
+  "explanation": "Число запросов больше не зависит от числа комнат.",
+  "difficulty": "medium"
+}

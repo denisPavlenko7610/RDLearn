@@ -82,6 +82,9 @@ response.json({ items, nextCursor: items.length === size ? encode(items.at(-1)) 
 === aspnet
 orders.OrderByDescending(o => o.Id).Where(o => o.Id < cursor).Take(size)
 > Готового курсора в EF Core нет, условие пишут сами.
+=== fastapi
+rows = session.scalars(query.limit(size + 1)).all()
+> Готового курсора нет. Берут на строку больше и по ней видят, есть ли продолжение.
 === django
 pagination_class = CursorPagination
 > В Django REST framework курсор готов: ссылки `next` и `previous` придут сами.

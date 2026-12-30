@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Сервис не знает про HTTP",
+  "purpose": "Отделить правило от маршрута.",
+  "statement": "В `service.py` функция `take` должна бросать своё исключение `NotEnough`, а не `HTTPException`. Маршрут ловит его и отвечает `409` с текстом исключения.",
+  "starterCode": "# main.py\nfrom fastapi import FastAPI, HTTPException\n\nfrom service import take\n\napp = FastAPI()\n\n\n@app.post(\"/take/{count}\")\ndef read(count: int):\n    return {\"left\": take(count)}\n\n\n# service.py\nleft = 5\n\n\ndef take(count: int) -> int:\n    global left\n    left -= count\n    return left\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /take/3\n\nPOST /take/3",
+      "expectedStdout": "POST /take/3\n200 OK\n{\"left\":2}\n\nPOST /take/3\n409 Conflict\n{\"detail\":\"просят 3, а есть 2\"}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "left = 5",
+          "to": "left = 10"
+        }
+      ],
+      "requests": "POST /take/3\n\nPOST /take/3",
+      "expectedStdout": "POST /take/3\n200 OK\n{\"left\":7}\n\nPOST /take/3\n200 OK\n{\"left\":4}\n"
+    }
+  ],
+  "hints": [
+    "Своё исключение это класс от `Exception`.",
+    "Маршрут ловит через `try` и `except`.",
+    "raise HTTPException(409, str(error)) from error"
+  ],
+  "solution": "# main.py\nfrom fastapi import FastAPI, HTTPException\n\nfrom service import NotEnough, take\n\napp = FastAPI()\n\n\n@app.post(\"/take/{count}\")\ndef read(count: int):\n    try:\n        return {\"left\": take(count)}\n    except NotEnough as error:\n        raise HTTPException(409, str(error)) from error\n\n\n# service.py\nleft = 5\n\n\nclass NotEnough(Exception):\n    pass\n\n\ndef take(count: int) -> int:\n    global left\n    if count > left:\n        raise NotEnough(f\"просят {count}, а есть {left}\")\n    left -= count\n    return left\n",
+  "explanation": "Такую функцию можно вызвать из ночного скрипта и из теста: сервер ей не нужен.",
+  "difficulty": "medium"
+}

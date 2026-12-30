@@ -2,6 +2,7 @@ import './frame/style.css';
 import AspNetWorker from './workers/aspnet.worker?worker';
 import CWorker from './workers/c.worker?worker';
 import CppWorker from './workers/cpp.worker?worker';
+import FastApiWorker from './workers/fastapi.worker?worker';
 import RuntimeWorker from './workers/runtime.worker?worker';
 import JavaScriptWorker from './workers/javascript.worker?worker';
 import LuaWorker from './workers/lua.worker?worker';
@@ -28,6 +29,7 @@ const workers: Record<RunnerLanguage, new () => Worker> = {
     csharp: RuntimeWorker,
     aspnet: AspNetWorker,
     python: PythonWorker,
+    fastapi: FastApiWorker,
     lua: LuaWorker,
     luau: LuauWorker,
     javascript: JavaScriptWorker,

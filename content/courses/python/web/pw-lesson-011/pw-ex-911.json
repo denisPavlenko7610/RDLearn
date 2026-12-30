@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Пароль на сейфе",
+  "purpose": "Раздать настройки через зависимость и не выдать лишнего.",
+  "request": {
+    "programId": "safe-photo",
+    "speaker": "mark",
+    "mood": "worried",
+    "text": "Газета вышла, пароль на первой полосе. Нужен сервер, который расскажет о сейфе всё, кроме кода. И чтобы открывался, только если код верный. Старый код я уже сменил. На нём теперь наклейка.",
+    "after": {
+      "mood": "laugh",
+      "text": "Сейф молчит как сейф. Наклейку я съел."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Гостю отдавай только владельца. Код сравнивай внутри, наружу не выноси."
+    }
+  },
+  "statement": "`GET /safe` отвечает `{\"owner\": …, \"locked\": true}`. `POST /safe/open` принимает `{\"code\": …}`: верный код, `{\"locked\": false}`, иначе `403`, `Не тот код`. Настройки `owner` и `code` (`SecretStr`) получай через зависимость `get_settings`.",
+  "starterCode": "import os\nfrom functools import lru_cache\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI, HTTPException\nfrom pydantic import BaseModel, SecretStr\nfrom pydantic_settings import BaseSettings\n\nos.environ[\"OWNER\"] = \"Марк\"\nos.environ[\"CODE\"] = \"7788\"\n\napp = FastAPI()\n\n\nclass Settings(BaseSettings):\n    owner: str\n    code: SecretStr\n\n\nclass Attempt(BaseModel):\n    code: SecretStr\n\n\n@lru_cache\ndef get_settings() -> Settings:\n    return Settings()\n\n\n@app.get(\"/safe\")\ndef read():\n    return get_settings()\n\n\n@app.post(\"/safe/open\")\ndef open_safe(attempt: Attempt):\n    return {\"locked\": False}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /safe\n\nPOST /safe/open\n{\"code\": \"0451\"}\n\nPOST /safe/open\n{\"code\": \"7788\"}",
+      "expectedStdout": "GET /safe\n200 OK\n{\"owner\":\"Марк\",\"locked\":true}\n\nPOST /safe/open\n403 Forbidden\n{\"detail\":\"Не тот код\"}\n\nPOST /safe/open\n200 OK\n{\"locked\":false}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"7788\"",
+          "to": "\"0451\""
+        }
+      ],
+      "requests": "GET /safe\n\nPOST /safe/open\n{\"code\": \"0451\"}\n\nPOST /safe/open\n{\"code\": \"7788\"}",
+      "expectedStdout": "GET /safe\n200 OK\n{\"owner\":\"Марк\",\"locked\":true}\n\nPOST /safe/open\n200 OK\n{\"locked\":false}\n\nPOST /safe/open\n403 Forbidden\n{\"detail\":\"Не тот код\"}\n"
+    }
+  ],
+  "hints": [
+    "В теле запроса код тоже лучше сделать `SecretStr`.",
+    "Сравни два раскрытых значения.",
+    "if attempt.code.get_secret_value() != settings.code.get_secret_value():"
+  ],
+  "solution": "import os\nfrom functools import lru_cache\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI, HTTPException\nfrom pydantic import BaseModel, SecretStr\nfrom pydantic_settings import BaseSettings\n\nos.environ[\"OWNER\"] = \"Марк\"\nos.environ[\"CODE\"] = \"7788\"\n\napp = FastAPI()\n\n\nclass Settings(BaseSettings):\n    owner: str\n    code: SecretStr\n\n\nclass Attempt(BaseModel):\n    code: SecretStr\n\n\n@lru_cache\ndef get_settings() -> Settings:\n    return Settings()\n\n\nSettingsDep = Annotated[Settings, Depends(get_settings)]\n\n\n@app.get(\"/safe\")\ndef read(settings: SettingsDep):\n    return {\"owner\": settings.owner, \"locked\": True}\n\n\n@app.post(\"/safe/open\")\ndef open_safe(attempt: Attempt, settings: SettingsDep):\n    if attempt.code.get_secret_value() != settings.code.get_secret_value():\n        raise HTTPException(403, \"Не тот код\")\n    return {\"locked\": False}\n",
+  "explanation": "В настоящем коде сравнивают через `secrets.compare_digest`: оно не выдаёт подсказок временем ответа.",
+  "difficulty": "hard"
+}

@@ -128,6 +128,10 @@ app.post('/orders', (request, response) => create(readOrder(request.body)));
 === aspnet
 app.MapPost("/orders", (Order order) => Create(order));
 > Тело само станет объектом, правила пишут атрибутами `[Range(1, 10)]`.
+=== fastapi
+@app.post("/orders")
+def create(order: Order): …
+> Разбирать и проверять тело не нужно: этим занята модель Pydantic.
 === django
 form = OrderForm(request.POST); form.is_valid()
 > Форма хранит и правила, и ошибки. Для API берут Django REST Framework.

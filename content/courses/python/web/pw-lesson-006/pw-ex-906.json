@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Болтливый лифт",
+  "purpose": "Показать разным адресам разные стороны одних данных.",
+  "request": {
+    "programId": "chatty-lift",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Лифт рассказал всему холлу про торт Рена. Сделай два окна: холлу только этаж и число людей, охране ещё и вес. Имена и пакеты не видит никто!",
+    "after": {
+      "mood": "laugh",
+      "text": "Рен снова ездит на лифте. С тем же тортом, судя по весу."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Модель охраны может продолжить модель холла: добавь к ней одно поле."
+    }
+  },
+  "statement": "`HallView`: `floor`, `people` (число пассажиров). `GuardView` наследует его и добавляет `weight` (сумма). `GET /hall` и `GET /guard` строят ответ из `riders` и `floor`. Имена и пакеты наружу не выходят.",
+  "starterCode": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\nfloor = 7\nriders = [\n    {\"name\": \"Рен\", \"weight\": 81, \"bag\": \"торт\"},\n    {\"name\": \"Зоя\", \"weight\": 58, \"bag\": \"отвёртки\"},\n]\n\n\n@app.get(\"/hall\")\ndef hall():\n    return riders\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /hall\n\nGET /guard",
+      "expectedStdout": "GET /hall\n200 OK\n{\"floor\":7,\"people\":2}\n\nGET /guard\n200 OK\n{\"floor\":7,\"people\":2,\"weight\":139}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "floor = 7",
+          "to": "floor = 1"
+        },
+        {
+          "from": "\"weight\": 81",
+          "to": "\"weight\": 85"
+        }
+      ],
+      "requests": "GET /hall\n\nGET /guard",
+      "expectedStdout": "GET /hall\n200 OK\n{\"floor\":1,\"people\":2}\n\nGET /guard\n200 OK\n{\"floor\":1,\"people\":2,\"weight\":143}\n"
+    }
+  ],
+  "hints": [
+    "Число людей это `len(riders)`.",
+    "Наследник пишет только новые поля.",
+    "class GuardView(HallView):"
+  ],
+  "solution": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\nfloor = 7\nriders = [\n    {\"name\": \"Рен\", \"weight\": 81, \"bag\": \"торт\"},\n    {\"name\": \"Зоя\", \"weight\": 58, \"bag\": \"отвёртки\"},\n]\n\n\nclass HallView(BaseModel):\n    floor: int\n    people: int\n\n\nclass GuardView(HallView):\n    weight: int\n\n\n@app.get(\"/hall\")\ndef hall() -> HallView:\n    return HallView(floor=floor, people=len(riders))\n\n\n@app.get(\"/guard\")\ndef guard() -> GuardView:\n    weight = sum(rider[\"weight\"] for rider in riders)\n    return GuardView(floor=floor, people=len(riders), weight=weight)\n",
+  "explanation": "Когда поле `people` изменится, поменяется одно место, а не два.",
+  "difficulty": "hard"
+}

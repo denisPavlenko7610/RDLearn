@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-041",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Обратный счёт маяка",
+  "purpose": "Отдать поток событий.",
+  "statement": "`GET /countdown` отдаёт события SSE от `start` до 1: `{\"left\": 3}` и дальше, а в конце `{\"left\": 0}`. Перед каждым жди `0.01` секунды.",
+  "starterCode": "import asyncio\nfrom collections.abc import AsyncIterable\n\nfrom fastapi import FastAPI\nfrom fastapi.sse import EventSourceResponse\nfrom pydantic import BaseModel\n\napp = FastAPI()\nstart = 3\n\n\nclass Tick(BaseModel):\n    left: int\n\n\n@app.get(\"/countdown\")\nasync def countdown() -> Tick:\n    return Tick(left=start)\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /countdown",
+      "expectedStdout": "GET /countdown\n200 OK\nContent-Type: text/event-stream; charset=utf-8\nCache-Control: no-cache\ndata: {\"left\":3}\ndata: {\"left\":2}\ndata: {\"left\":1}\ndata: {\"left\":0}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "start = 3",
+          "to": "start = 1"
+        }
+      ],
+      "requests": "GET /countdown",
+      "expectedStdout": "GET /countdown\n200 OK\nContent-Type: text/event-stream; charset=utf-8\nCache-Control: no-cache\ndata: {\"left\":1}\ndata: {\"left\":0}\n"
+    }
+  ],
+  "hints": [
+    "Функция не возвращает список, а отдаёт по одному через `yield`.",
+    "Ответу нужен класс `EventSourceResponse`.",
+    "for left in range(start, -1, -1):"
+  ],
+  "solution": "import asyncio\nfrom collections.abc import AsyncIterable\n\nfrom fastapi import FastAPI\nfrom fastapi.sse import EventSourceResponse\nfrom pydantic import BaseModel\n\napp = FastAPI()\nstart = 3\n\n\nclass Tick(BaseModel):\n    left: int\n\n\n@app.get(\"/countdown\", response_class=EventSourceResponse)\nasync def countdown() -> AsyncIterable[Tick]:\n    for left in range(start, -1, -1):\n        await asyncio.sleep(0.01)\n        yield Tick(left=left)\n",
+  "explanation": "Клиент видит число сразу, хотя функция ещё работает.",
+  "difficulty": "easy"
+}

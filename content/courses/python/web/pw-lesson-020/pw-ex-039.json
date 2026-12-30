@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-039",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Прогреть чайник",
+  "purpose": "Подготовить данные при запуске сервера.",
+  "statement": "При запуске напечатай `чайник включён` и передай запросам `cups` со значением `start_cups`. При остановке напечатай `чайник выключен`. Маршрут `GET /cups` отвечает `{\"cups\": …}`.",
+  "starterCode": "from contextlib import asynccontextmanager\n\nfrom fastapi import FastAPI, Request\n\nstart_cups = 5\n\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    yield\n\n\napp = FastAPI(lifespan=lifespan)\n\n\n@app.get(\"/cups\")\ndef cups(request: Request):\n    return {\"cups\": 0}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /cups",
+      "expectedStdout": "чайник включён\nGET /cups\n200 OK\n{\"cups\":5}\nчайник выключен\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "start_cups = 5",
+          "to": "start_cups = 12"
+        }
+      ],
+      "requests": "GET /cups",
+      "expectedStdout": "чайник включён\nGET /cups\n200 OK\n{\"cups\":12}\nчайник выключен\n"
+    }
+  ],
+  "hints": [
+    "Общие данные отдают словарём в `yield`.",
+    "В маршруте их читают из `request.state`.",
+    "yield {\"cups\": start_cups}"
+  ],
+  "solution": "from contextlib import asynccontextmanager\n\nfrom fastapi import FastAPI, Request\n\nstart_cups = 5\n\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    print(\"чайник включён\")\n    yield {\"cups\": start_cups}\n    print(\"чайник выключен\")\n\n\napp = FastAPI(lifespan=lifespan)\n\n\n@app.get(\"/cups\")\ndef cups(request: Request):\n    return {\"cups\": request.state.cups}\n",
+  "explanation": "Если подготовка упадёт, сервер не запустится. Это лучше, чем падать на каждом запросе.",
+  "difficulty": "easy"
+}

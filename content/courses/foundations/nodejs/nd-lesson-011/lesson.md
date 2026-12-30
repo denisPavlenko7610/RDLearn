@@ -127,6 +127,9 @@ createServer((request, response) => response.end('tea')).listen(3000);
 === aspnet
 app.Run(async context => await context.Response.WriteAsync("tea"));
 > Самый нижний уровень. Сервер Kestrel уже внутри.
+=== fastapi
+async def app(scope, receive, send): …
+> Ниже FastAPI лежит договор ASGI: словарь запроса и две функции, чтобы читать и отвечать.
 === django
 def app(environ, start_response): …
 > Ниже Django лежит договор WSGI: функция получает словарь запроса.

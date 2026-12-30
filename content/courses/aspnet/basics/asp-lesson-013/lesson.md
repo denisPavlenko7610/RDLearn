@@ -121,6 +121,11 @@ public record Order([Required] string Item, [Range(1, 100)] int Count);
 const Order = z.object({ item: z.string().min(1), count: z.number().int().min(1).max(100) });
 const result = Order.safeParse(req.body);
 > Схема `zod` и тип это одно и то же объявление. Проверку не вызывают руками, она происходит до функции.
+=== fastapi
+class Order(BaseModel):
+    item: str
+    count: int = Field(ge=1, le=100)
+> Включать проверку не нужно, она работает всегда. Код ошибки 422, а не 400.
 === django
 class OrderSerializer(serializers.Serializer):
     item = serializers.CharField()

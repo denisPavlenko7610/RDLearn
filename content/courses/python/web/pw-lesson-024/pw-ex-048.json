@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-048",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Сервер без фреймворка",
+  "purpose": "Ответить на запрос по договору ASGI.",
+  "statement": "Допиши приложение ASGI: на `/hello` код `200` и текст `привет`, на остальное `404` и текст `тут пусто`. Заголовок `content-type` уже готов.",
+  "starterCode": "headers = [(b\"content-type\", b\"text/plain; charset=utf-8\")]\n\n\nasync def app(scope, receive, send):\n    if scope[\"type\"] != \"http\":\n        return\n    status, text = 200, \"привет\"\n    await send({\"type\": \"http.response.start\", \"status\": status, \"headers\": headers})\n    await send({\"type\": \"http.response.body\", \"body\": b\"\"})\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /hello\n\nGET /window",
+      "expectedStdout": "GET /hello\n200 OK\nпривет\n\nGET /window\n404 Not Found\nтут пусто\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /hello/again",
+      "expectedStdout": "GET /hello/again\n404 Not Found\nтут пусто\n"
+    }
+  ],
+  "hints": [
+    "Путь лежит в `scope[\"path\"]`.",
+    "Сначала сообщение `start` с кодом, потом `body` с байтами.",
+    "status, text = (200, \"привет\") if scope[\"path\"] == \"/hello\" else (404, \"тут пусто\")"
+  ],
+  "solution": "headers = [(b\"content-type\", b\"text/plain; charset=utf-8\")]\n\n\nasync def app(scope, receive, send):\n    if scope[\"type\"] != \"http\":\n        return\n    status, text = (200, \"привет\") if scope[\"path\"] == \"/hello\" else (404, \"тут пусто\")\n    await send({\"type\": \"http.response.start\", \"status\": status, \"headers\": headers})\n    await send({\"type\": \"http.response.body\", \"body\": text.encode()})\n",
+  "explanation": "Любой фреймворк в конце концов делает ровно эти два `send`.",
+  "difficulty": "medium"
+}

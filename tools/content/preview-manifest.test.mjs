@@ -598,6 +598,7 @@ test("publishes every course of the author preview", () => {
         "csharp-patterns",
         "algorithms",
         "python-basics",
+        "python-web",
         "ai-agents",
         "programming-intro",
         "command-line",

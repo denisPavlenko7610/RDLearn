@@ -128,6 +128,10 @@ app.MapGet("/reactor", GetReactor).RequireAuthorization("experienced");
 === express
 app.get('/reactor', allow('engineer', user => user.years >= 3), getReactor);
 > Своя функция `allow` превратилась в политику с именем. Описана она в одном месте.
+=== fastapi
+@app.get("/reactor", dependencies=[Depends(require("experienced"))])
+def reactor(): ...
+> Правило это функция, которая возвращает зависимость.
 === django
 @permission_required("reactor.open")
 def reactor(request): ...

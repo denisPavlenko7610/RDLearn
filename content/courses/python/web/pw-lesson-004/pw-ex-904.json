@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Пожар, хорошо",
+  "purpose": "Собрать склад с честными ответами.",
+  "request": {
+    "programId": "fire-is-fine",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Проверяющий вернулся. С огнетушителем. Склад обязан признаваться: чего нет, чего мало и что заперто. Никаких «200, хорошо», у нас и так дым.",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь склад ругается точно и по делу. Огнетушитель сдали под расписку."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Проверок три, и порядок важен: сначала есть ли товар, потом заперто ли, потом хватит ли."
+    }
+  },
+  "statement": "`POST /take/{name}?count=…` выдаёт товар. Нет такого: `404`, `Не знаю, что такое <имя>`. Товар в `locked`: `403`, `Заперто`. Просят больше, чем есть: `409`, `Осталось <число>`. Иначе уменьши остаток и ответь `{\"left\": …}`. `count` от 1.",
+  "starterCode": "from typing import Annotated\n\nfrom fastapi import FastAPI, HTTPException, Query\n\napp = FastAPI()\nstock = {\"лампа\": 5, \"порох\": 2}\nlocked = {\"порох\"}\n\n\n@app.post(\"/take/{name}\")\ndef take(name: str, count: Annotated[int, Query(ge=1)]):\n    stock[name] -= count\n    return {\"left\": stock[name]}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /take/лампа?count=3\n\nPOST /take/лампа?count=3\n\nPOST /take/порох?count=1",
+      "expectedStdout": "POST /take/лампа?count=3\n200 OK\n{\"left\":2}\n\nPOST /take/лампа?count=3\n409 Conflict\n{\"detail\":\"Осталось 2\"}\n\nPOST /take/порох?count=1\n403 Forbidden\n{\"detail\":\"Заперто\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /take/дракон?count=1\n\nPOST /take/лампа?count=0",
+      "expectedStdout": "POST /take/дракон?count=1\n404 Not Found\n{\"detail\":\"Не знаю, что такое дракон\"}\n\nPOST /take/лампа?count=0\n422 Unprocessable Entity\n{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"count\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1}}]}\n"
+    }
+  ],
+  "hints": [
+    "Каждая беда это свой `raise`.",
+    "Правило `ge=1` ставится через `Annotated` и `Query`.",
+    "raise HTTPException(409, f\"Осталось {stock[name]}\")"
+  ],
+  "solution": "from typing import Annotated\n\nfrom fastapi import FastAPI, HTTPException, Query\n\napp = FastAPI()\nstock = {\"лампа\": 5, \"порох\": 2}\nlocked = {\"порох\"}\n\n\n@app.post(\"/take/{name}\")\ndef take(name: str, count: Annotated[int, Query(ge=1)]):\n    if name not in stock:\n        raise HTTPException(404, f\"Не знаю, что такое {name}\")\n    if name in locked:\n        raise HTTPException(403, \"Заперто\")\n    if count > stock[name]:\n        raise HTTPException(409, f\"Осталось {stock[name]}\")\n    stock[name] -= count\n    return {\"left\": stock[name]}\n",
+  "explanation": "Проверки идут от «такого нет» к «не хватает»: каждая следующая может верить предыдущей.",
+  "difficulty": "hard"
+}

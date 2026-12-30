@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Поднос с надписью «поднос»",
+  "purpose": "Отдать связанные данные вложенным ответом.",
+  "request": {
+    "programId": "tray-labelled-tray",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Начальство велело показать, кому и что я отнёс. Списком, с именами и чашками. Я пишу по одной чашке на страницу, уже кончилась бумага. Сделай сразу всё, на одном подносе.",
+    "after": {
+      "mood": "laugh",
+      "text": "Один поднос, все чашки. Я сел рядом и смотрю, как оно само едет."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Внутри ответа про гостя лежит список чашек. Значит, и модель такая же: в одной живёт другая."
+    }
+  },
+  "statement": "`GET /guests` отдаёт гостей с чашками: `[{\"name\": …, \"cups\": [{\"drink\": …}]}]`, по имени. Чашки загрузи через `selectinload`. `POST /guests/{guest_id}/cups?drink=…` добавляет чашку: `201` и `{\"count\": сколько теперь чашек у гостя}`. Нет гостя: `404`, `Некому нести`.",
+  "starterCode": "from collections.abc import Iterator\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI, HTTPException\nfrom pydantic import BaseModel, ConfigDict\nfrom sqlalchemy import ForeignKey, create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, selectinload\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Guest(Base):\n    __tablename__ = \"guests\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str]\n    cups: Mapped[list[\"Cup\"]] = relationship()\n\n\nclass Cup(Base):\n    __tablename__ = \"cups\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    drink: Mapped[str]\n    guest_id: Mapped[int] = mapped_column(ForeignKey(\"guests.id\"))\n\n\nengine = create_engine(\"sqlite:///tray.db\")\nBase.metadata.create_all(engine)\nwith Session(engine) as session:\n    session.add(Guest(name=\"Мира\", cups=[Cup(drink=\"чай\")]))\n    session.add(Guest(name=\"Арсен\"))\n    session.commit()\n\n\ndef get_session() -> Iterator[Session]:\n    with Session(engine) as session:\n        yield session\n\n\nSessionDep = Annotated[Session, Depends(get_session)]\napp = FastAPI()\n\n\n@app.get(\"/guests\")\ndef read(session: SessionDep) -> list[str]:\n    return session.scalars(select(Guest.name)).all()\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /guests\n\nPOST /guests/1/cups?drink=какао\n\nGET /guests",
+      "expectedStdout": "GET /guests\n200 OK\n[{\"name\":\"Арсен\",\"cups\":[]},{\"name\":\"Мира\",\"cups\":[{\"drink\":\"чай\"}]}]\n\nPOST /guests/1/cups?drink=какао\n201 Created\n{\"count\":2}\n\nGET /guests\n200 OK\n[{\"name\":\"Арсен\",\"cups\":[]},{\"name\":\"Мира\",\"cups\":[{\"drink\":\"чай\"},{\"drink\":\"какао\"}]}]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /guests/2/cups?drink=кофе\n\nPOST /guests/9/cups?drink=кофе",
+      "expectedStdout": "POST /guests/2/cups?drink=кофе\n201 Created\n{\"count\":1}\n\nPOST /guests/9/cups?drink=кофе\n404 Not Found\n{\"detail\":\"Некому нести\"}\n"
+    }
+  ],
+  "hints": [
+    "Модель `GuestPublic` содержит `cups: list[CupPublic]`.",
+    "Обеим моделям нужен `from_attributes=True`.",
+    "guest.cups.append(Cup(drink=drink))"
+  ],
+  "solution": "from collections.abc import Iterator\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI, HTTPException\nfrom pydantic import BaseModel, ConfigDict\nfrom sqlalchemy import ForeignKey, create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, selectinload\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Guest(Base):\n    __tablename__ = \"guests\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str]\n    cups: Mapped[list[\"Cup\"]] = relationship()\n\n\nclass Cup(Base):\n    __tablename__ = \"cups\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    drink: Mapped[str]\n    guest_id: Mapped[int] = mapped_column(ForeignKey(\"guests.id\"))\n\n\nengine = create_engine(\"sqlite:///tray.db\")\nBase.metadata.create_all(engine)\nwith Session(engine) as session:\n    session.add(Guest(name=\"Мира\", cups=[Cup(drink=\"чай\")]))\n    session.add(Guest(name=\"Арсен\"))\n    session.commit()\n\n\ndef get_session() -> Iterator[Session]:\n    with Session(engine) as session:\n        yield session\n\n\nSessionDep = Annotated[Session, Depends(get_session)]\napp = FastAPI()\n\n\nclass CupPublic(BaseModel):\n    model_config = ConfigDict(from_attributes=True)\n\n    drink: str\n\n\nclass GuestPublic(BaseModel):\n    model_config = ConfigDict(from_attributes=True)\n\n    name: str\n    cups: list[CupPublic]\n\n\n@app.get(\"/guests\", response_model=list[GuestPublic])\ndef read(session: SessionDep):\n    query = select(Guest).options(selectinload(Guest.cups)).order_by(Guest.name)\n    return session.scalars(query).all()\n\n\n@app.post(\"/guests/{guest_id}/cups\", status_code=201)\ndef bring(guest_id: int, drink: str, session: SessionDep):\n    guest = session.get(Guest, guest_id)\n    if guest is None:\n        raise HTTPException(404, \"Некому нести\")\n    guest.cups.append(Cup(drink=drink))\n    session.commit()\n    return {\"count\": len(guest.cups)}\n",
+  "explanation": "Вложенный ответ собрал Pydantic: он сам прошёл по полю `cups`.",
+  "difficulty": "hard"
+}

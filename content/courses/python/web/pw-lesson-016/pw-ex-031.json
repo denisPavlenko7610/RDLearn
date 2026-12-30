@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Кто уже построен",
+  "purpose": "Найти миграции, которых ещё нет в базе.",
+  "statement": "Дан порядок шагов `steps` и список выполненных `done`. Выведи невыполненные по порядку, по одному в строке. Если таких нет, выведи `база свежая`.",
+  "starterCode": "steps = [\"001_flats\", \"002_balcony\", \"003_lift\"]\ndone = [\"001_flats\"]\n\nprint(done)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "002_balcony\n003_lift\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "done = [\"001_flats\"]",
+          "to": "done = [\"003_lift\", \"001_flats\", \"002_balcony\"]"
+        }
+      ],
+      "expectedStdout": "база свежая\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "done = [\"001_flats\"]",
+          "to": "done = []"
+        }
+      ],
+      "expectedStdout": "001_flats\n002_balcony\n003_lift\n"
+    }
+  ],
+  "hints": [
+    "Порядок берётся из `steps`, а не из `done`.",
+    "Сохрани оставшиеся в список и посмотри, пуст ли он.",
+    "waiting = [step for step in steps if step not in done]"
+  ],
+  "solution": "steps = [\"001_flats\", \"002_balcony\", \"003_lift\"]\ndone = [\"001_flats\"]\n\nwaiting = [step for step in steps if step not in done]\nprint(\"\\n\".join(waiting) or \"база свежая\")\n",
+  "explanation": "`alembic history` и `alembic current` отвечают на тот же вопрос.",
+  "difficulty": "easy"
+}

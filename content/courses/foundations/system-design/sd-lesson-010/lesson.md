@@ -90,6 +90,9 @@ builder.Services.AddHttpClient<Bank>().AddStandardResilienceHandler();
 === express
 const response = await fetch(url, { signal: AbortSignal.timeout(2000) });
 > Таймаут встроен в `fetch` через `AbortSignal`. Повтор пишешь сам или берёшь пакет `p-retry`.
+=== fastapi
+@retry(wait=wait_random_exponential(max=10), stop=stop_after_attempt(3))
+> Та же библиотека `tenacity`. Таймаут ставят клиенту: `httpx2.AsyncClient(timeout=2)`.
 === django
 @retry(wait=wait_random_exponential(max=10), stop=stop_after_attempt(3))
 > Библиотека `tenacity`. Таймаут передают отдельно: `httpx.get(url, timeout=2)`.

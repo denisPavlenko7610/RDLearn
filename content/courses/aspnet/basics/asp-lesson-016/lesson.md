@@ -100,6 +100,10 @@ var v2 = app.MapGroup("/v2");
 app.use('/v1', v1Router);
 app.use('/v2', v2Router);
 > Два маршрутизатора превратились в две группы.
+=== fastapi
+app.include_router(v1, prefix="/v1")
+app.include_router(v2, prefix="/v2")
+> Готового пакета версий в комплекте нет, хватает префиксов.
 === django
 urlpatterns = [path("v1/", include("api.v1.urls")), path("v2/", include("api.v2.urls"))]
 > В Django REST Framework есть готовые классы версий. Для ASP.NET Core такой же пакет называется `Asp.Versioning`.

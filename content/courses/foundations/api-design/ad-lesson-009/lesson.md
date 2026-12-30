@@ -73,6 +73,9 @@ app.use('/v1', v1Router); app.use('/v2', v2Router);
 === aspnet
 builder.Services.AddApiVersioning();
 > Это пакет `Asp.Versioning.Http`. Умеет путь, заголовок и параметр.
+=== fastapi
+app.include_router(v1, prefix="/v1"); app.include_router(v2, prefix="/v2")
+> Роутер и префикс, почти как в Express.
 === django
 REST_FRAMEWORK = {"DEFAULT_VERSIONING_CLASS": "rest_framework.versioning.URLPathVersioning"}
 > Версия придёт в `request.version`.

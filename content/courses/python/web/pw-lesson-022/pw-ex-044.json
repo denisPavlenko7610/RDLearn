@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-044",
+  "locale": "ru",
+  "revision": 2,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Границы трамвая",
+  "purpose": "Проверить границы одним параметризованным тестом.",
+  "statement": "Функция `can_enter(people)` пускает на мост от 1 до 80 человек. Напиши `test_can_enter` с `parametrize`: числа 0, 1, 80, 81 и ожидаемые ответы.",
+  "starterCode": "# pyproject.toml\n[tool.pytest.ini_options]\naddopts = \"-vv --tb=no -rN\"\n\n\n# test_tram.py\nimport pytest\n\n\ndef can_enter(people: int) -> bool:\n    return 1 <= people <= 80\n\n\ndef test_can_enter():\n    assert can_enter(40)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "============================= test session starts ==============================\ncollecting ... collected 4 items\n\ntest_tram.py::test_can_enter[0-False] PASSED                             [ 25%]\ntest_tram.py::test_can_enter[1-True] PASSED                              [ 50%]\ntest_tram.py::test_can_enter[80-True] PASSED                             [ 75%]\ntest_tram.py::test_can_enter[81-False] PASSED                            [100%]\n\n============================== 4 passed ===============================\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "1 <= people <= 80",
+          "to": "1 <= people < 80"
+        }
+      ],
+      "expectedStdout": "============================= test session starts ==============================\ncollecting ... collected 4 items\n\ntest_tram.py::test_can_enter[0-False] PASSED                             [ 25%]\ntest_tram.py::test_can_enter[1-True] PASSED                              [ 50%]\ntest_tram.py::test_can_enter[80-True] FAILED                             [ 75%]\ntest_tram.py::test_can_enter[81-False] PASSED                            [100%]\n\n========================= 1 failed, 3 passed ==========================\n"
+    }
+  ],
+  "hints": [
+    "Список пар идёт вторым аргументом `parametrize`.",
+    "Первый аргумент называет параметры теста.",
+    "@pytest.mark.parametrize((\"people\", \"expected\"), [(0, False), (1, True), (80, True), (81, False)])"
+  ],
+  "solution": "# pyproject.toml\n[tool.pytest.ini_options]\naddopts = \"-vv --tb=no -rN\"\n\n\n# test_tram.py\nimport pytest\n\n\ndef can_enter(people: int) -> bool:\n    return 1 <= people <= 80\n\n\n@pytest.mark.parametrize((\"people\", \"expected\"), [(0, False), (1, True), (80, True), (81, False)])\ndef test_can_enter(people, expected):\n    assert can_enter(people) == expected\n",
+  "explanation": "Замени 80 на 79 в функции, и упадёт ровно один случай. По нему сразу видно, что сломали.",
+  "difficulty": "medium"
+}

@@ -130,6 +130,10 @@ app.MapGet("/residents", () => residents.Select(r => new ResidentDto(r.Id, r.Nam
 === express
 app.get('/residents', (req, res) => res.json(residents.map(({ id, name }) => ({ id, name }))));
 > То же самое, но у формы ответа есть имя и типы, и опечатку найдёт компилятор.
+=== fastapi
+@app.get("/residents")
+def read() -> list[ResidentPublic]: return residents
+> Тип результата сам отрежет лишние поля, собирать DTO руками не нужно.
 === django
 class ResidentSerializer(serializers.ModelSerializer):
     class Meta:

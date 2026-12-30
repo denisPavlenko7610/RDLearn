@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Почерк Рена",
+  "purpose": "Собрать CRUD, который помнит историю правок.",
+  "request": {
+    "programId": "ren-handwriting",
+    "speaker": "ren",
+    "mood": "surprised",
+    "text": "Кто-то стирает меня из расписания! Сделай журнал: каждая правка пишет, что было и что стало. Поймаем злодея. Если это я, никому не говори.",
+    "after": {
+      "mood": "laugh",
+      "text": "Поймали. Это я, во сне. Теперь у меня есть алиби от сервера."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Старое значение надо запомнить до правки, потом будет поздно."
+    }
+  },
+  "statement": "`PATCH /duties/{duty_id}` меняет присланные поля и дописывает в `history` строку `<номер>: <поле> <было> -> <стало>` для каждого поля, которое правда изменилось. `GET /history` отдаёт журнал. Нет записи: `404`, `Нет дежурства`.",
+  "starterCode": "from fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass Duty(BaseModel):\n    who: str\n    hour: int\n\n\nclass DutyPatch(BaseModel):\n    who: str | None = None\n    hour: int | None = None\n\n\nduties = {1: Duty(who=\"Рен\", hour=3), 2: Duty(who=\"Зоя\", hour=5)}\nhistory: list[str] = []\n\n\n@app.patch(\"/duties/{duty_id}\")\ndef change(duty_id: int, patch: DutyPatch) -> Duty:\n    history.append(f\"{duty_id}: правка\")\n    return duties[duty_id]\n\n\n@app.get(\"/history\")\ndef read_history() -> list[str]:\n    return history\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "PATCH /duties/1\n{\"who\": \"Кай\"}\n\nPATCH /duties/2\n{\"who\": \"Зоя\", \"hour\": 6}\n\nGET /history",
+      "expectedStdout": "PATCH /duties/1\n200 OK\n{\"who\":\"Кай\",\"hour\":3}\n\nPATCH /duties/2\n200 OK\n{\"who\":\"Зоя\",\"hour\":6}\n\nGET /history\n200 OK\n[\"1: who Рен -> Кай\",\"2: hour 5 -> 6\"]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "PATCH /duties/9\n{\"hour\": 1}\n\nGET /history",
+      "expectedStdout": "PATCH /duties/9\n404 Not Found\n{\"detail\":\"Нет дежурства\"}\n\nGET /history\n200 OK\n[]\n"
+    }
+  ],
+  "hints": [
+    "Пройди по `changes.items()` и сравни со старым.",
+    "Старое значение поля по имени даёт `getattr(duty, field)`.",
+    "if getattr(duty, field) != value:"
+  ],
+  "solution": "from fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass Duty(BaseModel):\n    who: str\n    hour: int\n\n\nclass DutyPatch(BaseModel):\n    who: str | None = None\n    hour: int | None = None\n\n\nduties = {1: Duty(who=\"Рен\", hour=3), 2: Duty(who=\"Зоя\", hour=5)}\nhistory: list[str] = []\n\n\n@app.patch(\"/duties/{duty_id}\")\ndef change(duty_id: int, patch: DutyPatch) -> Duty:\n    if duty_id not in duties:\n        raise HTTPException(404, \"Нет дежурства\")\n    duty = duties[duty_id]\n    changes = patch.model_dump(exclude_unset=True)\n    for field, value in changes.items():\n        if getattr(duty, field) != value:\n            history.append(f\"{duty_id}: {field} {getattr(duty, field)} -> {value}\")\n    duties[duty_id] = duty.model_copy(update=changes)\n    return duties[duty_id]\n\n\n@app.get(\"/history\")\ndef read_history() -> list[str]:\n    return history\n",
+  "explanation": "Такой журнал зовут аудитом. В банках и больницах без него нельзя.",
+  "difficulty": "hard"
+}

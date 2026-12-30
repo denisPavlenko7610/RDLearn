@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Бирка для голубя",
+  "purpose": "Добавить заголовок каждому ответу.",
+  "statement": "Middleware `sign` добавляет в каждый ответ заголовок `X-City: Horizont` и печатает `<код> <путь>`.",
+  "starterCode": "from fastapi import FastAPI, Request\n\napp = FastAPI()\n\n\n@app.middleware(\"http\")\nasync def sign(request: Request, call_next):\n    return await call_next(request)\n\n\n@app.get(\"/bread\")\ndef bread():\n    return \"крошки\"\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /bread",
+      "expectedStdout": "GET /bread\n200 /bread\n200 OK\nX-City: Horizont\n\"крошки\"\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /worms\n\nGET /bread",
+      "expectedStdout": "GET /worms\n404 /worms\n404 Not Found\nX-City: Horizont\n{\"detail\":\"Not Found\"}\n\nGET /bread\n200 /bread\n200 OK\nX-City: Horizont\n\"крошки\"\n"
+    }
+  ],
+  "hints": [
+    "Ответ даёт `await call_next(request)`.",
+    "Заголовки ответа ведут себя как словарь.",
+    "response.headers[\"X-City\"] = \"Horizont\""
+  ],
+  "solution": "from fastapi import FastAPI, Request\n\napp = FastAPI()\n\n\n@app.middleware(\"http\")\nasync def sign(request: Request, call_next):\n    response = await call_next(request)\n    response.headers[\"X-City\"] = \"Horizont\"\n    print(response.status_code, request.url.path)\n    return response\n\n\n@app.get(\"/bread\")\ndef bread():\n    return \"крошки\"\n",
+  "explanation": "Заголовок появился даже у `404`: middleware не выбирает.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-045",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Жив, но не готов",
+  "purpose": "Написать две проверки здоровья.",
+  "statement": "`GET /live` всегда отвечает `\"жив\"`. `GET /ready` проверяет `services`: если всё `True`, ответ `\"готов\"`, иначе `503` и текст `не отвечают: <имена через запятую>`.",
+  "starterCode": "from fastapi import FastAPI, HTTPException\n\napp = FastAPI()\nservices = {\"база\": True, \"почта\": False, \"кэш\": False}\n\n\n@app.get(\"/live\")\ndef live():\n    return \"жив\"\n\n\n@app.get(\"/ready\")\ndef ready():\n    return \"готов\"\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /live\n\nGET /ready",
+      "expectedStdout": "GET /live\n200 OK\n\"жив\"\n\nGET /ready\n503 Service Unavailable\n{\"detail\":\"не отвечают: почта, кэш\"}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"почта\": False, \"кэш\": False",
+          "to": "\"почта\": True, \"кэш\": True"
+        }
+      ],
+      "requests": "GET /live\n\nGET /ready",
+      "expectedStdout": "GET /live\n200 OK\n\"жив\"\n\nGET /ready\n200 OK\n\"готов\"\n"
+    }
+  ],
+  "hints": [
+    "Собери имена тех, кто `False`.",
+    "Пустой список значит, что всё хорошо.",
+    "down = [name for name, ok in services.items() if not ok]"
+  ],
+  "solution": "from fastapi import FastAPI, HTTPException\n\napp = FastAPI()\nservices = {\"база\": True, \"почта\": False, \"кэш\": False}\n\n\n@app.get(\"/live\")\ndef live():\n    return \"жив\"\n\n\n@app.get(\"/ready\")\ndef ready():\n    down = [name for name, ok in services.items() if not ok]\n    if down:\n        raise HTTPException(503, f\"не отвечают: {', '.join(down)}\")\n    return \"готов\"\n",
+  "explanation": "По тексту ошибки дежурный сразу знает, куда бежать.",
+  "difficulty": "easy"
+}

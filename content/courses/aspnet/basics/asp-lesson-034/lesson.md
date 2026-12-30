@@ -167,6 +167,9 @@ key.HasIndex(item => item.Number).IsUnique();
 === express
 model Key { id Int @id  number Int @unique }
 > В Prisma правила живут в отдельном файле схемы.
+=== fastapi
+number: Mapped[int] = mapped_column(unique=True)
+> Правило стоит у колонки. Ошибка придёт как `IntegrityError`.
 === django
 number = models.IntegerField(unique=True)
 > Django пишет правило прямо у поля. Ошибка придёт как `IntegrityError`.

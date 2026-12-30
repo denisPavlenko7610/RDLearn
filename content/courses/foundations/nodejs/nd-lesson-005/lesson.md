@@ -91,6 +91,10 @@ app.get('/', async (request, response) => response.json(await load()));
 === aspnet
 app.MapGet("/", async () => await Load());
 > Потоков много, и `await` возвращает поток в общий котёл. Вычисление занимает один, а не всех.
+=== fastapi
+@app.get("/")
+async def home(): return await load()
+> Поток тоже один, но обычные `def` уходят в пул потоков.
 === django
 async def home(request): return JsonResponse(await load())
 > Обычные функции работают в отдельных процессах, асинхронные похожи на Node.js.

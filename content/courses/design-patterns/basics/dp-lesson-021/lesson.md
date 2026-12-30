@@ -154,6 +154,9 @@ app.UseAuthorization();
 === express
 app.use(authenticate, authorize);
 > Звено само решает, звать ли следующее.
+=== fastapi
+def access(user: Annotated[User, Depends(current_user)]): …
+> Цепочку складывают зависимости: одна просит другую и может остановить запрос.
 === django
 MIDDLEWARE = ["…AuthenticationMiddleware", "app.AccessMiddleware"]
 > Порядок задаёт список в настройках.

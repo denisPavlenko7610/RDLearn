@@ -128,6 +128,10 @@ app.MapPost("/cargo", (Cargo cargo, int limit) => cargo.Name);
 app.use(express.json());
 app.post('/cargo', (req, res) => res.send(req.body.name));
 > Подключать разбор JSON не надо. И приходит не «какой-то объект», а `Cargo`: неверный вес отсеется раньше функции.
+=== fastapi
+@app.post("/cargo")
+def cargo(cargo: Cargo, limit: int): return cargo.name
+> Почти слово в слово: модель берётся из тела, простой тип из строки запроса.
 === django
 def cargo(request):
     data = json.loads(request.body)

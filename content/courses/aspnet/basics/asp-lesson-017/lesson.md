@@ -126,6 +126,12 @@ public string Get(int id) => $"Лифт {id}";
 class LiftsController { get = (req, res) => res.send(`Лифт ${req.params.id}`); }
 router.get('/:id', lifts.get);
 > Маршрут написан прямо над методом, отдельного списка адресов нет.
+=== fastapi
+router = APIRouter(prefix="/lifts")
+
+@router.get("/{id}")
+def get(id: int): return f"Лифт {id}"
+> Классов-контроллеров нет: тему собирает роутер с функциями.
 === django
 class LiftViewSet(viewsets.ViewSet):
     def retrieve(self, request, pk): return Response(f"Лифт {pk}")

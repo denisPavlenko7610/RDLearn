@@ -140,6 +140,11 @@ return Results.Created($"/books/{book.Id}", book);
 === express
 res.status(201).location(`/books/${book.id}`).json(book);
 > Ответ возвращают, а не отправляют. Забыть `return` и ответить дважды не получится.
+=== fastapi
+@app.post("/books", status_code=201)
+def create(book: Book, response: Response):
+    response.headers["Location"] = f"/books/{book.id}"
+> Код удачи пишут в декораторе, а ошибку бросают: `raise HTTPException(404)`.
 === django
 return JsonResponse(book, status=201, headers={"Location": f"/books/{id}"})
 > У каждого статуса своя функция, поэтому числа в коде почти не встретишь.

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Один голос для бед",
+  "purpose": "Поймать своё исключение в одном месте.",
+  "statement": "Исключение `CityError(status, text)` должно превращаться в ответ с этим кодом и телом `{\"error\": text, \"path\": путь запроса}`. Напиши обработчик.",
+  "starterCode": "from fastapi import FastAPI, Request\nfrom fastapi.responses import JSONResponse\n\napp = FastAPI()\n\n\nclass CityError(Exception):\n    def __init__(self, status: int, text: str):\n        self.status = status\n        self.text = text\n\n\n\n\n@app.get(\"/bridge\")\ndef bridge():\n    raise CityError(423, \"мост разведён\")\n\n\n@app.get(\"/tower\")\ndef tower():\n    raise CityError(503, \"башня спит\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /bridge",
+      "expectedStdout": "GET /bridge\n423 Locked\n{\"error\":\"мост разведён\",\"path\":\"/bridge\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /tower",
+      "expectedStdout": "GET /tower\n503 Service Unavailable\n{\"error\":\"башня спит\",\"path\":\"/tower\"}\n"
+    }
+  ],
+  "hints": [
+    "Обработчик получает запрос и само исключение.",
+    "Возвращают `JSONResponse`.",
+    "@app.exception_handler(CityError)"
+  ],
+  "solution": "from fastapi import FastAPI, Request\nfrom fastapi.responses import JSONResponse\n\napp = FastAPI()\n\n\nclass CityError(Exception):\n    def __init__(self, status: int, text: str):\n        self.status = status\n        self.text = text\n\n\n@app.exception_handler(CityError)\nasync def show(request: Request, error: CityError):\n    return JSONResponse({\"error\": error.text, \"path\": request.url.path}, status_code=error.status)\n\n\n@app.get(\"/bridge\")\ndef bridge():\n    raise CityError(423, \"мост разведён\")\n\n\n@app.get(\"/tower\")\ndef tower():\n    raise CityError(503, \"башня спит\")\n",
+  "explanation": "Теперь любой файл проекта бросает `CityError`, а форму ответа знает только обработчик.",
+  "difficulty": "medium"
+}

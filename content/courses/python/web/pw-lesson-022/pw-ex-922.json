@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-922",
+  "locale": "ru",
+  "revision": 2,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Мост, который понял",
+  "purpose": "Проверить сервер с подменённой зависимостью.",
+  "request": {
+    "programId": "bridge-understood",
+    "speaker": "lada",
+    "mood": "worried",
+    "text": "Прыгать по мосту мне запретили. Пиши тесты: ветер подставь сам, не жди погоды. Проверь, что в штиль пускаем, в бурю нет, и на самой границе тоже. Настоящий датчик не трогай, он на верхушке.",
+    "after": {
+      "mood": "proud",
+      "text": "Мост проверен, я сухая, датчик цел. Трамвай передаёт привет."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Датчик это зависимость. Подмени её функцией, которая возвращает нужный ветер."
+    }
+  },
+  "statement": "Напиши помощника `ask(wind)`: он подменяет `get_wind` функцией с этим ветром, спрашивает `GET /bridge` и возвращает `answer.json()[\"open\"]`. И три теста: `test_calm` (ветер 3, открыт), `test_limit` (20, открыт), `test_storm` (21, закрыт).",
+  "starterCode": "# pyproject.toml\n[tool.pytest.ini_options]\naddopts = \"-vv --tb=no -rN\"\n\n\n# main.py\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\n\napp = FastAPI()\nlimit = 20\n\n\ndef get_wind() -> int:\n    raise RuntimeError(\"датчик на верхушке\")\n\n\n@app.get(\"/bridge\")\ndef bridge(wind: Annotated[int, Depends(get_wind)]):\n    return {\"open\": wind <= limit}\n\n\n# test_bridge.py\nfrom fastapi.testclient import TestClient\n\nfrom main import app, get_wind\n\nclient = TestClient(app)\n\n\ndef test_calm():\n    assert client.get(\"/bridge\").json()[\"open\"]\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "============================= test session starts ==============================\ncollecting ... collected 3 items\n\ntest_bridge.py::test_calm PASSED                                         [ 33%]\ntest_bridge.py::test_limit PASSED                                        [ 66%]\ntest_bridge.py::test_storm PASSED                                        [100%]\n\n============================== 3 passed ===============================\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "wind <= limit",
+          "to": "wind < limit"
+        }
+      ],
+      "expectedStdout": "============================= test session starts ==============================\ncollecting ... collected 3 items\n\ntest_bridge.py::test_calm PASSED                                         [ 33%]\ntest_bridge.py::test_limit FAILED                                        [ 66%]\ntest_bridge.py::test_storm PASSED                                        [100%]\n\n========================= 1 failed, 2 passed ==========================\n"
+    }
+  ],
+  "hints": [
+    "Подмену кладут в `app.dependency_overrides[get_wind]`.",
+    "Подставить число поможет `lambda: wind`.",
+    "app.dependency_overrides[get_wind] = lambda: wind"
+  ],
+  "solution": "# pyproject.toml\n[tool.pytest.ini_options]\naddopts = \"-vv --tb=no -rN\"\n\n\n# main.py\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\n\napp = FastAPI()\nlimit = 20\n\n\ndef get_wind() -> int:\n    raise RuntimeError(\"датчик на верхушке\")\n\n\n@app.get(\"/bridge\")\ndef bridge(wind: Annotated[int, Depends(get_wind)]):\n    return {\"open\": wind <= limit}\n\n\n# test_bridge.py\nfrom fastapi.testclient import TestClient\n\nfrom main import app, get_wind\n\nclient = TestClient(app)\n\n\ndef ask(wind: int) -> bool:\n    app.dependency_overrides[get_wind] = lambda: wind\n    return client.get(\"/bridge\").json()[\"open\"]\n\n\ndef test_calm():\n    assert ask(3)\n\n\ndef test_limit():\n    assert ask(20)\n\n\ndef test_storm():\n    assert not ask(21)\n",
+  "explanation": "Настоящий `get_wind` бросил бы ошибку. Тесты зелёные, значит до датчика никто не дотянулся.",
+  "difficulty": "hard"
+}

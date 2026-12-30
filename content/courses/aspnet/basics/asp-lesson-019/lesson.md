@@ -184,6 +184,10 @@ public string Get() => "ясно";
 === express
 router.get('/forecast', requireStation, getForecast);
 > Функция в середине списка превратилась в атрибут над методом.
+=== fastapi
+@app.get("/forecast", dependencies=[Depends(require_station)])
+def forecast(): return "ясно"
+> Роль фильтра играет зависимость. Её можно повесить и на весь роутер.
 === django
 @require_station
 def forecast(request): return HttpResponse("ясно")

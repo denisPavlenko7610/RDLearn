@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-918",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Пропуск во все двери",
+  "purpose": "Собрать права на двери с временным доступом.",
+  "request": {
+    "programId": "every-door-pass",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "У Рена пропуск во все двери, и он открыл кофейню в серверной. Пропуск меняем: свои двери всегда, чужие только если хозяин пригласил. Приглашать может лишь хозяин. Кофейню жалко, но закрываем.",
+    "after": {
+      "mood": "happy",
+      "text": "Рен открывает свою дверь с таким видом, будто это его идея."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Два вопроса на каждую дверь: хозяин ли это, а если нет, есть ли он среди приглашённых."
+    }
+  },
+  "statement": "`POST /doors/{name}/open`: открывает хозяин или гость из `guests`, ответ `{\"open\": имя двери}`, иначе `403`, `Не твоя дверь`. `POST /doors/{name}/guests/{guest}`: приглашает только хозяин, `201` и список гостей по алфавиту; не хозяин, `403`, `Зовёт только хозяин`. Нет двери: `404`, `Нет такой двери`.",
+  "starterCode": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI, Header, HTTPException\n\napp = FastAPI()\ndoors = {\n    \"кухня\": {\"owner\": \"ren\", \"guests\": set()},\n    \"серверная\": {\"owner\": \"vera\", \"guests\": {\"zoya\"}},\n}\n\n\ndef current_user(x_user: Annotated[str, Header()]) -> str:\n    return x_user\n\n\nUserDep = Annotated[str, Depends(current_user)]\n\n\n@app.post(\"/doors/{name}/open\")\ndef open_door(name: str, user: UserDep):\n    return {\"open\": name}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /doors/серверная/open\nX-User: ren\n\nPOST /doors/серверная/guests/ren\nX-User: ren\n\nPOST /doors/серверная/guests/ren\nX-User: vera\n\nPOST /doors/серверная/open\nX-User: ren",
+      "expectedStdout": "POST /doors/серверная/open\n403 Forbidden\n{\"detail\":\"Не твоя дверь\"}\n\nPOST /doors/серверная/guests/ren\n403 Forbidden\n{\"detail\":\"Зовёт только хозяин\"}\n\nPOST /doors/серверная/guests/ren\n201 Created\n[\"ren\",\"zoya\"]\n\nPOST /doors/серверная/open\n200 OK\n{\"open\":\"серверная\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /doors/кухня/open\nX-User: ren\n\nPOST /doors/чердак/open\nX-User: ren",
+      "expectedStdout": "POST /doors/кухня/open\n200 OK\n{\"open\":\"кухня\"}\n\nPOST /doors/чердак/open\n404 Not Found\n{\"detail\":\"Нет такой двери\"}\n"
+    }
+  ],
+  "hints": [
+    "Дверь ищет общая зависимость `find_door`.",
+    "Гости двери лежат в множестве.",
+    "return sorted(door[\"guests\"])"
+  ],
+  "solution": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI, Header, HTTPException\n\napp = FastAPI()\ndoors = {\n    \"кухня\": {\"owner\": \"ren\", \"guests\": set()},\n    \"серверная\": {\"owner\": \"vera\", \"guests\": {\"zoya\"}},\n}\n\n\ndef current_user(x_user: Annotated[str, Header()]) -> str:\n    return x_user\n\n\nUserDep = Annotated[str, Depends(current_user)]\n\n\ndef find_door(name: str) -> dict:\n    if name not in doors:\n        raise HTTPException(404, \"Нет такой двери\")\n    return doors[name]\n\n\nDoorDep = Annotated[dict, Depends(find_door)]\n\n\n@app.post(\"/doors/{name}/open\")\ndef open_door(name: str, door: DoorDep, user: UserDep):\n    if user != door[\"owner\"] and user not in door[\"guests\"]:\n        raise HTTPException(403, \"Не твоя дверь\")\n    return {\"open\": name}\n\n\n@app.post(\"/doors/{name}/guests/{guest}\", status_code=201)\ndef invite(guest: str, door: DoorDep, user: UserDep):\n    if user != door[\"owner\"]:\n        raise HTTPException(403, \"Зовёт только хозяин\")\n    door[\"guests\"].add(guest)\n    return sorted(door[\"guests\"])\n",
+  "explanation": "Это маленький список доступа. Так же устроены права на документы в облачных дисках.",
+  "difficulty": "hard"
+}

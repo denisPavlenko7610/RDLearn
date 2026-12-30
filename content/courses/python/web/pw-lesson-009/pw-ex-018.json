@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Закрой за собой",
+  "purpose": "Написать зависимость с уборкой.",
+  "statement": "Зависимость `get_door` печатает `дверь открыта`, отдаёт словарь `{\"room\": \"архив\"}` и в любом случае печатает `дверь закрыта`. Маршрут `GET /archive` отвечает этим словарём. Маршрут `GET /crash` берёт ту же дверь и падает: уборка обязана сработать.",
+  "starterCode": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI\n\napp = FastAPI()\n\n\ndef get_door():\n    print(\"дверь открыта\")\n    return {\"room\": \"архив\"}\n\n\nDoorDep = Annotated[dict, Depends(get_door)]\n\n\n@app.get(\"/archive\")\ndef archive(door: DoorDep):\n    return door\n\n\n@app.get(\"/crash\")\ndef crash(door: DoorDep):\n    raise RuntimeError(\"полка упала\")\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /archive",
+      "expectedStdout": "GET /archive\nдверь открыта\n200 OK\n{\"room\":\"архив\"}\nдверь закрыта\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /crash\n\nGET /archive",
+      "expectedStdout": "GET /crash\nдверь открыта\nдверь закрыта\n500 Internal Server Error\nInternal Server Error\nERROR: RuntimeError: полка упала (main.py, строка 26)\n\nGET /archive\nдверь открыта\n200 OK\n{\"room\":\"архив\"}\nдверь закрыта\n"
+    }
+  ],
+  "hints": [
+    "Вместо `return` нужен `yield`.",
+    "Уборку прячут в `finally`.",
+    "yield {\"room\": \"архив\"}"
+  ],
+  "solution": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI\n\napp = FastAPI()\n\n\ndef get_door():\n    print(\"дверь открыта\")\n    try:\n        yield {\"room\": \"архив\"}\n    finally:\n        print(\"дверь закрыта\")\n\n\nDoorDep = Annotated[dict, Depends(get_door)]\n\n\n@app.get(\"/archive\")\ndef archive(door: DoorDep):\n    return door\n\n\n@app.get(\"/crash\")\ndef crash(door: DoorDep):\n    raise RuntimeError(\"полка упала\")\n",
+  "explanation": "С открытой дверью ничего страшного. С открытыми соединениями к базе сервер замрёт через сотню запросов.",
+  "difficulty": "medium"
+}

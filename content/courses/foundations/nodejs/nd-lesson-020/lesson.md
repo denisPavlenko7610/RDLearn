@@ -110,6 +110,9 @@ process.on('SIGTERM', () => server.close());
 === aspnet
 app.Lifetime.ApplicationStopping.Register(() => log.LogInformation("закрываемся"));
 > Ждёт начатые запросы сам, срок задаёт `ShutdownTimeout`.
+=== fastapi
+fastapi run main.py
+> Uvicorn сам поймает `SIGTERM`, доделает запросы и вызовет код после `yield` в `lifespan`.
 === django
 gunicorn station.wsgi --graceful-timeout 30
 > Прощается не Django, а сервер перед ним.

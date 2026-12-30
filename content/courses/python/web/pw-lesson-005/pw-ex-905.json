@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Билет на минус трёх",
+  "purpose": "Проверить поля по отдельности и вместе.",
+  "request": {
+    "programId": "minus-three-people",
+    "speaker": "arsen",
+    "mood": "worried",
+    "text": "Касса снова купила у меня билеты! Нужна модель, которая не продаст минус троих и не посадит детей без взрослого. Дракона на балкон тоже не пускай.",
+    "after": {
+      "mood": "proud",
+      "text": "Касса сияет. Дракон купил партер, ведёт себя прилично."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Границы поставь в Field. А спор между взрослыми и детьми видно только целиком."
+    }
+  },
+  "statement": "Опиши `Order`: `adults` от 0 до 4, `kids` от 0 до 6, `pet` строка или `None` (по умолчанию `None`), `row` это `\"партер\"` или `\"балкон\"`. Правила для всей модели: дети без взрослых, ошибка `детям нужен взрослый`; питомец на балконе, ошибка `питомцы сидят в партере`. `POST /orders` отвечает `{\"seats\": взрослые и дети вместе}`.",
+  "starterCode": "from typing import Literal, Self\n\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel, Field, model_validator\n\napp = FastAPI()\n\n\nclass Order(BaseModel):\n    adults: int\n    kids: int\n    pet: str\n    row: str\n\n\n@app.post(\"/orders\")\ndef order(order: Order):\n    return {\"seats\": order.adults + order.kids}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /orders\n{\"adults\": 1, \"kids\": 2, \"row\": \"балкон\"}\n\nPOST /orders\n{\"adults\": 0, \"kids\": 2, \"row\": \"партер\"}",
+      "expectedStdout": "POST /orders\n200 OK\n{\"seats\":3}\n\nPOST /orders\n422 Unprocessable Entity\n{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\"],\"msg\":\"Value error, детям нужен взрослый\",\"input\":{\"adults\":0,\"kids\":2,\"row\":\"партер\"},\"ctx\":{\"error\":{}}}]}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /orders\n{\"adults\": 2, \"kids\": 0, \"pet\": \"дракон\", \"row\": \"балкон\"}\n\nPOST /orders\n{\"adults\": 2, \"kids\": 0, \"pet\": \"дракон\", \"row\": \"партер\"}",
+      "expectedStdout": "POST /orders\n422 Unprocessable Entity\n{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\"],\"msg\":\"Value error, питомцы сидят в партере\",\"input\":{\"adults\":2,\"kids\":0,\"pet\":\"дракон\",\"row\":\"балкон\"},\"ctx\":{\"error\":{}}}]}\n\nPOST /orders\n200 OK\n{\"seats\":2}\n"
+    },
+    {
+      "id": "other-data-2",
+      "requests": "POST /orders\n{\"adults\": -3, \"kids\": 0, \"row\": \"партер\"}",
+      "expectedStdout": "POST /orders\n422 Unprocessable Entity\n{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"adults\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-3,\"ctx\":{\"ge\":0}}]}\n"
+    }
+  ],
+  "hints": [
+    "Для пар полей нужен `model_validator(mode=\"after\")`.",
+    "Внутри него поля читают через `self` и в конце возвращают `self`.",
+    "if self.kids and not self.adults:"
+  ],
+  "solution": "from typing import Literal, Self\n\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel, Field, model_validator\n\napp = FastAPI()\n\n\nclass Order(BaseModel):\n    adults: int = Field(ge=0, le=4)\n    kids: int = Field(ge=0, le=6)\n    pet: str | None = None\n    row: Literal[\"партер\", \"балкон\"]\n\n    @model_validator(mode=\"after\")\n    def check(self) -> Self:\n        if self.kids and not self.adults:\n            raise ValueError(\"детям нужен взрослый\")\n        if self.pet and self.row == \"балкон\":\n            raise ValueError(\"питомцы сидят в партере\")\n        return self\n\n\n@app.post(\"/orders\")\ndef order(order: Order):\n    return {\"seats\": order.adults + order.kids}\n",
+  "explanation": "Проверка целиком запускается только после того, как каждое поле прошло свою.",
+  "difficulty": "hard"
+}

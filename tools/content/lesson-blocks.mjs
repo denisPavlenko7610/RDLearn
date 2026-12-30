@@ -5,7 +5,7 @@ import { splitRequests } from '../../apps/web/src/learning/lessons/activities/re
 import { parseWork } from '../../apps/web/src/learning/lessons/activities/work.ts';
 import { readQuestionBlocks } from '../../apps/web/src/learning/lessons/activities/question-blocks.ts';
 import {isLivePageKind} from '../../packages/live-page/kinds.ts';
-import { isRunnerLanguage } from '../../packages/runner-protocol/languages.ts';
+import { isRunnerLanguage, isServerLanguage } from '../../packages/runner-protocol/languages.ts';
 import { parseDiagram } from '../../apps/web/src/learning/visual/diagram.ts';
 import { parseMotion } from '../../apps/web/src/learning/visual/motions.ts';
 import { parsePlane } from '../../apps/web/src/learning/visual/planes.ts';
@@ -39,7 +39,7 @@ export function readExamples(markdown) {
     if (!isRunnerLanguage(block.language) || !block.flags.includes('run')) return [];
     const following = blocks[index + 1];
     return {
-      ...(block.language === 'aspnet' ? serverExample(block.source) : { source: block.source }),
+      ...(isServerLanguage(block.language) ? serverExample(block.source) : { source: block.source }),
       mode: ['broken', 'crash', 'endless'].find((flag) => block.flags.includes(flag)) ?? 'run',
       expected: following?.flags.includes('output') ? following.source : undefined,
     };
@@ -134,7 +134,7 @@ export function findLessonProblems(markdown, status, { runnable = true } = {}) {
   if (examples.some((example) => example.mode === 'run' && example.expected === undefined)) {
     problems.push('has a runnable example without a following "text output" block');
   }
-  if (examples.some((example) => example.requests === '' && example.mode === 'run')) {
+  if (blocks.some((block) => block.language === 'aspnet' && block.flags.includes('run') && !splitRequests(block.source).requests && !block.flags.some((flag) => ['broken', 'crash', 'endless'].includes(flag)))) {
     problems.push('has an aspnet example without "---" and requests to the server');
   }
   if (status === 'review' || status === 'published') {

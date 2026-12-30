@@ -86,6 +86,9 @@ var menu = await cache.GetOrCreateAsync("menu", token => LoadMenu(token));
 === express
 let menu = await redis.get('menu'); if (!menu) { menu = await loadMenu(); await redis.set('menu', menu, { EX: 60 }); }
 > В Express кэш пишут руками. Защиту от лавины добавляешь сам или берёшь пакет.
+=== fastapi
+menu = json.loads(cached) if (cached := await redis.get("menu")) else await load_menu()
+> Своего кэша нет, пишут поверх Redis. Для защиты от лавины добавляют замок.
 === django
 menu = cache.get_or_set('menu', load_menu, timeout=60)
 > Срок стоит последним параметром. Целую страницу кэширует `@cache_page(60)`.

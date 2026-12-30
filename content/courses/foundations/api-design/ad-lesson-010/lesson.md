@@ -92,6 +92,9 @@ app.use(rateLimit({ windowMs: 60_000, limit: 100 }));
 builder.Services.AddRateLimiter(o => o.AddFixedWindowLimiter("api",
     w => { w.PermitLimit = 100; w.Window = TimeSpan.FromMinutes(1); }));
 > Встроено. Отказ по умолчанию 503, поменяй `RejectionStatusCode` на 429.
+=== fastapi
+@limiter.limit("100/minute")
+> Пакет SlowAPI. Счётчики на несколько серверов держат в Redis.
 === django
 "DEFAULT_THROTTLE_RATES": {"user": "100/min"}
 > Счётчики лежат в кэше. С кэшем в памяти у каждого процесса они свои.

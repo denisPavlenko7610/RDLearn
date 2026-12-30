@@ -162,6 +162,14 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'asp-mvc': 'controlDesk',
     'asp-auth': 'securityPost',
     'asp-speed': 'serverRoom',
+    // python-web
+    'pw-start': 'reception',
+    'pw-data': 'notaryHall',
+    'pw-structure': 'switchboard',
+    'pw-database': 'archive',
+    'pw-auth': 'gates',
+    'pw-live': 'radioTower',
+    'pw-release': 'station',
     // git
     'git-history': 'library',
     'git-branches': 'sortingYard',
@@ -320,7 +328,6 @@ export const coursePlaces: Readonly<Record<string, DrawingId>> = {
     laravel: 'pageMaker',
     'go-basics': 'lanes',
     'go-backend': 'lanes',
-    fastapi: 'snake',
     django: 'snake',
     'api-design': 'plug',
     'message-brokers': 'postOffice',

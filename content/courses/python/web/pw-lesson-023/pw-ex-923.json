@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-923",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Сервер в ноутбуке",
+  "purpose": "Остановить сервер, не потеряв начатое.",
+  "request": {
+    "programId": "laptop-server",
+    "speaker": "dasha",
+    "mood": "worried",
+    "text": "Больше никаких пятниц! Научи сервер уходить вежливо: новых не пускать, начатое доделать. И чтобы на вопрос «готов?» он честно говорил, что собирает чемодан.",
+    "after": {
+      "mood": "laugh",
+      "text": "Выпустила в пятницу. Специально. Он попрощался с каждым гостем лично."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Один флаг меняет два ответа. А счётчик скажет, когда можно уходить."
+    }
+  },
+  "statement": "Состояние: `closing` и `active` (номера начатых заказов). `POST /orders/{n}` начинает заказ: `202`, но если сервер уходит, `503`, `Закрываемся`. `POST /orders/{n}/done` завершает, работает всегда, отвечает `{\"left\": сколько осталось}`. `POST /stop` ставит `closing` и отвечает `{\"wait\": сколько активных}`. `GET /ready`: `\"готов\"` или `503`, `Собираю чемодан`.",
+  "starterCode": "from fastapi import FastAPI, HTTPException\n\napp = FastAPI()\nactive: set[int] = {7}\nclosing = False\n\n\n@app.post(\"/orders/{number}\", status_code=202)\ndef begin(number: int):\n    active.add(number)\n    return {\"started\": number}\n\n\n@app.post(\"/stop\")\ndef stop():\n    active.clear()\n    return {\"wait\": 0}\n\n\n@app.get(\"/ready\")\ndef ready():\n    return \"готов\"\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /ready\n\nPOST /orders/8\n\nPOST /stop\n\nPOST /orders/9\n\nPOST /orders/7/done\n\nGET /ready",
+      "expectedStdout": "GET /ready\n200 OK\n\"готов\"\n\nPOST /orders/8\n202 Accepted\n{\"started\":8}\n\nPOST /stop\n200 OK\n{\"wait\":2}\n\nPOST /orders/9\n503 Service Unavailable\n{\"detail\":\"Закрываемся\"}\n\nPOST /orders/7/done\n200 OK\n{\"left\":1}\n\nGET /ready\n503 Service Unavailable\n{\"detail\":\"Собираю чемодан\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /orders/7/done\n\nPOST /stop",
+      "expectedStdout": "POST /orders/7/done\n200 OK\n{\"left\":0}\n\nPOST /stop\n200 OK\n{\"wait\":0}\n"
+    }
+  ],
+  "hints": [
+    "`active` удобно держать множеством.",
+    "Завершение не проверяет флаг: начатое надо доделать.",
+    "active.discard(number)"
+  ],
+  "solution": "from fastapi import FastAPI, HTTPException\n\napp = FastAPI()\nactive: set[int] = {7}\nclosing = False\n\n\n@app.post(\"/orders/{number}\", status_code=202)\ndef begin(number: int):\n    if closing:\n        raise HTTPException(503, \"Закрываемся\")\n    active.add(number)\n    return {\"started\": number}\n\n\n@app.post(\"/orders/{number}/done\")\ndef finish(number: int):\n    active.discard(number)\n    return {\"left\": len(active)}\n\n\n@app.post(\"/stop\")\ndef stop():\n    global closing\n    closing = True\n    return {\"wait\": len(active)}\n\n\n@app.get(\"/ready\")\ndef ready():\n    if closing:\n        raise HTTPException(503, \"Собираю чемодан\")\n    return \"готов\"\n",
+  "explanation": "Так работает graceful shutdown: сначала перестают слать новых, потом ждут старых.",
+  "difficulty": "hard"
+}

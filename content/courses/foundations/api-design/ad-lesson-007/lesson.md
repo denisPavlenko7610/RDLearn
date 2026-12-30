@@ -85,6 +85,9 @@ if (request.get('If-Match') !== etag) return response.sendStatus(412);
 === aspnet
 return TypedResults.Ok(menu); // + app.UseOutputCache()
 > `OutputCache` хранит ответы на сервере. Версию строки для записи даёт EF Core: `IsRowVersion()`.
+=== fastapi
+if request.headers.get("If-Match") != etag: raise HTTPException(412)
+> Сам FastAPI `ETag` для JSON не считает.
 === django
 @condition(etag_func=menu_etag)
 > Один декоратор проверяет и `If-None-Match`, и `If-Match`.

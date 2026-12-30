@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-921",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Маяк спросил первым",
+  "purpose": "Собрать живую связь с памятью и командами.",
+  "request": {
+    "programId": "lighthouse-asks",
+    "speaker": "mira",
+    "mood": "happy",
+    "text": "Маяк хочет не только слушать, но и помнить! Пусть записывает корабли, отвечает, сколько их, и показывает всю ленту. И спрашивает имя сразу. А то мы три дня говорили, и я не знаю, с кем.",
+    "after": {
+      "mood": "laugh",
+      "text": "Он записал меня. Как корабль. Водоизмещение не спросил, и на том спасибо."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Первое сообщение особенное: это имя. Остальные разбирай по командам."
+    }
+  },
+  "statement": "Вебсокет `/lighthouse`. После `accept` отправь `кто ты?`. Первое сообщение это имя: ответь `записал, <имя>`. Дальше: `сколько` отвечает числом кораблей, `лента` отвечает списком через запятую (пусто, `никого`), любое другое слово записывает корабль и отвечает `вижу <слово>`. Список `ships` общий. При уходе печатай `<имя>: конец связи`.",
+  "starterCode": "from fastapi import FastAPI, WebSocket, WebSocketDisconnect\n\napp = FastAPI()\nships: list[str] = []\n\n\n@app.websocket(\"/lighthouse\")\nasync def talk(socket: WebSocket):\n    await socket.accept()\n    while True:\n        word = await socket.receive_text()\n        ships.append(word)\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "WS /lighthouse\nМира\nлента\nЛасточка\nУтюг\nсколько",
+      "expectedStdout": "WS /lighthouse\n101 Switching Protocols\n← кто ты?\n→ Мира\n← записал, Мира\n→ лента\n← никого\n→ Ласточка\n← вижу Ласточка\n→ Утюг\n← вижу Утюг\n→ сколько\n← 2\nсвязь закрыта страницей\nМира: конец связи\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "WS /lighthouse\nКай\nЧайка\n\nWS /lighthouse\nРен\nлента",
+      "expectedStdout": "WS /lighthouse\n101 Switching Protocols\n← кто ты?\n→ Кай\n← записал, Кай\n→ Чайка\n← вижу Чайка\nсвязь закрыта страницей\nКай: конец связи\n\nWS /lighthouse\n101 Switching Protocols\n← кто ты?\n→ Рен\n← записал, Рен\n→ лента\n← Чайка\nсвязь закрыта страницей\nРен: конец связи\n"
+    }
+  ],
+  "hints": [
+    "Имя прочитай до цикла.",
+    "Команды разбери через `match`.",
+    "await socket.send_text(\", \".join(ships) or \"никого\")"
+  ],
+  "solution": "from fastapi import FastAPI, WebSocket, WebSocketDisconnect\n\napp = FastAPI()\nships: list[str] = []\n\n\n@app.websocket(\"/lighthouse\")\nasync def talk(socket: WebSocket):\n    await socket.accept()\n    await socket.send_text(\"кто ты?\")\n    name = await socket.receive_text()\n    await socket.send_text(f\"записал, {name}\")\n    try:\n        while True:\n            match await socket.receive_text():\n                case \"сколько\":\n                    await socket.send_text(str(len(ships)))\n                case \"лента\":\n                    await socket.send_text(\", \".join(ships) or \"никого\")\n                case ship:\n                    ships.append(ship)\n                    await socket.send_text(f\"вижу {ship}\")\n    except WebSocketDisconnect:\n        print(f\"{name}: конец связи\")\n",
+  "explanation": "Список переживает разговор: следующий собеседник увидит те же корабли.",
+  "difficulty": "hard"
+}

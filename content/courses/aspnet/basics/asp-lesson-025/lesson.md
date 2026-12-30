@@ -159,6 +159,10 @@ cache.GetOrCreate("price", entry => LoadPrice());
 === express
 const price = cache.get('price') ?? cache.set('price', await loadPrice(), 300);
 > Две операции, проверить и положить, собраны в один метод.
+=== fastapi
+@lru_cache
+def load_price() -> int: ...
+> Своего кэша нет. `lru_cache` не знает срока, поэтому обычно берут Redis.
 === django
 cache.get_or_set("price", load_price, 300)
 > То же самое почти слово в слово, срок задают у записи.

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Блокнот робота",
+  "purpose": "Описать таблицу и сохранить записи.",
+  "statement": "Опиши таблицу `notes`: `id` главный ключ, `text` строка, `mood` строка или пусто. Сохрани все записи из `rows` и выведи их: `1 привет None`.",
+  "starterCode": "from sqlalchemy import create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\nrows = [(\"привет\", None), (\"купить свет\", \"тревожно\")]\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Note(Base):\n    __tablename__ = \"notes\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n\n\nengine = create_engine(\"sqlite:///notes.db\")\nBase.metadata.create_all(engine)\n\nwith Session(engine) as session:\n    pass\n\nwith Session(engine) as session:\n    for note in session.scalars(select(Note)):\n        print(note.id)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 привет None\n2 купить свет тревожно\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(\"привет\", None), (\"купить свет\", \"тревожно\")",
+          "to": "(\"спать\", \"сонно\")"
+        }
+      ],
+      "expectedStdout": "1 спать сонно\n"
+    }
+  ],
+  "hints": [
+    "Необязательная колонка это `Mapped[str | None]`.",
+    "Объект создают именованными полями: `Note(text=…, mood=…)`.",
+    "session.add_all([Note(text=text, mood=mood) for text, mood in rows])"
+  ],
+  "solution": "from sqlalchemy import create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\nrows = [(\"привет\", None), (\"купить свет\", \"тревожно\")]\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Note(Base):\n    __tablename__ = \"notes\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    text: Mapped[str]\n    mood: Mapped[str | None]\n\n\nengine = create_engine(\"sqlite:///notes.db\")\nBase.metadata.create_all(engine)\n\nwith Session(engine) as session:\n    session.add_all([Note(text=text, mood=mood) for text, mood in rows])\n    session.commit()\n\nwith Session(engine) as session:\n    for note in session.scalars(select(Note)):\n        print(note.id, note.text, note.mood)\n",
+  "explanation": "`add_all` кладёт на стол сразу стопку, а `commit` записывает её одним махом.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-046",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Строки для машины",
+  "purpose": "Посчитать ошибки по журналу в JSON.",
+  "statement": "В `lines` строки журнала. Выведи для каждого адреса, где были ответы от 500, строку `<адрес>: <сколько>`, сначала самые частые, при равенстве по алфавиту. Если таких нет, выведи `тихо`.",
+  "starterCode": "import json\nfrom collections import Counter\n\nlines = [\n    '{\"path\": \"/pay\", \"status\": 500}',\n    '{\"path\": \"/news\", \"status\": 200}',\n    '{\"path\": \"/map\", \"status\": 503}',\n    '{\"path\": \"/pay\", \"status\": 502}',\n    '{\"path\": \"/old\", \"status\": 404}',\n]\n\nfor line in lines:\n    print(line)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "/pay: 2\n/map: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"/pay\", \"status\": 500",
+          "to": "\"/map\", \"status\": 500"
+        }
+      ],
+      "expectedStdout": "/map: 2\n/pay: 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"/pay\", \"status\": 500",
+          "to": "\"/pay\", \"status\": 201"
+        },
+        {
+          "from": "\"/map\", \"status\": 503",
+          "to": "\"/map\", \"status\": 304"
+        },
+        {
+          "from": "\"/pay\", \"status\": 502",
+          "to": "\"/pay\", \"status\": 200"
+        }
+      ],
+      "expectedStdout": "тихо\n"
+    }
+  ],
+  "hints": [
+    "Строку превращает в словарь `json.loads`.",
+    "Считать удобно через `Counter`.",
+    "sorted(errors.items(), key=lambda item: (-item[1], item[0]))"
+  ],
+  "solution": "import json\nfrom collections import Counter\n\nlines = [\n    '{\"path\": \"/pay\", \"status\": 500}',\n    '{\"path\": \"/news\", \"status\": 200}',\n    '{\"path\": \"/map\", \"status\": 503}',\n    '{\"path\": \"/pay\", \"status\": 502}',\n    '{\"path\": \"/old\", \"status\": 404}',\n]\n\nrecords = [json.loads(line) for line in lines]\nerrors = Counter(record[\"path\"] for record in records if record[\"status\"] >= 500)\nfor path, count in sorted(errors.items(), key=lambda item: (-item[1], item[0])):\n    print(f\"{path}: {count}\")\nif not errors:\n    print(\"тихо\")\n",
+  "explanation": "Ровно это делают Grafana и Kibana, только строк у них миллиарды.",
+  "difficulty": "medium"
+}

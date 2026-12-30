@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-033",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Пропуск с подписью",
+  "purpose": "Выпустить токен и прочитать его.",
+  "statement": "Напиши `issue(name)`: токен с полем `sub`. И `read(token)`: возвращает имя, а для испорченного токена `None`. Ключ `KEY`, алгоритм `HS256`.",
+  "starterCode": "import jwt\n\nKEY = \"очень-длинный-ключ-мастерской-зои\"\nnames = [\"zoya\", \"ren\"]\n\n\ndef issue(name: str) -> str:\n    return name\n\n\ndef read(token: str) -> str | None:\n    return token\n\n\nfor name in names:\n    token = issue(name)\n    print(read(token), token.count(\".\"), read(token + \"x\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "zoya 2 None\nren 2 None\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"zoya\", \"ren\"]",
+          "to": "[\"kai\"]"
+        }
+      ],
+      "expectedStdout": "kai 2 None\n"
+    }
+  ],
+  "hints": [
+    "Выпускает `jwt.encode(данные, ключ, algorithm=…)`.",
+    "Любую беду с токеном ловит `jwt.InvalidTokenError`.",
+    "jwt.decode(token, KEY, algorithms=[\"HS256\"])[\"sub\"]"
+  ],
+  "solution": "import jwt\n\nKEY = \"очень-длинный-ключ-мастерской-зои\"\nnames = [\"zoya\", \"ren\"]\n\n\ndef issue(name: str) -> str:\n    return jwt.encode({\"sub\": name}, KEY, algorithm=\"HS256\")\n\n\ndef read(token: str) -> str | None:\n    try:\n        return jwt.decode(token, KEY, algorithms=[\"HS256\"])[\"sub\"]\n    except jwt.InvalidTokenError:\n        return None\n\n\nfor name in names:\n    token = issue(name)\n    print(read(token), token.count(\".\"), read(token + \"x\"))\n",
+  "explanation": "Список `algorithms` защищает от токена, где взломщик сам вписал слабый алгоритм.",
+  "difficulty": "easy"
+}

@@ -84,6 +84,9 @@ db.Orders.Add(order); await publish.Publish(new OrderCreated(order.Id)); await d
 === express
 await db.transaction(async tx => { await tx.insert(orders).values(order); await tx.insert(outbox).values(event); });
 > Готового в Express нет, но с Drizzle или Prisma это одна транзакция и маленький работник рядом.
+=== fastapi
+with session.begin(): session.add_all([order, Outbox(type="order.created", data={"id": order.id})])
+> Заказ и событие в одной транзакции, а рассылает их отдельный процесс. Номер заказа создают сами, например UUID.
 === django
 with transaction.atomic(): order.save(); Outbox.objects.create(type="order.created", data={"id": order.id})
 > `transaction.on_commit` проще, но он не спасёт, если процесс упал сразу после сохранения.

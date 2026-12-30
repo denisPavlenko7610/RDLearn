@@ -84,6 +84,14 @@ COPY . .
 RUN dotnet publish -c Release -o /out
 CMD ["dotnet", "/out/Cafe.dll"]
 > `sdk` нужен для сборки, для запуска хватит `aspnet`. Как взять от одного сборку, а от другого лёгкость, будет в уроке про этапы.
+=== fastapi
+FROM python:3.14-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+CMD ["fastapi", "run", "main.py", "--port", "8000"]
+> `fastapi dev` только для разработки. `fastapi run` сам слушает `0.0.0.0`.
 === django
 FROM python:3.14-slim
 WORKDIR /app

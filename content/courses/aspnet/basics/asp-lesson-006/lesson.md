@@ -138,6 +138,12 @@ app.use((req, res, next) => {
   next();
 });
 > Идея та же. Важная разница: `await next(context)` дожидается ответа, поэтому код после него видит готовый статус.
+=== fastapi
+@app.middleware("http")
+async def log(request: Request, call_next):
+    print(request.url.path)
+    return await call_next(request)
+> `call_next` это `next`. Последний подключённый слой оказывается самым внешним.
 === django
 def log(get_response):
     def middleware(request):

@@ -130,6 +130,11 @@ app.MapGet("/now", (IWeather weather) => weather.GetTemperature("north"));
 const weather = new RoofWeather();
 app.get('/now', (req, res) => res.json(weather.getTemperature('north')));
 > В Express контейнера нет, службы передают сами или через модуль. Здесь он встроен, и им пользуется всё приложение.
+=== fastapi
+@app.get("/now")
+def now(weather: Annotated[RoofWeather, Depends(get_weather)]):
+    return weather.get_temperature("north")
+> Контейнера с регистрацией нет: рядом с типом пишут функцию, которая создаст службу.
 === django
 from .services import weather
 def now(request): return JsonResponse(weather.get_temperature("north"), safe=False)

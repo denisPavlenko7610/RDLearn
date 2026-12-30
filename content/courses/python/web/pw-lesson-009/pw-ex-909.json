@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Колокольчик Тимура",
+  "purpose": "Собрать цепочку зависимостей для поездки.",
+  "request": {
+    "programId": "garage-bell",
+    "speaker": "timur",
+    "mood": "laugh",
+    "text": "Хочу звонить в колокольчик и сразу ехать! Пусть гараж сам проверит, кто звонит, найдёт машину и посмотрит в бак. Если бак пустой, пусть честно скажет, а не ждёт, пока я уйду пешком.",
+    "after": {
+      "mood": "proud",
+      "text": "Дзынь, и поехали. Колокольчик теперь важнее руля."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Каждый шаг это маленькая функция. Следующая просит результат предыдущей."
+    }
+  },
+  "statement": "Заголовок `X-Driver` называет водителя. `find_car` ищет машину водителя в `cars`: нет такой, `404`, `У <имя> нет машины`. `ready_car` просит результат `find_car` и проверяет топливо: `0`, значит `409`, `Бак пустой`. `POST /ride` отвечает `{\"go\": <номер>}` и уменьшает топливо на 1.",
+  "starterCode": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI, Header, HTTPException\n\napp = FastAPI()\ncars = {\n    \"timur\": {\"number\": \"Т-7\", \"fuel\": 1},\n    \"sam\": {\"number\": \"С-1\", \"fuel\": 0},\n}\n\n\ndef find_car(x_driver: Annotated[str, Header()]) -> dict:\n    return cars[x_driver]\n\n\n@app.post(\"/ride\")\ndef ride(car: Annotated[dict, Depends(find_car)]):\n    return {\"go\": car[\"number\"]}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /ride\nX-Driver: timur\n\nPOST /ride\nX-Driver: timur\n\nPOST /ride\nX-Driver: kai",
+      "expectedStdout": "POST /ride\n200 OK\n{\"go\":\"Т-7\"}\n\nPOST /ride\n409 Conflict\n{\"detail\":\"Бак пустой\"}\n\nPOST /ride\n404 Not Found\n{\"detail\":\"У kai нет машины\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /ride\nX-Driver: sam\n\nPOST /ride",
+      "expectedStdout": "POST /ride\n409 Conflict\n{\"detail\":\"Бак пустой\"}\n\nPOST /ride\n422 Unprocessable Entity\n{\"detail\":[{\"type\":\"missing\",\"loc\":[\"header\",\"x-driver\"],\"msg\":\"Field required\",\"input\":null}]}\n"
+    }
+  ],
+  "hints": [
+    "`ready_car` получает машину через `Depends(find_car)`.",
+    "Маршрут просит только `ready_car`: остальное подтянется.",
+    "def ready_car(car: Annotated[dict, Depends(find_car)]) -> dict:"
+  ],
+  "solution": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI, Header, HTTPException\n\napp = FastAPI()\ncars = {\n    \"timur\": {\"number\": \"Т-7\", \"fuel\": 1},\n    \"sam\": {\"number\": \"С-1\", \"fuel\": 0},\n}\n\n\ndef find_car(x_driver: Annotated[str, Header()]) -> dict:\n    if x_driver not in cars:\n        raise HTTPException(404, f\"У {x_driver} нет машины\")\n    return cars[x_driver]\n\n\ndef ready_car(car: Annotated[dict, Depends(find_car)]) -> dict:\n    if car[\"fuel\"] == 0:\n        raise HTTPException(409, \"Бак пустой\")\n    return car\n\n\n@app.post(\"/ride\")\ndef ride(car: Annotated[dict, Depends(ready_car)]):\n    car[\"fuel\"] -= 1\n    return {\"go\": car[\"number\"]}\n",
+  "explanation": "Маршрут остался в две строки, а проверки можно взять и в другие маршруты.",
+  "difficulty": "hard"
+}

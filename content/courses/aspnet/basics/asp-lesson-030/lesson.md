@@ -187,6 +187,9 @@ await db.Cards.Where(c => c.Day == day).OrderBy(c => c.Title).ToListAsync();
 === express
 await prisma.card.findMany({ where: { day }, orderBy: { title: 'asc' } });
 > В Prisma условие это объект, а в EF Core обычное выражение C#, и компилятор проверит имена.
+=== fastapi
+session.scalars(select(Card).where(Card.day == day).order_by(Card.title)).all()
+> `select` тоже ленивый: в базу уйдёт, когда его отдадут сессии.
 === django
 Card.objects.filter(day=day).order_by("title")
 > QuerySet тоже ленивый: запрос уйдёт, только когда результат понадобится.

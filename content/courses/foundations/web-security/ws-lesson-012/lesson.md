@@ -82,6 +82,9 @@ app.UseExceptionHandler(); app.UseHsts(); builder.Services.AddProblemDetails();
 === express
 app.use(helmet()); app.disable('x-powered-by');
 > `helmet` ставит набор заголовков одной строкой. Подробности ошибок Express прячет при `NODE_ENV=production`.
+=== fastapi
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+> В рабочей системе закрывают описание API и не включают `debug`. HSTS обычно ставит прокси.
 === django
 python manage.py check --deploy
 > Команда сама перечислит, чего не хватает: `DEBUG = True`, HSTS, безопасные cookie. CSP встроен начиная с Django 6.

@@ -173,6 +173,10 @@ await db.SaveChangesAsync();
 === express
 await prisma.part.create({ data: { name: 'болт' } });
 > Prisma сохраняет каждой командой отдельно. EF Core собирает изменения и отправляет вместе.
+=== fastapi
+session.add(Part(name="болт"))
+session.commit()
+> SQLAlchemy устроена так же: сессия копит изменения, `commit` записывает.
 === django
 Part.objects.create(name="болт")
 > В Django объект сохраняет себя сам. В EF Core за сохранение отвечает контекст.

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Секретный ингредиент",
+  "purpose": "Разделить модели создания и показа.",
+  "statement": "`POST /recipes` принимает `title` и `secret`, кладёт в `recipes` словарь с `id`, `title` и `secret` и отвечает `201` без секрета. `GET /recipes` отдаёт список, тоже без секретов. Сделай модели `RecipeCreate` и `RecipePublic`.",
+  "starterCode": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\nrecipes = []\n\n\nclass Recipe(BaseModel):\n    title: str\n    secret: str\n\n\n@app.post(\"/recipes\")\ndef create(recipe: Recipe):\n    recipes.append(recipe)\n    return recipe\n\n\n@app.get(\"/recipes\")\ndef read():\n    return recipes\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /recipes\n{\"title\": \"борщ\", \"secret\": \"вишня\"}\n\nPOST /recipes\n{\"title\": \"плов\", \"secret\": \"терпение\"}\n\nGET /recipes",
+      "expectedStdout": "POST /recipes\n201 Created\n{\"id\":1,\"title\":\"борщ\"}\n\nPOST /recipes\n201 Created\n{\"id\":2,\"title\":\"плов\"}\n\nGET /recipes\n200 OK\n[{\"id\":1,\"title\":\"борщ\"},{\"id\":2,\"title\":\"плов\"}]\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /recipes\n\nPOST /recipes\n{\"title\": \"чай\", \"secret\": \"чай\"}",
+      "expectedStdout": "GET /recipes\n200 OK\n[]\n\nPOST /recipes\n201 Created\n{\"id\":1,\"title\":\"чай\"}\n"
+    }
+  ],
+  "hints": [
+    "`id` это длина списка плюс один.",
+    "`recipe.model_dump()` превратит модель в словарь.",
+    "row = {\"id\": len(recipes) + 1, **recipe.model_dump()}"
+  ],
+  "solution": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\nrecipes = []\n\n\nclass RecipeCreate(BaseModel):\n    title: str\n    secret: str\n\n\nclass RecipePublic(BaseModel):\n    id: int\n    title: str\n\n\n@app.post(\"/recipes\", status_code=201)\ndef create(recipe: RecipeCreate) -> RecipePublic:\n    row = {\"id\": len(recipes) + 1, **recipe.model_dump()}\n    recipes.append(row)\n    return row\n\n\n@app.get(\"/recipes\")\ndef read() -> list[RecipePublic]:\n    return recipes\n",
+  "explanation": "Секрет хранится, но ни один маршрут не умеет его показать.",
+  "difficulty": "medium"
+}

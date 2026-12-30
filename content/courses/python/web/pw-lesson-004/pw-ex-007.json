@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Пусто на полке",
+  "purpose": "Ответить 404, когда записи нет.",
+  "statement": "Маршрут `GET /books/{book_id}` отдаёт `{\"title\": …}`. Если книги нет в `books`, ответь `404` с текстом `Книга ушла гулять`.",
+  "starterCode": "from fastapi import FastAPI, HTTPException\n\napp = FastAPI()\nbooks = {1: \"Маяк\", 2: \"Туман\"}\n\n\n@app.get(\"/books/{book_id}\")\ndef read(book_id: int):\n    return {\"title\": books.get(book_id)}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /books/1\n\nGET /books/5",
+      "expectedStdout": "GET /books/1\n200 OK\n{\"title\":\"Маяк\"}\n\nGET /books/5\n404 Not Found\n{\"detail\":\"Книга ушла гулять\"}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{1: \"Маяк\", 2: \"Туман\"}",
+          "to": "{5: \"Гроза\"}"
+        }
+      ],
+      "requests": "GET /books/1\n\nGET /books/5",
+      "expectedStdout": "GET /books/1\n404 Not Found\n{\"detail\":\"Книга ушла гулять\"}\n\nGET /books/5\n200 OK\n{\"title\":\"Гроза\"}\n"
+    }
+  ],
+  "hints": [
+    "Проверь номер до обращения к словарю.",
+    "Исключение бросают словом `raise`.",
+    "raise HTTPException(404, \"Книга ушла гулять\")"
+  ],
+  "solution": "from fastapi import FastAPI, HTTPException\n\napp = FastAPI()\nbooks = {1: \"Маяк\", 2: \"Туман\"}\n\n\n@app.get(\"/books/{book_id}\")\ndef read(book_id: int):\n    if book_id not in books:\n        raise HTTPException(404, \"Книга ушла гулять\")\n    return {\"title\": books[book_id]}\n",
+  "explanation": "Без проверки вышел бы `KeyError`, то есть `500`: будто виноват сервер.",
+  "difficulty": "easy"
+}

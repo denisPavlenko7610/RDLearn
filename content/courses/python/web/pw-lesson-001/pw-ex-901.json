@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Очередь кричит «есть»",
+  "purpose": "Собрать маленький сервер с тремя адресами.",
+  "request": {
+    "programId": "door-crowd",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Очередь у двери выросла до лифта. Все спрашивают одно и то же. Собери мне автоответчик: что есть, чего нет и сколько всего. А я пока спрячусь за кофемашиной.",
+    "after": {
+      "mood": "proud",
+      "text": "Автоответчик говорит правду! Очередь растерялась и разошлась по домам."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Всё нужное лежит в словаре. Отбери позиции по остатку: больше нуля и ровно ноль."
+    }
+  },
+  "statement": "В словаре `stock` лежат остатки. Сделай `GET /menu`: список того, чего больше нуля. `GET /missing`: список того, что кончилось. `GET /total`: `{\"total\": сумма}`.",
+  "starterCode": "from fastapi import FastAPI\n\napp = FastAPI()\nstock = {\"кофе\": 0, \"чай\": 4, \"какао\": 2}\n\n\n@app.get(\"/menu\")\ndef menu():\n    return list(stock)\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /menu\n\nGET /missing\n\nGET /total",
+      "expectedStdout": "GET /menu\n200 OK\n[\"чай\",\"какао\"]\n\nGET /missing\n200 OK\n[\"кофе\"]\n\nGET /total\n200 OK\n{\"total\":6}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"кофе\": 0, \"чай\": 4, \"какао\": 2}",
+          "to": "{\"кофе\": 7, \"чай\": 0, \"суп\": 0}"
+        }
+      ],
+      "requests": "GET /menu\n\nGET /missing\n\nGET /total",
+      "expectedStdout": "GET /menu\n200 OK\n[\"кофе\"]\n\nGET /missing\n200 OK\n[\"чай\",\"суп\"]\n\nGET /total\n200 OK\n{\"total\":7}\n"
+    }
+  ],
+  "hints": [
+    "Пройди по `stock.items()` списковым включением.",
+    "Условия два: `left > 0` и `left == 0`.",
+    "return [name for name, left in stock.items() if left > 0]"
+  ],
+  "solution": "from fastapi import FastAPI\n\napp = FastAPI()\nstock = {\"кофе\": 0, \"чай\": 4, \"какао\": 2}\n\n\n@app.get(\"/menu\")\ndef menu():\n    return [name for name, left in stock.items() if left > 0]\n\n\n@app.get(\"/missing\")\ndef missing():\n    return [name for name, left in stock.items() if left == 0]\n\n\n@app.get(\"/total\")\ndef total():\n    return {\"total\": sum(stock.values())}\n",
+  "explanation": "Маршрут может делать с данными всё, что умеет Python. Сервер это просто функции с адресами.",
+  "difficulty": "medium"
+}

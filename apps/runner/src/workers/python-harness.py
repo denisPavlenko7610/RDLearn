@@ -5,7 +5,7 @@ import traceback
 
 
 class OutputLimit(BaseException):
-    pass
+    lesson_message = "Программа напечатала слишком много и остановлена."
 
 
 class Output(io.TextIOBase):
@@ -24,6 +24,9 @@ class Output(io.TextIOBase):
             raise OutputLimit
         self.parts.append(text)
         return len(text)
+
+    def text(self):
+        return "".join(self.parts)
 
 
 def run_program(source, stdin):
@@ -51,7 +54,7 @@ def run_program(source, stdin):
                     result["message"] = f"SystemExit: {error.code}"
             except OutputLimit:
                 result["outcome"] = "runtime-error"
-                result["message"] = "Программа напечатала слишком много и остановлена."
+                result["message"] = OutputLimit.lesson_message
             except BaseException as error:
                 # The first frame is this file; the learner needs only their own lines.
                 result["outcome"] = "runtime-error"
@@ -64,6 +67,13 @@ def run_program(source, stdin):
         namespace.update(saved[3])
         for name in [name for name in namespace if name not in saved[3]]:
             del namespace[name]
-    result["stdout"] = "".join(out.parts)
-    result["stderr"] = "".join(err.parts)
+    result["stdout"] = out.text()
+    result["stderr"] = err.text()
     return result
+
+
+def run_web_program(source, requests):
+    """A program of packages/python-kit: it may have an application and requests to it."""
+    import lesson_server
+
+    return lesson_server.run_program(source, requests, Output)

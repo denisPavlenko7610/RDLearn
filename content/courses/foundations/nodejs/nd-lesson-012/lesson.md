@@ -126,6 +126,10 @@ app.use(log); app.get('/rooms/:id', needTicket, showRoom);
 === aspnet
 app.Use(Log); app.MapGet("/rooms/{id}", ShowRoom).RequireAuthorization();
 > Та же цепочка и тоже по порядку. Продолжение зовут через `await next(context)`.
+=== fastapi
+app.add_middleware(LogMiddleware)
+@app.get("/rooms/{id}", dependencies=[Depends(need_ticket)])
+> Общее для всех в middleware, избирательное в зависимостях.
 === django
 MIDDLEWARE = ["station.middleware.Log"]
 > Список классов в настройках, порядок тоже важен. Вход проверяет `@login_required`.

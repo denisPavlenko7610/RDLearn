@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Лента с курсором",
+  "purpose": "Листать список без offset.",
+  "statement": "`GET /news?after=…&limit=…` отдаёт новости с номером больше `after` (по умолчанию 0) по порядку. Ответ: `{\"items\": [тексты], \"next\": номер последней}`. Если новостей больше нет, `next` это `null`.",
+  "starterCode": "from collections.abc import Iterator\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\nfrom sqlalchemy import create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass News(Base):\n    __tablename__ = \"news\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    text: Mapped[str]\n\n\nengine = create_engine(\"sqlite:///news.db\")\nBase.metadata.create_all(engine)\nwith Session(engine) as session:\n    session.add_all([News(text=text) for text in [\"дождь\", \"голубь\", \"суп\", \"снова дождь\", \"кран\"]])\n    session.commit()\n\n\ndef get_session() -> Iterator[Session]:\n    with Session(engine) as session:\n        yield session\n\n\nSessionDep = Annotated[Session, Depends(get_session)]\napp = FastAPI()\n\n\n@app.get(\"/news\")\ndef read(session: SessionDep, after: int = 0, limit: int = 2):\n    rows = session.scalars(select(News)).all()\n    return {\"items\": [row.text for row in rows], \"next\": None}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /news\n\nGET /news?after=2\n\nGET /news?after=4",
+      "expectedStdout": "GET /news\n200 OK\n{\"items\":[\"дождь\",\"голубь\"],\"next\":2}\n\nGET /news?after=2\n200 OK\n{\"items\":[\"суп\",\"снова дождь\"],\"next\":4}\n\nGET /news?after=4\n200 OK\n{\"items\":[\"кран\"],\"next\":null}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "GET /news?limit=5\n\nGET /news?after=99",
+      "expectedStdout": "GET /news?limit=5\n200 OK\n{\"items\":[\"дождь\",\"голубь\",\"суп\",\"снова дождь\",\"кран\"],\"next\":null}\n\nGET /news?after=99\n200 OK\n{\"items\":[],\"next\":null}\n"
+    }
+  ],
+  "hints": [
+    "Условие: `News.id > after`.",
+    "Возьми на одну строку больше предела: так видно, есть ли продолжение.",
+    "rows = session.scalars(select(News).where(News.id > after).order_by(News.id).limit(limit + 1)).all()"
+  ],
+  "solution": "from collections.abc import Iterator\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\nfrom sqlalchemy import create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass News(Base):\n    __tablename__ = \"news\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    text: Mapped[str]\n\n\nengine = create_engine(\"sqlite:///news.db\")\nBase.metadata.create_all(engine)\nwith Session(engine) as session:\n    session.add_all([News(text=text) for text in [\"дождь\", \"голубь\", \"суп\", \"снова дождь\", \"кран\"]])\n    session.commit()\n\n\ndef get_session() -> Iterator[Session]:\n    with Session(engine) as session:\n        yield session\n\n\nSessionDep = Annotated[Session, Depends(get_session)]\napp = FastAPI()\n\n\n@app.get(\"/news\")\ndef read(session: SessionDep, after: int = 0, limit: int = 2):\n    query = select(News).where(News.id > after).order_by(News.id).limit(limit + 1)\n    rows = session.scalars(query).all()\n    page = rows[:limit]\n    return {\n        \"items\": [row.text for row in page],\n        \"next\": page[-1].id if len(rows) > limit else None,\n    }\n",
+  "explanation": "Лишняя строка дешевле, чем отдельный подсчёт всех записей.",
+  "difficulty": "medium"
+}

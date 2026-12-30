@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-916",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Балкон по книге",
+  "purpose": "Написать свой механизм миграций с откатом.",
+  "request": {
+    "programId": "balcony-by-book",
+    "speaker": "arsen",
+    "mood": "laugh",
+    "text": "Книгу мне вернули, без последней главы. Дай мне лебёдку: шаг вперёд строит, шаг назад разбирает. И чтобы помнила, на чём остановились. Лебёдка, не я.",
+    "after": {
+      "mood": "proud",
+      "text": "Вперёд, назад, вперёд. Дом стоит, жильцов слегка укачало."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Версия это число пройденных шагов. Вперёд идём от неё вверх, назад от неё вниз."
+    }
+  },
+  "statement": "Напиши `migrate(target)`. Версия базы лежит в `PRAGMA user_version`. Если цель выше, выполняй `up` следующих шагов, печатая `вверх N`. Если ниже, выполняй `down` с последнего, печатая `вниз N`. В конце запиши новую версию.",
+  "starterCode": "from sqlalchemy import create_engine, inspect, text\n\ntargets = [2, 3, 1]\nsteps = [\n    (\"CREATE TABLE flats (id INTEGER PRIMARY KEY)\", \"DROP TABLE flats\"),\n    (\"ALTER TABLE flats ADD COLUMN balcony TEXT\", \"ALTER TABLE flats DROP COLUMN balcony\"),\n    (\"ALTER TABLE flats ADD COLUMN lift TEXT\", \"ALTER TABLE flats DROP COLUMN lift\"),\n]\nengine = create_engine(\"sqlite:///house.db\")\n\n\ndef migrate(target: int) -> None:\n    with engine.begin() as connection:\n        version = connection.scalar(text(\"PRAGMA user_version\"))\n        connection.execute(text(steps[version][0]))\n        connection.execute(text(f\"PRAGMA user_version = {target}\"))\n\n\nfor target in targets:\n    migrate(target)\n    print([column[\"name\"] for column in inspect(engine).get_columns(\"flats\")])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "вверх 1\nвверх 2\n['id', 'balcony']\nвверх 3\n['id', 'balcony', 'lift']\nвниз 3\nвниз 2\n['id']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[2, 3, 1]",
+          "to": "[1, 3]"
+        }
+      ],
+      "expectedStdout": "вверх 1\n['id']\nвверх 2\nвверх 3\n['id', 'balcony', 'lift']\n"
+    }
+  ],
+  "hints": [
+    "Читать версию: `connection.scalar(text(\"PRAGMA user_version\"))`.",
+    "Вверх: `range(version, target)`, вниз: `range(version, target, -1)`.",
+    "connection.execute(text(f\"PRAGMA user_version = {target}\"))"
+  ],
+  "solution": "from sqlalchemy import create_engine, inspect, text\n\ntargets = [2, 3, 1]\nsteps = [\n    (\"CREATE TABLE flats (id INTEGER PRIMARY KEY)\", \"DROP TABLE flats\"),\n    (\"ALTER TABLE flats ADD COLUMN balcony TEXT\", \"ALTER TABLE flats DROP COLUMN balcony\"),\n    (\"ALTER TABLE flats ADD COLUMN lift TEXT\", \"ALTER TABLE flats DROP COLUMN lift\"),\n]\nengine = create_engine(\"sqlite:///house.db\")\n\n\ndef migrate(target: int) -> None:\n    with engine.begin() as connection:\n        version = connection.scalar(text(\"PRAGMA user_version\"))\n        for index in range(version, target):\n            connection.execute(text(steps[index][0]))\n            print(\"вверх\", index + 1)\n        for index in range(version, target, -1):\n            connection.execute(text(steps[index - 1][1]))\n            print(\"вниз\", index)\n        connection.execute(text(f\"PRAGMA user_version = {target}\"))\n\n\nfor target in targets:\n    migrate(target)\n    print([column[\"name\"] for column in inspect(engine).get_columns(\"flats\")])\n",
+  "explanation": "Так же работают `alembic upgrade` и `alembic downgrade`, только версия хранится в таблице `alembic_version`.",
+  "difficulty": "hard"
+}

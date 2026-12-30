@@ -111,6 +111,9 @@ response.cookie('sid', id, { httpOnly: true, secure: true });
 === aspnet
 await context.SignInAsync(new ClaimsPrincipal(identity));
 > Куку шифрует сам, внутри лежат сведения о человеке.
+=== fastapi
+response.set_cookie("sid", id, httponly=True, secure=True, samesite="lax")
+> Куку ставят сами. Готовых сессий с базой нет, есть только подписанная кука `SessionMiddleware`.
 === django
 login(request, user)
 > Сессии и пароли готовы из коробки, хеш по умолчанию PBKDF2.

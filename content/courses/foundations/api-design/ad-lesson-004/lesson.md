@@ -75,6 +75,11 @@ response.json({ total: { amount: 1999, currency: 'UAH' }, createdAt: date.toISOS
 === aspnet
 public record OrderDto(string Id, Money Total, DateTimeOffset CreatedAt);
 > Имена сами станут `createdAt`. Наружу отдают отдельный тип, а не таблицу из базы.
+=== fastapi
+class Order(BaseModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+    created_at: datetime
+> Дата сама станет строкой ISO 8601, а `to_camel` переведёт имена полей.
 === django
 created_at = serializers.DateTimeField()
 > Поля по умолчанию с подчёркиванием. Главное, один стиль на весь API.

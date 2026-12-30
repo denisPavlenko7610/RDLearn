@@ -101,6 +101,9 @@ log.error({ id, path }, 'чайник пуст');
 === aspnet
 logger.LogError(error, "Чайник пуст, запрос {Id}", id);
 > Имена в скобках становятся полями. Номер запроса есть сразу: `HttpContext.TraceIdentifier`.
+=== fastapi
+log.exception("чайник пуст", extra={"id": id})
+> Обычный журнал Python. Для JSON берут `structlog`, а номер запроса кладёт middleware.
 === django
 logger.exception("чайник пуст", extra={"id": id})
 > `exception` сам допишет стек, для JSON берут `structlog`.

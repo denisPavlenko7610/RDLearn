@@ -11,6 +11,7 @@
 | TypeScript | 7.1 | курс в работе | |
 | React | 19 | курс в плане | |
 | Angular | 22 | курс в плане | |
+| FastAPI | 0.170 | 0.170 | Вместе с Pydantic 2.14, SQLAlchemy 2.1 и pytest 9.2: `packages/python-kit/lock.py` берёт новые |
 | Vue | 3.5 | курс в плане | |
 | Lua | 5.5 | 5.4 | Wasmoon, среда Lua на сайте, выпущен под 5.4 |
 | Godot | 4.8 (10.12.2026) | 4.8 | Для C# в Godot 4.8 нужен .NET 10 или новее |

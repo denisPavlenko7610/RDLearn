@@ -163,6 +163,11 @@ app.MapDelete("/menu/{id}", (int id) =>
 app.delete('/menu/:id', (req, res) =>
   res.sendStatus(menu.delete(+req.params.id) ? 204 : 404));
 > Номер приходит числом, превращать его через `+` не нужно.
+=== fastapi
+@app.delete("/menu/{id}", status_code=204)
+def delete(id: int):
+    if menu.pop(id, None) is None: raise HTTPException(404)
+> Те же пять адресов. Частичную правку собирают через `model_dump(exclude_unset=True)`.
 === django
 class MenuViewSet(viewsets.ModelViewSet):
     queryset = Dish.objects.all()

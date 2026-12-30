@@ -112,6 +112,9 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins("https://hor
 === express
 app.use(cors({ origin: 'https://horizon.example' }));
 > Две строки вместо одной: правило в службах, а `app.UseCors()` ставит его на конвейер.
+=== fastapi
+app.add_middleware(CORSMiddleware, allow_origins=["https://horizon.example"])
+> Тоже встроено и тоже одной строкой.
 === django
 CORS_ALLOWED_ORIGINS = ["https://horizon.example"]
 > Отдельный пакет не нужен, всё встроено.

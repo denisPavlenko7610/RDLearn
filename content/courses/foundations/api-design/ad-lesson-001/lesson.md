@@ -71,6 +71,10 @@ app.get('/orders/:id', (request, response) => response.json(find(request.params.
 === aspnet
 app.MapGet("/orders/{id:int}", (int id) => Results.Ok(Find(id)));
 > Ограничение `:int` само вернёт 404 на `/orders/abc`.
+=== fastapi
+@app.get("/orders/{id}")
+def order(id: int): return find(id)
+> Номер сразу число, а не строка.
 === django
 path("orders/<int:id>/", views.order)
 > Адреса часто кончаются косой чертой, и сервер перенаправит, если её забыть.

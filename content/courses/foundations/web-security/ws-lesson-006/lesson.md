@@ -67,6 +67,9 @@ var hash = hasher.HashPassword(user, password);
 === express
 const hash = await argon2.hash(password); const ok = await argon2.verify(hash, sent);
 > Пакет `argon2`. Соль и настройки лежат прямо в строке хеша.
+=== fastapi
+saved = PasswordHash.recommended().hash(password)
+> `pwdlib` с Argon2. `verify_and_update` обновит старый хеш при входе.
 === django
 user.set_password(password)
 > По умолчанию PBKDF2. Argon2 включают первой строкой в `PASSWORD_HASHERS`, старые хеши обновятся сами при входе.

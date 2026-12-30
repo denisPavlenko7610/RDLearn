@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pw-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Директор двери",
+  "purpose": "Создать зависимость, проверяющую роль.",
+  "statement": "Напиши `require(role)`. Она возвращает зависимость, которая берёт роль из `current_role` и бросает `403`, `Нужна роль <роль>`, если роль другая. Повесь её: `POST /open` для `guard`, `POST /paint` для `painter`.",
+  "starterCode": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI, Header, HTTPException\n\napp = FastAPI()\n\n\ndef current_role(x_role: Annotated[str, Header()] = \"guest\") -> str:\n    return x_role\n\n\n@app.post(\"/open\")\ndef open_door():\n    return \"открыто\"\n\n\n@app.post(\"/paint\")\ndef paint_door():\n    return \"покрашено\"\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /open\nX-Role: guard\n\nPOST /paint\nX-Role: guard",
+      "expectedStdout": "POST /open\n200 OK\n\"открыто\"\n\nPOST /paint\n403 Forbidden\n{\"detail\":\"Нужна роль painter\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /open\n\nPOST /paint\nX-Role: painter",
+      "expectedStdout": "POST /open\n403 Forbidden\n{\"detail\":\"Нужна роль guard\"}\n\nPOST /paint\n200 OK\n\"покрашено\"\n"
+    }
+  ],
+  "hints": [
+    "Функция внутри функции, наружу возвращают внутреннюю.",
+    "Внутренняя получает роль через `Depends(current_role)`.",
+    "dependencies=[Depends(require(\"guard\"))]"
+  ],
+  "solution": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI, Header, HTTPException\n\napp = FastAPI()\n\n\ndef current_role(x_role: Annotated[str, Header()] = \"guest\") -> str:\n    return x_role\n\n\ndef require(role: str):\n    def check(current: Annotated[str, Depends(current_role)]) -> None:\n        if current != role:\n            raise HTTPException(403, f\"Нужна роль {role}\")\n\n    return check\n\n\n@app.post(\"/open\", dependencies=[Depends(require(\"guard\"))])\ndef open_door():\n    return \"открыто\"\n\n\n@app.post(\"/paint\", dependencies=[Depends(require(\"painter\"))])\ndef paint_door():\n    return \"покрашено\"\n",
+  "explanation": "`require(\"guard\")` вызывается один раз при запуске, а то, что она вернула, на каждом запросе.",
+  "difficulty": "easy"
+}

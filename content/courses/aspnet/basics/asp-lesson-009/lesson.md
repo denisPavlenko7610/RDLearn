@@ -136,6 +136,10 @@ int limit = config.GetValue<int>("Generator:Limit");
 === express
 const limit = Number(process.env.GENERATOR_LIMIT ?? 80);
 > Переменные окружения тоже читаются, но источников больше, и значение приходит нужного типа.
+=== fastapi
+class Settings(BaseSettings):
+    generator_limit: int = 5
+> Переменная `GENERATOR_LIMIT` сама станет числом. Файл JSON для этого не нужен.
 === django
 from django.conf import settings
 limit = settings.GENERATOR_LIMIT

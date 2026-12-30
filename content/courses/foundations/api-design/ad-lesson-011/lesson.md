@@ -99,6 +99,9 @@ app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi));
 === aspnet
 builder.Services.AddOpenApi(); app.MapOpenApi();
 > Описание строится из кода. Страницу к нему ставят отдельно, например Scalar.
+=== fastapi
+app = FastAPI(title="Заказы")  # /docs
+> Ничего подключать не нужно: описание строится из типов.
 === django
 path("schema/", SpectacularAPIView.as_view())
 > Пакет `drf-spectacular` читает сериализаторы.

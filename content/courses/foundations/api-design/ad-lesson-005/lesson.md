@@ -73,6 +73,9 @@ const sort = allowed[request.query.sort] ?? 'id';
 === aspnet
 app.MapGet("/orders", (string? status, string sort = "id") => List(status, sort));
 > Параметры адреса становятся аргументами. Лишние молча отбрасываются, их проверяют отдельно.
+=== fastapi
+sort: Literal["id", "total"] = "id"
+> Белый список это сам тип. Чужое слово получит 422.
 === django
 filter_backends = [DjangoFilterBackend, OrderingFilter]
 ordering_fields = ["id", "total"]

@@ -149,6 +149,10 @@ app.UseExceptionHandler();
 === express
 app.use((err, req, res, next) => res.status(500).json({ title: 'Server error' }));
 > Обработчик ошибок тоже ставят на конвейер, но **первым**, а не последним: он ловит всё, что вылетит из шагов после него.
+=== fastapi
+@app.exception_handler(ShopError)
+async def show(request: Request, error: ShopError): ...
+> Обработчик вешают на свой класс исключения. Форма ProblemDetails не готова, её собирают сами.
 === django
 REST_FRAMEWORK = {"EXCEPTION_HANDLER": "app.errors.handler"}
 > Функцию-обработчик заменяет класс с `IExceptionHandler`, их может быть несколько.
