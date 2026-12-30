@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-102",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Настройки без сюрпризов",
+  "purpose": "Проверить окружение при старте и показать все ошибки сразу.",
+  "statement": "Допиши `load(env, rules)`. Правило: `имя: (вид, запасное значение)`; вид `\"text\"`, `\"int\"` или `\"bool\"`; запасное `None` значит «обязательно». Значение берётся из `env`, пустая строка считается незаданной. `bool`: `1/true/yes` или `0/false/no` в любом регистре. Ошибки: `\"ИМЯ: не задано\"`, `\"ИМЯ: не число\"`, `\"ИМЯ: не да/нет\"`. Есть ошибки: верни их списком по порядку правил; иначе словарь значений.",
+  "starterCode": "RULES = {\"KEY\": (\"text\", None), \"TOKENS\": (\"int\", 500), \"DEBUG\": (\"bool\", False), \"PORT\": (\"int\", 8000)}\nENV = {\"KEY\": \"sk-1\", \"TOKENS\": \"800\", \"DEBUG\": \"No\"}\nYES, NO = {\"1\", \"true\", \"yes\"}, {\"0\", \"false\", \"no\"}\n\ndef load(env, rules):\n    return {name: env.get(name, spare) for name, (_, spare) in rules.items()}\n\nprint(load(ENV, RULES))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'KEY': 'sk-1', 'TOKENS': 800, 'DEBUG': False, 'PORT': 8000}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"TOKENS\": \"800\"",
+          "to": "\"TOKENS\": \"много\""
+        }
+      ],
+      "expectedStdout": "['TOKENS: не число']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"KEY\": \"sk-1\"",
+          "to": "\"KEY\": \"\""
+        }
+      ],
+      "expectedStdout": "['KEY: не задано']\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "\"DEBUG\": \"No\"",
+          "to": "\"DEBUG\": \"ага\""
+        }
+      ],
+      "expectedStdout": "['DEBUG: не да/нет']\n"
+    }
+  ],
+  "hints": [
+    "`env.get(name) or None` превратит пустую строку в `None`.",
+    "Для чисел поймай `ValueError`.",
+    "if raw is None: (запасное значение или ошибка)"
+  ],
+  "solution": "RULES = {\"KEY\": (\"text\", None), \"TOKENS\": (\"int\", 500), \"DEBUG\": (\"bool\", False), \"PORT\": (\"int\", 8000)}\nENV = {\"KEY\": \"sk-1\", \"TOKENS\": \"800\", \"DEBUG\": \"No\"}\nYES, NO = {\"1\", \"true\", \"yes\"}, {\"0\", \"false\", \"no\"}\n\ndef load(env, rules):\n    values, problems = {}, []\n    for name, (kind, spare) in rules.items():\n        raw = env.get(name) or None\n        if raw is None:\n            values[name] = spare\n            if spare is None:\n                problems.append(f\"{name}: не задано\")\n        elif kind == \"int\":\n            try:\n                values[name] = int(raw)\n            except ValueError:\n                problems.append(f\"{name}: не число\")\n        elif kind == \"bool\":\n            if raw.lower() not in YES | NO:\n                problems.append(f\"{name}: не да/нет\")\n            values[name] = raw.lower() in YES\n        else:\n            values[name] = raw\n    return problems or values\n\nprint(load(ENV, RULES))\n",
+  "explanation": "Программа, которая не запустилась с понятным текстом, лучше программы, которая молча работает не так.",
+  "difficulty": "medium"
+}

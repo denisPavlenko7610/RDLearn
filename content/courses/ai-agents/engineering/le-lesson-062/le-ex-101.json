@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-101",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Работник с памятью",
+  "purpose": "Продолжить задачу после падения и не отправить письмо дважды.",
+  "statement": "Допиши `work(job, store, fail)`. Шаги: `job[\"steps\"]` по порядку, затем отправка. Для шага: если его имя уже в `store[\"done\"]`, пропусти; иначе, если имя равно `fail`, верни `\"упал на <имя>\"`; иначе добавь в `store[\"done\"]` и добавь в `store[\"log\"]` `\"сделал <имя>\"`. После шагов: если `store[\"sent\"]` ложно, запиши в `log` `\"письмо\"` и поставь `sent = True`. Верни `\"готово\"`. Перед каждым шагом проверь `store[\"cancelled\"]`: истинно, верни `\"отменено\"`.",
+  "starterCode": "JOB = {\"steps\": [\"прочитать\", \"проверить\", \"собрать\"]}\n\ndef work(job, store, fail=None):\n    for name in job[\"steps\"]:\n        store[\"log\"].append(f\"сделал {name}\")\n    return \"готово\"\n\nstore = {\"done\": [], \"log\": [], \"sent\": False, \"cancelled\": False}\nprint(work(JOB, store, fail=\"проверить\"))\nprint(work(JOB, store))\nprint(work(JOB, store))\nprint(store[\"log\"])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "упал на проверить\nготово\nготово\n['сделал прочитать', 'сделал проверить', 'сделал собрать', 'письмо']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"cancelled\": False",
+          "to": "\"cancelled\": True"
+        }
+      ],
+      "expectedStdout": "отменено\nотменено\nотменено\n[]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "work(JOB, store, fail=\"проверить\")",
+          "to": "work(JOB, store, fail=None)"
+        }
+      ],
+      "expectedStdout": "готово\nготово\nготово\n['сделал прочитать', 'сделал проверить', 'сделал собрать', 'письмо']\n"
+    }
+  ],
+  "hints": [
+    "Отмену проверяй до всего остального, даже перед пропуском готового.",
+    "Письмо идёт один раз, потому что пометка остаётся в `store`.",
+    "if name in store[\"done\"]: continue"
+  ],
+  "solution": "JOB = {\"steps\": [\"прочитать\", \"проверить\", \"собрать\"]}\n\ndef work(job, store, fail=None):\n    for name in job[\"steps\"]:\n        if store[\"cancelled\"]:\n            return \"отменено\"\n        if name in store[\"done\"]:\n            continue\n        if name == fail:\n            return f\"упал на {name}\"\n        store[\"done\"].append(name)\n        store[\"log\"].append(f\"сделал {name}\")\n    if not store[\"sent\"]:\n        store[\"log\"].append(\"письмо\")\n        store[\"sent\"] = True\n    return \"готово\"\n\nstore = {\"done\": [], \"log\": [], \"sent\": False, \"cancelled\": False}\nprint(work(JOB, store, fail=\"проверить\"))\nprint(work(JOB, store))\nprint(work(JOB, store))\nprint(store[\"log\"])\n",
+  "explanation": "Между «отправить» и «пометить» всё равно есть щель. Поэтому почтовому сервису передают ещё и ключ запроса.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-100",
+  "locale": "ru",
+  "revision": 2,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Поток, который не врёт",
+  "purpose": "Отдать слова, шаги, конец и обрыв отдельными событиями.",
+  "statement": "`GET /ask` отдаёт SSE. Сначала событие `step` с `Text(text=\"ищу\")`. Потом на каждое слово из `model()` событие `word` с `Text(text=слово)`. Дошли до конца: `done` с `{\"words\": сколько}`. `ConnectionError`: событие `error` с `{\"after\": сколько слов успели}`, без `done`. В любом случае напечатай `связь закрыта`. У каждого события `id`: номера подряд с `\"1\"`. Для текста есть класс `Text`.",
+  "starterCode": "import itertools\n\nfrom fastapi import FastAPI\nfrom fastapi.sse import EventSourceResponse, ServerSentEvent\nfrom pydantic import BaseModel\n\n\nclass Text(BaseModel):\n    text: str\n\n\napp = FastAPI()\nWORDS = [\"Рейс\", \"семь\"]\nBREAKS = False\n\n\nasync def model():\n    for word in WORDS:\n        yield word\n    if BREAKS:\n        raise ConnectionError\n\n\n@app.get(\"/ask\", response_class=EventSourceResponse)\nasync def ask():\n    ids, count = itertools.count(1), 0\n    async for word in model():\n        yield ServerSentEvent(event=\"word\", data=Text(text=word), id=str(next(ids)))\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "GET /ask",
+      "expectedStdout": "GET /ask\n200 OK\nContent-Type: text/event-stream; charset=utf-8\nCache-Control: no-cache\nevent: step\ndata: {\"text\":\"ищу\"}\nid: 1\nevent: word\ndata: {\"text\":\"Рейс\"}\nid: 2\nсвязь закрыта\nevent: word\ndata: {\"text\":\"семь\"}\nid: 3\nevent: done\ndata: {\"words\": 2}\nid: 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "BREAKS = False",
+          "to": "BREAKS = True"
+        }
+      ],
+      "requests": "GET /ask",
+      "expectedStdout": "GET /ask\n200 OK\nContent-Type: text/event-stream; charset=utf-8\nCache-Control: no-cache\nevent: step\ndata: {\"text\":\"ищу\"}\nid: 1\nevent: word\ndata: {\"text\":\"Рейс\"}\nid: 2\nсвязь закрыта\nevent: word\ndata: {\"text\":\"семь\"}\nid: 3\nevent: error\ndata: {\"after\": 2}\nid: 4\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "WORDS = [\"Рейс\", \"семь\"]",
+          "to": "WORDS = []"
+        }
+      ],
+      "requests": "GET /ask",
+      "expectedStdout": "GET /ask\n200 OK\nContent-Type: text/event-stream; charset=utf-8\nCache-Control: no-cache\nсвязь закрыта\nevent: step\ndata: {\"text\":\"ищу\"}\nid: 1\nevent: done\ndata: {\"words\": 0}\nid: 2\n"
+    }
+  ],
+  "hints": [
+    "Счётчик номеров удобно вынести: `ids = itertools.count(1)`.",
+    "`finally` выполнится и при обрыве.",
+    "yield ServerSentEvent(event=\"word\", data=Text(text=word), id=str(next(ids)))"
+  ],
+  "solution": "import itertools\n\nfrom fastapi import FastAPI\nfrom fastapi.sse import EventSourceResponse, ServerSentEvent\nfrom pydantic import BaseModel\n\n\nclass Text(BaseModel):\n    text: str\n\n\napp = FastAPI()\nWORDS = [\"Рейс\", \"семь\"]\nBREAKS = False\n\n\nasync def model():\n    for word in WORDS:\n        yield word\n    if BREAKS:\n        raise ConnectionError\n\n\n@app.get(\"/ask\", response_class=EventSourceResponse)\nasync def ask():\n    ids, count = itertools.count(1), 0\n    yield ServerSentEvent(event=\"step\", data=Text(text=\"ищу\"), id=str(next(ids)))\n    try:\n        async for word in model():\n            count += 1\n            yield ServerSentEvent(event=\"word\", data=Text(text=word), id=str(next(ids)))\n        yield ServerSentEvent(event=\"done\", data={\"words\": count}, id=str(next(ids)))\n    except ConnectionError:\n        yield ServerSentEvent(event=\"error\", data={\"after\": count}, id=str(next(ids)))\n    finally:\n        print(\"связь закрыта\")\n",
+  "explanation": "Страница по `after` поймёт, что ответ неполный, и предложит продолжить.",
+  "difficulty": "hard"
+}

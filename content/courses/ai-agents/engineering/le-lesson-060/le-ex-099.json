@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-099",
+  "locale": "ru",
+  "revision": 1,
+  "language": "fastapi",
+  "kind": "ConsoleOutput",
+  "title": "Надёжный вход",
+  "purpose": "Собрать маршрут с ключом запроса, пределом и понятными ошибками.",
+  "statement": "`POST /ask` с заголовками `X-Person` и `Idempotency-Key`. Ключ уже встречался: верни сохранённый ответ, предел не тратится. Человек задал `LIMIT` вопросов: `429`, `detail=\"предел\"`. Модель бросила `Busy`: `503`, `detail=\"занято\"`, заголовок `Retry-After: 5`; такой вопрос в предел **не** засчитывай и ответ не сохраняй. Иначе сохрани и верни `{\"text\": ...}`.",
+  "starterCode": "from fastapi import FastAPI, Header, HTTPException\nfrom pydantic import BaseModel\n\n\nclass Ask(BaseModel):\n    text: str\n\n\nclass Busy(Exception):\n    pass\n\n\nasync def model(text: str) -> str:\n    if text == \"занято\":\n        raise Busy\n    return f\"ответ: {text}\"\n\n\nLIMIT = 1\napp = FastAPI()\nanswers: dict[str, dict] = {}\nasked: dict[str, int] = {}\n\n\n@app.post(\"/ask\")\nasync def ask(body: Ask, x_person: str = Header(), idempotency_key: str = Header()):\n    return {\"text\": await model(body.text)}\n",
+  "tests": [
+    {
+      "id": "output",
+      "requests": "POST /ask\nX-Person: lada\nIdempotency-Key: 1\n{\"text\": \"рейс\"}\n\nPOST /ask\nX-Person: lada\nIdempotency-Key: 1\n{\"text\": \"рейс\"}\n\nPOST /ask\nX-Person: lada\nIdempotency-Key: 2\n{\"text\": \"порт\"}",
+      "expectedStdout": "POST /ask\n200 OK\n{\"text\":\"ответ: рейс\"}\n\nPOST /ask\n200 OK\n{\"text\":\"ответ: рейс\"}\n\nPOST /ask\n429 Too Many Requests\n{\"detail\":\"предел\"}\n"
+    },
+    {
+      "id": "other-data",
+      "requests": "POST /ask\nX-Person: ren\nIdempotency-Key: 1\n{\"text\": \"занято\"}\n\nPOST /ask\nX-Person: ren\nIdempotency-Key: 1\n{\"text\": \"теперь можно\"}",
+      "expectedStdout": "POST /ask\n503 Service Unavailable\nRetry-After: 5\n{\"detail\":\"занято\"}\n\nPOST /ask\n200 OK\n{\"text\":\"ответ: теперь можно\"}\n"
+    }
+  ],
+  "hints": [
+    "Счётчик увеличивай после удачного ответа модели.",
+    "`HTTPException(503, detail=..., headers={\"Retry-After\": \"5\"})`.",
+    "asked[x_person] = asked.get(x_person, 0) + 1"
+  ],
+  "solution": "from fastapi import FastAPI, Header, HTTPException\nfrom pydantic import BaseModel\n\n\nclass Ask(BaseModel):\n    text: str\n\n\nclass Busy(Exception):\n    pass\n\n\nasync def model(text: str) -> str:\n    if text == \"занято\":\n        raise Busy\n    return f\"ответ: {text}\"\n\n\nLIMIT = 1\napp = FastAPI()\nanswers: dict[str, dict] = {}\nasked: dict[str, int] = {}\n\n\n@app.post(\"/ask\")\nasync def ask(body: Ask, x_person: str = Header(), idempotency_key: str = Header()):\n    if idempotency_key in answers:\n        return answers[idempotency_key]\n    if asked.get(x_person, 0) >= LIMIT:\n        raise HTTPException(429, detail=\"предел\")\n    try:\n        text = await model(body.text)\n    except Busy:\n        raise HTTPException(503, detail=\"занято\", headers={\"Retry-After\": \"5\"})\n    asked[x_person] = asked.get(x_person, 0) + 1\n    answers[idempotency_key] = {\"text\": text}\n    return answers[idempotency_key]\n",
+  "explanation": "Человек не виноват, что поставщик занят, поэтому попытка ему возвращается.",
+  "difficulty": "hard"
+}
