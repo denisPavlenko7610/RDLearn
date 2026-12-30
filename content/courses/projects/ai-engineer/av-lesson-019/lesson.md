@@ -73,6 +73,7 @@ def open_mcp_door(app: FastAPI) -> MCPServer:
         "archivist",
         version="1.0.0",
         instructions="Документы архива. Отвечай только по найденному и называй документ и страницу.",
+        log_level=None,  # Otherwise it takes over the logs of the whole program.
     )
 
     @asynccontextmanager

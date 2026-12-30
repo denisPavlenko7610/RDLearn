@@ -151,6 +151,8 @@ button, .button {
 .button:focus-within { outline: 2px solid Highlight; }
 #documents { list-style: none; padding: 0; }
 #documents li { display: flex; gap: .5rem; align-items: baseline; justify-content: space-between; overflow-wrap: anywhere; }
+#documents span { flex: 1; }
+#documents small { white-space: nowrap; }
 #documents small, .step { color: var(--quiet); }
 #documents button { border: 0; background: none; padding: 0 .3rem; }
 #trouble { color: light-dark(#a4262c, #ff9a9a); min-height: 1.5rem; margin: .5rem 0; }
