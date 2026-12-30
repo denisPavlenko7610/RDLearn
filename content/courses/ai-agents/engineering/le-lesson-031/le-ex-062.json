@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-062",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверь историю",
+  "purpose": "Найти вызовы, на которые забыли ответить.",
+  "statement": "Допиши `missing(messages)`. Верни список идентификаторов вызовов, для которых **после** просьбы нет сообщения `tool` с тем же `call_id`, в порядке просьб.",
+  "starterCode": "MESSAGES = [\n    {\"role\": \"user\", \"content\": \"Когда рейс?\"},\n    {\"role\": \"assistant\", \"calls\": [{\"id\": \"1\"}, {\"id\": \"2\"}]},\n    {\"role\": \"tool\", \"call_id\": \"1\", \"content\": \"10:00\"},\n    {\"role\": \"assistant\", \"calls\": [{\"id\": \"3\"}]},\n]\n\ndef missing(messages):\n    return []\n\nprint(missing(MESSAGES))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['2', '3']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"call_id\": \"1\"",
+          "to": "\"call_id\": \"3\""
+        }
+      ],
+      "expectedStdout": "['1', '2']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{\"id\": \"2\"}",
+          "to": "{\"id\": \"2\"}, {\"id\": \"9\"}"
+        }
+      ],
+      "expectedStdout": "['2', '9', '3']\n"
+    }
+  ],
+  "hints": [
+    "Собери все `call_id` из сообщений `tool`.",
+    "Просьбы лежат в `message.get(\"calls\", [])`.",
+    "[c[\"id\"] for m in messages for c in m.get(\"calls\", []) if c[\"id\"] not in answered]"
+  ],
+  "solution": "MESSAGES = [\n    {\"role\": \"user\", \"content\": \"Когда рейс?\"},\n    {\"role\": \"assistant\", \"calls\": [{\"id\": \"1\"}, {\"id\": \"2\"}]},\n    {\"role\": \"tool\", \"call_id\": \"1\", \"content\": \"10:00\"},\n    {\"role\": \"assistant\", \"calls\": [{\"id\": \"3\"}]},\n]\n\ndef missing(messages):\n    answered = {m[\"call_id\"] for m in messages if m[\"role\"] == \"tool\"}\n    return [call[\"id\"] for m in messages for call in m.get(\"calls\", []) if call[\"id\"] not in answered]\n\nprint(missing(MESSAGES))\n",
+  "explanation": "С такой проверкой ошибка находится у тебя, а не в невнятном ответе поставщика.",
+  "difficulty": "easy"
+}

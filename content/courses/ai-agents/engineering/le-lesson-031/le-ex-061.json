@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-061",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Напиши цикл",
+  "purpose": "Собрать цикл агента самостоятельно.",
+  "statement": "Допиши `run_agent(task, model, tools)`. Начни с сообщения пользователя. Пока модель возвращает `calls`, выполняй их по порядку и добавляй результаты (`role: \"tool\"`, `call_id`, `content` строкой). Если инструмента нет, результат: `\"нет инструмента: <имя>\"`. Верни `(текст ответа, сколько раз вызвали модель)`.",
+  "starterCode": "import json\n\nTOOLS = {\"find_flight\": lambda city: {\"Север\": \"10:00\"}.get(city, \"рейса нет\")}\n\ndef model(messages):\n    results = [m for m in messages if m[\"role\"] == \"tool\"]\n    if not results:\n        return {\"calls\": [{\"id\": \"a\", \"name\": \"find_flight\", \"arguments\": '{\"city\": \"Север\"}'}]}\n    if len(results) == 1:\n        return {\"calls\": [{\"id\": \"b\", \"name\": \"book\", \"arguments\": \"{}\"}]}\n    return {\"text\": \"; \".join(f'{m[\"call_id\"]}={m[\"content\"]}' for m in results)}\n\ndef run_agent(task, model, tools):\n    return model([{\"role\": \"user\", \"content\": task}]), 1\n\nprint(run_agent(\"Когда рейс на Север?\", model, TOOLS))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "('a=10:00; b=нет инструмента: book', 3)\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"name\": \"find_flight\"",
+          "to": "\"name\": \"find_train\""
+        }
+      ],
+      "expectedStdout": "('a=нет инструмента: find_train; b=нет инструмента: book', 3)\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"Север\": \"10:00\"",
+          "to": "\"Север\": \"11:15\""
+        }
+      ],
+      "expectedStdout": "('a=11:15; b=нет инструмента: book', 3)\n"
+    }
+  ],
+  "hints": [
+    "Сообщение модели тоже добавляй в историю.",
+    "Аргументы: `json.loads(call[\"arguments\"])`.",
+    "messages.append({\"role\": \"assistant\", **answer})"
+  ],
+  "solution": "import json\n\nTOOLS = {\"find_flight\": lambda city: {\"Север\": \"10:00\"}.get(city, \"рейса нет\")}\n\ndef model(messages):\n    results = [m for m in messages if m[\"role\"] == \"tool\"]\n    if not results:\n        return {\"calls\": [{\"id\": \"a\", \"name\": \"find_flight\", \"arguments\": '{\"city\": \"Север\"}'}]}\n    if len(results) == 1:\n        return {\"calls\": [{\"id\": \"b\", \"name\": \"book\", \"arguments\": \"{}\"}]}\n    return {\"text\": \"; \".join(f'{m[\"call_id\"]}={m[\"content\"]}' for m in results)}\n\ndef run_agent(task, model, tools):\n    messages, turns = [{\"role\": \"user\", \"content\": task}], 0\n    while True:\n        answer = model(messages)\n        turns += 1\n        messages.append({\"role\": \"assistant\", **answer})\n        if not answer.get(\"calls\"):\n            return answer[\"text\"], turns\n        for call in answer[\"calls\"]:\n            tool = tools.get(call[\"name\"])\n            result = tool(**json.loads(call[\"arguments\"])) if tool else f'нет инструмента: {call[\"name\"]}'\n            messages.append({\"role\": \"tool\", \"call_id\": call[\"id\"], \"content\": str(result)})\n\nprint(run_agent(\"Когда рейс на Север?\", model, TOOLS))\n",
+  "explanation": "Модель здесь поддельная, но цикл настоящий: замени функцию `model`, и он заработает с любым поставщиком.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-067",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Продолжи с места падения",
+  "purpose": "Выполнить работу, которая падает, и не повторить сделанное.",
+  "statement": "Допиши `resume(steps, store, run_step)`. `store` это словарь: `done` (число готовых шагов, может отсутствовать) и `results`. Выполняй шаги начиная с первого неготового; после **каждого** обновляй `store`. Если `run_step` бросил `RuntimeError`, верни `\"остановился на <шаг>\"`. Когда всё сделано, верни `\"готово: a, b, c\"` из результатов.",
+  "starterCode": "STEPS = [\"поиск\", \"билет\", \"письмо\"]\nbroken = {\"письмо\"}\n\ndef run_step(step):\n    print(\"делаю\", step)\n    if step in broken:\n        broken.remove(step)\n        raise RuntimeError(\"свет погас\")\n    return step.upper()\n\ndef resume(steps, store, run_step):\n    return \"готово: \" + \", \".join(run_step(step) for step in steps)\n\nstore = {}\nprint(resume(STEPS, store, run_step))\nprint(resume(STEPS, store, run_step))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "делаю поиск\nделаю билет\nделаю письмо\nостановился на письмо\nделаю письмо\nготово: ПОИСК, БИЛЕТ, ПИСЬМО\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"письмо\"}",
+          "to": "{\"поиск\"}"
+        }
+      ],
+      "expectedStdout": "делаю поиск\nостановился на поиск\nделаю поиск\nделаю билет\nделаю письмо\nготово: ПОИСК, БИЛЕТ, ПИСЬМО\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "STEPS = [\"поиск\", \"билет\", \"письмо\"]",
+          "to": "STEPS = [\"письмо\", \"отчёт\"]"
+        }
+      ],
+      "expectedStdout": "делаю письмо\nостановился на письмо\nделаю письмо\nделаю отчёт\nготово: ПИСЬМО, ОТЧЁТ\n"
+    }
+  ],
+  "hints": [
+    "`store.setdefault(\"results\", [])` создаст список, если его нет.",
+    "Начинай с `store.get(\"done\", 0)`.",
+    "for index in range(store.get(\"done\", 0), len(steps)):"
+  ],
+  "solution": "STEPS = [\"поиск\", \"билет\", \"письмо\"]\nbroken = {\"письмо\"}\n\ndef run_step(step):\n    print(\"делаю\", step)\n    if step in broken:\n        broken.remove(step)\n        raise RuntimeError(\"свет погас\")\n    return step.upper()\n\ndef resume(steps, store, run_step):\n    results = store.setdefault(\"results\", [])\n    for index in range(store.get(\"done\", 0), len(steps)):\n        try:\n            results.append(run_step(steps[index]))\n        except RuntimeError:\n            return f\"остановился на {steps[index]}\"\n        store[\"done\"] = index + 1\n    return \"готово: \" + \", \".join(results)\n\nstore = {}\nprint(resume(STEPS, store, run_step))\nprint(resume(STEPS, store, run_step))\n",
+  "explanation": "Печать внутри шага показывает, что второй запуск не повторил первые шаги.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-063",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Вызов с проверкой",
+  "purpose": "Собрать одно место, через которое идут все вызовы инструментов.",
+  "statement": "Допиши `execute(call, done)`. По порядку: нет имени в `TOOLS`: `\"нет инструмента, есть: a, b\"` (имена по алфавиту); не хватает параметров или есть лишние: `\"нужны параметры: x, y\"` (в порядке из `TOOLS`); ключ `call[\"key\"]` уже есть в `done`: верни сохранённое; иначе выполни, сохрани и верни. Если функция бросила `ValueError`, верни `\"исправь: <текст>\"` и **не** сохраняй.",
+  "starterCode": "def book(city, seats):\n    if seats < 1:\n        raise ValueError(\"seats не меньше 1\")\n    print(\"бронируем\", city, seats)\n    return f\"{city}: мест {seats}\"\n\nTOOLS = {\"weather\": (lambda city: \"ясно\", [\"city\"]), \"book\": (book, [\"city\", \"seats\"])}\n\ndef execute(call, done):\n    function, names = TOOLS[call[\"name\"]]\n    return function(**call[\"arguments\"])\n\ndone = {}\ncall = {\"name\": \"book\", \"arguments\": {\"city\": \"Север\", \"seats\": 2}, \"key\": \"т1\"}\nprint(execute(call, done))\nprint(execute(call, done))\nprint(len(done))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "бронируем Север 2\nСевер: мест 2\nСевер: мест 2\n1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"city\": \"Север\"",
+          "to": "\"town\": \"Север\""
+        }
+      ],
+      "expectedStdout": "нужны параметры: city, seats\nнужны параметры: city, seats\n0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"name\": \"book\"",
+          "to": "\"name\": \"fly\""
+        }
+      ],
+      "expectedStdout": "нет инструмента, есть: book, weather\nнет инструмента, есть: book, weather\n0\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "\"seats\": 2",
+          "to": "\"seats\": 0"
+        }
+      ],
+      "expectedStdout": "исправь: seats не меньше 1\nисправь: seats не меньше 1\n0\n"
+    }
+  ],
+  "hints": [
+    "Сравнивай множества: `set(call[\"arguments\"]) != set(names)`.",
+    "Сохраняй результат только после удачного вызова.",
+    "result = function(**call[\"arguments\"]); done[call[\"key\"]] = result"
+  ],
+  "solution": "def book(city, seats):\n    if seats < 1:\n        raise ValueError(\"seats не меньше 1\")\n    print(\"бронируем\", city, seats)\n    return f\"{city}: мест {seats}\"\n\nTOOLS = {\"weather\": (lambda city: \"ясно\", [\"city\"]), \"book\": (book, [\"city\", \"seats\"])}\n\ndef execute(call, done):\n    if call[\"name\"] not in TOOLS:\n        return \"нет инструмента, есть: \" + \", \".join(sorted(TOOLS))\n    function, names = TOOLS[call[\"name\"]]\n    if set(call[\"arguments\"]) != set(names):\n        return \"нужны параметры: \" + \", \".join(names)\n    if call[\"key\"] in done:\n        return done[call[\"key\"]]\n    try:\n        result = function(**call[\"arguments\"])\n    except ValueError as error:\n        return f\"исправь: {error}\"\n    done[call[\"key\"]] = result\n    return result\n\ndone = {}\ncall = {\"name\": \"book\", \"arguments\": {\"city\": \"Север\", \"seats\": 2}, \"key\": \"т1\"}\nprint(execute(call, done))\nprint(execute(call, done))\nprint(len(done))\n",
+  "explanation": "Неудачу не сохраняют намеренно: после исправления тот же ключ должен сработать.",
+  "difficulty": "medium"
+}

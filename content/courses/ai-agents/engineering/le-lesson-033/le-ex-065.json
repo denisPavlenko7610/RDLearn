@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-065",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Агент с бюджетом",
+  "purpose": "Остановить работу по кругам и деньгам и подвести итог.",
+  "statement": "Допиши `run(model, limit_turns, limit_money)`. `model(turn, tools)` возвращает `(цена, текст или None)`; `None` значит «ещё не закончил». Перед каждым кругом проверь: сделано `limit_turns` кругов: причина `\"круги\"`; потрачено не меньше `limit_money`: причина `\"деньги\"`. Причина есть: вызови `model(turn, tools=False)` один раз и верни `(текст, причина)`. Если модель закончила сама, верни `(текст, \"готово\")`. Круги нумеруй с нуля.",
+  "starterCode": "def model(turn, tools):\n    if not tools:\n        return 0.1, f\"итог после {turn}\"\n    return 0.1, \"нашёл\" if turn == 3 else None\n\ndef run(model, limit_turns, limit_money):\n    return model(0, tools=True)[1], \"готово\"\n\nprint(run(model, 5, 1.0))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "('нашёл', 'готово')\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "run(model, 5, 1.0)",
+          "to": "run(model, 2, 1.0)"
+        }
+      ],
+      "expectedStdout": "('итог после 2', 'круги')\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "run(model, 5, 1.0)",
+          "to": "run(model, 9, 0.25)"
+        }
+      ],
+      "expectedStdout": "('итог после 3', 'деньги')\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "turn == 3",
+          "to": "turn == 30"
+        }
+      ],
+      "expectedStdout": "('итог после 5', 'круги')\n"
+    }
+  ],
+  "hints": [
+    "Цену прибавляй после каждого вызова.",
+    "Проверь круги раньше денег.",
+    "if reason: return model(turn, tools=False)[1], reason"
+  ],
+  "solution": "def model(turn, tools):\n    if not tools:\n        return 0.1, f\"итог после {turn}\"\n    return 0.1, \"нашёл\" if turn == 3 else None\n\ndef run(model, limit_turns, limit_money):\n    turn, money = 0, 0.0\n    while True:\n        reason = \"круги\" if turn >= limit_turns else \"деньги\" if money >= limit_money else None\n        if reason:\n            return model(turn, tools=False)[1], reason\n        price, text = model(turn, tools=True)\n        money += price\n        if text is not None:\n            return text, \"готово\"\n        turn += 1\n\nprint(run(model, 5, 1.0))\n",
+  "explanation": "Последний вызов тоже стоит денег, поэтому предел ставят с небольшим запасом.",
+  "difficulty": "medium"
+}

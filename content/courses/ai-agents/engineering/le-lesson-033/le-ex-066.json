@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-066",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Детектор топтания",
+  "purpose": "Заметить, что агент ходит по кругу, даже если круг из двух шагов.",
+  "statement": "Допиши `stuck(calls)`. Верни `True`, если последние вызовы это один и тот же отрезок, повторённый не меньше `TIMES` раз подряд; длина отрезка от 1 до 3. Например, `а б а б а б` это отрезок `а б` трижды.",
+  "starterCode": "TIMES = 3\n\ndef stuck(calls):\n    return len(calls) > 100\n\nprint(stuck([\"поиск\", \"читать\", \"писать\", \"читать\", \"писать\", \"читать\", \"писать\"]))\nprint(stuck([\"поиск\", \"поиск\"]))\nprint(stuck([\"а\", \"а\", \"а\", \"а\", \"б\"]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "True\nFalse\nFalse\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "TIMES = 3",
+          "to": "TIMES = 4"
+        }
+      ],
+      "expectedStdout": "False\nFalse\nFalse\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"поиск\", \"читать\", \"писать\", \"читать\", \"писать\", \"читать\", \"писать\"]",
+          "to": "[\"поиск\", \"поиск\", \"читать\", \"поиск\"]"
+        }
+      ],
+      "expectedStdout": "False\nFalse\nFalse\n"
+    }
+  ],
+  "hints": [
+    "Для длины `n` возьми хвост `calls[-n * TIMES:]`.",
+    "Хвост должен быть полным, а каждый его элемент равен элементу на `n` раньше.",
+    "any(len(calls) >= n * TIMES and calls[-n * TIMES:] == calls[-n:] * TIMES for n in (1, 2, 3))"
+  ],
+  "solution": "TIMES = 3\n\ndef stuck(calls):\n    return any(len(calls) >= n * TIMES and calls[-n * TIMES:] == calls[-n:] * TIMES for n in (1, 2, 3))\n\nprint(stuck([\"поиск\", \"читать\", \"писать\", \"читать\", \"писать\", \"читать\", \"писать\"]))\nprint(stuck([\"поиск\", \"поиск\"]))\nprint(stuck([\"а\", \"а\", \"а\", \"а\", \"б\"]))\n",
+  "explanation": "«Прочитал, записал, прочитал, записал…» самый частый круг из двух шагов: агент правит файл и сам же отменяет.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-068",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Старые снимки",
+  "purpose": "Загрузить состояние, сохранённое прошлой версией программы.",
+  "statement": "Состояние версии 1: `{\"text\", \"steps\"}`. Версии 2: `text` переименовали в `task`. Версии 3: добавили `money` (0.0). Нет `version`, значит, это 1. Допиши `upgrade(state)`: верни **новый** словарь версии 3, проведя его через все версии по очереди; исходный не меняй. Версия больше 3: `ValueError(\"слишком новая версия\")`.",
+  "starterCode": "def upgrade(state):\n    state[\"version\"] = 3\n    return state\n\nOLD = {\"text\": \"рейс\", \"steps\": 4}\ntry:\n    print(sorted(upgrade(OLD).items()))\nexcept ValueError as error:\n    print(error)\nprint(OLD)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[('money', 0.0), ('steps', 4), ('task', 'рейс'), ('version', 3)]\n{'text': 'рейс', 'steps': 4}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{\"text\": \"рейс\", \"steps\": 4}",
+          "to": "{\"task\": \"рейс\", \"steps\": 4, \"version\": 2}"
+        }
+      ],
+      "expectedStdout": "[('money', 0.0), ('steps', 4), ('task', 'рейс'), ('version', 3)]\n{'task': 'рейс', 'steps': 4, 'version': 2}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{\"text\": \"рейс\", \"steps\": 4}",
+          "to": "{\"task\": \"рейс\", \"steps\": 4, \"version\": 9}"
+        }
+      ],
+      "expectedStdout": "слишком новая версия\n{'task': 'рейс', 'steps': 4, 'version': 9}\n"
+    }
+  ],
+  "hints": [
+    "Начни с копии: `state = dict(state)`.",
+    "Каждая версия это отдельный `if`, а не `elif`.",
+    "state[\"task\"] = state.pop(\"text\")"
+  ],
+  "solution": "def upgrade(state):\n    state = dict(state)\n    version = state.get(\"version\", 1)\n    if version > 3:\n        raise ValueError(\"слишком новая версия\")\n    if version < 2:\n        state[\"task\"] = state.pop(\"text\")\n    if version < 3:\n        state[\"money\"] = 0.0\n    state[\"version\"] = 3\n    return state\n\nOLD = {\"text\": \"рейс\", \"steps\": 4}\ntry:\n    print(sorted(upgrade(OLD).items()))\nexcept ValueError as error:\n    print(error)\nprint(OLD)\n",
+  "explanation": "Отдельные шаги удобны тем, что новый добавляют в конец и не трогают старые.",
+  "difficulty": "medium"
+}

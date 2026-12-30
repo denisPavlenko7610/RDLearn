@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-064",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Сократи ответ",
+  "purpose": "Вернуть модели главное, а не всю выгрузку.",
+  "statement": "Допиши `brief(rows, fields, limit)`. Верни строки `\"поле=значение, поле=значение\"` только с полями из `fields`, в их порядке; отсутствующие и `None` пропускай. Покажи первые `limit` строк. Если осталось больше, добавь строку `\"и ещё N\"`. Пустой список: `\"ничего не найдено\"`.",
+  "starterCode": "ROWS = [\n    {\"id\": 1, \"city\": \"Север\", \"price\": 0, \"secret\": \"x\"},\n    {\"id\": 2, \"city\": None, \"price\": 45, \"secret\": \"y\"},\n    {\"id\": 3, \"city\": \"Юг\", \"price\": 25, \"secret\": \"z\"},\n]\n\ndef brief(rows, fields, limit):\n    return str(rows)\n\nprint(brief(ROWS, [\"id\", \"city\", \"price\"], 2))\nprint(brief([], [\"id\"], 2))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "id=1, city=Север, price=0\nid=2, price=45\nи ещё 1\nничего не найдено\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"id\", \"city\", \"price\"], 2",
+          "to": "[\"id\", \"city\", \"price\"], 5"
+        }
+      ],
+      "expectedStdout": "id=1, city=Север, price=0\nid=2, price=45\nid=3, city=Юг, price=25\nничего не найдено\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"price\": 0",
+          "to": "\"price\": None"
+        }
+      ],
+      "expectedStdout": "id=1, city=Север\nid=2, price=45\nи ещё 1\nничего не найдено\n"
+    }
+  ],
+  "hints": [
+    "Одна строка: `\", \".join(f\"{f}={row[f]}\" for f in fields if row.get(f) is not None)`.",
+    "Ноль и пустая строка это значения, пропускать их нельзя.",
+    "if len(rows) > limit: lines.append(f\"и ещё {len(rows) - limit}\")"
+  ],
+  "solution": "ROWS = [\n    {\"id\": 1, \"city\": \"Север\", \"price\": 0, \"secret\": \"x\"},\n    {\"id\": 2, \"city\": None, \"price\": 45, \"secret\": \"y\"},\n    {\"id\": 3, \"city\": \"Юг\", \"price\": 25, \"secret\": \"z\"},\n]\n\ndef brief(rows, fields, limit):\n    if not rows:\n        return \"ничего не найдено\"\n    lines = [\", \".join(f\"{f}={row[f]}\" for f in fields if row.get(f) is not None) for row in rows[:limit]]\n    if len(rows) > limit:\n        lines.append(f\"и ещё {len(rows) - limit}\")\n    return \"\\n\".join(lines)\n\nprint(brief(ROWS, [\"id\", \"city\", \"price\"], 2))\nprint(brief([], [\"id\"], 2))\n",
+  "explanation": "Человек читает первые строки, модель тоже. Остальное только занимает место в каждом следующем запросе.",
+  "difficulty": "medium"
+}
