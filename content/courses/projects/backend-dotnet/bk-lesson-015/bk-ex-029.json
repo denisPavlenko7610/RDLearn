@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Почтальон с перебоями",
+  "purpose": "Доставлять по порядку и ничего не терять",
+  "statement": "Записки лежат в очереди. Получатель работает не всегда: строка `works` говорит по минутам, `+` работает, `-` нет. Каждую минуту почтальон пробует отправить записки по порядку, пока получатель работает, но не больше двух за минуту. Напиши `Deliver(notes, works)`: верни, что ушло, в виде `минута:записка` через пробел.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] notes = [\"a\", \"b\", \"c\"];\nConsole.WriteLine(Deliver(notes, \"-+-+\"));\n\nstatic string Deliver(string[] notes, string works)\n{\n    var queue = new Queue<string>(notes);\n    var sent = new List<string>();\n    for (int minute = 0; minute < works.Length; minute++)\n    {\n        // Работает ли получатель? Сколько можно отправить?\n        sent.Add($\"{minute}:?\");\n    }\n    return sent.Count == 0 ? \"ничего\" : string.Join(\" \", sent);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1:a 1:b 3:c\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"a\", \"b\", \"c\"",
+          "to": "\"a\", \"b\", \"c\", \"d\", \"e\""
+        }
+      ],
+      "expectedStdout": "1:a 1:b 3:c 3:d\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"-+-+\"",
+          "to": "\"----\""
+        }
+      ],
+      "expectedStdout": "ничего\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "\"-+-+\"",
+          "to": "\"+\""
+        }
+      ],
+      "expectedStdout": "0:a 0:b\n"
+    }
+  ],
+  "hints": [
+    "Заведи `Queue<string>` и пройди по минутам.",
+    "Если получатель не работает, минута пропала, но записки остаются в очереди.",
+    "Внутри минуты повтори отправку до двух раз, пока очередь не пуста."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] notes = [\"a\", \"b\", \"c\"];\nConsole.WriteLine(Deliver(notes, \"-+-+\"));\n\nstatic string Deliver(string[] notes, string works)\n{\n    var queue = new Queue<string>(notes);\n    var sent = new List<string>();\n    for (int minute = 0; minute < works.Length; minute++)\n    {\n        if (works[minute] == '-')\n            continue;\n        for (int i = 0; i < 2 && queue.TryDequeue(out var note); i++)\n            sent.Add($\"{minute}:{note}\");\n    }\n    return sent.Count == 0 ? \"ничего\" : string.Join(\" \", sent);\n}\n",
+  "explanation": "Перебой ничего не потерял и не нарушил порядок. Так и работает ящик исходящих.",
+  "difficulty": "hard"
+}

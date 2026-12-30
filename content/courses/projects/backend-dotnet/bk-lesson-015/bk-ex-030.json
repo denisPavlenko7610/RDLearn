@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Что осталось после падения",
+  "purpose": "Увидеть, почему порядок действий не спасает",
+  "statement": "Действия выполняются по порядку, сервис упал после `done` из них. Напиши `State(order, done)`: `order` — это `\"save,send\"` или `\"send,save\"`. Верни «всё хорошо», если сделаны оба или ни одного, «люди не узнали», если только сохранили, и «ложная тревога», если только отправили.",
+  "starterCode": "using System.Linq;\n\nConsole.WriteLine(State(\"save,send\", 1));\n\nstatic string State(string order, int done)\n{\n    // Что успели сделать?\n    return \"\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "люди не узнали\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "State(\"save,send\", 1)",
+          "to": "State(\"send,save\", 1)"
+        }
+      ],
+      "expectedStdout": "ложная тревога\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "State(\"save,send\", 1)",
+          "to": "State(\"save,send\", 2)"
+        }
+      ],
+      "expectedStdout": "всё хорошо\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "State(\"save,send\", 1)",
+          "to": "State(\"send,save\", 0)"
+        }
+      ],
+      "expectedStdout": "всё хорошо\n"
+    }
+  ],
+  "hints": [
+    "Возьми первые `done` действий: `order.Split(',').Take(done)`.",
+    "Одинокое `save` и одинокое `send` — две разные беды.",
+    "`done == 1` — единственный плохой случай."
+  ],
+  "solution": "using System.Linq;\n\nConsole.WriteLine(State(\"save,send\", 1));\n\nstatic string State(string order, int done)\n{\n    if (done != 1)\n        return \"всё хорошо\";\n    return order.Split(',').First() == \"save\" ? \"люди не узнали\" : \"ложная тревога\";\n}\n",
+  "explanation": "При любом порядке есть плохой случай. Ящик убирает второе действие из опасного места: остаётся одна транзакция.",
+  "difficulty": "easy"
+}
