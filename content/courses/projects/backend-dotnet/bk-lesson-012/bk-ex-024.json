@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Безвредный повтор",
+  "purpose": "Делать обработку повторов безопасной",
+  "statement": "Сообщения приходят хотя бы один раз, иногда чаще. Напиши `Apply(messages)`: каждое сообщение — это `номер:сумма`. Сложи суммы, но одно и то же сообщение посчитай один раз.",
+  "starterCode": "using System.Collections.Generic;\n\nConsole.WriteLine(Apply([\"a:100\", \"b:50\", \"a:100\"]));\n\nstatic int Apply(string[] messages)\n{\n    int total = 0;\n    // Уже видели это сообщение?\n    foreach (var message in messages)\n        total += int.Parse(message.Split(':')[1]) * 2;\n    return total;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "150\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"a:100\", \"b:50\", \"a:100\"",
+          "to": "\"a:100\", \"b:100\", \"c:100\""
+        }
+      ],
+      "expectedStdout": "300\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"a:100\", \"b:50\", \"a:100\"",
+          "to": "\"x:1\", \"x:1\", \"x:1\", \"y:2\""
+        }
+      ],
+      "expectedStdout": "3\n"
+    }
+  ],
+  "hints": [
+    "Как узнать, что сообщение уже было?",
+    "`HashSet<string>` и его метод `Add`: он вернёт `false`, если такое уже есть.",
+    "Раздели строку по двоеточию: номер слева, сумма справа."
+  ],
+  "solution": "using System.Collections.Generic;\n\nConsole.WriteLine(Apply([\"a:100\", \"b:50\", \"a:100\"]));\n\nstatic int Apply(string[] messages)\n{\n    int total = 0;\n    var seen = new HashSet<string>();\n    foreach (var message in messages)\n    {\n        var parts = message.Split(':');\n        if (seen.Add(parts[0]))\n            total += int.Parse(parts[1]);\n    }\n    return total;\n}\n",
+  "explanation": "Номер сообщения отличает повтор от нового платежа на ту же сумму. Без номера различить их невозможно, поэтому его всегда придумывает отправитель.",
+  "difficulty": "medium"
+}

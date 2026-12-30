@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Доска с карточками",
+  "purpose": "Раздавать дела с арендой",
+  "statement": "Два работника по очереди берут дела пачками. Напиши `Take(due, now, lease, limit)`: найди до `limit` дел, у которых время не позже `now`, поставь им `now + lease` и верни их номера через запятую. Дела в словаре: номер → время.",
+  "starterCode": "using System.Collections.Generic;\nusing System.Linq;\n\nvar due = new Dictionary<int, int> { [1] = 5, [2] = 9, [3] = 3, [4] = 50 };\nint now = 10;\nint lease = 60;\nConsole.WriteLine(\"первый: \" + Take(due, now, lease, limit: 2));\nConsole.WriteLine(\"второй: \" + Take(due, now, lease, limit: 2));\n\nstatic string Take(Dictionary<int, int> due, int now, int lease, int limit)\n{\n    // Выбери просроченные и сразу передвинь их время\n    return string.Join(\",\", due.Keys.Take(limit));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "первый: 3,1\nвторой: 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int lease = 60;",
+          "to": "int lease = 0;"
+        }
+      ],
+      "expectedStdout": "первый: 3,1\nвторой: 2,1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "int now = 10;",
+          "to": "int now = 5;"
+        }
+      ],
+      "expectedStdout": "первый: 3,1\nвторой: \n"
+    }
+  ],
+  "hints": [
+    "Сначала выбери номера в список, и только потом меняй словарь: менять его во время обхода нельзя.",
+    "`due.Where(d => d.Value <= now).OrderBy(d => d.Value).Take(limit).Select(d => d.Key).ToList()`",
+    "Пройди по списку и поставь каждому новое время."
+  ],
+  "solution": "using System.Collections.Generic;\nusing System.Linq;\n\nvar due = new Dictionary<int, int> { [1] = 5, [2] = 9, [3] = 3, [4] = 50 };\nint now = 10;\nint lease = 60;\nConsole.WriteLine(\"первый: \" + Take(due, now, lease, limit: 2));\nConsole.WriteLine(\"второй: \" + Take(due, now, lease, limit: 2));\n\nstatic string Take(Dictionary<int, int> due, int now, int lease, int limit)\n{\n    var taken = due\n        .Where(item => item.Value <= now)\n        .OrderBy(item => item.Value)\n        .Take(limit)\n        .Select(item => item.Key)\n        .ToList();\n    foreach (int id in taken)\n        due[id] = now + lease;\n    return string.Join(\",\", taken);\n}\n",
+  "explanation": "В базе выбор и изменение — одна команда. Здесь работники ходят по очереди, поэтому гонки нет.",
+  "difficulty": "medium"
+}
