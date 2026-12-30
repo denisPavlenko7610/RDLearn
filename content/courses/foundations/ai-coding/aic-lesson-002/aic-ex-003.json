@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Ровно пять тысяч",
+  "purpose": "Привести код к правилу из запроса.",
+  "statement": "В запросе было: «скидка 10% от 5000 рублей **и выше**». Помощник понял «больше 5000». Исправь условие. Цены в копейках.",
+  "starterCode": "const total = 500000;\n\nfunction price(kopecks) {\n    return kopecks > 500000 ? Math.round(kopecks * 0.9) : kopecks;\n}\n\nconsole.log(price(total));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "450000\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "total = 500000",
+          "to": "total = 499999"
+        }
+      ],
+      "expectedStdout": "499999\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "total = 500000",
+          "to": "total = 800000"
+        }
+      ],
+      "expectedStdout": "720000\n"
+    }
+  ],
+  "hints": [
+    "Что вернёт функция для суммы ровно 500000?",
+    "«И выше» включает саму границу.",
+    "kopecks >= 500000"
+  ],
+  "solution": "const total = 500000;\n\nfunction price(kopecks) {\n    return kopecks >= 500000 ? Math.round(kopecks * 0.9) : kopecks;\n}\n\nconsole.log(price(total));\n",
+  "explanation": "Одна граница и один символ. Поэтому её и пишут в примерах запроса.",
+  "difficulty": "easy"
+}

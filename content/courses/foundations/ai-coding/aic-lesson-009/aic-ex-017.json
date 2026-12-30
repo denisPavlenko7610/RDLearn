@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-017",
+  "locale": "ru",
+  "revision": 2,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Чей это заказ",
+  "purpose": "Добавить проверку владельца.",
+  "statement": "Помощник отдаёт заказ любому вошедшему. Пусть `getOrder` возвращает название, только если заказ принадлежит `user`. Иначе верни `Нет доступа`.",
+  "starterCode": "const user = \"Рен\";\nconst order = { id: 7, owner: \"Мира\", title: \"Чайник\" };\n\nfunction getOrder(order, user) {\n    if (!user) return \"Нет доступа\";\n    return order.title;\n}\n\nconsole.log(getOrder(order, user));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Нет доступа\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "user = \"Рен\"",
+          "to": "user = \"Мира\""
+        }
+      ],
+      "expectedStdout": "Чайник\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "user = \"Рен\"",
+          "to": "user = \"Иона\""
+        },
+        {
+          "from": "owner: \"Мира\"",
+          "to": "owner: \"Иона\""
+        }
+      ],
+      "expectedStdout": "Чайник\n"
+    }
+  ],
+  "hints": [
+    "У заказа есть поле `owner`.",
+    "Сравни его с `user`.",
+    "return order.owner === user ? order.title : \"Нет доступа\";"
+  ],
+  "solution": "const user = \"Рен\";\nconst order = { id: 7, owner: \"Мира\", title: \"Чайник\" };\n\nfunction getOrder(order, user) {\n    return order.owner === user ? order.title : \"Нет доступа\";\n}\n\nconsole.log(getOrder(order, user));\n",
+  "explanation": "Одно сравнение отделяет «вошёл» от «имеет право».",
+  "difficulty": "easy"
+}

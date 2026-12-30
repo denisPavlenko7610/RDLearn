@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Крыша в девяносто четвёртом",
+  "purpose": "Уместить самое важное в ограниченное место.",
+  "request": {
+    "programId": "roof-ninety-four",
+    "speaker": "iona",
+    "mood": "shy",
+    "text": "Помощник берёт с собой только сто слов. Я хочу дать ему самые свежие записи, а влезают не все. Выбери с конца, сколько поместится. Крышу девяносто четвёртого можно не брать.",
+    "after": {
+      "mood": "laugh",
+      "text": "Влезли три записи, и ответ пришёл по делу. Про крышу он всё равно спросил. Откуда знает?"
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Иди от последней записи к первой и останавливайся, как только следующая не помещается."
+    }
+  },
+  "statement": "Есть записи с числом слов `words`, старые в начале. Бери записи с конца, пока сумма слов не больше `limit`. Как только запись не влезает, остановись. Выведи дни выбранных записей по порядку, через пробел. Если не влезла ни одна, выведи `Пусто`.",
+  "starterCode": "const limit = 100;\nconst notes = [\n    { day: \"94\", words: 60 },\n    { day: \"410\", words: 30 },\n    { day: \"411\", words: 25 },\n    { day: \"412\", words: 40 },\n];\n\nconst chosen = [];\nfor (const note of notes) chosen.push(note.day);\nconsole.log(chosen.length > 0 ? chosen.join(\" \") : \"Пусто\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "410 411 412\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 100",
+          "to": "limit = 45"
+        }
+      ],
+      "expectedStdout": "412\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "limit = 100",
+          "to": "limit = 20"
+        }
+      ],
+      "expectedStdout": "Пусто\n"
+    }
+  ],
+  "hints": [
+    "Обход с конца: `for (let i = notes.length - 1; i >= 0; i--)`.",
+    "Перед добавлением проверь `used + note.words > limit` и сделай `break`.",
+    "Чтобы порядок остался прежним, добавляй в начало: `unshift`."
+  ],
+  "solution": "const limit = 100;\nconst notes = [\n    { day: \"94\", words: 60 },\n    { day: \"410\", words: 30 },\n    { day: \"411\", words: 25 },\n    { day: \"412\", words: 40 },\n];\n\nconst chosen = [];\nlet used = 0;\nfor (let i = notes.length - 1; i >= 0; i--) {\n    if (used + notes[i].words > limit) break;\n    used += notes[i].words;\n    chosen.unshift(notes[i].day);\n}\nconsole.log(chosen.length > 0 ? chosen.join(\" \") : \"Пусто\");\n",
+  "explanation": "Так же помощники обрезают длинный разговор: старое выпадает первым. Поэтому важное повторяют в новом сообщении.",
+  "difficulty": "hard"
+}

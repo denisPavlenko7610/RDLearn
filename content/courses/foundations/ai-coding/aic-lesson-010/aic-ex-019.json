@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Три строки вместо двухсот",
+  "purpose": "Исправить причину, найденную на маленьком примере.",
+  "statement": "`days.map(parseInt)` даёт `NaN`. Причина уже известна: `map` передаёт вторым аргументом номер. Получи числа и выведи их сумму.",
+  "starterCode": "const days = [\"1\", \"2\", \"10\"];\nconst numbers = days.map(parseInt);\nconsole.log(numbers.reduce((sum, day) => sum + day, 0));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "13\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"1\", \"2\", \"10\"]",
+          "to": "[\"7\", \"8\"]"
+        }
+      ],
+      "expectedStdout": "15\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"1\", \"2\", \"10\"]",
+          "to": "[\"100\"]"
+        }
+      ],
+      "expectedStdout": "100\n"
+    }
+  ],
+  "hints": [
+    "Передай свою функцию с одним параметром.",
+    "Подойдёт и `Number`: лишние аргументы он не замечает.",
+    "days.map(Number)"
+  ],
+  "solution": "const days = [\"1\", \"2\", \"10\"];\nconst numbers = days.map(Number);\nconsole.log(numbers.reduce((sum, day) => sum + day, 0));\n",
+  "explanation": "Маленький пример показал не место ошибки, а её причину.",
+  "difficulty": "easy"
+}

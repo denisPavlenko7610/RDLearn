@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-016",
+  "locale": "ru",
+  "revision": 2,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Настоящая копия",
+  "purpose": "Найти способ, который не портит данные.",
+  "statement": "Помощник скопировал запись через JSON, и дата стала строкой. Сделай копию так, чтобы дата осталась датой, а изменение копии не трогало оригинал.",
+  "starterCode": "const entry = { day: new Date(0), tags: [\"обход\"] };\nconst copy = JSON.parse(JSON.stringify(entry));\ncopy.tags.push(\"новое\");\nconsole.log(copy.day instanceof Date);\nconsole.log(copy.day instanceof Date ? copy.day.getTime() : \"строка\");\nconsole.log(entry.tags.length, copy.tags.length);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "true\n0\n1 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "tags: [\"обход\"]",
+          "to": "tags: [\"сад\", \"полив\"]"
+        }
+      ],
+      "expectedStdout": "true\n0\n2 3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "new Date(0)",
+          "to": "new Date(86400000)"
+        }
+      ],
+      "expectedStdout": "true\n86400000\n1 2\n"
+    }
+  ],
+  "hints": [
+    "JSON знает только текст, числа, списки и объекты.",
+    "Копию объекта даёт `{ ...entry }`, но список внутри останется общим.",
+    "const copy = { ...entry, tags: [...entry.tags] };"
+  ],
+  "solution": "const entry = { day: new Date(0), tags: [\"обход\"] };\nconst copy = { ...entry, tags: [...entry.tags] };\ncopy.tags.push(\"новое\");\nconsole.log(copy.day instanceof Date);\nconsole.log(copy.day instanceof Date ? copy.day.getTime() : \"строка\");\nconsole.log(entry.tags.length, copy.tags.length);\n",
+  "explanation": "Если вложенность глубже, в браузере и Node берут `structuredClone`: она понимает и даты, и `Map`.",
+  "difficulty": "medium"
+}

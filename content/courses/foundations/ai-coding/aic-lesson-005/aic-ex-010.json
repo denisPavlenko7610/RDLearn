@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Одна правка из двух",
+  "purpose": "Принять хорошую часть изменения и вернуть плохую.",
+  "statement": "Помощник изменил `greeting.txt` (как просили) и `limits.txt` (никто не просил). Сохрани коммитом только приветствие, лимиты верни.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init -b main",
+      "echo \"Привет\" > greeting.txt",
+      "echo \"tries = 3\" > limits.txt",
+      "git add .",
+      "git commit -m \"Вход\"",
+      "echo \"Привет, Мира\" > greeting.txt",
+      "echo \"tries = 300\" > limits.txt"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Приветствие сохранено, лимит прежний",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 2,
+              "files": {
+                "greeting.txt": "Привет, Мира\n",
+                "limits.txt": "tries = 3\n"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Сравни оба файла: `git diff greeting.txt`, `git diff limits.txt`.",
+    "`git restore limits.txt`",
+    "`git add greeting.txt` и `git commit -m \"...\"`."
+  ],
+  "solution": "git diff\ngit restore limits.txt\ngit add greeting.txt\ngit commit -m \"Здороваться по имени\"",
+  "explanation": "Триста попыток входа выглядят безобидно, пока их не увидит тот, кто подбирает пароли.",
+  "difficulty": "medium"
+}

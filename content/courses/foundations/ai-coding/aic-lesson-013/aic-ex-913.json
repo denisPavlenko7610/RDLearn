@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Сорок тысяч за «привет»",
+  "purpose": "Выбрать модель под задачу и уложиться в предел.",
+  "request": {
+    "programId": "forty-thousand-hello",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "У нас на день десять монет. Простые дела пусть делает маленькая модель за одну монету, сложные большая за четыре. Делай по порядку, пока хватает. Здороваться будем сами.",
+    "after": {
+      "mood": "happy",
+      "text": "Уложились, и ещё монета осталась. Купили коту печенье. Кот здоровается бесплатно."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Для каждого дела узнай цену. Если монет не хватает, пропусти его и смотри следующее."
+    }
+  },
+  "statement": "Пройди по `tasks` по порядку. Простое стоит 1, сложное (`hard: true`) стоит 4. Если монет хватает, выведи имя дела и вычти цену. Если не хватает, пропусти. В конце выведи `Осталось: N`.",
+  "starterCode": "let coins = 10;\nconst tasks = [\n    { name: \"имена полей\", hard: false },\n    { name: \"разделить модуль\", hard: true },\n    { name: \"редкая ошибка\", hard: true },\n    { name: \"перевод строк\", hard: false },\n];\n\nfor (const task of tasks) {\n    console.log(task.name);\n}\nconsole.log(\"Осталось:\", coins);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "имена полей\nразделить модуль\nредкая ошибка\nперевод строк\nОсталось: 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "coins = 10",
+          "to": "coins = 5"
+        }
+      ],
+      "expectedStdout": "имена полей\nразделить модуль\nОсталось: 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "coins = 10",
+          "to": "coins = 3"
+        }
+      ],
+      "expectedStdout": "имена полей\nперевод строк\nОсталось: 1\n"
+    }
+  ],
+  "hints": [
+    "Цена дела: `task.hard ? 4 : 1`.",
+    "Проверь `price <= coins`.",
+    "Пропуск это `continue`, а не `break`: дешёвое дело дальше может поместиться."
+  ],
+  "solution": "let coins = 10;\nconst tasks = [\n    { name: \"имена полей\", hard: false },\n    { name: \"разделить модуль\", hard: true },\n    { name: \"редкая ошибка\", hard: true },\n    { name: \"перевод строк\", hard: false },\n];\n\nfor (const task of tasks) {\n    const price = task.hard ? 4 : 1;\n    if (price > coins) continue;\n    coins -= price;\n    console.log(task.name);\n}\nconsole.log(\"Осталось:\", coins);\n",
+  "explanation": "Маленькое дело уместилось после большого, которому не хватило.",
+  "difficulty": "hard"
+}

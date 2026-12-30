@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-901",
+  "locale": "ru",
+  "revision": 2,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Третий ящик",
+  "purpose": "Проверить ответ помощника на данных, а не на вере.",
+  "request": {
+    "programId": "third-drawer",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Робот снова уверенно отвечает, где лежит инструмент. Если инструмента нигде нет, он всё равно называет ящик. Ящик, понимаешь? Научи его говорить «не знаю».",
+    "after": {
+      "mood": "laugh",
+      "text": "Он сказал «не знаю»! Первый честный робот на станции. Отвёртку так и не нашли."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "`indexOf` для пропажи возвращает −1. А робот к этому числу прибавляет единицу."
+    }
+  },
+  "statement": "Программа печатает номер ящика, где лежит `tool`. Если его нигде нет, выведи `Не знаю`. Номера считают с единицы.",
+  "starterCode": "const drawers = [[\"гайка\", \"болт\"], [\"ключ\", \"лента\"]];\nconst tool = \"отвёртка\";\n\nconst place = drawers.findIndex(items => items.includes(tool));\nconsole.log(`Ящик ${place + 1}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Не знаю\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "tool = \"отвёртка\"",
+          "to": "tool = \"ключ\""
+        }
+      ],
+      "expectedStdout": "Ящик 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "tool = \"отвёртка\"",
+          "to": "tool = \"гайка\""
+        }
+      ],
+      "expectedStdout": "Ящик 1\n"
+    }
+  ],
+  "hints": [
+    "Что вернёт `findIndex`, если ничего не нашлось?",
+    "Проверь результат на `-1`.",
+    "console.log(place === -1 ? \"Не знаю\" : `Ящик ${place + 1}`);"
+  ],
+  "solution": "const drawers = [[\"гайка\", \"болт\"], [\"ключ\", \"лента\"]];\nconst tool = \"отвёртка\";\n\nconst place = drawers.findIndex(items => items.includes(tool));\nconsole.log(place === -1 ? \"Не знаю\" : `Ящик ${place + 1}`);\n",
+  "explanation": "Помощник написал верный поиск и забыл про «не нашлось». Это самая частая дыра в готовом коде.",
+  "difficulty": "hard"
+}

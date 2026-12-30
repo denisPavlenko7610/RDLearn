@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Папка «прочее»",
+  "purpose": "Пустить помощника в отдельную ветку и решить, что взять.",
+  "request": {
+    "programId": "folder-other",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Помощник хочет ещё раз прибраться. Пусть, но в своей ветке! Хорошее потом заберём, а «прочее в прочем» выбросим. Я на этот раз сфотографировала полку.",
+    "after": {
+      "mood": "happy",
+      "text": "Взяли один коммит, остальное выбросили. Полка узнаваема. Фотографию оставлю."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Нужный коммит один: «Исправить дату». Его переносит `git cherry-pick`."
+    }
+  },
+  "statement": "В ветке `helper` два коммита помощника: «Исправить дату» нужен, «Переименовать всё» нет. Перенеси в `main` только первый и удали ветку `helper`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init -b main",
+      "echo \"день 41\" > log.txt",
+      "git add .",
+      "git commit -m \"Журнал\"",
+      "git switch -c helper",
+      "echo \"день 412\" > log.txt",
+      "git commit -am \"Исправить дату\"",
+      "git mv log.txt other.txt",
+      "git commit -m \"Переименовать всё\"",
+      "git switch main"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Дата исправлена, журнал на месте",
+      "git": {
+        "/home/trainee/station": {
+          "head": "main",
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 2,
+              "has": [
+                "Исправить дату"
+              ],
+              "lacks": [
+                "Переименовать всё"
+              ],
+              "files": {
+                "log.txt": "день 412\n"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Ветки помощника нет",
+      "git": {
+        "/home/trainee/station": {
+          "branches": {
+            "helper": null
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Номера коммитов: `git log --oneline helper`.",
+    "Находясь в `main`: `git cherry-pick <номер>`.",
+    "Ветка с непринятым коммитом удаляется через `git branch -D helper`."
+  ],
+  "solution": "git log --oneline helper\ngit cherry-pick helper~1\ngit branch -D helper",
+  "explanation": "Работу помощника не обязательно брать целиком.",
+  "difficulty": "hard"
+}

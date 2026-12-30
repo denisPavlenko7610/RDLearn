@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Не весь архив",
+  "purpose": "Отобрать для помощника только нужные файлы.",
+  "statement": "Выбери файлы, которые стоит показать: в тексте есть имя функции `target`. Не бери `.env` и всё из папки `node_modules/`. Выведи имена, каждое на своей строке.",
+  "starterCode": "const target = \"price\";\nconst files = [\n    { name: \"cart.js\", text: \"total += price(item)\" },\n    { name: \"price.js\", text: \"function price(item) {}\" },\n    { name: \"menu.js\", text: \"function menu() {}\" },\n    { name: \".env\", text: \"price_key=1 menu_key=2\" },\n    { name: \"node_modules/shop/index.js\", text: \"price menu\" },\n];\n\nconst chosen = files;\nfor (const file of chosen) console.log(file.name);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "cart.js\nprice.js\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "target = \"price\"",
+          "to": "target = \"menu\""
+        }
+      ],
+      "expectedStdout": "menu.js\n"
+    }
+  ],
+  "hints": [
+    "Проверить текст: `file.text.includes(target)`.",
+    "Проверить имя: `startsWith(\"node_modules/\")`.",
+    "Условия соединяет `&&`, запрет это `!`."
+  ],
+  "solution": "const target = \"price\";\nconst files = [\n    { name: \"cart.js\", text: \"total += price(item)\" },\n    { name: \"price.js\", text: \"function price(item) {}\" },\n    { name: \"menu.js\", text: \"function menu() {}\" },\n    { name: \".env\", text: \"price_key=1 menu_key=2\" },\n    { name: \"node_modules/shop/index.js\", text: \"price menu\" },\n];\n\nconst chosen = files.filter(\n    file => file.text.includes(target) && file.name !== \".env\" && !file.name.startsWith(\"node_modules/\"),\n);\nfor (const file of chosen) console.log(file.name);\n",
+  "explanation": "Два нужных файла помогут больше, чем двести любых.",
+  "difficulty": "medium"
+}

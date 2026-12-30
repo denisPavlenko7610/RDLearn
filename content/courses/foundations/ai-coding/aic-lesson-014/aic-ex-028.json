@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Короче, но так же",
+  "purpose": "Переписать запутанное условие без изменения поведения.",
+  "statement": "Перепиши `access` без вложенных `if`, чтобы ответы остались прежними. Обрати внимание: гость с пропуском входит, а житель входит всегда.",
+  "starterCode": "const people = [[true, false], [false, true]];\n\nfunction access(isLocal, hasPass) {\n    if (isLocal) {\n        return hasPass ? \"вход\" : \"отказ\";\n    }\n    return \"отказ\";\n}\n\nfor (const [isLocal, hasPass] of people) console.log(access(isLocal, hasPass));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "вход\nвход\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "people = [[true, false], [false, true]]",
+          "to": "people = [[false, false], [true, true]]"
+        }
+      ],
+      "expectedStdout": "отказ\nвход\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "people = [[true, false], [false, true]]",
+          "to": "people = [[false, false]]"
+        }
+      ],
+      "expectedStdout": "отказ\n"
+    }
+  ],
+  "hints": [
+    "Выпиши четыре случая: житель или нет, пропуск есть или нет.",
+    "Отказ только в одном из четырёх.",
+    "isLocal || hasPass"
+  ],
+  "solution": "const people = [[true, false], [false, true]];\n\nfunction access(isLocal, hasPass) {\n    return isLocal || hasPass ? \"вход\" : \"отказ\";\n}\n\nfor (const [isLocal, hasPass] of people) console.log(access(isLocal, hasPass));\n",
+  "explanation": "Четыре ветки превратились в одно условие, потому что сначала выписали случаи.",
+  "difficulty": "medium"
+}

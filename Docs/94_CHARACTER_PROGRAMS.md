@@ -970,3 +970,23 @@
 | Рен | yawning-base | dk-ex-915 |
 | Сэм | best-monday | dk-ex-916 |
 | Аравинд | cafe-alone | dk-ex-917 |
+
+### Разработка с AI-помощниками
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Рен | third-drawer | aic-ex-901 |
+| Мира | chair-for-tea | aic-ex-902 |
+| Иона | roof-ninety-four | aic-ex-903 |
+| Иона | folder-other | aic-ex-904 |
+| Вера | spoon-lock | aic-ex-905 |
+| Дельта | cat-name | aic-ex-906 |
+| Сэм | five-lines | aic-ex-907 |
+| Кай | super-signal | aic-ex-908 |
+| Вера | pass-everywhere | aic-ex-909 |
+| Аравинд | professor-drinks | aic-ex-910 |
+| Мира | hundredth-morning | aic-ex-911 |
+| Дельта | spacious-storage | aic-ex-912 |
+| Вера | forty-thousand-hello | aic-ex-913 |
+| Рен | thirteen-march | aic-ex-914 |
+| Мира | cups-and-guests | aic-ex-915 |

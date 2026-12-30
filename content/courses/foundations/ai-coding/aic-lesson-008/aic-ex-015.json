@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "По-старому и по-новому",
+  "purpose": "Заменить длинную проверку короткой и точной.",
+  "statement": "Помощник достал город через цепочку `&&` и ошибся: для пустого имени города вывел `неизвестно`, а нужно вывести пустые кавычки. Перепиши через `?.` и `??`.",
+  "starterCode": "const user = { name: \"Кай\", address: { city: \"\" } };\nconst city = user && user.address && user.address.city ? user.address.city : \"неизвестно\";\nconsole.log(`\"${city}\"`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "\"\"\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "address: { city: \"\" }",
+          "to": "address: null"
+        }
+      ],
+      "expectedStdout": "\"неизвестно\"\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "address: { city: \"\" }",
+          "to": "address: { city: \"Порт\" }"
+        }
+      ],
+      "expectedStdout": "\"Порт\"\n"
+    }
+  ],
+  "hints": [
+    "`?.` остановится, если адреса нет.",
+    "`??` подставит замену только для `null` и `undefined`.",
+    "user.address?.city ?? \"неизвестно\""
+  ],
+  "solution": "const user = { name: \"Кай\", address: { city: \"\" } };\nconst city = user.address?.city ?? \"неизвестно\";\nconsole.log(`\"${city}\"`);\n",
+  "explanation": "Пустая строка это тоже ответ. `||` и `&&` её теряют.",
+  "difficulty": "easy"
+}

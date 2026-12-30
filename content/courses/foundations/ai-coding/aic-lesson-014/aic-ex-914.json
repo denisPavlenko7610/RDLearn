@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Марш в тринадцать ноль-ноль",
+  "purpose": "Найти, где новая версия отвечает иначе, чем старая.",
+  "request": {
+    "programId": "thirteen-march",
+    "speaker": "ren",
+    "mood": "shy",
+    "text": "Помощник пересобрал мои часы. Красиво, коротко. Но марш куда-то пропал. Сравни старые и новые на всех часах и скажи, где они расходятся. Только не говори Мире.",
+    "after": {
+      "mood": "laugh",
+      "text": "Марш играл ровно в тринадцать. Вернули. Мира сказала, что скучала."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пройди часы от 0 до 23 и сравни два ответа. Номера расхождений собери в список."
+    }
+  },
+  "statement": "Сравни `oldClock` и `newClock` для часов от 0 до 23. Выведи часы, где ответы разные, через запятую с пробелом. Если таких нет, выведи `Одинаковы`.",
+  "starterCode": "const march = 13;\nconst oldClock = hour => (hour === march ? \"марш\" : hour < 12 ? \"утро\" : \"день\");\nconst newClock = hour => (hour < 12 ? \"утро\" : \"день\");\n\nconsole.log(oldClock(12) === newClock(12) ? \"Одинаковы\" : 12);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "13\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "march = 13",
+          "to": "march = 25"
+        }
+      ],
+      "expectedStdout": "Одинаковы\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "march = 13",
+          "to": "march = 0"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Цикл от 0 до 23 включительно.",
+    "Сравни `oldClock(hour) !== newClock(hour)`.",
+    "Складывай номера в массив и соедини `join(\", \")`."
+  ],
+  "solution": "const march = 13;\nconst oldClock = hour => (hour === march ? \"марш\" : hour < 12 ? \"утро\" : \"день\");\nconst newClock = hour => (hour < 12 ? \"утро\" : \"день\");\n\nconst different = [];\nfor (let hour = 0; hour <= 23; hour++) {\n    if (oldClock(hour) !== newClock(hour)) different.push(hour);\n}\nconsole.log(different.length > 0 ? different.join(\", \") : \"Одинаковы\");\n",
+  "explanation": "Когда входов мало, проверяют все до одного. Это лучший тест из возможных.",
+  "difficulty": "hard"
+}

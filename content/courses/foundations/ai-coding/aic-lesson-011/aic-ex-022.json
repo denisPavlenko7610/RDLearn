@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Лишние правила",
+  "purpose": "Оставить только то, что меняет поведение.",
+  "statement": "В `AGENTS.md` четыре правила. Два пустые: «Пиши хороший код» и «Старайся». Убери их, остальные оставь.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {
+      "/home/trainee/station/AGENTS.md": "# Кафе\n- Пиши хороший код\n- Цены в копейках\n- Старайся\n- Не меняй папку migrations\n"
+    }
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Пустых правил нет",
+      "lacks": {
+        "/home/trainee/station/AGENTS.md": "хороший код"
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Нужные на месте",
+      "contents": {
+        "/home/trainee/station/AGENTS.md": "# Кафе\n- Цены в копейках\n- Не меняй папку migrations"
+      }
+    }
+  ],
+  "hints": [
+    "Прочитай файл: `cat AGENTS.md`.",
+    "Поправь в редакторе: `nano AGENTS.md`.",
+    "Можно и так: `grep -v \"Старайся\" AGENTS.md > new.md`, потом `mv`."
+  ],
+  "solution": "cat AGENTS.md\nnano AGENTS.md --text \"# Кафе\\n- Цены в копейках\\n- Не меняй папку migrations\\n\"\ncat AGENTS.md",
+  "explanation": "Полезное правило можно нарушить и это заметить. «Старайся» нарушить нельзя.",
+  "difficulty": "medium"
+}

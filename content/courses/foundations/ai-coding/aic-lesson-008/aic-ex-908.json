@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "СуперСигнал 3",
+  "purpose": "Научить программу не верить пакетам на слово.",
+  "request": {
+    "programId": "super-signal",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Помощник опять советует детали. Я больше не бегаю по рынкам: сделаем проверку. Берём, только если деталь есть в каталоге, её обновляли недавно и о ней знают люди.",
+    "after": {
+      "mood": "laugh",
+      "text": "«СуперСигнал 3» не прошёл. Продавец обиделся и предложил «СуперСигнал 4»."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Три условия. И отдельный ответ, если в каталоге вообще ничего нет."
+    }
+  },
+  "statement": "Для каждого имени из `advice` выведи `имя: брать`, `имя: опасно` или `имя: нет такого`. Брать можно, если загрузок не меньше 1000 и `year` не раньше 2025.",
+  "starterCode": "const catalog = {\n    dates: { downloads: 1000, year: 2025 },\n    \"old-radio\": { downloads: 90000, year: 2014 },\n};\nconst advice = [\"dates\", \"super-signal\", \"old-radio\"];\n\nfor (const name of advice) {\n    console.log(`${name}: брать`);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "dates: брать\nsuper-signal: нет такого\nold-radio: опасно\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "downloads: 1000, year: 2025",
+          "to": "downloads: 999, year: 2026"
+        }
+      ],
+      "expectedStdout": "dates: опасно\nsuper-signal: нет такого\nold-radio: опасно\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"dates\", \"super-signal\", \"old-radio\"]",
+          "to": "[\"old-radio\", \"dates\"]"
+        }
+      ],
+      "expectedStdout": "old-radio: опасно\ndates: брать\n"
+    }
+  ],
+  "hints": [
+    "Найти в каталоге: `catalog[name]`.",
+    "Сначала проверь, что запись есть.",
+    "Обе границы включительные: `>= 1000` и `>= 2025`."
+  ],
+  "solution": "const catalog = {\n    dates: { downloads: 1000, year: 2025 },\n    \"old-radio\": { downloads: 90000, year: 2014 },\n};\nconst advice = [\"dates\", \"super-signal\", \"old-radio\"];\n\nfor (const name of advice) {\n    const found = catalog[name];\n    if (!found) console.log(`${name}: нет такого`);\n    else if (found.downloads >= 1000 && found.year >= 2025) console.log(`${name}: брать`);\n    else console.log(`${name}: опасно`);\n}\n",
+  "explanation": "Такую проверку в компаниях ставят перед установкой любого нового пакета.",
+  "difficulty": "hard"
+}

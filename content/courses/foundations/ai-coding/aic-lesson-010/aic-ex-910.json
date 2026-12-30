@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Профессор научился пить",
+  "purpose": "Дать подсказку, а не готовый ответ.",
+  "request": {
+    "programId": "professor-drinks",
+    "speaker": "aravind",
+    "mood": "shy",
+    "text": "Робот снова решает задачи за студентов. Научи его подсказывать по одной подсказке за раз. А ответ пусть показывает, только когда подсказки кончились. И со вздохом.",
+    "after": {
+      "mood": "laugh",
+      "text": "Студенты решают сами. Вздох получился убедительный, робота уже спросили, всё ли у него в порядке."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Номер попытки это место в списке подсказок. Когда список закончился, пора ответ."
+    }
+  },
+  "statement": "Программа получает номер попытки `attempt` с единицы. Если для неё есть подсказка, выведи `Подсказка N: текст`. Если подсказки кончились, выведи `Эх. Ответ: ...`.",
+  "starterCode": "const hints = [\"Посмотри на границу\", \"Сколько элементов в пустом списке?\"];\nconst answer = \"проверить length\";\nconst attempt = 1;\n\nconsole.log(`Ответ: ${answer}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Подсказка 1: Посмотри на границу\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "attempt = 1",
+          "to": "attempt = 2"
+        }
+      ],
+      "expectedStdout": "Подсказка 2: Сколько элементов в пустом списке?\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "attempt = 1",
+          "to": "attempt = 3"
+        }
+      ],
+      "expectedStdout": "Эх. Ответ: проверить length\n"
+    }
+  ],
+  "hints": [
+    "Подсказка для попытки: `hints[attempt - 1]`.",
+    "Проверь, что она есть.",
+    "attempt <= hints.length"
+  ],
+  "solution": "const hints = [\"Посмотри на границу\", \"Сколько элементов в пустом списке?\"];\nconst answer = \"проверить length\";\nconst attempt = 1;\n\nif (attempt <= hints.length) console.log(`Подсказка ${attempt}: ${hints[attempt - 1]}`);\nelse console.log(`Эх. Ответ: ${answer}`);\n",
+  "explanation": "Так устроены и подсказки в наших заданиях.",
+  "difficulty": "hard"
+}

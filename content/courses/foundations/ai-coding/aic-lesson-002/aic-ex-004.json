@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Запрос из частей",
+  "purpose": "Собрать запрос так, чтобы пустые части в него не попали.",
+  "statement": "Напиши `buildRequest`: она склеивает задачу и непустые части в строки вида `Название: текст`. Пустые части пропускай. Каждая часть на своей строке.",
+  "starterCode": "const task = \"Напиши функцию удвоения.\";\nconst parts = { Контекст: \"JavaScript\", Граница: \"\", Пример: \"2 -> 4\" };\n\nfunction buildRequest(task, parts) {\n    return task + parts;\n}\n\nconsole.log(buildRequest(task, parts));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Напиши функцию удвоения.\nКонтекст: JavaScript\nПример: 2 -> 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Граница: \"\"",
+          "to": "Граница: \"без библиотек\""
+        }
+      ],
+      "expectedStdout": "Напиши функцию удвоения.\nКонтекст: JavaScript\nГраница: без библиотек\nПример: 2 -> 4\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Пример: \"2 -> 4\"",
+          "to": "Пример: \"\""
+        }
+      ],
+      "expectedStdout": "Напиши функцию удвоения.\nКонтекст: JavaScript\n"
+    }
+  ],
+  "hints": [
+    "Пары даёт `Object.entries(parts)`.",
+    "Пропустить пустые: `filter(([, text]) => text)`.",
+    "[task, ...lines].join(\"\\n\")"
+  ],
+  "solution": "const task = \"Напиши функцию удвоения.\";\nconst parts = { Контекст: \"JavaScript\", Граница: \"\", Пример: \"2 -> 4\" };\n\nfunction buildRequest(task, parts) {\n    const lines = Object.entries(parts)\n        .filter(([, text]) => text)\n        .map(([name, text]) => `${name}: ${text}`);\n    return [task, ...lines].join(\"\\n\");\n}\n\nconsole.log(buildRequest(task, parts));\n",
+  "explanation": "Так устроены шаблоны запросов в командах: обязательные поля и ничего лишнего.",
+  "difficulty": "medium"
+}

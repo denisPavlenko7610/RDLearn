@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Замок для ложки",
+  "purpose": "Отменить уже принятое изменение, не переписывая историю.",
+  "request": {
+    "programId": "spoon-lock",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Кто-то всё-таки принял «упрощение» замков. Теперь реактор открывается ложкой. Отмени именно этот коммит, остальные не трогай: после него было ещё два полезных.",
+    "after": {
+      "mood": "laugh",
+      "text": "Реактор закрыт, ложка возвращена на кухню. Рен признался, что пробовал и вилкой."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "`git log --oneline` покажет номер. Отменяет коммит команда `git revert`."
+    }
+  },
+  "statement": "Найди коммит «Упростить замки» и отмени его новым коммитом. Файлы `menu.txt` и `route.txt` должны остаться как есть.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init -b main",
+      "echo \"reactor: key and pass\" > locks.txt",
+      "git add .",
+      "git commit -m \"Замки\"",
+      "echo \"reactor: anything\" > locks.txt",
+      "git commit -am \"Упростить замки\"",
+      "echo \"суп\" > menu.txt",
+      "git add .",
+      "git commit -m \"Меню\"",
+      "echo \"север\" > route.txt",
+      "git add .",
+      "git commit -m \"Маршрут\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Реактор снова закрыт, остальное на месте",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 5,
+              "has": [
+                "Упростить замки",
+                "Меню",
+                "Маршрут"
+              ],
+              "files": {
+                "locks.txt": "reactor: key and pass\n",
+                "menu.txt": "суп\n",
+                "route.txt": "север\n"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "hints": [
+    "`git log --oneline`",
+    "`git revert --no-edit <номер>`",
+    "`reset` здесь не подойдёт: он снёс бы и полезные коммиты."
+  ],
+  "solution": "git log --oneline\ngit revert --no-edit HEAD~2\ncat locks.txt",
+  "explanation": "История честная: видно и ошибку, и исправление.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Как зовут кота",
+  "purpose": "Придумать вопросы, на которых подделки сыплются.",
+  "request": {
+    "programId": "cat-name",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "Помощник прислал три версии проверки пропусков. Все уверенно говорят «я верная». Помоги отличить: пропуск это ровно четыре цифры. Пусть перед входом они назовут кота.",
+    "after": {
+      "mood": "laugh",
+      "text": "Осталась одна, остальные пропускали «12345» и «ab12». Кота зовут Байт? Нет, Байт это дракон."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Нужен вопрос на длину и вопрос на буквы. Каждая подделка ошибается в своём."
+    }
+  },
+  "statement": "Заполни `questions` парами «пропуск, верный ответ» так, чтобы `check` осталась довольна только верной версией `B`. Верный пропуск: ровно четыре цифры.",
+  "starterCode": "const versions = {\n    A: pass => /\\d{4}/.test(pass),\n    B: pass => /^\\d{4}$/.test(pass),\n    C: pass => pass.length === 4,\n};\nconst names = \"ABC\";\n\nconst questions = [[\"1234\", true]];\nconst check = version => questions.every(([pass, expected]) => version(pass) === expected);\n\nfor (const name of names) console.log(name, check(versions[name]) ? \"свой\" : \"чужой\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "A чужой\nB свой\nC чужой\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "const names = \"ABC\"",
+          "to": "const names = \"CBA\""
+        }
+      ],
+      "expectedStdout": "C чужой\nB свой\nA чужой\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "const names = \"ABC\"",
+          "to": "const names = \"B\""
+        }
+      ],
+      "expectedStdout": "B свой\n"
+    }
+  ],
+  "hints": [
+    "Версия `A` не смотрит на длину: спроси про `\"12345\"`.",
+    "Версия `C` смотрит только на длину: спроси про `\"ab12\"`.",
+    "`[\"1234\", true], [\"12345\", false], [\"ab12\", false]`"
+  ],
+  "solution": "const versions = {\n    A: pass => /\\d{4}/.test(pass),\n    B: pass => /^\\d{4}$/.test(pass),\n    C: pass => pass.length === 4,\n};\nconst names = \"ABC\";\n\nconst questions = [[\"1234\", true], [\"12345\", false], [\"ab12\", false]];\nconst check = version => questions.every(([pass, expected]) => version(pass) === expected);\n\nfor (const name of names) console.log(name, check(versions[name]) ? \"свой\" : \"чужой\");\n",
+  "explanation": "Хороший тест не тот, который проходит верный код, а тот, который не проходит неверный.",
+  "difficulty": "hard"
+}

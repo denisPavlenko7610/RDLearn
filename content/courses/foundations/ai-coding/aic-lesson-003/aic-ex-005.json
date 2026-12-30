@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Закрась ключ",
+  "purpose": "Убрать секрет из журнала до отправки.",
+  "statement": "Перед отправкой помощнику спрячь значение после `key=`: замени его на `***`. Остальной текст не меняй.",
+  "starterCode": "const line = \"GET /menu key=mint42 status 401\";\nconsole.log(line);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "GET /menu key=*** status 401\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "key=mint42",
+          "to": "key=long-secret-9"
+        }
+      ],
+      "expectedStdout": "GET /menu key=*** status 401\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "GET /menu",
+          "to": "POST /orders"
+        }
+      ],
+      "expectedStdout": "POST /orders key=*** status 401\n"
+    }
+  ],
+  "hints": [
+    "Нужен `replace` с регулярным выражением.",
+    "`\\S+` это всё до пробела.",
+    "line.replace(/key=\\S+/, \"key=***\")"
+  ],
+  "solution": "const line = \"GET /menu key=mint42 status 401\";\nconsole.log(line.replace(/key=\\S+/, \"key=***\"));\n",
+  "explanation": "Причина ошибки в строке осталась, секрет ушёл.",
+  "difficulty": "easy"
+}

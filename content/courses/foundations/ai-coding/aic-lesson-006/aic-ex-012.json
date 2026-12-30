@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Поймай подделку",
+  "purpose": "Написать проверку, которая отличает верный код от похожего.",
+  "statement": "Функция `max` должна вернуть наибольшее число списка. Одна из версий ломается на отрицательных. Допиши `check`: она возвращает `true`, только если версия верна на трёх списках: `[1, 5, 2]`, `[-3, -1]` и `[7]`.",
+  "starterCode": "const start = 0;\nconst fromHelper = numbers => {\n    let best = start;\n    for (const number of numbers) if (number > best) best = number;\n    return best;\n};\nconst right = numbers => Math.max(...numbers);\n\nfunction check(version) {\n    return version([1, 5, 2]) === 5;\n}\n\nconsole.log(\"помощник:\", check(fromHelper));\nconsole.log(\"верная:\", check(right));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "помощник: false\nверная: true\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "start = 0",
+          "to": "start = -Infinity"
+        }
+      ],
+      "expectedStdout": "помощник: true\nверная: true\n"
+    }
+  ],
+  "hints": [
+    "Сравни ответ с известным: `version([1, 5, 2]) === 5`.",
+    "Для отрицательных верный ответ −1.",
+    "Три условия соединяет `&&`."
+  ],
+  "solution": "const start = 0;\nconst fromHelper = numbers => {\n    let best = start;\n    for (const number of numbers) if (number > best) best = number;\n    return best;\n};\nconst right = numbers => Math.max(...numbers);\n\nfunction check(version) {\n    return version([1, 5, 2]) === 5 && version([-3, -1]) === -1 && version([7]) === 7;\n}\n\nconsole.log(\"помощник:\", check(fromHelper));\nconsole.log(\"верная:\", check(right));\n",
+  "explanation": "Подделка начинает с нуля, поэтому на положительных её не отличить.",
+  "difficulty": "medium"
+}

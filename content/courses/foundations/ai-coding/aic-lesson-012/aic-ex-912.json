@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Просторный склад",
+  "purpose": "Разделить действия на «можно», «спросить» и «нельзя».",
+  "request": {
+    "programId": "spacious-storage",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "Агент «освободил» склад. Весь. Составь ему правила: читать можно, двигать с разрешения, выбрасывать нельзя. А если полка помечена «важно», то и двигать нельзя.",
+    "after": {
+      "mood": "laugh",
+      "text": "Агент полчаса просит разрешения подвинуть коробку. Зато склад на месте. И коробка."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сначала самое строгое: выбросить и «важно». Потом чтение. Остальное спросить."
+    }
+  },
+  "statement": "Для действия `action` с полями `kind` (`read`, `move`, `delete`) и `important` выведи решение. `delete` всегда `нельзя`. `move` важного `нельзя`, обычного `спросить`. `read` всегда `можно`.",
+  "starterCode": "const action = { kind: \"move\", important: true };\n\nfunction decide({ kind, important }) {\n    return \"можно\";\n}\n\nconsole.log(decide(action));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "нельзя\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ kind: \"move\", important: true }",
+          "to": "{ kind: \"move\", important: false }"
+        }
+      ],
+      "expectedStdout": "спросить\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ kind: \"move\", important: true }",
+          "to": "{ kind: \"read\", important: true }"
+        }
+      ],
+      "expectedStdout": "можно\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "{ kind: \"move\", important: true }",
+          "to": "{ kind: \"delete\", important: false }"
+        }
+      ],
+      "expectedStdout": "нельзя\n"
+    }
+  ],
+  "hints": [
+    "Проверяй от строгого к мягкому.",
+    "Важность влияет только на `move`.",
+    "Незнакомый вид пусть попадает в `спросить`."
+  ],
+  "solution": "const action = { kind: \"move\", important: true };\n\nfunction decide({ kind, important }) {\n    if (kind === \"delete\" || (kind === \"move\" && important)) return \"нельзя\";\n    if (kind === \"read\") return \"можно\";\n    return \"спросить\";\n}\n\nconsole.log(decide(action));\n",
+  "explanation": "Порядок проверок и есть политика: первое подошедшее правило решает.",
+  "difficulty": "hard"
+}

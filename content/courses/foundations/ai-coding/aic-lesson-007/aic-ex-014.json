@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Копейка сбежала",
+  "purpose": "Считать деньги целыми числами.",
+  "statement": "Помощник складывает цены в рублях и получает `0.30000000000000004`. Сложи цены в копейках и выведи сумму в рублях с двумя знаками.",
+  "starterCode": "const prices = [0.1, 0.2];\nlet total = 0;\nfor (const price of prices) total += price;\nconsole.log(total);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0.30\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[0.1, 0.2]",
+          "to": "[19.99, 5.01, 0.1]"
+        }
+      ],
+      "expectedStdout": "25.10\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[0.1, 0.2]",
+          "to": "[]"
+        }
+      ],
+      "expectedStdout": "0.00\n"
+    }
+  ],
+  "hints": [
+    "Переведи каждую цену: `Math.round(price * 100)`.",
+    "Сложи целые числа.",
+    "(kopecks / 100).toFixed(2)"
+  ],
+  "solution": "const prices = [0.1, 0.2];\nlet kopecks = 0;\nfor (const price of prices) kopecks += Math.round(price * 100);\nconsole.log((kopecks / 100).toFixed(2));\n",
+  "explanation": "Дроби в компьютере приблизительные. Поэтому деньги складывают в самых мелких целых.",
+  "difficulty": "medium"
+}

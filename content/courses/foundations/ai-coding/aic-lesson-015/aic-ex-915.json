@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Чашки помощнику, гости Мире",
+  "purpose": "Провести полную проверку кода помощника и исправить всё найденное.",
+  "request": {
+    "programId": "cups-and-guests",
+    "speaker": "mira",
+    "mood": "happy",
+    "text": "Помощник написал рассадку гостей. Говорит, готово. Посмотри по списку: граница, пустота, чужой список, права. Где-то там точно есть место для кота.",
+    "after": {
+      "mood": "laugh",
+      "text": "Четыре ошибки, и кота чуть не посадили на стол. Теперь у него своё кресло."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Мест ровно `seats`, посторонних сажать нельзя, исходный список портить нельзя."
+    }
+  },
+  "statement": "Функция `seat` должна посадить не больше `seats` гостей с приглашением (`invited: true`), по алфавиту, не меняя исходный список. Верни имена через запятую с пробелом или `Никого`. После вызова программа печатает первого в исходном списке.",
+  "starterCode": "const seats = 2;\nconst guests = [\n    { name: \"Рен\", invited: true },\n    { name: \"Кот\", invited: false },\n    { name: \"Иона\", invited: true },\n    { name: \"Кай\", invited: true },\n];\n\nfunction seat(guests, seats) {\n    guests.sort((a, b) => (a.name > b.name ? 1 : -1));\n    return guests.slice(0, seats + 1).map(guest => guest.name).join(\", \");\n}\n\nconsole.log(seat(guests, seats));\nconsole.log(\"Первый в списке:\", guests[0].name);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Иона, Кай\nПервый в списке: Рен\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "seats = 2",
+          "to": "seats = 5"
+        }
+      ],
+      "expectedStdout": "Иона, Кай, Рен\nПервый в списке: Рен\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "seats = 2",
+          "to": "seats = 0"
+        }
+      ],
+      "expectedStdout": "Никого\nПервый в списке: Рен\n"
+    }
+  ],
+  "hints": [
+    "Сначала оставь приглашённых: `filter`.",
+    "Отсортируй копию: `toSorted((a, b) => a.name.localeCompare(b.name, \"ru\"))`.",
+    "Возьми первых: `slice(0, seats)`. И проверь пустой результат."
+  ],
+  "solution": "const seats = 2;\nconst guests = [\n    { name: \"Рен\", invited: true },\n    { name: \"Кот\", invited: false },\n    { name: \"Иона\", invited: true },\n    { name: \"Кай\", invited: true },\n];\n\nfunction seat(guests, seats) {\n    const seated = guests\n        .filter(guest => guest.invited)\n        .toSorted((a, b) => a.name.localeCompare(b.name, \"ru\"))\n        .slice(0, seats);\n    return seated.length > 0 ? seated.map(guest => guest.name).join(\", \") : \"Никого\";\n}\n\nconsole.log(seat(guests, seats));\nconsole.log(\"Первый в списке:\", guests[0].name);\n",
+  "explanation": "Права, порядок, граница, пустота, чужие данные: вся проверка курса в одной функции.",
+  "difficulty": "hard"
+}

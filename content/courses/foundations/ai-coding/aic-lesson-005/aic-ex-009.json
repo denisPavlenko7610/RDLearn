@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Что он удалил",
+  "purpose": "Найти в изменении пропавшую проверку.",
+  "statement": "Помощник «упростил» `door.txt`. Посмотри, какую строку он удалил, и запиши её в файл `lost.txt`.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init -b main",
+      "nano door.txt --text \"ring bell\\ncheck pass\\nopen door\\nclose door\\n\"",
+      "git add .",
+      "git commit -m \"Правила двери\"",
+      "nano door.txt --text \"ring bell\\nopen door\\nclose door\\n\""
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Пропажа найдена",
+      "contents": {
+        "/home/trainee/station/lost.txt": "check pass"
+      }
+    }
+  ],
+  "hints": [
+    "Удалённые строки в `git diff` начинаются с минуса.",
+    "Записывай без минуса.",
+    "echo \"check pass\" > lost.txt"
+  ],
+  "solution": "git diff\necho \"check pass\" > lost.txt",
+  "explanation": "Одна строка с минусом, и дверь открывалась бы всем.",
+  "difficulty": "easy"
+}

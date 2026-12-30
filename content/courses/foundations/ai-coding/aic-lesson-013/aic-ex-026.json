@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Цена длинного разговора",
+  "purpose": "Увидеть, почему старый разговор дорожает.",
+  "statement": "Каждое сообщение отправляется вместе со всеми прошлыми. По размерам сообщений `sizes` посчитай, сколько токенов ушло на вход всего.",
+  "starterCode": "const sizes = [100, 200, 300];\nlet sent = 0;\nfor (const size of sizes) sent += size;\nconsole.log(sent);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1000\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[100, 200, 300]",
+          "to": "[500]"
+        }
+      ],
+      "expectedStdout": "500\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[100, 200, 300]",
+          "to": "[100, 100, 100, 100, 100]"
+        }
+      ],
+      "expectedStdout": "1500\n"
+    }
+  ],
+  "hints": [
+    "Держи две суммы: переписка сейчас и отправлено всего.",
+    "После каждого сообщения прибавляй к «всего» всю переписку.",
+    "history += size; sent += history;"
+  ],
+  "solution": "const sizes = [100, 200, 300];\nlet history = 0;\nlet sent = 0;\nfor (const size of sizes) {\n    history += size;\n    sent += history;\n}\nconsole.log(sent);\n",
+  "explanation": "Десять коротких разговоров обойдутся дешевле одного длинного.",
+  "difficulty": "medium"
+}

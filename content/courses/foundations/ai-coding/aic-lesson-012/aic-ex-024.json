@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Предохранитель",
+  "purpose": "Остановить агента, который ходит по кругу.",
+  "statement": "Агент повторяет шаги, пока `step` не вернёт `готово`. Сделай предел: не больше `limit` шагов. Если не успел, выведи `Стоп: нужен человек`, иначе `Готово за N`.",
+  "starterCode": "const limit = 5;\nconst doneAt = 3;\nconst step = number => (number === doneAt ? \"готово\" : \"ещё\");\n\nlet used = 1;\nif (step(used) !== \"готово\") used = 0;\nconsole.log(used ? `Готово за ${used}` : \"Стоп: нужен человек\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Готово за 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "doneAt = 3",
+          "to": "doneAt = 9"
+        }
+      ],
+      "expectedStdout": "Стоп: нужен человек\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "doneAt = 3",
+          "to": "doneAt = 5"
+        }
+      ],
+      "expectedStdout": "Готово за 5\n"
+    }
+  ],
+  "hints": [
+    "Обычный цикл `for` с пределом.",
+    "При успехе запомни номер шага и выйди через `break`.",
+    "Если номер не запомнили, предел достигнут."
+  ],
+  "solution": "const limit = 5;\nconst doneAt = 3;\nconst step = number => (number === doneAt ? \"готово\" : \"ещё\");\n\nlet used = 0;\nfor (let number = 1; number <= limit; number++) {\n    if (step(number) === \"готово\") {\n        used = number;\n        break;\n    }\n}\nconsole.log(used ? `Готово за ${used}` : \"Стоп: нужен человек\");\n",
+  "explanation": "Без предела агент будет чинить одно и то же, пока не кончатся деньги.",
+  "difficulty": "medium"
+}

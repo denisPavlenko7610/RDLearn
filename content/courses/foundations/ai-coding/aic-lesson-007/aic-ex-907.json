@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Пять строк над столом",
+  "purpose": "Найти в одной функции сразу три любимые ошибки.",
+  "request": {
+    "programId": "five-lines",
+    "speaker": "sam",
+    "mood": "laugh",
+    "text": "Помощник считает последние три замера и средний. Работает! Ну, почти. Когда замеров два, говорит `undefined`, а когда ноль, вообще NaN. А ещё он портит мой список. Найдёшь всё?",
+    "after": {
+      "mood": "happy",
+      "text": "Все три! Вера проверила и нашла четвёртую. Она была в моём списке покупок."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Граница, пустота и чужой массив. `splice` меняет исходный список, а `slice` нет."
+    }
+  },
+  "statement": "Функция `lastAverage` должна вернуть среднее последних трёх замеров или меньше, если их меньше. Для пустого списка верни `0`. Исходный список не меняй: программа печатает его длину после вызова.",
+  "starterCode": "const readings = [4, 6, 8, 10];\n\nfunction lastAverage(list) {\n    const last = list.splice(list.length - 3, 3);\n    return (last[0] + last[1] + last[2]) / 3;\n}\n\nconsole.log(lastAverage(readings));\nconsole.log(\"Замеров:\", readings.length);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "8\nЗамеров: 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[4, 6, 8, 10]",
+          "to": "[5, 7]"
+        }
+      ],
+      "expectedStdout": "6\nЗамеров: 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[4, 6, 8, 10]",
+          "to": "[]"
+        }
+      ],
+      "expectedStdout": "0\nЗамеров: 0\n"
+    }
+  ],
+  "hints": [
+    "Последние три без порчи: `list.slice(-3)`.",
+    "Дели на длину того, что взял, а не на 3.",
+    "Пустой список проверь первым."
+  ],
+  "solution": "const readings = [4, 6, 8, 10];\n\nfunction lastAverage(list) {\n    const last = list.slice(-3);\n    if (last.length === 0) return 0;\n    return last.reduce((sum, value) => sum + value, 0) / last.length;\n}\n\nconsole.log(lastAverage(readings));\nconsole.log(\"Замеров:\", readings.length);\n",
+  "explanation": "`slice(-3)` сам разберётся, если элементов меньше трёх.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Пропуск «везде»",
+  "purpose": "Отделить данные от команды в своём формате.",
+  "request": {
+    "programId": "pass-everywhere",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "На пропуске печатается «имя;двери». Гость ввёл имя «Мира;все» и вошёл в реакторную. Имя должно оставаться именем, что бы там ни написали.",
+    "after": {
+      "mood": "happy",
+      "text": "Гость теперь ходит только в кафе. Честно говоря, ему там и нравится."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Точка с запятой в имени стала разделителем. Уберём её до сборки строки."
+    }
+  },
+  "statement": "Пропуск это строка `имя;двери`. Собери её так, чтобы имя не могло добавить дверей: удали из имени все `;`. Если после этого и обрезки пробелов имя пустое, выведи `Имя не подходит`.",
+  "starterCode": "const name = \"Мира;все\";\nconst doors = \"кафе\";\n\nconst pass = `${name};${doors}`;\nconsole.log(pass.split(\";\").length, pass);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2 Миравсе;кафе\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name = \"Мира;все\"",
+          "to": "name = \" ;; \""
+        }
+      ],
+      "expectedStdout": "Имя не подходит\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "name = \"Мира;все\"",
+          "to": "name = \"Лада\""
+        }
+      ],
+      "expectedStdout": "2 Лада;кафе\n"
+    }
+  ],
+  "hints": [
+    "Удалить все: `name.replaceAll(\";\", \"\")`.",
+    "Пробелы по краям убирает `trim()`.",
+    "Проверь пустоту до сборки."
+  ],
+  "solution": "const name = \"Мира;все\";\nconst doors = \"кафе\";\n\nconst clean = name.replaceAll(\";\", \"\").trim();\nif (clean === \"\") {\n    console.log(\"Имя не подходит\");\n} else {\n    const pass = `${clean};${doors}`;\n    console.log(pass.split(\";\").length, pass);\n}\n",
+  "explanation": "Тот же приём, что и с базой: данные не должны становиться частью команды.",
+  "difficulty": "hard"
+}

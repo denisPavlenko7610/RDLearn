@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Причина, а не заплатка",
+  "purpose": "Исправить источник ошибки, а не её след.",
+  "statement": "Помощник «починил» NaN заплаткой `|| 0`, и сумма стала неверной. Настоящая причина: числа пришли с запятой, `\"2,5\"`. Убери заплатку и посчитай сумму правильно.",
+  "starterCode": "const texts = [\"2,5\", \"1\"];\nlet total = 0;\nfor (const text of texts) {\n    total += Number(text) || 0;\n}\nconsole.log(total);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3.5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"2,5\", \"1\"]",
+          "to": "[\"0,5\", \"0,5\", \"3\"]"
+        }
+      ],
+      "expectedStdout": "4\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"2,5\", \"1\"]",
+          "to": "[\"4\"]"
+        }
+      ],
+      "expectedStdout": "4\n"
+    }
+  ],
+  "hints": [
+    "`Number(\"2,5\")` это `NaN`.",
+    "Замени запятую на точку до перевода.",
+    "Number(text.replace(\",\", \".\"))"
+  ],
+  "solution": "const texts = [\"2,5\", \"1\"];\nlet total = 0;\nfor (const text of texts) {\n    total += Number(text.replace(\",\", \".\"));\n}\nconsole.log(total);\n",
+  "explanation": "Заплатка превратила непонятную величину в ноль: ошибка исчезла, а деньги пропали.",
+  "difficulty": "medium"
+}

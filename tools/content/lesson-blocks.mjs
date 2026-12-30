@@ -9,6 +9,7 @@ import { isRunnerLanguage } from '../../packages/runner-protocol/languages.ts';
 import { parseDiagram } from '../../apps/web/src/learning/visual/diagram.ts';
 import { parsePlane } from '../../apps/web/src/learning/visual/planes.ts';
 import { parseJoin, parseQuery } from '../../apps/web/src/learning/visual/tables.ts';
+import { parsePrompt } from '../../apps/web/src/learning/visual/prompt.ts';
 import { parseWalk } from '../../apps/web/src/learning/visual/walk.ts';
 import { findTerminalMistake } from '../../apps/web/src/learning/visual/terminal.ts';
 import { parseSteps } from '../../apps/web/src/learning/visual/registry.ts';
@@ -90,6 +91,9 @@ export function findLessonProblems(markdown, status, { runnable = true } = {}) {
   if (blocks.some((block) => block.language === 'join' && !parseJoin(block.source))) {
     problems.push('has a join block without "left.key = right.key", two tables after "---" or a ">" caption');
   }
+  if (blocks.some((block) => block.language === 'prompt' && !parsePrompt(block.source))) {
+    problems.push('has a prompt block without a task, "---", 2-6 lines "name | text | without | with" or a ">" caption');
+  }
   if (blocks.some((block) => block.language === 'walk' && !parseWalk(block.source))) {
     problems.push('has a walk block without a text, "---" and pairs of a note and "> 1-3, 7", the lines it speaks of');
   }
@@ -124,7 +128,8 @@ export function findLessonProblems(markdown, status, { runnable = true } = {}) {
   if (status === 'review' || status === 'published') {
     if (!/^## Архив Горизонта$/m.test(text)) problems.push('needs a "## Архив Горизонта" section');
     const pages = blocks.some((block) => isLivePageKind(block.language) && block.flags.includes('run'));
-    if (runnable && examples.length === 0 && !pages) problems.push('needs at least one runnable example');
+    const commands = blocks.some((block) => block.language === 'terminal');
+    if (runnable && examples.length === 0 && !pages && !commands) problems.push('needs at least one runnable example');
     if (quizzes.length === 0) problems.push('needs at least one quiz');
   }
   return problems;

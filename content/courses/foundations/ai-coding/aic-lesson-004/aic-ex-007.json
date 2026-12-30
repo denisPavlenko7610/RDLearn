@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Кнопка «вернуть»",
+  "purpose": "Отменить неудачную правку помощника целиком.",
+  "statement": "Помощник испортил `route.txt` и `crew.txt`. Верни оба файла к последнему коммиту.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init -b main",
+      "echo \"север, порт, сад\" > route.txt",
+      "echo \"Мира, Рен, Иона\" > crew.txt",
+      "git add .",
+      "git commit -m \"Маршрут и экипаж\"",
+      "echo \"север\" > route.txt",
+      "echo \"\" > crew.txt"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Файлы как были",
+      "contents": {
+        "/home/trainee/station/route.txt": "север, порт, сад",
+        "/home/trainee/station/crew.txt": "Мира, Рен, Иона"
+      },
+      "git": {
+        "/home/trainee/station": {
+          "clean": true
+        }
+      }
+    }
+  ],
+  "hints": [
+    "Посмотри, что изменилось: `git diff`.",
+    "Один файл: `git restore route.txt`.",
+    "Всё сразу: `git restore .`"
+  ],
+  "solution": "git diff\ngit restore .\ngit status",
+  "explanation": "Работает только потому, что был коммит до.",
+  "difficulty": "easy"
+}

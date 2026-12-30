@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Имя с разметкой",
+  "purpose": "Обезвредить чужой текст перед показом.",
+  "statement": "Помощник вставляет имя гостя прямо в разметку. Напиши `escapeHtml`: замени `&` на `&amp;`, `<` на `&lt;`, `>` на `&gt;`. Порядок важен.",
+  "starterCode": "const name = \"<b>Кай</b>\";\n\nfunction escapeHtml(text) {\n    return text;\n}\n\nconsole.log(`<p>${escapeHtml(name)}</p>`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "<p>&lt;b&gt;Кай&lt;/b&gt;</p>\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"<b>Кай</b>\"",
+          "to": "\"Рен & Ко\""
+        }
+      ],
+      "expectedStdout": "<p>Рен &amp; Ко</p>\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"<b>Кай</b>\"",
+          "to": "\"Мира\""
+        }
+      ],
+      "expectedStdout": "<p>Мира</p>\n"
+    }
+  ],
+  "hints": [
+    "Начни с `&`, иначе испортишь уже сделанные замены.",
+    "`text.replaceAll(\"&\", \"&amp;\")`",
+    "Дальше так же для `<` и `>`."
+  ],
+  "solution": "const name = \"<b>Кай</b>\";\n\nfunction escapeHtml(text) {\n    return text.replaceAll(\"&\", \"&amp;\").replaceAll(\"<\", \"&lt;\").replaceAll(\">\", \"&gt;\");\n}\n\nconsole.log(`<p>${escapeHtml(name)}</p>`);\n",
+  "explanation": "Готовые библиотеки и React делают это сами. Но `innerHTML` и `dangerouslySetInnerHTML` проходят мимо защиты.",
+  "difficulty": "medium"
+}

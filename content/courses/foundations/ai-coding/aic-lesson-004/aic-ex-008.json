@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "shell",
+  "kind": "Terminal",
+  "title": "Только то, о чём просили",
+  "purpose": "Отделить нужную правку от самодеятельности.",
+  "statement": "Помощника просили исправить опечатку в `sign.txt`. Он исправил, но ещё переписал `rules.txt` и создал `notes-ai.txt`. Сохрани в коммит только `sign.txt`, остальное убери.",
+  "terminal": {
+    "home": "/home/trainee",
+    "cwd": "/home/trainee/station",
+    "files": {},
+    "prepare": [
+      "git init -b main",
+      "echo \"Вхот\" > sign.txt",
+      "echo \"Чайник не трогать\" > rules.txt",
+      "git add .",
+      "git commit -m \"Вывеска и правила\"",
+      "echo \"Вход\" > sign.txt",
+      "echo \"Уважаемые гости, просим вас рассмотреть возможность не трогать чайник\" > rules.txt",
+      "echo \"Я всё улучшил\" > notes-ai.txt"
+    ]
+  },
+  "starterCode": "",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Опечатка исправлена и сохранена",
+      "git": {
+        "/home/trainee/station": {
+          "clean": true,
+          "branches": {
+            "main": {
+              "commits": 2,
+              "files": {
+                "sign.txt": "Вход\n",
+                "rules.txt": "Чайник не трогать\n"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "goal-2",
+      "title": "Лишнего файла нет",
+      "missing": [
+        "/home/trainee/station/notes-ai.txt"
+      ]
+    }
+  ],
+  "hints": [
+    "`git status` и `git diff` покажут всё, что он тронул.",
+    "Вернуть чужую правку: `git restore rules.txt`. Новый файл удаляют `rm`.",
+    "`git add sign.txt`, потом `git commit -m \"...\"`."
+  ],
+  "solution": "git status\ngit diff\ngit restore rules.txt\nrm notes-ai.txt\ngit add sign.txt\ngit commit -m \"Исправить опечатку на вывеске\"",
+  "explanation": "В истории остался один смысл: исправлена опечатка.",
+  "difficulty": "medium"
+}

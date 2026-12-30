@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-030",
+  "locale": "ru",
+  "revision": 2,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Отдать или самому",
+  "purpose": "Записать правило выбора кодом.",
+  "statement": "Для задачи `task` выведи `отдать`, если её легко проверить (`easyToCheck`) и она не про деньги и доступ (`risky: false`). Если рискованная, выведи `сам`. В остальных случаях выведи `вместе`.",
+  "starterCode": "const task = { name: \"поменять вход\", easyToCheck: true, risky: true };\n\nfunction choose(task) {\n    return \"отдать\";\n}\n\nconsole.log(choose(task));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "сам\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "easyToCheck: true, risky: true",
+          "to": "easyToCheck: true, risky: false"
+        }
+      ],
+      "expectedStdout": "отдать\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "easyToCheck: true, risky: true",
+          "to": "easyToCheck: false, risky: false"
+        }
+      ],
+      "expectedStdout": "вместе\n"
+    }
+  ],
+  "hints": [
+    "Риск проверяй первым.",
+    "Потом лёгкость проверки.",
+    "if (task.risky) return \"сам\";"
+  ],
+  "solution": "const task = { name: \"поменять вход\", easyToCheck: true, risky: true };\n\nfunction choose(task) {\n    if (task.risky) return \"сам\";\n    return task.easyToCheck ? \"отдать\" : \"вместе\";\n}\n\nconsole.log(choose(task));\n",
+  "explanation": "Рискованная задача остаётся за тобой, даже если проверить её легко.",
+  "difficulty": "medium"
+}

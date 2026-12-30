@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Стул к чаю",
+  "purpose": "Исполнить запрос буквально, со всеми границами.",
+  "request": {
+    "programId": "chair-for-tea",
+    "speaker": "mira",
+    "mood": "laugh",
+    "text": "Робот опять принёс стул. Я написала ему точно: печенье, не больше трёх, и только с верхней полки. Проверь, что он понял. Стульев у нас уже одиннадцать.",
+    "after": {
+      "mood": "happy",
+      "text": "Три печенья и ни одного стула. Одиннадцатый отдали Рену, он его чинит."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "В запросе три условия: вид, полка и количество. Сейчас выполнено одно."
+    }
+  },
+  "statement": "Выбери из `items` печенье (`kind` равен `печенье`) с полки `верх`, не больше `limit` штук. Выведи имена через запятую с пробелом. Если ничего не подошло, выведи `Нет`.",
+  "starterCode": "const limit = 2;\nconst items = [\n    { kind: \"печенье\", shelf: \"верх\", name: \"Овсяное\" },\n    { kind: \"печенье\", shelf: \"верх\", name: \"Мятное\" },\n    { kind: \"печенье\", shelf: \"низ\", name: \"Старое\" },\n    { kind: \"печенье\", shelf: \"верх\", name: \"Лунное\" },\n];\n\nconst found = items.filter(item => item.kind === \"печенье\");\nconsole.log(found.map(item => item.name).join(\", \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Овсяное, Мятное\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 2",
+          "to": "limit = 5"
+        }
+      ],
+      "expectedStdout": "Овсяное, Мятное, Лунное\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "kind: \"печенье\", shelf: \"верх\", name: \"Овсяное\"",
+          "to": "kind: \"стул\", shelf: \"верх\", name: \"Стул\""
+        },
+        {
+          "from": "kind: \"печенье\", shelf: \"верх\", name: \"Мятное\"",
+          "to": "kind: \"печенье\", shelf: \"низ\", name: \"Мятное\""
+        },
+        {
+          "from": "kind: \"печенье\", shelf: \"верх\", name: \"Лунное\"",
+          "to": "kind: \"чай\", shelf: \"верх\", name: \"Лунный\""
+        }
+      ],
+      "expectedStdout": "Нет\n"
+    }
+  ],
+  "hints": [
+    "Два условия в одном `filter`.",
+    "Количество ограничит `slice(0, limit)`.",
+    "Пустой список проверь через `length`."
+  ],
+  "solution": "const limit = 2;\nconst items = [\n    { kind: \"печенье\", shelf: \"верх\", name: \"Овсяное\" },\n    { kind: \"печенье\", shelf: \"верх\", name: \"Мятное\" },\n    { kind: \"печенье\", shelf: \"низ\", name: \"Старое\" },\n    { kind: \"печенье\", shelf: \"верх\", name: \"Лунное\" },\n];\n\nconst found = items\n    .filter(item => item.kind === \"печенье\" && item.shelf === \"верх\")\n    .slice(0, limit);\nconsole.log(found.length > 0 ? found.map(item => item.name).join(\", \") : \"Нет\");\n",
+  "explanation": "Каждое условие запроса стало одной строкой кода. Если строки нет, условие забыто.",
+  "difficulty": "hard"
+}

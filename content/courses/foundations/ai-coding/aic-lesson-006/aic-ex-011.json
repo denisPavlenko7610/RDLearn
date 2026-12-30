@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "aic-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Високосный кот",
+  "purpose": "Проверить код на границе и исправить его.",
+  "statement": "Помощник написал `isAdult`: «взрослый с 18 лет». Проверка `cases` показывает ошибку. Исправь функцию, проверку не трогай.",
+  "starterCode": "const cases = [[12, false], [18, true], [40, true]];\nconst isAdult = age => age > 18;\nfor (const [age, expected] of cases) {\n    console.log(age, isAdult(age) === expected ? \"верно\" : \"ошибка\", isAdult(age));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "12 верно false\n18 верно true\n40 верно true\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[18, true]",
+          "to": "[17, false]"
+        }
+      ],
+      "expectedStdout": "12 верно false\n17 верно false\n40 верно true\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[40, true]",
+          "to": "[0, false]"
+        }
+      ],
+      "expectedStdout": "12 верно false\n18 верно true\n0 верно false\n"
+    }
+  ],
+  "hints": [
+    "Посмотри, на каком возрасте не сошлось.",
+    "«С 18» включает 18.",
+    "age >= 18"
+  ],
+  "solution": "const cases = [[12, false], [18, true], [40, true]];\nconst isAdult = age => age >= 18;\nfor (const [age, expected] of cases) {\n    console.log(age, isAdult(age) === expected ? \"верно\" : \"ошибка\", isAdult(age));\n}\n",
+  "explanation": "Тест назвал точное число, на котором код расходится с правилом.",
+  "difficulty": "easy"
+}
