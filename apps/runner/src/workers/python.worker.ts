@@ -4,6 +4,7 @@ import {maxProducedLength, maxProducedLines} from './output-cap';
 import {toExecution, type PythonResult} from './python-result';
 import type {ConsoleOutputTest} from '../../../../packages/runner-protocol/protocol.ts';
 import harness from './python-harness.py?raw';
+import loop from './python-loop.py?raw';
 
 /** Set by vite.config.ts. */
 declare const __PYODIDE_URL__: string;
@@ -19,6 +20,7 @@ type RunProgram = ((source: string, stdin: string) => {toJs(options: object): Py
 async function initialize(): Promise<RunProgram> {
     const pyodide = await loadPyodide({indexURL: __PYODIDE_URL__});
     const globals = pyodide.toPy({max_length: maxProducedLength, max_lines: maxProducedLines});
+    pyodide.runPython(loop, {globals});
     pyodide.runPython(harness, {globals});
     return globals.get('run_in_new_folder');
 }

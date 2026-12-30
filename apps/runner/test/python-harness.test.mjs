@@ -3,7 +3,9 @@ import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 
-const harness = readFileSync(new URL('../src/workers/python-harness.py', import.meta.url), 'utf8');
+const harness = ['python-loop.py', 'python-harness.py']
+    .map(name => readFileSync(new URL(`../src/workers/${name}`, import.meta.url), 'utf8'))
+    .join('\n');
 
 /** Runs the programs one after another in one interpreter, as the worker does. */
 function run(...programs) {
@@ -47,4 +49,30 @@ test('gives every run an empty folder and fresh modules and loggers', () => {
     assert.deepEqual([first, second], ['x\n', 'x\n']);
     assert.equal(two, one.replace('1', '2'));
     assert.deepEqual([before, after], ['0\n', '0\n']);
+});
+
+test('runs asyncio without waiting and shows the usual seconds', () => {
+    const program = `
+import asyncio, time
+async def poll(name, seconds):
+    await asyncio.sleep(seconds)
+    print(name)
+    return name
+async def main():
+    start = time.perf_counter()
+    print(await asyncio.gather(poll("A", 300), poll("B", 100)), round(time.perf_counter() - start))
+    try:
+        await asyncio.wait_for(asyncio.sleep(900), 60)
+    except TimeoutError:
+        print("timeout", round(time.perf_counter() - start))
+    print(await asyncio.to_thread(lambda: "work"))
+    async with asyncio.TaskGroup() as group:
+        group.create_task(poll("C", 2))
+        group.create_task(poll("D", 1))
+asyncio.run(main())`;
+    const deadlock = 'import asyncio\nasync def main():\n    await asyncio.Event().wait()\nasyncio.run(main())';
+    const [first, stuck] = run(program, deadlock);
+    assert.equal(first.stdout, "B\nA\n['A', 'B'] 300\ntimeout 360\nwork\nD\nC\n", first.message);
+    assert.equal(stuck.outcome, 'runtime-error');
+    assert.match(stuck.message, /не закончилась бы никогда/);
 });

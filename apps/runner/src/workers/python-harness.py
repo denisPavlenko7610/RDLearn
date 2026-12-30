@@ -93,7 +93,8 @@ def run_in_new_folder(source, stdin):
         os.chdir(folder)
         importlib.invalidate_caches()
         try:
-            return run_program(source, stdin)
+            with lesson_loop(source):
+                return run_program(source, stdin)
         finally:
             forget_modules(os.getcwd())
             os.chdir(before)
