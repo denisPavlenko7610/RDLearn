@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Чай из крышки",
+  "purpose": "Проверить, что порядок внутри заказа не нарушен.",
+  "request": {
+    "programId": "lid-tea",
+    "speaker": "ren",
+    "mood": "laugh",
+    "text": "Гость пьёт чай из крышки и говорит, что привык. А мне стыдно. Проверь по журналу разделов, у каких заказов события пришли не по порядку. Перепутанные покажи, я лично отвезу им чайники.",
+    "after": {
+      "mood": "happy",
+      "text": "Два чайника отвёз. Второй гость попросил ещё одну крышку, ему понравилось."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Для каждого заказа помни номер последнего шага. Новый шаг меньше запомненного, значит, порядок нарушен."
+    }
+  },
+  "statement": "`received` это события в том порядке, в каком их обработали: `[заказ, шаг]`. Собери заказы, у которых шаг хоть раз оказался меньше предыдущего. Выведи их номера по возрастанию через пробел или `порядок`.",
+  "starterCode": "const received = [[1, 1], [2, 2], [1, 2], [2, 1], [3, 1], [1, 3]];\n\nconst mixed = new Set();\nfor (const [order, step] of received) if (step > 2) mixed.add(order);\nconsole.log([...mixed].sort((a, b) => a - b).join(\" \") || \"порядок\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[[1, 1], [2, 2], [1, 2], [2, 1], [3, 1], [1, 3]]",
+          "to": "[[1, 1], [2, 1], [1, 2], [2, 2]]"
+        }
+      ],
+      "expectedStdout": "порядок\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[[1, 1], [2, 2], [1, 2], [2, 1], [3, 1], [1, 3]]",
+          "to": "[[7, 3], [5, 2], [7, 1], [5, 1], [7, 2]]"
+        }
+      ],
+      "expectedStdout": "5 7\n"
+    }
+  ],
+  "hints": [
+    "Храни последний шаг заказа в `Map`.",
+    "Перепутанные складывай в `Set`, чтобы не повторялись.",
+    "if (step < (last.get(order) ?? 0)) mixed.add(order);"
+  ],
+  "solution": "const received = [[1, 1], [2, 2], [1, 2], [2, 1], [3, 1], [1, 3]];\n\nconst mixed = new Set();\nconst last = new Map();\nfor (const [order, step] of received) {\n    if (step < (last.get(order) ?? 0)) mixed.add(order);\n    last.set(order, step);\n}\nconsole.log([...mixed].sort((a, b) => a - b).join(\" \") || \"порядок\");\n",
+  "explanation": "Такую проверку ставят и в работе: если порядок сломан, лучше узнать от программы, чем от гостя с крышкой.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Стоит ли звонить ещё",
+  "purpose": "Отличить временную ошибку от постоянной.",
+  "statement": "Допиши `decide(status)`: для `429` и всех кодов от `500` верни `повторить`, для остальных кодов от `400` верни `в ящик`, иначе `готово`.",
+  "starterCode": "function decide(status) {\n    return status === 200 ? \"готово\" : \"повторить\";\n}\n\nconsole.log([200, 429, 404, 503].map(decide).join(\", \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "готово, повторить, в ящик, повторить\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[200, 429, 404, 503]",
+          "to": "[201, 400, 500]"
+        }
+      ],
+      "expectedStdout": "готово, в ящик, повторить\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[200, 429, 404, 503]",
+          "to": "[422, 429]"
+        }
+      ],
+      "expectedStdout": "в ящик, повторить\n"
+    }
+  ],
+  "hints": [
+    "Начни с самых узких условий.",
+    "Коды `429` и `>= 500` временные.",
+    "if (status === 429 || status >= 500) return \"повторить\";"
+  ],
+  "solution": "function decide(status) {\n    if (status === 429 || status >= 500) return \"повторить\";\n    return status >= 400 ? \"в ящик\" : \"готово\";\n}\n\nconsole.log([200, 429, 404, 503].map(decide).join(\", \"));\n",
+  "explanation": "4xx значит «ты просишь неверно»: от повтора просьба лучше не станет.",
+  "difficulty": "easy"
+}

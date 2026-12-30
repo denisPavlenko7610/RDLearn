@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Двадцать посылок в сугробе",
+  "purpose": "Собрать очередь, которая возвращает посылку, если курьер упал.",
+  "request": {
+    "programId": "snow-parcels",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Курьер расписался за всё сразу и нырнул в сугроб. Посылки до сих пор там. Нужна очередь: выдал, жду подпись. Упал, забираю обратно и отдаю следующему. Сугроб в штат не берём.",
+    "after": {
+      "mood": "laugh",
+      "text": "Посылка вернулась сама. Курьер тоже. В следующий раз выдадим ему санки."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Выданное лежит в `given`, пока не подтвердят. При падении верни его в начало `queue`."
+    }
+  },
+  "statement": "Допиши три действия. `take(name)`: забери первое из `queue`, запомни в `given[name]` и верни. `ack(name)`: забудь выданное этому курьеру. `fall(name)`: верни выданное в **начало** очереди.",
+  "starterCode": "const queue = [\"чашка\", \"лампа\", \"книга\"];\nconst given = {};\n\nconst take = name => queue.shift();\nconst ack = name => {};\nconst fall = name => {};\n\nconsole.log(\"Кай взял:\", take(\"Кай\"));\nconsole.log(\"Рен взял:\", take(\"Рен\"));\nack(\"Кай\");\nfall(\"Рен\");\nconsole.log(\"на руках:\", Object.keys(given).length);\nconsole.log(\"в очереди:\", queue.join(\", \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Кай взял: чашка\nРен взял: лампа\nна руках: 0\nв очереди: лампа, книга\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"чашка\", \"лампа\", \"книга\"]",
+          "to": "[\"санки\", \"чай\"]"
+        }
+      ],
+      "expectedStdout": "Кай взял: санки\nРен взял: чай\nна руках: 0\nв очереди: чай\n"
+    }
+  ],
+  "hints": [
+    "`given[name] = queue.shift()`.",
+    "Для подтверждения хватит `delete given[name]`.",
+    "Вернуть в начало: `queue.unshift(given[name])`, и тоже удалить из `given`."
+  ],
+  "solution": "const queue = [\"чашка\", \"лампа\", \"книга\"];\nconst given = {};\n\nconst take = name => (given[name] = queue.shift());\nconst ack = name => delete given[name];\nconst fall = name => {\n    queue.unshift(given[name]);\n    delete given[name];\n};\n\nconsole.log(\"Кай взял:\", take(\"Кай\"));\nconsole.log(\"Рен взял:\", take(\"Рен\"));\nack(\"Кай\");\nfall(\"Рен\");\nconsole.log(\"на руках:\", Object.keys(given).length);\nconsole.log(\"в очереди:\", queue.join(\", \"));\n",
+  "explanation": "Именно так брокер и живёт: пока подписи нет, сообщение не твоё, а просто у тебя в руках.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Лифт размышляет в подвале",
+  "purpose": "Перевести события старых версий в новый вид по цепочке.",
+  "request": {
+    "programId": "thinking-lift",
+    "speaker": "delta",
+    "mood": "shy",
+    "text": "Я переименовала поле, и лифт три часа думал в подвале. Стыдно. Имена сменятся ещё не раз, а старые записи останутся. Сделай переводчик: из первой версии во вторую, из второй в третью.",
+    "after": {
+      "mood": "laugh",
+      "text": "Лифт едет и ни о чём не думает. Насос по нему скучает."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пока версия меньше последней, применяй следующий шаг из `upgrades`."
+    }
+  },
+  "statement": "В `upgrades[n]` функция, которая превращает событие версии `n` в версию `n + 1`. Допиши `upgrade(event)`: применяй шаги, пока `event.version` не станет равна `latest`. Исходное событие не меняй.",
+  "starterCode": "const latest = 3;\nconst upgrades = {\n    1: ({ height }) => ({ version: 2, floor: height }),\n    2: event => ({ ...event, version: 3, unit: \"этаж\" }),\n};\n\nfunction upgrade(event) {\n    return { ...event, version: latest };\n}\n\nconst events = [\n    { version: 1, height: 3 },\n    { version: 3, floor: 7, unit: \"этаж\" },\n];\nfor (const event of events) {\n    const { version, floor, unit } = upgrade(event);\n    console.log(`v${version}: ${floor} ${unit}`);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "v3: 3 этаж\nv3: 7 этаж\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ version: 1, height: 3 },",
+          "to": "{ version: 1, height: 12 },"
+        }
+      ],
+      "expectedStdout": "v3: 12 этаж\nv3: 7 этаж\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ version: 3, floor: 7, unit: \"этаж\" },",
+          "to": "{ version: 2, floor: 9 },"
+        }
+      ],
+      "expectedStdout": "v3: 3 этаж\nv3: 9 этаж\n"
+    }
+  ],
+  "hints": [
+    "Цикл `while (event.version < latest)`.",
+    "Каждый шаг возвращает новое событие.",
+    "event = upgrades[event.version](event);"
+  ],
+  "solution": "const latest = 3;\nconst upgrades = {\n    1: ({ height }) => ({ version: 2, floor: height }),\n    2: event => ({ ...event, version: 3, unit: \"этаж\" }),\n};\n\nfunction upgrade(event) {\n    while (event.version < latest) event = upgrades[event.version](event);\n    return event;\n}\n\nconst events = [\n    { version: 1, height: 3 },\n    { version: 3, floor: 7, unit: \"этаж\" },\n];\nfor (const event of events) {\n    const { version, floor, unit } = upgrade(event);\n    console.log(`v${version}: ${floor} ${unit}`);\n}\n",
+  "explanation": "Шаги складываются в цепочку. Для четвёртой версии допишешь одну функцию, старые трогать не нужно.",
+  "difficulty": "hard"
+}

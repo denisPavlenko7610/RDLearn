@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Отправил, потом отметил",
+  "purpose": "Написать отправителя, который не теряет строки.",
+  "statement": "Допиши `flush()`: пройди по неотправленным строкам `outbox` по порядку. Отправь через `send`; если вышло, поставь `sent: true`. Если `send` бросил ошибку, остановись, чтобы не нарушить порядок.",
+  "starterCode": "const broken = 2;\nconst outbox = [1, 2, 3].map(id => ({ id, sent: false }));\nconst delivered = [];\nlet failures = 1;\n\nfunction send(id) {\n    if (id === broken && failures-- > 0) throw new Error(\"брокер не ответил\");\n    delivered.push(id);\n}\n\nfunction flush() {\n    for (const row of outbox) {\n        row.sent = true;\n        try {\n            send(row.id);\n        } catch {}\n    }\n}\n\nflush();\nconsole.log(\"первый проход:\", delivered.join(\" \") || \"ничего\");\nflush();\nconsole.log(\"второй проход:\", delivered.join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "первый проход: 1\nвторой проход: 1 2 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "const broken = 2;",
+          "to": "const broken = 0;"
+        }
+      ],
+      "expectedStdout": "первый проход: 1 2 3\nвторой проход: 1 2 3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "const broken = 2;",
+          "to": "const broken = 1;"
+        }
+      ],
+      "expectedStdout": "первый проход: ничего\nвторой проход: 1 2 3\n"
+    }
+  ],
+  "hints": [
+    "Пропусти строки, где `sent` уже `true`.",
+    "Отметку ставят после `send`.",
+    "catch { return; }"
+  ],
+  "solution": "const broken = 2;\nconst outbox = [1, 2, 3].map(id => ({ id, sent: false }));\nconst delivered = [];\nlet failures = 1;\n\nfunction send(id) {\n    if (id === broken && failures-- > 0) throw new Error(\"брокер не ответил\");\n    delivered.push(id);\n}\n\nfunction flush() {\n    for (const row of outbox) {\n        if (row.sent) continue;\n        try {\n            send(row.id);\n        } catch {\n            return;\n        }\n        row.sent = true;\n    }\n}\n\nflush();\nconsole.log(\"первый проход:\", delivered.join(\" \") || \"ничего\");\nflush();\nconsole.log(\"второй проход:\", delivered.join(\" \"));\n",
+  "explanation": "Остановиться важно: следующее событие не должно обогнать застрявшее.",
+  "difficulty": "medium"
+}

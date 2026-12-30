@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Столица перегрузила ленту",
+  "purpose": "Найти перекос между разделами.",
+  "statement": "В `events` ключи событий. Разложи их по `count` разделам функцией `partitionOf`, выведи размеры разделов через пробел, а затем `перекос`, если самый большой раздел больше среднего хотя бы вдвое, иначе `ровно`.",
+  "starterCode": "const count = 4;\nconst events = [...\"мааааааб\"];\nconst partitionOf = key => key.codePointAt(0) % count;\n\nconsole.log(events.length);\nconsole.log(\"ровно\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "7 1 0 0\nперекос\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"мааааааб\"",
+          "to": "\"абвгабвг\""
+        }
+      ],
+      "expectedStdout": "2 2 2 2\nровно\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"мааааааб\"",
+          "to": "\"аааааааа\""
+        }
+      ],
+      "expectedStdout": "8 0 0 0\nперекос\n"
+    }
+  ],
+  "hints": [
+    "Заведи массив нулей длиной `count`.",
+    "Среднее: `events.length / count`.",
+    "Math.max(...sizes) >= events.length / count * 2"
+  ],
+  "solution": "const count = 4;\nconst events = [...\"мааааааб\"];\nconst partitionOf = key => key.codePointAt(0) % count;\n\nconst sizes = Array(count).fill(0);\nfor (const key of events) sizes[partitionOf(key)]++;\nconsole.log(sizes.join(\" \"));\nconsole.log(Math.max(...sizes) >= events.length / count * 2 ? \"перекос\" : \"ровно\");\n",
+  "explanation": "В жизни смотрят тот же график: отставание по разделам. Один столбик до потолка, остальные у пола, значит, виноват ключ.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Баржа уплыла со столбом",
+  "purpose": "Выбрать новую главную копию и не потерять записанное.",
+  "request": {
+    "programId": "barge-gone",
+    "speaker": "arsen",
+    "mood": "worried",
+    "text": "Баржа снова ушла! Верёвок три, две я давно не проверял. Если главная верёвка лопнет, на какую надеяться? На ту, что держит вровень. А если таких нет, лучше постоять, чем плыть непонятно куда.",
+    "after": {
+      "mood": "laugh",
+      "text": "Держит. Старые верёвки пустил на гамак. Гамак тоже уплыл, но это уже его выбор."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Новая главная берётся только из тех, кто не отстал. Кандидатов нет, раздел ждёт."
+    }
+  },
+  "statement": "`elect(copies)`: копии с полями `name`, `alive`, `last` (номер последней записи). Подтверждённой считается запись с номером `committed`. Выбери живую копию с `last >= committed`, а из них с наибольшим `last`. Верни её имя или `ждём`.",
+  "starterCode": "const committed = 8;\nconst copies = [\n    { name: \"А\", alive: false, last: 11 },\n    { name: \"Б\", alive: true, last: 9 },\n    { name: \"В\", alive: true, last: 8 },\n    { name: \"Г\", alive: true, last: 3 },\n];\n\nfunction elect(copies) {\n    return copies.find(copy => copy.last > 0).name;\n}\n\nconsole.log(\"новая главная:\", elect(copies));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "новая главная: Б\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ name: \"Б\", alive: true, last: 9 },",
+          "to": "{ name: \"Б\", alive: false, last: 9 },"
+        }
+      ],
+      "expectedStdout": "новая главная: В\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "const committed = 8;",
+          "to": "const committed = 10;"
+        }
+      ],
+      "expectedStdout": "новая главная: ждём\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "{ name: \"В\", alive: true, last: 8 },",
+          "to": "{ name: \"В\", alive: true, last: 12 },"
+        }
+      ],
+      "expectedStdout": "новая главная: В\n"
+    }
+  ],
+  "hints": [
+    "Сначала отбери живых и неотставших.",
+    "Из оставшихся выбери с самым большим `last`.",
+    "fit.sort((a, b) => b.last - a.last)[0]?.name ?? \"ждём\""
+  ],
+  "solution": "const committed = 8;\nconst copies = [\n    { name: \"А\", alive: false, last: 11 },\n    { name: \"Б\", alive: true, last: 9 },\n    { name: \"В\", alive: true, last: 8 },\n    { name: \"Г\", alive: true, last: 3 },\n];\n\nfunction elect(copies) {\n    const fit = copies.filter(copy => copy.alive && copy.last >= committed);\n    return fit.sort((a, b) => b.last - a.last)[0]?.name ?? \"ждём\";\n}\n\nconsole.log(\"новая главная:\", elect(copies));\n",
+  "explanation": "Можно выбрать и отставшую, это называют «нечистыми выборами». Раздел заработает сразу, но подтверждённые события исчезнут.",
+  "difficulty": "hard"
+}

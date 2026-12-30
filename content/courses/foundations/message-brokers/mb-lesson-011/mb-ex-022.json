@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Дирижёр упал и поднялся",
+  "purpose": "Продолжить сагу с сохранённого шага.",
+  "statement": "`saved` помнит, сколько шагов выполнено. Допиши `resume()`: выполни оставшиеся `steps` через `act`, после каждого увеличивай `saved.step`. Если `act` бросил ошибку, просто выйди: прогресс уже сохранён.",
+  "starterCode": "const broken = \"оплата\";\nconst steps = [\"место\", \"оплата\", \"курьер\"];\nconst saved = { step: 0 };\nconst log = [];\nlet failures = 1;\n\nfunction act(name) {\n    if (name === broken && failures-- > 0) throw new Error(\"не ответил\");\n    log.push(name);\n}\n\nfunction resume() {\n    for (const step of steps) act(step === broken ? \"?\" : step);\n}\n\nresume();\nconsole.log(`первый раз: шаг ${saved.step}`);\nresume();\nconsole.log(`второй раз: шаг ${saved.step}, сделано ${log.join(\" \")}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "первый раз: шаг 1\nвторой раз: шаг 3, сделано место оплата курьер\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "const broken = \"оплата\";",
+          "to": "const broken = \"место\";"
+        }
+      ],
+      "expectedStdout": "первый раз: шаг 0\nвторой раз: шаг 3, сделано место оплата курьер\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ step: 0 }",
+          "to": "{ step: 2 }"
+        }
+      ],
+      "expectedStdout": "первый раз: шаг 3\nвторой раз: шаг 3, сделано курьер\n"
+    }
+  ],
+  "hints": [
+    "Начинай с `steps[saved.step]`, а не с начала.",
+    "`while (saved.step < steps.length)`.",
+    "try { act(steps[saved.step]); } catch { return; }"
+  ],
+  "solution": "const broken = \"оплата\";\nconst steps = [\"место\", \"оплата\", \"курьер\"];\nconst saved = { step: 0 };\nconst log = [];\nlet failures = 1;\n\nfunction act(name) {\n    if (name === broken && failures-- > 0) throw new Error(\"не ответил\");\n    log.push(name);\n}\n\nfunction resume() {\n    while (saved.step < steps.length) {\n        try {\n            act(steps[saved.step]);\n        } catch {\n            return;\n        }\n        saved.step++;\n    }\n}\n\nresume();\nconsole.log(`первый раз: шаг ${saved.step}`);\nresume();\nconsole.log(`второй раз: шаг ${saved.step}, сделано ${log.join(\" \")}`);\n",
+  "explanation": "Между `act` и сохранением тоже можно упасть. Поэтому сами шаги делают безопасными для повтора.",
+  "difficulty": "medium"
+}

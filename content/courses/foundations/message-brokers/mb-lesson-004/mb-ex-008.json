@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Три попытки и ящик",
+  "purpose": "Считать попытки и вовремя остановиться.",
+  "statement": "Функция `process(message)` вызывает `send`. При ошибке увеличь `message.attempts`. Если попыток стало `limit`, положи `id` в `dead`, иначе верни сообщение в `queue`. Успешные записывай в `sent`.",
+  "starterCode": "const limit = 3;\nconst queue = [{ id: 1, bad: false }, { id: 2, bad: true }, { id: 3, bad: false }].map(item => ({ ...item, attempts: 0 }));\nconst sent = [];\nconst dead = [];\nlet calls = 0;\n\nfunction send(message) {\n    calls++;\n    if (message.bad) throw new Error(\"не доставить\");\n}\n\nfunction process(message) {\n    send({ ...message, bad: false });\n    sent.push(message.id);\n}\n\nwhile (queue.length) process(queue.shift());\nconsole.log(`дошли ${sent.join(\" \") || \"нет\"}, в ящике ${dead.join(\" \") || \"пусто\"}, вызовов ${calls}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "дошли 1 3, в ящике 2, вызовов 5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ id: 2, bad: true }",
+          "to": "{ id: 2, bad: false }"
+        }
+      ],
+      "expectedStdout": "дошли 1 2 3, в ящике пусто, вызовов 3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "limit = 3",
+          "to": "limit = 1"
+        }
+      ],
+      "expectedStdout": "дошли 1 3, в ящике 2, вызовов 3\n"
+    }
+  ],
+  "hints": [
+    "Оберни `send` в `try`.",
+    "В `catch` сначала прибавь попытку.",
+    "(message.attempts >= limit ? dead : queue).push(...), только в `dead` кладут `id`, а в `queue` само сообщение."
+  ],
+  "solution": "const limit = 3;\nconst queue = [{ id: 1, bad: false }, { id: 2, bad: true }, { id: 3, bad: false }].map(item => ({ ...item, attempts: 0 }));\nconst sent = [];\nconst dead = [];\nlet calls = 0;\n\nfunction send(message) {\n    calls++;\n    if (message.bad) throw new Error(\"не доставить\");\n}\n\nfunction process(message) {\n    try {\n        send(message);\n        sent.push(message.id);\n    } catch {\n        message.attempts++;\n        if (message.attempts >= limit) dead.push(message.id);\n        else queue.push(message);\n    }\n}\n\nwhile (queue.length) process(queue.shift());\nconsole.log(`дошли ${sent.join(\" \") || \"нет\"}, в ящике ${dead.join(\" \") || \"пусто\"}, вызовов ${calls}`);\n",
+  "explanation": "Очередь дошла до конца: больное сообщение не держит здоровых.",
+  "difficulty": "medium"
+}

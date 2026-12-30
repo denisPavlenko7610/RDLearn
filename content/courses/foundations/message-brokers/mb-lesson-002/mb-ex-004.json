@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Звёздочка и решётка",
+  "purpose": "Сравнить ключ с шаблоном topic.",
+  "statement": "Допиши `matches(pattern, key)`. Слова разделены точкой. `*` это ровно одно любое слово, `#` в конце шаблона это сколько угодно слов, даже ни одного.",
+  "starterCode": "function matches(pattern, key) {\n    const mask = pattern.split(\".\");\n    const words = key.split(\".\");\n    return mask.length === words.length;\n}\n\nconst checks = [\n    [\"order.*\", \"order.paid\"], [\"order.*\", \"order.paid.card\"],\n    [\"order.#\", \"order\"], [\"order.#\", \"order.paid.card\"],\n];\nfor (const [pattern, key] of checks) console.log(pattern, key, matches(pattern, key));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "order.* order.paid true\norder.* order.paid.card false\norder.# order true\norder.# order.paid.card true\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"order.*\", \"order.paid\"], [\"order.*\", \"order.paid.card\"]",
+          "to": "[\"*.paid\", \"order.paid\"], [\"*.paid\", \"order.lost\"]"
+        }
+      ],
+      "expectedStdout": "*.paid order.paid true\n*.paid order.lost false\norder.# order true\norder.# order.paid.card true\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"order.#\", \"order\"], [\"order.#\", \"order.paid.card\"]",
+          "to": "[\"#\", \"a.b.c\"], [\"order.#\", \"user.paid\"]"
+        }
+      ],
+      "expectedStdout": "order.* order.paid true\norder.* order.paid.card false\n# a.b.c true\norder.# user.paid false\n"
+    }
+  ],
+  "hints": [
+    "Раздели шаблон и ключ по точкам.",
+    "Если шаблон кончается на `#`, сравни только слова до неё и проверь, что в ключе их хватает.",
+    "Каждое слово шаблона либо `*`, либо равно слову ключа."
+  ],
+  "solution": "function matches(pattern, key) {\n    const mask = pattern.split(\".\");\n    const words = key.split(\".\");\n    const isOpen = mask.at(-1) === \"#\";\n    if (isOpen) mask.pop();\n    if (isOpen ? words.length < mask.length : words.length !== mask.length) return false;\n    return mask.every((word, index) => word === \"*\" || word === words[index]);\n}\n\nconst checks = [\n    [\"order.*\", \"order.paid\"], [\"order.*\", \"order.paid.card\"],\n    [\"order.#\", \"order\"], [\"order.#\", \"order.paid.card\"],\n];\nfor (const [pattern, key] of checks) console.log(pattern, key, matches(pattern, key));\n",
+  "explanation": "Настоящий RabbitMQ разрешает `#` и в середине, но в жизни её почти всегда ставят в конец.",
+  "difficulty": "medium"
+}

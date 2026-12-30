@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Точный адрес",
+  "purpose": "Разложить сообщения через direct.",
+  "statement": "Допиши `route(key)`: верни имена очередей, у которых `key` привязки совпал с ключом сообщения, через запятую. Если таких нет, верни `никому`.",
+  "starterCode": "const bindings = [\n    { key: \"order.paid\", queue: \"склад\" },\n    { key: \"order.paid\", queue: \"письма\" },\n    { key: \"user.created\", queue: \"письма\" },\n];\n\nfunction route(key) {\n    return bindings.map(item => item.queue).join(\",\");\n}\n\nfor (const key of [\"order.paid\", \"user.created\", \"order.lost\"]) console.log(`${key}: ${route(key)}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "order.paid: склад,письма\nuser.created: письма\norder.lost: никому\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"order.paid\", \"user.created\", \"order.lost\"]",
+          "to": "[\"user.created\", \"order.payed\"]"
+        }
+      ],
+      "expectedStdout": "user.created: письма\norder.payed: никому\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"order.paid\", \"user.created\", \"order.lost\"]",
+          "to": "[\"order.paid\"]"
+        }
+      ],
+      "expectedStdout": "order.paid: склад,письма\n"
+    }
+  ],
+  "hints": [
+    "Отбери привязки через `filter`.",
+    "Возьми у них `queue` и соедини.",
+    "return found.map(item => item.queue).join(\",\") || \"никому\";"
+  ],
+  "solution": "const bindings = [\n    { key: \"order.paid\", queue: \"склад\" },\n    { key: \"order.paid\", queue: \"письма\" },\n    { key: \"user.created\", queue: \"письма\" },\n];\n\nfunction route(key) {\n    const found = bindings.filter(item => item.key === key);\n    return found.map(item => item.queue).join(\",\") || \"никому\";\n}\n\nfor (const key of [\"order.paid\", \"user.created\", \"order.lost\"]) console.log(`${key}: ${route(key)}`);\n",
+  "explanation": "Пустая строка считается ложью, поэтому `||` подставит запасное слово.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Отчёт врёт с февраля",
+  "purpose": "Перемотать журнал и пересчитать, не задев других читателей.",
+  "request": {
+    "programId": "rewind-february",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "В отчёте с февраля ошибка: возвраты считались как продажи. Код поправил бы и сам, да журнал один на всех, а тревогу перематывать нельзя: завоет за полгода сразу. Перемотай только отчёт.",
+    "after": {
+      "mood": "happy",
+      "text": "Отчёт честный, тревога молчит. Соседи так и не узнали, что их могло ждать."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Меняй только `offsets.отчёт`. Для возврата сумму вычитают."
+    }
+  },
+  "statement": "Допиши `rebuild(from)`: поставь закладку отчёта на первое событие, у которого `day >= from`, и пересчитай сумму от неё до конца. `sale` прибавляет, `refund` вычитает. Закладку отчёта оставь в конце журнала. Закладку тревоги не трогай.",
+  "starterCode": "const log = [\n    { day: 1, type: \"sale\", sum: 100 },\n    { day: 3, type: \"sale\", sum: 50 },\n    { day: 4, type: \"refund\", sum: 30 },\n    { day: 5, type: \"sale\", sum: 20 },\n];\nconst offsets = { отчёт: 4, тревога: 4 };\n\nfunction rebuild(from) {\n    let sum = 0;\n    for (const event of log) sum += event.sum;\n    return sum;\n}\n\nfor (const from of [3, 1, 99]) console.log(`с дня ${from}: ${rebuild(from)}`);\nconsole.log(\"закладки:\", offsets.отчёт, offsets.тревога);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "с дня 3: 40\nс дня 1: 140\nс дня 99: 0\nзакладки: 4 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[3, 1, 99]",
+          "to": "[5, 2]"
+        }
+      ],
+      "expectedStdout": "с дня 5: 20\nс дня 2: 40\nзакладки: 4 4\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ day: 4, type: \"refund\", sum: 30 },",
+          "to": "{ day: 4, type: \"sale\", sum: 30 },"
+        }
+      ],
+      "expectedStdout": "с дня 3: 100\nс дня 1: 200\nс дня 99: 0\nзакладки: 4 4\n"
+    }
+  ],
+  "hints": [
+    "Где начать: `log.findIndex(event => event.day >= from)`.",
+    "Если такого нет, `findIndex` вернёт `-1`: сумма тогда ноль.",
+    "sum += event.type === \"sale\" ? event.sum : -event.sum;"
+  ],
+  "solution": "const log = [\n    { day: 1, type: \"sale\", sum: 100 },\n    { day: 3, type: \"sale\", sum: 50 },\n    { day: 4, type: \"refund\", sum: 30 },\n    { day: 5, type: \"sale\", sum: 20 },\n];\nconst offsets = { отчёт: 4, тревога: 4 };\n\nfunction rebuild(from) {\n    let sum = 0;\n    const start = log.findIndex(event => event.day >= from);\n    offsets.отчёт = start < 0 ? log.length : start;\n    while (offsets.отчёт < log.length) {\n        const event = log[offsets.отчёт++];\n        sum += event.type === \"sale\" ? event.sum : -event.sum;\n    }\n    return sum;\n}\n\nfor (const from of [3, 1, 99]) console.log(`с дня ${from}: ${rebuild(from)}`);\nconsole.log(\"закладки:\", offsets.отчёт, offsets.тревога);\n",
+  "explanation": "У каждой группы своя закладка, поэтому один может жить в прошлом, а другие этого не заметят.",
+  "difficulty": "hard"
+}

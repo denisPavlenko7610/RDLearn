@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Пирог по записке",
+  "purpose": "Пропустить уже знакомое сообщение.",
+  "statement": "Допиши `handle(message)`: если `message.id` уже был, верни `повтор`. Иначе запомни его, прибавь `message.sum` к `total` и верни `готово`.",
+  "starterCode": "const seen = new Set();\nlet total = 0;\n\nfunction handle({ id, sum }) {\n    total += sum;\n    return \"готово\";\n}\n\nconst messages = [{ id: \"а\", sum: 100 }, { id: \"а\", sum: 100 }, { id: \"б\", sum: 100 }];\nconsole.log(messages.map(handle).join(\", \"));\nconsole.log(\"итого\", total);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "готово, повтор, готово\nитого 200\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[{ id: \"а\", sum: 100 }, { id: \"а\", sum: 100 }, { id: \"б\", sum: 100 }]",
+          "to": "[{ id: \"в\", sum: 5 }]"
+        }
+      ],
+      "expectedStdout": "готово\nитого 5\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[{ id: \"а\", sum: 100 }, { id: \"а\", sum: 100 }, { id: \"б\", sum: 100 }]",
+          "to": "[{ id: \"а\", sum: 1 }, { id: \"б\", sum: 2 }, { id: \"а\", sum: 1 }, { id: \"б\", sum: 2 }]"
+        }
+      ],
+      "expectedStdout": "готово, готово, повтор, повтор\nитого 3\n"
+    }
+  ],
+  "hints": [
+    "Проверь `seen.has(id)`.",
+    "Запомнить: `seen.add(id)`.",
+    "if (seen.has(id)) return \"повтор\";"
+  ],
+  "solution": "const seen = new Set();\nlet total = 0;\n\nfunction handle({ id, sum }) {\n    if (seen.has(id)) return \"повтор\";\n    seen.add(id);\n    total += sum;\n    return \"готово\";\n}\n\nconst messages = [{ id: \"а\", sum: 100 }, { id: \"а\", sum: 100 }, { id: \"б\", sum: 100 }];\nconsole.log(messages.map(handle).join(\", \"));\nconsole.log(\"итого\", total);\n",
+  "explanation": "Сравнивают номер, а не содержимое: два честных платежа по 100 монет выглядят одинаково.",
+  "difficulty": "easy"
+}

@@ -808,6 +808,27 @@ export const ru = {
                         : 'Цель: никто не занят больше чем на 80%, и хватает монет.',
                 solved: 'Получилось!',
             },
+            lag: {
+                title: 'Разгреби очередь: меняй разделы и работников',
+                parts: 'Разделы',
+                workers: 'Работники',
+                key: 'Ключ сообщения',
+                fewer: (name: string) => `${name}: меньше`,
+                more: (name: string) => `${name}: больше`,
+                facts: (rate: number, speed: number, burst: number) =>
+                    burst > 1
+                        ? `Приходит ${rate} сообщений в секунду, первые 20 секунд ${rate * burst}. Работник успевает ${speed}.`
+                        : `Приходит ${rate} сообщений в секунду. Работник успевает ${speed}.`,
+                minute: 'Сколько ждёт за минуту',
+                waits: (count: number) => `ждёт ${count.toLocaleString('ru')}`,
+                part: (number: number) => `Раздел ${number}`,
+                reader: (number: number) => `читает работник ${number}`,
+                idle: (count: number) =>
+                    `Без дела: ${count}. Один раздел читает один работник, поэтому лишним ничего не досталось.`,
+                goal: (limit: number) =>
+                    `Цель: к концу минуты ждёт не больше ${limit}, и ни один работник не сидит без дела.`,
+                reached: 'Очередь разобрана!',
+            },
             diagramStart: 'Нажми «Пуск» или стрелку вправо: схема покажет, кто кого вызывает.',
             edge: {
                 uses: (from: string, to: string, label?: string) =>

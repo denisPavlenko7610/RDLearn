@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Праздник без зала",
+  "purpose": "Провести сагу и откатить её, повторяя упрямую отмену.",
+  "request": {
+    "programId": "no-hall",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Зал дымится, оркестр едет, торт купили. Проведи праздник по шагам. Не вышло, отменяй с конца. И учти: оркестр с первого раза трубку не берёт, звони, пока не возьмёт. Торт отменяй последним.",
+    "after": {
+      "mood": "laugh",
+      "text": "Все предупреждены. Оркестр всё равно приехал: им понравилось, как ты звонишь."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Успешные шаги складывай в `done`. Отмену вызывай в цикле, пока она не вернёт `true`."
+    }
+  },
+  "statement": "Допиши `celebrate(failAt)`. Иди по `steps`: если имя равно `failAt`, отмени сделанные шаги с конца и верни `отменено`. Иначе добавь шаг в `done`. Прошёл все, верни `праздник`. Функция `undo(name)` возвращает `false`, если не вышло: повторяй её.",
+  "starterCode": "const steps = [\"торт\", \"оркестр\", \"зал\"];\nlet calls = [];\nlet deaf = 2;\n\nfunction undo(name) {\n    calls.push(name);\n    return name !== \"оркестр\" || deaf-- <= 0;\n}\n\nfunction celebrate(failAt) {\n    const done = [];\n    for (const name of steps) {\n        if (name === failAt) return \"отменено\";\n        done.push(name);\n    }\n    return \"праздник\";\n}\n\nfor (const failAt of [\"зал\", null]) {\n    calls = [];\n    console.log(celebrate(failAt), \"| звонки:\", calls.join(\" \") || \"нет\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "отменено | звонки: оркестр оркестр оркестр торт\nпраздник | звонки: нет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"зал\", null]",
+          "to": "[\"торт\"]"
+        }
+      ],
+      "expectedStdout": "отменено | звонки: нет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"зал\", null]",
+          "to": "[\"оркестр\", \"нет такого\"]"
+        }
+      ],
+      "expectedStdout": "отменено | звонки: торт\nпраздник | звонки: нет\n"
+    }
+  ],
+  "hints": [
+    "Шаг добавляют в `done` после успеха.",
+    "`while (!undo(name)) {}` повторяет до победы.",
+    "for (const name of done.toReversed()) while (!undo(name)) {}"
+  ],
+  "solution": "const steps = [\"торт\", \"оркестр\", \"зал\"];\nlet calls = [];\nlet deaf = 2;\n\nfunction undo(name) {\n    calls.push(name);\n    return name !== \"оркестр\" || deaf-- <= 0;\n}\n\nfunction celebrate(failAt) {\n    const done = [];\n    for (const name of steps) {\n        if (name === failAt) {\n            for (const past of done.toReversed()) while (!undo(past)) {}\n            return \"отменено\";\n        }\n        done.push(name);\n    }\n    return \"праздник\";\n}\n\nfor (const failAt of [\"зал\", null]) {\n    calls = [];\n    console.log(celebrate(failAt), \"| звонки:\", calls.join(\" \") || \"нет\");\n}\n",
+  "explanation": "В настоящей саге между попытками ставят паузу, а после десятой зовут человека.",
+  "difficulty": "hard"
+}

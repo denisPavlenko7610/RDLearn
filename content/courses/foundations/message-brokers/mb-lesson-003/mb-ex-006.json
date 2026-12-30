@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Не хватай всё",
+  "purpose": "Раздать сообщения с учётом prefetch и занятых рук.",
+  "statement": "У каждого работника в `hands` лежат неподтверждённые сообщения. Допиши `next(prefetch)`: верни имя первого, у кого их меньше `prefetch`, или `все заняты`.",
+  "starterCode": "const hands = { Кай: [\"а\", \"б\"], Рен: [\"в\"] };\n\nfunction next(prefetch) {\n    return Object.keys(hands)[0];\n}\n\nconsole.log([1, 2, 3].map(next).join(\", \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "все заняты, Рен, Кай\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ Кай: [\"а\", \"б\"], Рен: [\"в\"] }",
+          "to": "{ Кай: [], Рен: [\"в\"] }"
+        }
+      ],
+      "expectedStdout": "Кай, Кай, Кай\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ Кай: [\"а\", \"б\"], Рен: [\"в\"] }",
+          "to": "{ Кай: [\"а\", \"б\", \"г\"], Рен: [\"в\", \"д\", \"е\"] }"
+        }
+      ],
+      "expectedStdout": "все заняты, все заняты, все заняты\n"
+    }
+  ],
+  "hints": [
+    "Нужен `find` по работникам.",
+    "Сравни `hand.length` с `prefetch`.",
+    "return Object.keys(hands).find(name => hands[name].length < prefetch) ?? \"все заняты\";"
+  ],
+  "solution": "const hands = { Кай: [\"а\", \"б\"], Рен: [\"в\"] };\n\nfunction next(prefetch) {\n    return Object.keys(hands).find(name => hands[name].length < prefetch) ?? \"все заняты\";\n}\n\nconsole.log([1, 2, 3].map(next).join(\", \"));\n",
+  "explanation": "Если заняты все, сообщение спокойно лежит в очереди. Для этого она и нужна.",
+  "difficulty": "medium"
+}

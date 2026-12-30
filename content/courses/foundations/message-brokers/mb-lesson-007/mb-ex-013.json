@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Насколько отстали",
+  "purpose": "Посчитать отставание группы по разделам.",
+  "statement": "У каждого раздела есть `end`, номер следующей свободной строки, и `offset`, закладка группы. Выведи отставание по разделам через пробел и сумму.",
+  "starterCode": "const partitions = [\n    { end: 120, offset: 118 },\n    { end: 90, offset: 40 },\n    { end: 75, offset: 75 },\n];\n\nconst lags = partitions.map(({ end }) => end);\nconsole.log(lags.join(\" \"), \"всего\", lags.reduce((sum, lag) => sum + lag, 0));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2 50 0 всего 52\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ end: 120, offset: 118 }",
+          "to": "{ end: 118, offset: 118 }"
+        }
+      ],
+      "expectedStdout": "0 50 0 всего 50\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ end: 90, offset: 40 },",
+          "to": "{ end: 40, offset: 40 },"
+        }
+      ],
+      "expectedStdout": "2 0 0 всего 2\n"
+    }
+  ],
+  "hints": [
+    "Отставание раздела это `end - offset`.",
+    "Сумму собирает `reduce`.",
+    "const lags = partitions.map(({ end, offset }) => end - offset);"
+  ],
+  "solution": "const partitions = [\n    { end: 120, offset: 118 },\n    { end: 90, offset: 40 },\n    { end: 75, offset: 75 },\n];\n\nconst lags = partitions.map(({ end, offset }) => end - offset);\nconsole.log(lags.join(\" \"), \"всего\", lags.reduce((sum, lag) => sum + lag, 0));\n",
+  "explanation": "Сумма скрывает беду: сто в одном разделе и ноль в остальных лечат иначе, чем поровну.",
+  "difficulty": "easy"
+}

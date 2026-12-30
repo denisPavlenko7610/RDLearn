@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Гвоздик для записок",
+  "purpose": "Отвязать кассу от кухни, которая иногда уходит в кладовку.",
+  "request": {
+    "programId": "paper-nail",
+    "speaker": "mira",
+    "mood": "laugh",
+    "text": "Повар опять в кладовке, а гости уже грызут меню! Касса должна принимать заказ сразу, даже если кухня закрыта. Записки на гвоздик, готовим потом и по порядку. Робота в очереди не обижай, он вежливый.",
+    "after": {
+      "mood": "happy",
+      "text": "Касса отвечает сразу, кухня готовит по порядку. Меню больше никто не ест."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "`order` всегда только кладёт записку. Готовит `work`, и только когда кухня открыта."
+    }
+  },
+  "statement": "`order(dish)` кладёт блюдо в `notes` и возвращает `принято: блюдо`. `work()` готовит всё накопленное по порядку, если кухня открыта, и возвращает список готовых; если закрыта, возвращает пустой список и ничего не теряет.",
+  "starterCode": "const kitchen = { open: false };\nconst notes = [];\n\nfunction order(dish) {\n    if (!kitchen.open) return \"кухня не отвечает\";\n    return `принято: ${dish}`;\n}\n\nfunction work() {\n    return [];\n}\n\nfor (const dish of [\"суп\", \"пирог\"]) console.log(order(dish));\nconsole.log(\"закрыто:\", work().length, \"ждёт:\", notes.length);\nkitchen.open = true;\nconsole.log(\"готово:\", work().join(\", \"));\nconsole.log(\"ждёт:\", notes.length);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "принято: суп\nпринято: пирог\nзакрыто: 0 ждёт: 2\nготово: суп, пирог\nждёт: 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"суп\", \"пирог\"]",
+          "to": "[\"чай\"]"
+        }
+      ],
+      "expectedStdout": "принято: чай\nзакрыто: 0 ждёт: 1\nготово: чай\nждёт: 0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"суп\", \"пирог\"]",
+          "to": "[\"компот\", \"суп\", \"компот\"]"
+        }
+      ],
+      "expectedStdout": "принято: компот\nпринято: суп\nпринято: компот\nзакрыто: 0 ждёт: 3\nготово: компот, суп, компот\nждёт: 0\n"
+    }
+  ],
+  "hints": [
+    "`order` не должен смотреть на `kitchen.open`.",
+    "`splice(0)` забирает всё из массива и оставляет его пустым.",
+    "return kitchen.open ? notes.splice(0) : [];"
+  ],
+  "solution": "const kitchen = { open: false };\nconst notes = [];\n\nfunction order(dish) {\n    notes.push(dish);\n    return `принято: ${dish}`;\n}\n\nfunction work() {\n    return kitchen.open ? notes.splice(0) : [];\n}\n\nfor (const dish of [\"суп\", \"пирог\"]) console.log(order(dish));\nconsole.log(\"закрыто:\", work().length, \"ждёт:\", notes.length);\nkitchen.open = true;\nconsole.log(\"готово:\", work().join(\", \"));\nconsole.log(\"ждёт:\", notes.length);\n",
+  "explanation": "Касса больше не зависит от кухни. Это и называют слабой связью.",
+  "difficulty": "hard"
+}

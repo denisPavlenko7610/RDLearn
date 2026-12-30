@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Крышка от чайника",
+  "purpose": "Отправить события одного заказа в один раздел.",
+  "statement": "Допиши `partitionOf(key)`: верни номер раздела, остаток от `hash(key)` по числу `count`.",
+  "starterCode": "const count = 3;\nconst hash = text => [...text].reduce((sum, char) => sum + char.codePointAt(0), 0);\nlet turn = 0;\n\nfunction partitionOf(key) {\n    return turn++ % count;\n}\n\nconsole.log([\"чайник\", \"ложка\", \"чайник\"].map(key => `${key} ${partitionOf(key)}`).join(\", \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "чайник 0, ложка 1, чайник 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"чайник\", \"ложка\", \"чайник\"]",
+          "to": "[\"ложка\", \"ложка\"]"
+        }
+      ],
+      "expectedStdout": "ложка 1, ложка 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "const count = 3;",
+          "to": "const count = 5;"
+        }
+      ],
+      "expectedStdout": "чайник 0, ложка 1, чайник 0\n"
+    }
+  ],
+  "hints": [
+    "Функция `hash` уже готова.",
+    "Остаток считает `%`.",
+    "return hash(key) % count;"
+  ],
+  "solution": "const count = 3;\nconst hash = text => [...text].reduce((sum, char) => sum + char.codePointAt(0), 0);\nlet turn = 0;\n\nfunction partitionOf(key) {\n    return hash(key) % count;\n}\n\nconsole.log([\"чайник\", \"ложка\", \"чайник\"].map(key => `${key} ${partitionOf(key)}`).join(\", \"));\n",
+  "explanation": "Одинаковый ключ всегда даёт один раздел, пока не изменилось `count`.",
+  "difficulty": "easy"
+}

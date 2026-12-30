@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Отсутствие пирога",
+  "purpose": "Найти, что потерялось между базой и брокером.",
+  "request": {
+    "programId": "no-pie",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Пирог заказан, а кухня не знает. Пирог испечён, а в журнале его нет. Сверь журнал с кухней. Нужны два списка: о чём не рассказали и что придумали. Кота в отчёт не включай.",
+    "after": {
+      "mood": "proud",
+      "text": "Один пирог потеряли, один придумали. Придуманный съели, так что улик нет."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Две разности множеств: есть в базе, но нет в событиях, и наоборот."
+    }
+  },
+  "statement": "Есть номера заказов в `orders` и номера из событий в `events` (с повторами). Выведи две строки: `не рассказали: …` и `придумали: …`. Номера по возрастанию через пробел, пусто заменяй на `нет`.",
+  "starterCode": "const orders = [4, 5, 7];\nconst events = [4, 7, 7, 9];\nconst show = list => [...list].sort((a, b) => a - b).join(\" \") || \"нет\";\n\nconsole.log(\"не рассказали:\", show(orders));\nconsole.log(\"придумали:\", show(events));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "не рассказали: 5\nпридумали: 9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[4, 7, 7, 9]",
+          "to": "[4, 5, 6]"
+        }
+      ],
+      "expectedStdout": "не рассказали: 7\nпридумали: 6\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[4, 5, 7]",
+          "to": "[5, 4, 10]"
+        }
+      ],
+      "expectedStdout": "не рассказали: 5 10\nпридумали: 7 9\n"
+    }
+  ],
+  "hints": [
+    "Сделай из событий `Set`: повторы исчезнут сами.",
+    "`orders.filter(id => !heard.has(id))`.",
+    "Для второго списка собери `Set` из заказов."
+  ],
+  "solution": "const orders = [4, 5, 7];\nconst events = [4, 7, 7, 9];\nconst show = list => [...list].sort((a, b) => a - b).join(\" \") || \"нет\";\n\nconst heard = new Set(events);\nconst known = new Set(orders);\nconsole.log(\"не рассказали:\", show(orders.filter(id => !heard.has(id))));\nconsole.log(\"придумали:\", show([...heard].filter(id => !known.has(id))));\n",
+  "explanation": "Такую сверку запускают раз в сутки даже там, где всё хорошо. Она и показывает, что всё хорошо.",
+  "difficulty": "hard"
+}

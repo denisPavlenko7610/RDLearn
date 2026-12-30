@@ -1058,3 +1058,20 @@
 | Кай | night-air | ws-ex-913 |
 | Аравинд | kind-robot | ws-ex-914 |
 | Дельта | sneeze-door | ws-ex-915 |
+
+### Брокеры сообщений
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Мира | paper-nail | mb-ex-901 |
+| Иона | poetry-box | mb-ex-902 |
+| Кай | snow-parcels | mb-ex-903 |
+| Вера | friday-repair | mb-ex-904 |
+| Аравинд | rewind-february | mb-ex-905 |
+| Рен | lid-tea | mb-ex-906 |
+| Марк | knit-scarf | mb-ex-907 |
+| Арсен | barge-gone | mb-ex-908 |
+| Мира | triple-pie | mb-ex-909 |
+| Вера | no-pie | mb-ex-910 |
+| Сэм | no-hall | mb-ex-911 |
+| Дельта | thinking-lift | mb-ex-912 |

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Старое и новое имя",
+  "purpose": "Прочитать событие любой версии.",
+  "statement": "Поле `phone` переименовали в `contact.phone`. Допиши `phoneOf(event)`: верни новое, если есть, иначе старое, иначе `нет`.",
+  "starterCode": "function phoneOf(event) {\n    return event.phone;\n}\n\nconst events = [\n    { phone: \"11\" },\n    { contact: { phone: \"22\" } },\n    { name: \"Рен\" },\n];\nconsole.log(events.map(phoneOf).join(\", \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "11, 22, нет\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ contact: { phone: \"22\" } },",
+          "to": "{ contact: {}, phone: \"33\" },"
+        }
+      ],
+      "expectedStdout": "11, 33, нет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ phone: \"11\" },",
+          "to": "{ phone: \"11\", contact: { phone: \"44\" } },"
+        }
+      ],
+      "expectedStdout": "44, 22, нет\n"
+    }
+  ],
+  "hints": [
+    "К вложенному полю удобно идти через `?.`.",
+    "Запасные значения соединяет `??`.",
+    "return event.contact?.phone ?? event.phone ?? \"нет\";"
+  ],
+  "solution": "function phoneOf(event) {\n    return event.contact?.phone ?? event.phone ?? \"нет\";\n}\n\nconst events = [\n    { phone: \"11\" },\n    { contact: { phone: \"22\" } },\n    { name: \"Рен\" },\n];\nconsole.log(events.map(phoneOf).join(\", \"));\n",
+  "explanation": "`??` смотрит только на `null` и `undefined`. С `||` потерялись бы ноль и пустая строка.",
+  "difficulty": "easy"
+}

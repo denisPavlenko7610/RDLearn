@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кто это сделает",
+  "purpose": "Отличить команду от события по имени.",
+  "statement": "Команды начинаются с действия, а события кончаются на `.paid`, `.created` или `.cancelled`. Допиши `kind(name)`: верни `событие` или `команда`.",
+  "starterCode": "const past = [\"paid\", \"created\", \"cancelled\"];\n\nfunction kind(name) {\n    return \"команда\";\n}\n\nconsole.log([\"order.paid\", \"email.send\", \"user.created\"].map(kind).join(\", \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "событие, команда, событие\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"order.paid\", \"email.send\", \"user.created\"]",
+          "to": "[\"stock.reserve\", \"order.cancelled\"]"
+        }
+      ],
+      "expectedStdout": "команда, событие\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"order.paid\", \"email.send\", \"user.created\"]",
+          "to": "[\"paid.send\"]"
+        }
+      ],
+      "expectedStdout": "команда\n"
+    }
+  ],
+  "hints": [
+    "Возьми часть имени после последней точки.",
+    "Проверь, есть ли она в списке `past`.",
+    "return past.includes(name.split(\".\").at(-1)) ? \"событие\" : \"команда\";"
+  ],
+  "solution": "const past = [\"paid\", \"created\", \"cancelled\"];\n\nfunction kind(name) {\n    return past.includes(name.split(\".\").at(-1)) ? \"событие\" : \"команда\";\n}\n\nconsole.log([\"order.paid\", \"email.send\", \"user.created\"].map(kind).join(\", \"));\n",
+  "explanation": "Порядок в именах экономит часы: по списку тем сразу видно, кто просит, а кто рассказывает.",
+  "difficulty": "easy"
+}

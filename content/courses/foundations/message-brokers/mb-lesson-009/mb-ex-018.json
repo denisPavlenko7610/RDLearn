@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Старое письмо пришло последним",
+  "purpose": "Не дать опоздавшему сообщению испортить свежие данные.",
+  "statement": "События могут прийти не по порядку. У каждого есть `version`. Допиши `apply(event)`: меняй `state`, только если `event.version` больше сохранённой, и верни `принято` или `устарело`.",
+  "starterCode": "const state = { version: 0, status: \"создан\" };\n\nfunction apply(event) {\n    Object.assign(state, event);\n    return \"принято\";\n}\n\nconst events = [\n    { version: 3, status: \"доставлен\" },\n    { version: 2, status: \"отправлен\" },\n];\nconsole.log([...events, events[0]].map(apply).join(\", \"));\nconsole.log(state.status);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "принято, устарело, устарело\nдоставлен\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ version: 3, status: \"доставлен\" },",
+          "to": "{ version: 1, status: \"собран\" },"
+        }
+      ],
+      "expectedStdout": "принято, принято, устарело\nотправлен\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ version: 2, status: \"отправлен\" },",
+          "to": "{ version: 4, status: \"вернулся\" },"
+        }
+      ],
+      "expectedStdout": "принято, принято, устарело\nвернулся\n"
+    }
+  ],
+  "hints": [
+    "Сохранённая версия лежит в `state.version`.",
+    "Равная версия тоже не подходит: это повтор.",
+    "if (event.version <= state.version) return \"устарело\";"
+  ],
+  "solution": "const state = { version: 0, status: \"создан\" };\n\nfunction apply(event) {\n    if (event.version <= state.version) return \"устарело\";\n    Object.assign(state, event);\n    return \"принято\";\n}\n\nconst events = [\n    { version: 3, status: \"доставлен\" },\n    { version: 2, status: \"отправлен\" },\n];\nconsole.log([...events, events[0]].map(apply).join(\", \"));\nconsole.log(state.status);\n",
+  "explanation": "Одна проверка закрыла сразу две беды: и повторы, и перепутанный порядок.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Звонить с последнего",
+  "purpose": "Отменить сделанное в обратном порядке.",
+  "statement": "`done` это выполненные шаги по порядку, `undo` словарь обратных действий. Верни обратные действия от последнего шага к первому через ` → `. Если делать нечего, верни `нечего отменять`.",
+  "starterCode": "const undo = { зал: \"отдать ключи\", оркестр: \"извиниться\", торт: \"съесть\" };\n\nfunction cancel(done) {\n    return done.map(step => undo[step]).join(\" → \");\n}\n\nconsole.log(cancel([\"зал\", \"оркестр\", \"торт\"]));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "съесть → извиниться → отдать ключи\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"зал\", \"оркестр\", \"торт\"]",
+          "to": "[]"
+        }
+      ],
+      "expectedStdout": "нечего отменять\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"зал\", \"оркестр\", \"торт\"]",
+          "to": "[\"торт\", \"зал\"]"
+        }
+      ],
+      "expectedStdout": "отдать ключи → съесть\n"
+    }
+  ],
+  "hints": [
+    "`toReversed()` не портит исходный массив.",
+    "Превратить шаг в действие: `undo[step]`.",
+    "done.toReversed().map(step => undo[step]).join(\" → \") || \"нечего отменять\""
+  ],
+  "solution": "const undo = { зал: \"отдать ключи\", оркестр: \"извиниться\", торт: \"съесть\" };\n\nfunction cancel(done) {\n    return done.toReversed().map(step => undo[step]).join(\" → \") || \"нечего отменять\";\n}\n\nconsole.log(cancel([\"зал\", \"оркестр\", \"торт\"]));\n",
+  "explanation": "Обычный `reverse` перевернул бы сам список сделанного. В журнале такое потом не прочитать.",
+  "difficulty": "easy"
+}

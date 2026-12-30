@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Запчасти в ящике «Поэзия»",
+  "purpose": "Собрать обменник, который не теряет письма молча.",
+  "request": {
+    "programId": "poetry-box",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Рен снова положил подшипник в «Поэзию». Поэты в восторге, насос стоит. Пусть письма раскладываются по адресу, а те, что никому не подошли, ложатся в ящик «разобрать». Терять ничего нельзя, даже стихи.",
+    "after": {
+      "mood": "laugh",
+      "text": "Подшипник на складе, стихи у поэтов. В «разобрать» лежит валентинка без адреса. Интрига."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сначала найди все подходящие ящики. Если список пуст, положи в `разобрать`."
+    }
+  },
+  "statement": "Допиши `publish(letter)`: положи `letter.text` в каждую очередь из `bindings`, где совпал `key`. Если ни одна не подошла, положи в `разобрать`.",
+  "starterCode": "const boxes = { склад: [], поэзия: [], разобрать: [] };\nconst bindings = [\n    { key: \"parts\", queue: \"склад\" },\n    { key: \"poems\", queue: \"поэзия\" },\n];\n\nfunction publish(letter) {\n    boxes.поэзия.push(letter.text);\n}\n\nconst letters = [\n    { key: \"parts\", text: \"подшипник\" },\n    { key: \"heart\", text: \"валентинка\" },\n];\nletters.forEach(publish);\nfor (const [name, items] of Object.entries(boxes)) console.log(`${name}: ${items.join(\", \") || \"пусто\"}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "склад: подшипник\nпоэзия: пусто\nразобрать: валентинка\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ key: \"parts\", text: \"подшипник\" },",
+          "to": "{ key: \"poems\", text: \"ода насосу\" },"
+        }
+      ],
+      "expectedStdout": "склад: пусто\nпоэзия: ода насосу\nразобрать: валентинка\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ key: \"heart\", text: \"валентинка\" },",
+          "to": "{ key: \"parts\", text: \"гайка\" },"
+        }
+      ],
+      "expectedStdout": "склад: подшипник, гайка\nпоэзия: пусто\nразобрать: пусто\n"
+    }
+  ],
+  "hints": [
+    "Найди подходящие привязки.",
+    "Пустой список замени на один ящик `разобрать`.",
+    "const names = found.length ? found : [\"разобрать\"];"
+  ],
+  "solution": "const boxes = { склад: [], поэзия: [], разобрать: [] };\nconst bindings = [\n    { key: \"parts\", queue: \"склад\" },\n    { key: \"poems\", queue: \"поэзия\" },\n];\n\nfunction publish(letter) {\n    const found = bindings.filter(item => item.key === letter.key).map(item => item.queue);\n    for (const name of found.length ? found : [\"разобрать\"]) boxes[name].push(letter.text);\n}\n\nconst letters = [\n    { key: \"parts\", text: \"подшипник\" },\n    { key: \"heart\", text: \"валентинка\" },\n];\nletters.forEach(publish);\nfor (const [name, items] of Object.entries(boxes)) console.log(`${name}: ${items.join(\", \") || \"пусто\"}`);\n",
+  "explanation": "В RabbitMQ это называется alternate exchange: запасной обменник для писем без адреса.",
+  "difficulty": "hard"
+}

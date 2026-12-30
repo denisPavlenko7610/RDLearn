@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Оставить последнее",
+  "purpose": "Сжать журнал по ключу.",
+  "statement": "Собери из `log` журнал, где у каждого ключа осталось **последнее** значение. Ключи с `null` удали совсем. Выведи пары `ключ=значение` через пробел.",
+  "starterCode": "const log = [\n    { key: \"а\", value: 1 },\n    { key: \"б\", value: 2 },\n    { key: \"а\", value: 3 },\n    { key: \"в\", value: 4 },\n    { key: \"б\", value: null },\n];\n\nconst latest = log.map(({ key, value }) => [key, value]);\nconsole.log(latest.map(([key, value]) => `${key}=${value}`).join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "а=3 в=4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ key: \"б\", value: null },",
+          "to": "{ key: \"б\", value: 9 },"
+        }
+      ],
+      "expectedStdout": "а=3 б=9 в=4\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ key: \"а\", value: 3 },",
+          "to": "{ key: \"а\", value: null },"
+        }
+      ],
+      "expectedStdout": "в=4\n"
+    }
+  ],
+  "hints": [
+    "`Map` сам заменит старое значение новым.",
+    "Удалённые ключи отбрось после прохода.",
+    "[...latest].filter(([, value]) => value !== null)"
+  ],
+  "solution": "const log = [\n    { key: \"а\", value: 1 },\n    { key: \"б\", value: 2 },\n    { key: \"а\", value: 3 },\n    { key: \"в\", value: 4 },\n    { key: \"б\", value: null },\n];\n\nconst latest = new Map();\nfor (const { key, value } of log) latest.set(key, value);\nconsole.log([...latest].filter(([, value]) => value !== null).map(([key, value]) => `${key}=${value}`).join(\" \"));\n",
+  "explanation": "Kafka убирает ключ с `null` не сразу: даёт отставшим читателям время узнать об удалении.",
+  "difficulty": "medium"
+}

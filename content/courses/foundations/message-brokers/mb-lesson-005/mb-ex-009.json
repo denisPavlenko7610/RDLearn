@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Закладка Аравинда",
+  "purpose": "Прочитать только новое и сдвинуть закладку.",
+  "statement": "Допиши `poll(max)`: верни не больше `max` событий, начиная с `offset`, и сдвинь `offset` на столько, сколько вернул.",
+  "starterCode": "const log = [\"а\", \"б\", \"в\", \"г\", \"д\"];\nlet offset = 0;\n\nfunction poll(max) {\n    const events = log.slice(0, max);\n    offset += max;\n    return events.join(\"\") || \"пусто\";\n}\n\nconsole.log(poll(2), poll(2), poll(2), poll(2));\nconsole.log(\"закладка\", offset);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "аб вг д пусто\nзакладка 5\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"а\", \"б\", \"в\", \"г\", \"д\"]",
+          "to": "[\"а\"]"
+        }
+      ],
+      "expectedStdout": "а пусто пусто пусто\nзакладка 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"а\", \"б\", \"в\", \"г\", \"д\"]",
+          "to": "[\"а\", \"б\", \"в\", \"г\"]"
+        }
+      ],
+      "expectedStdout": "аб вг пусто пусто\nзакладка 4\n"
+    }
+  ],
+  "hints": [
+    "`slice(offset, offset + max)` возьмёт кусок.",
+    "Сдвигай на длину куска, а не на `max`.",
+    "offset += events.length;"
+  ],
+  "solution": "const log = [\"а\", \"б\", \"в\", \"г\", \"д\"];\nlet offset = 0;\n\nfunction poll(max) {\n    const events = log.slice(offset, offset + max);\n    offset += events.length;\n    return events.join(\"\") || \"пусто\";\n}\n\nconsole.log(poll(2), poll(2), poll(2), poll(2));\nconsole.log(\"закладка\", offset);\n",
+  "explanation": "Если сдвигать на `max`, закладка уедет за конец журнала и пропустит следующее событие.",
+  "difficulty": "easy"
+}

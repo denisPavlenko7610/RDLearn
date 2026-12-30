@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Обед в полдень",
+  "purpose": "Увидеть, как очередь сглаживает всплеск.",
+  "statement": "В `arrivals` число заказов в каждую минуту. Кухня готовит не больше `speed` в минуту, остальные ждут. Выведи, сколько заказов ждёт в конце каждой минуты, через пробел.",
+  "starterCode": "const speed = 4;\nconst arrivals = [2, 9, 8, 1, 0, 0];\n\nlet waiting = 0;\nconst line = [];\nfor (const arrived of arrivals) {\n    waiting += arrived;\n    line.push(waiting);\n}\nconsole.log(line.join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0 5 9 6 2 0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[2, 9, 8, 1, 0, 0]",
+          "to": "[5, 5, 5]"
+        }
+      ],
+      "expectedStdout": "1 2 3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[2, 9, 8, 1, 0, 0]",
+          "to": "[1, 1, 1]"
+        }
+      ],
+      "expectedStdout": "0 0 0\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "speed = 4",
+          "to": "speed = 10"
+        }
+      ],
+      "expectedStdout": "0 0 0 0 0 0\n"
+    }
+  ],
+  "hints": [
+    "Держи число ждущих между минутами.",
+    "К ждущим прибавь новые и вычти `speed`, но не уходи ниже нуля.",
+    "waiting = Math.max(0, waiting + arrived - speed);"
+  ],
+  "solution": "const speed = 4;\nconst arrivals = [2, 9, 8, 1, 0, 0];\n\nlet waiting = 0;\nconst line = [];\nfor (const arrived of arrivals) {\n    waiting = Math.max(0, waiting + arrived - speed);\n    line.push(waiting);\n}\nconsole.log(line.join(\" \"));\n",
+  "explanation": "В среднем кухня успевает, и пик разойдётся сам. Если среднее больше скорости, очередь будет расти вечно, и это уже другая беда.",
+  "difficulty": "medium"
+}

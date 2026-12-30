@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Сторож у реестра",
+  "purpose": "Найти изменения, которые сломают старых читателей.",
+  "statement": "Схема это объект `поле: тип`. Допиши `check(before, after)`: собери беды. Поле исчезло, `нет поля`; тип стал другим, `поле: тип`. Новые поля не беда. Верни беды через `; ` или `можно`.",
+  "starterCode": "function check(before, after) {\n    const troubles = [];\n    if (Object.keys(before).length > Object.keys(after).length) troubles.push(\"полей меньше\");\n    return troubles.join(\"; \") || \"можно\";\n}\n\nconst before = { id: \"number\", height: \"number\" };\nconst after = { id: \"number\", size: \"number\", color: \"string\" };\nconsole.log(check(before, after));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "нет height\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ id: \"number\", size: \"number\", color: \"string\" }",
+          "to": "{ id: \"string\", height: \"number\" }"
+        }
+      ],
+      "expectedStdout": "id: string\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ id: \"number\", size: \"number\", color: \"string\" }",
+          "to": "{ id: \"number\", height: \"number\", color: \"string\" }"
+        }
+      ],
+      "expectedStdout": "можно\n"
+    }
+  ],
+  "hints": [
+    "Перебирай поля **старой** схемы.",
+    "Нет в новой: `!(field in after)`.",
+    "after[field] !== type"
+  ],
+  "solution": "function check(before, after) {\n    const troubles = [];\n    for (const [field, type] of Object.entries(before)) {\n        if (!(field in after)) troubles.push(`нет ${field}`);\n        else if (after[field] !== type) troubles.push(`${field}: ${after[field]}`);\n    }\n    return troubles.join(\"; \") || \"можно\";\n}\n\nconst before = { id: \"number\", height: \"number\" };\nconst after = { id: \"number\", size: \"number\", color: \"string\" };\nconsole.log(check(before, after));\n",
+  "explanation": "Такую проверку ставят в сборку: сломать чужой сервис тогда просто не дадут.",
+  "difficulty": "medium"
+}

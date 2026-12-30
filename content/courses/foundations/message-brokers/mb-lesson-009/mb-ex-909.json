@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-909",
+  "locale": "ru",
+  "revision": 2,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Три пирога для Рена",
+  "purpose": "Записать дело и номер вместе, чтобы падение не навредило.",
+  "request": {
+    "programId": "triple-pie",
+    "speaker": "mira",
+    "mood": "surprised",
+    "text": "Записка пришла три раза, и я испекла три пирога! А один раз погас свет, и вышло полтора. Пусть пирог и отметка появляются вместе или никак. Половинки я больше не принимаю.",
+    "after": {
+      "mood": "laugh",
+      "text": "Один пирог, одна отметка. Рен написал жалобу, что стало хуже."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Меняй копию, а в `kitchen` клади её целиком и только в самом конце."
+    }
+  },
+  "statement": "Допиши `handle(id, crash)`. Если `id` уже отмечен, ничего не делай. Иначе прибавь пирог **и** отметку. Если `crash` равно `true`, после первого изменения бросается ошибка: в этом случае в `kitchen` не должно остаться ничего.",
+  "starterCode": "let kitchen = { pies: 0, done: [] };\nconst copy = value => JSON.parse(JSON.stringify(value));\nconst maybeCrash = crash => {\n    if (crash) throw new Error(\"свет погас\");\n};\n\nfunction handle(id, crash) {\n    kitchen.pies++;\n    maybeCrash(crash);\n    kitchen.done.push(id);\n}\n\nfor (const [id, crash] of [[\"п-1\", true], [\"п-1\", false], [\"п-1\", false]]) {\n    try {\n        handle(id, crash);\n    } catch (error) {\n        console.log(id, error.message);\n    }\n}\nconsole.log(`пирогов ${kitchen.pies}, отметок ${kitchen.done.length}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "п-1 свет погас\nпирогов 1, отметок 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[[\"п-1\", true], [\"п-1\", false], [\"п-1\", false]]",
+          "to": "[[\"п-1\", false], [\"п-2\", true]]"
+        }
+      ],
+      "expectedStdout": "п-2 свет погас\nпирогов 1, отметок 1\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[[\"п-1\", true], [\"п-1\", false], [\"п-1\", false]]",
+          "to": "[[\"п-3\", false], [\"п-4\", false], [\"п-3\", true]]"
+        }
+      ],
+      "expectedStdout": "пирогов 2, отметок 2\n"
+    }
+  ],
+  "hints": [
+    "Черновик: `const draft = copy(kitchen)`.",
+    "Меняй `draft`, вызови `maybeCrash` между изменениями.",
+    "В конце одной строкой: `kitchen = draft`."
+  ],
+  "solution": "let kitchen = { pies: 0, done: [] };\nconst copy = value => JSON.parse(JSON.stringify(value));\nconst maybeCrash = crash => {\n    if (crash) throw new Error(\"свет погас\");\n};\n\nfunction handle(id, crash) {\n    if (kitchen.done.includes(id)) return;\n    const draft = copy(kitchen);\n    draft.pies++;\n    maybeCrash(crash);\n    draft.done.push(id);\n    kitchen = draft;\n}\n\nfor (const [id, crash] of [[\"п-1\", true], [\"п-1\", false], [\"п-1\", false]]) {\n    try {\n        handle(id, crash);\n    } catch (error) {\n        console.log(id, error.message);\n    }\n}\nconsole.log(`пирогов ${kitchen.pies}, отметок ${kitchen.done.length}`);\n",
+  "explanation": "Так работает транзакция: черновик становится правдой одним движением.",
+  "difficulty": "hard"
+}

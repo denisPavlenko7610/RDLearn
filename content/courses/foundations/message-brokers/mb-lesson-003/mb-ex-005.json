@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Расписался после",
+  "purpose": "Поставить подтверждение на своё место.",
+  "statement": "Функция `handle` должна сначала выполнить работу, и только потом подтвердить. Если `work` бросил ошибку, подтверждать нельзя: верни `вернуть`. При успехе верни `готово`.",
+  "starterCode": "const acked = [];\nconst ack = item => acked.push(item);\nconst work = item => {\n    if (item === \"молния\") throw new Error(\"свет погас\");\n};\n\nfunction handle(item) {\n    ack(item);\n    return \"готово\";\n}\n\nconsole.log([\"чай\", \"молния\", \"суп\"].map(handle).join(\", \"));\nconsole.log(\"подтверждено:\", acked.join(\", \") || \"ничего\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "готово, вернуть, готово\nподтверждено: чай, суп\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"чай\", \"молния\", \"суп\"]",
+          "to": "[\"молния\"]"
+        }
+      ],
+      "expectedStdout": "вернуть\nподтверждено: ничего\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"чай\", \"молния\", \"суп\"]",
+          "to": "[\"суп\", \"суп\", \"молния\"]"
+        }
+      ],
+      "expectedStdout": "готово, готово, вернуть\nподтверждено: суп, суп\n"
+    }
+  ],
+  "hints": [
+    "Работу помещают в `try`.",
+    "`ack` стоит после неё, внутри того же `try`.",
+    "try { work(item); ack(item); return \"готово\"; } catch { return \"вернуть\"; }"
+  ],
+  "solution": "const acked = [];\nconst ack = item => acked.push(item);\nconst work = item => {\n    if (item === \"молния\") throw new Error(\"свет погас\");\n};\n\nfunction handle(item) {\n    try {\n        work(item);\n        ack(item);\n        return \"готово\";\n    } catch {\n        return \"вернуть\";\n    }\n}\n\nconsole.log([\"чай\", \"молния\", \"суп\"].map(handle).join(\", \"));\nconsole.log(\"подтверждено:\", acked.join(\", \") || \"ничего\");\n",
+  "explanation": "Когда ошибка случилась до `ack`, сообщение остаётся у брокера и попадёт к следующему.",
+  "difficulty": "easy"
+}

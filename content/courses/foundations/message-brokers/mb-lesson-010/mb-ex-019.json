@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-019",
+  "locale": "ru",
+  "revision": 2,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кот по дороге",
+  "purpose": "Сохранить заказ и событие одним движением.",
+  "statement": "Допиши `createOrder(id, crash)`: собери черновик с новым заказом и строкой в `outbox` (`создан id`), вызови `maybeCrash(crash)` и только потом замени `base` черновиком.",
+  "starterCode": "let base = { orders: [], outbox: [] };\nconst copy = value => JSON.parse(JSON.stringify(value));\nconst maybeCrash = crash => {\n    if (crash) throw new Error(\"встретила кота\");\n};\n\nfunction createOrder(id, crash) {\n    base.orders.push(id);\n    maybeCrash(crash);\n    base.outbox.push(`создан ${id}`);\n}\n\nfor (const [id, crash] of [[\"7\", false], [\"8\", true]]) {\n    try {\n        createOrder(id, crash);\n    } catch (error) {\n        console.log(id, error.message);\n    }\n}\nconsole.log(\"заказы:\", base.orders.join(\" \") || \"нет\");\nconsole.log(\"исходящие:\", base.outbox.join(\", \") || \"нет\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "8 встретила кота\nзаказы: 7\nисходящие: создан 7\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[[\"7\", false], [\"8\", true]]",
+          "to": "[[\"1\", true]]"
+        }
+      ],
+      "expectedStdout": "1 встретила кота\nзаказы: нет\nисходящие: нет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[[\"7\", false], [\"8\", true]]",
+          "to": "[[\"1\", false], [\"2\", false]]"
+        }
+      ],
+      "expectedStdout": "заказы: 1 2\nисходящие: создан 1, создан 2\n"
+    }
+  ],
+  "hints": [
+    "`copy(base)` делает копию.",
+    "Сначала измени копию, в конце присвой.",
+    "base = draft;"
+  ],
+  "solution": "let base = { orders: [], outbox: [] };\nconst copy = value => JSON.parse(JSON.stringify(value));\nconst maybeCrash = crash => {\n    if (crash) throw new Error(\"встретила кота\");\n};\n\nfunction createOrder(id, crash) {\n    const draft = copy(base);\n    draft.orders.push(id);\n    draft.outbox.push(`создан ${id}`);\n    maybeCrash(crash);\n    base = draft;\n}\n\nfor (const [id, crash] of [[\"7\", false], [\"8\", true]]) {\n    try {\n        createOrder(id, crash);\n    } catch (error) {\n        console.log(id, error.message);\n    }\n}\nconsole.log(\"заказы:\", base.orders.join(\" \") || \"нет\");\nconsole.log(\"исходящие:\", base.outbox.join(\", \") || \"нет\");\n",
+  "explanation": "Упало раньше последней строки, и база осталась прежней: ни заказа, ни события.",
+  "difficulty": "easy"
+}

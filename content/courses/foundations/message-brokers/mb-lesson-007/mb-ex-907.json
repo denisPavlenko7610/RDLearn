@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "mb-ex-907",
+  "locale": "ru",
+  "revision": 2,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Робот вяжет шарф",
+  "purpose": "Посчитать, сколько работников нужно, чтобы догнать вовремя.",
+  "request": {
+    "programId": "knit-scarf",
+    "speaker": "mark",
+    "mood": "happy",
+    "text": "У меня пять роботов на три ленты, двое вяжут. Скажи честно, сколько их нужно, чтобы разгрести накопленное за срок. А если и всех не хватит, так и напиши. Вязание я им разрешу после смены.",
+    "after": {
+      "mood": "laugh",
+      "text": "Роботов ровно столько, сколько надо. Шарфы раздали пассажирам. Говорят, с маслом."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "За секунду работник должен и съедать новое, и отгрызать от старого. Больше, чем разделов, не бывает."
+    }
+  },
+  "statement": "Накопилось `lag`, приходит `rate` в секунду, работник успевает `speed`. Разгрести надо за `seconds`. Верни наименьшее число работников. Если оно больше `partitions`, верни `нужно больше разделов`.",
+  "starterCode": "const rate = 60;\nconst speed = 30;\nconst partitions = 6;\nconst seconds = 60;\n\nfunction needed(lag) {\n    return Math.ceil(rate / speed);\n}\n\nfor (const lag of [600, 3600, 60000]) console.log(lag, needed(lag));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "600 3\n3600 4\n60000 нужно больше разделов\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[600, 3600, 60000]",
+          "to": "[0, 300]"
+        }
+      ],
+      "expectedStdout": "0 2\n300 3\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "const speed = 30;",
+          "to": "const speed = 100;"
+        }
+      ],
+      "expectedStdout": "600 1\n3600 2\n60000 нужно больше разделов\n"
+    }
+  ],
+  "hints": [
+    "Нужная скорость: `rate + lag / seconds`.",
+    "Работников: `Math.ceil(скорость / speed)`.",
+    "return count > partitions ? \"нужно больше разделов\" : count;"
+  ],
+  "solution": "const rate = 60;\nconst speed = 30;\nconst partitions = 6;\nconst seconds = 60;\n\nfunction needed(lag) {\n    const count = Math.ceil((rate + lag / seconds) / speed);\n    return count > partitions ? \"нужно больше разделов\" : count;\n}\n\nfor (const lag of [600, 3600, 60000]) console.log(lag, needed(lag));\n",
+  "explanation": "Числа разделов иногда не хватает именно в день аварии. Поэтому запас закладывают заранее.",
+  "difficulty": "hard"
+}

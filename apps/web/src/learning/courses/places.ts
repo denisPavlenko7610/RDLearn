@@ -200,6 +200,10 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'ng-signals': 'radioTower',
     'ng-services': 'port',
     'ng-application': 'flightTower',
+    // message-brokers
+    'mb-basics': 'postOffice',
+    'mb-log': 'sortingYard',
+    'mb-safe': 'vault',
     // web-security
     'ws-think': 'gates',
     'ws-input': 'laboratory',
