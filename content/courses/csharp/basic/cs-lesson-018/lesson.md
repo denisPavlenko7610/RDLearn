@@ -261,24 +261,24 @@ catch (FormatException)
 > В середине программы он прячет и опечатки, и настоящие поломки. Лови то, с чем умеешь справиться.
 ```
 
-Само исключение можно взять в руки: дай ему имя и спроси `Message`.
+Само исключение можно взять в руки: дай ему имя и спроси, какого оно вида.
 
 ```csharp run
 try
 {
     int.Parse("12a");
 }
-catch (FormatException error)
+catch (Exception error)
 {
-    Console.WriteLine($"Problem: {error.Message}");
-    Console.WriteLine(error.GetType().Name);
+    Console.WriteLine($"Problem: {error.GetType().Name}");
 }
 ```
 
 ```text output
-Problem: The input string '12a' was not in a correct format.
-FormatException
+Problem: FormatException
 ```
+
+Ещё у него есть `Message`: описание словами. Для своих ошибок ты пишешь его сам.
 
 ```predict cs-q-474
 Что выведет программа?
