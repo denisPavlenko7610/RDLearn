@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Пропуск с картошкой",
+  "purpose": "Проверить содержимое токена по пунктам.",
+  "statement": "Подпись уже проверена. Допиши `accept(claims, now)`: верни `true`, если срок не вышел (`now < exp`), `iss` равен `https://gate.example`, а `aud` равен `cafe`.",
+  "starterCode": "function accept(claims, now) {\n    return Boolean(claims.iss && claims.aud);\n}\n\nconsole.log(accept({ exp: 500, iss: \"https://gate.example\", aud: \"cafe\" }, 100));\nconsole.log(accept({ exp: 500, iss: \"https://gate.example\", aud: \"bank\" }, 100));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "true\nfalse\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ exp: 500, iss: \"https://gate.example\", aud: \"cafe\" }",
+          "to": "{ exp: 99, iss: \"https://gate.example\", aud: \"cafe\" }"
+        }
+      ],
+      "expectedStdout": "false\nfalse\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ exp: 500, iss: \"https://gate.example\", aud: \"bank\" }",
+          "to": "{ exp: 500, iss: \"https://potato.example\", aud: \"cafe\" }"
+        }
+      ],
+      "expectedStdout": "true\nfalse\n"
+    }
+  ],
+  "hints": [
+    "Три условия через `&&`.",
+    "Срок в секундах, как и `now`.",
+    "return now < claims.exp && claims.iss === \"https://gate.example\" && claims.aud === \"cafe\";"
+  ],
+  "solution": "function accept(claims, now) {\n    return now < claims.exp && claims.iss === \"https://gate.example\" && claims.aud === \"cafe\";\n}\n\nconsole.log(accept({ exp: 500, iss: \"https://gate.example\", aud: \"cafe\" }, 100));\nconsole.log(accept({ exp: 500, iss: \"https://gate.example\", aud: \"bank\" }, 100));\n",
+  "explanation": "Токен для соседнего сервиса подписан верно, но чужой.",
+  "difficulty": "easy"
+}

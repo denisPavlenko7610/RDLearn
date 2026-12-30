@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-020",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Подпись письма",
+  "purpose": "Проверить подпись уведомления и его свежесть.",
+  "statement": "Допиши `accept({ body, time, signature }, now)`. Письмо верное, если `signature` равна `sign(time + body)` и письму не больше 300 секунд. Верни `принято`, `подделка` или `старое`.",
+  "starterCode": "// Игрушечная подпись вместо HMAC-SHA256.\nconst sign = (time, body) => `${body.length}.${time}.k`;\n\nfunction accept({ body, time, signature }, now) {\n    return signature ? \"принято\" : \"подделка\";\n}\n\nconsole.log(accept({ body: \"оплачено 500\", time: 1000, signature: \"12.1000.k\" }, 1100));\nconsole.log(accept({ body: \"оплачено 90000\", time: 1000, signature: \"12.1000.k\" }, 1100));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "принято\nподделка\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ body: \"оплачено 500\", time: 1000, signature: \"12.1000.k\" }",
+          "to": "{ body: \"оплачено 900\", time: 100, signature: \"12.100.k\" }"
+        }
+      ],
+      "expectedStdout": "старое\nподделка\n"
+    }
+  ],
+  "hints": [
+    "Сначала подпись, потом возраст.",
+    "Время входит в подпись, поэтому его не подменить.",
+    "if (now - time > 300) return \"старое\";"
+  ],
+  "solution": "// Игрушечная подпись вместо HMAC-SHA256.\nconst sign = (time, body) => `${body.length}.${time}.k`;\n\nfunction accept({ body, time, signature }, now) {\n    if (signature !== sign(time, body)) return \"подделка\";\n    if (now - time > 300) return \"старое\";\n    return \"принято\";\n}\n\nconsole.log(accept({ body: \"оплачено 500\", time: 1000, signature: \"12.1000.k\" }, 1100));\nconsole.log(accept({ body: \"оплачено 90000\", time: 1000, signature: \"12.1000.k\" }, 1100));\n",
+  "explanation": "Без проверки времени старое верное письмо можно прислать ещё раз.",
+  "difficulty": "medium"
+}

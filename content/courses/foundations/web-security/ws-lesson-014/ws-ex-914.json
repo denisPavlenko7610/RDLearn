@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Доброта это отдать отвёртки",
+  "purpose": "Поставить охрану между моделью и инструментами.",
+  "request": {
+    "programId": "kind-robot",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "Робот добрый и всему верит. Поставь рядом охранника: что можно сразу, что только с моего согласия, а что никогда. И если робот просит неизвестное, пусть охранник молча качает головой.",
+    "after": {
+      "mood": "laugh",
+      "text": "Охранник качает головой так убедительно, что робот начал качать в ответ. Отвёртки целы."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Нет правила, отказ. Есть `limit` и число больше, нужно согласие. Согласие проверяй для точного действия, а не вообще."
+    }
+  },
+  "statement": "Допиши `guard({ tool, amount = 0 })`. Нет правила для `tool`: `отказ`. Правило `ask: true` или `amount` больше `limit`: нужно согласие, то есть строка `tool:amount` в `approved`; есть, верни `выполнено`, нет, верни `спросить`. Иначе `выполнено`.",
+  "starterCode": "const rules = {\n    показать: { ask: false, limit: Infinity },\n    вернуть: { ask: false, limit: 500 },\n    удалить: { ask: true, limit: 0 },\n};\nconst approved = new Set([\"вернуть:800\", \"удалить:7\"]);\n\nfunction guard({ tool, amount = 0 }) {\n    return rules[tool]?.ask ? \"спросить\" : \"выполнено\";\n}\n\nconst calls = [\n    { tool: \"показать\", amount: 3 }, { tool: \"вернуть\", amount: 80 },\n    { tool: \"вернуть\", amount: 9000 }, { tool: \"отдать всё\" }, { tool: \"удалить\", amount: 7 },\n];\nfor (const call of calls) console.log(call.tool, call.amount ?? \"\", guard(call));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "показать 3 выполнено\nвернуть 80 выполнено\nвернуть 9000 спросить\nотдать всё  отказ\nудалить 7 выполнено\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ tool: \"вернуть\", amount: 9000 }",
+          "to": "{ tool: \"вернуть\", amount: 800 }"
+        }
+      ],
+      "expectedStdout": "показать 3 выполнено\nвернуть 80 выполнено\nвернуть 800 выполнено\nотдать всё  отказ\nудалить 7 выполнено\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ tool: \"отдать всё\" }",
+          "to": "{ tool: \"удалить\", amount: 1 }"
+        }
+      ],
+      "expectedStdout": "показать 3 выполнено\nвернуть 80 выполнено\nвернуть 9000 спросить\nудалить 1 спросить\nудалить 7 выполнено\n"
+    }
+  ],
+  "hints": [
+    "Неизвестный инструмент: `if (!rule) return \"отказ\"`.",
+    "Согласие привязано к сумме: `approved.has(`${tool}:${amount}`)`.",
+    "const needs = rule.ask || amount > rule.limit;"
+  ],
+  "solution": "const rules = {\n    показать: { ask: false, limit: Infinity },\n    вернуть: { ask: false, limit: 500 },\n    удалить: { ask: true, limit: 0 },\n};\nconst approved = new Set([\"вернуть:800\", \"удалить:7\"]);\n\nfunction guard({ tool, amount = 0 }) {\n    const rule = rules[tool];\n    if (!rule) return \"отказ\";\n    const needs = rule.ask || amount > rule.limit;\n    return !needs || approved.has(`${tool}:${amount}`) ? \"выполнено\" : \"спросить\";\n}\n\nconst calls = [\n    { tool: \"показать\", amount: 3 }, { tool: \"вернуть\", amount: 80 },\n    { tool: \"вернуть\", amount: 9000 }, { tool: \"отдать всё\" }, { tool: \"удалить\", amount: 7 },\n];\nfor (const call of calls) console.log(call.tool, call.amount ?? \"\", guard(call));\n",
+  "explanation": "Согласились на 80, значит на 80. На 8000 спросят заново.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Табличка Марка",
+  "purpose": "Проверить настройки сервера по правилам и показать нарушения.",
+  "request": {
+    "programId": "mark-sign",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Сделай обход вместо меня. Список правил у меня есть, настройки на стене. Прочитай и скажи, что не так. И отдельно, сколько из этого опасно прямо сейчас, а то я распереживаюсь.",
+    "after": {
+      "mood": "laugh",
+      "text": "Три замечания, одно срочное. Табличку снял сам. Она была с моей фотографией."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Правило это функция `ok(config)`. Пройди по правилам, оставь те, где она вернула не `true`."
+    }
+  },
+  "statement": "Для каждого правила из `rules`, которое не выполнено, выведи `!` для опасных (`danger: true`) или `-` для остальных и имя. Если правило упало с ошибкой, оно тоже не выполнено. В конце выведи `опасных: N`.",
+  "starterCode": "const config = { debug: true, ports: [443, 5432], admin: { password: \"admin\" } };\nconst rules = [\n    { name: \"отладка выключена\", danger: false, ok: config => config.debug === false },\n    { name: \"наружу только 443\", danger: true, ok: config => config.ports.every(port => port === 443) },\n    { name: \"пароль не по умолчанию\", danger: true, ok: config => config.admin.password !== \"admin\" },\n    { name: \"заголовок HSTS\", danger: false, ok: config => config.headers.includes(\"hsts\") },\n];\n\nlet danger = 0;\nfor (const rule of rules) {\n    if (!rule.danger) console.log(`- ${rule.name}`);\n}\nconsole.log(`опасных: ${danger}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "- отладка выключена\n! наружу только 443\n! пароль не по умолчанию\n- заголовок HSTS\nопасных: 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "debug: true,",
+          "to": "debug: false,"
+        }
+      ],
+      "expectedStdout": "! наружу только 443\n! пароль не по умолчанию\n- заголовок HSTS\nопасных: 2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "password: \"admin\"",
+          "to": "password: \"k3Fz9Qa7-long\""
+        }
+      ],
+      "expectedStdout": "- отладка выключена\n! наружу только 443\n- заголовок HSTS\nопасных: 1\n"
+    }
+  ],
+  "hints": [
+    "Вызов `ok(config)` оберни в `try`.",
+    "Опасные считай по ходу.",
+    "const passed = rule => { try { return rule.ok(config) === true; } catch { return false; } };"
+  ],
+  "solution": "const config = { debug: true, ports: [443, 5432], admin: { password: \"admin\" } };\nconst rules = [\n    { name: \"отладка выключена\", danger: false, ok: config => config.debug === false },\n    { name: \"наружу только 443\", danger: true, ok: config => config.ports.every(port => port === 443) },\n    { name: \"пароль не по умолчанию\", danger: true, ok: config => config.admin.password !== \"admin\" },\n    { name: \"заголовок HSTS\", danger: false, ok: config => config.headers.includes(\"hsts\") },\n];\n\nlet danger = 0;\nfor (const rule of rules) {\n    let passed = false;\n    try {\n        passed = rule.ok(config) === true;\n    } catch {}\n    if (passed) continue;\n    if (rule.danger) danger++;\n    console.log(`${rule.danger ? \"!\" : \"-\"} ${rule.name}`);\n}\nconsole.log(`опасных: ${danger}`);\n",
+  "explanation": "Проверка, которая не смогла проверить, не считается пройденной.",
+  "difficulty": "hard"
+}

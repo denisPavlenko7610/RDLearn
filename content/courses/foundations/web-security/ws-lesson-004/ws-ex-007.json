@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Книга отзывов",
+  "purpose": "Вывести чужой текст как текст.",
+  "statement": "Функция `comment(author, text)` вставляет слова гостя прямо в страницу. Пропусти оба значения через `escapeHtml`.",
+  "starterCode": "const escapeHtml = text => text.replaceAll(\"&\", \"&amp;\").replaceAll(\"<\", \"&lt;\").replaceAll(\">\", \"&gt;\").replaceAll('\"', \"&quot;\");\n\nfunction comment(author, text) {\n    return `<p><b>${author}</b>: ${text}</p>`;\n}\n\nconsole.log(comment(\"Рен\", \"<b>Супер</b>\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "<p><b>Рен</b>: &lt;b&gt;Супер&lt;/b&gt;</p>\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "comment(\"Рен\", \"<b>Супер</b>\")",
+          "to": "comment(\"<i>Кай</i>\", \"тихо & уютно\")"
+        }
+      ],
+      "expectedStdout": "<p><b>&lt;i&gt;Кай&lt;/i&gt;</b>: тихо &amp; уютно</p>\n"
+    }
+  ],
+  "hints": [
+    "Имя автора тоже чужое.",
+    "`${escapeHtml(author)}`",
+    "return `<p><b>${escapeHtml(author)}</b>: ${escapeHtml(text)}</p>`;"
+  ],
+  "solution": "const escapeHtml = text => text.replaceAll(\"&\", \"&amp;\").replaceAll(\"<\", \"&lt;\").replaceAll(\">\", \"&gt;\").replaceAll('\"', \"&quot;\");\n\nfunction comment(author, text) {\n    return `<p><b>${escapeHtml(author)}</b>: ${escapeHtml(text)}</p>`;\n}\n\nconsole.log(comment(\"Рен\", \"<b>Супер</b>\"));\n",
+  "explanation": "Имя забывают чаще, чем сам отзыв.",
+  "difficulty": "easy"
+}

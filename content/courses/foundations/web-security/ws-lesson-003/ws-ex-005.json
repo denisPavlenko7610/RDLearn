@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-005",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Команда отдельно, имя отдельно",
+  "purpose": "Заменить склейку параметром.",
+  "statement": "Функция `findGuest(name)` склеивает запрос. Верни объект `{ text, values }`: в тексте на месте имени стоит `$1`, а имя лежит в массиве.",
+  "starterCode": "function findGuest(name) {\n    return { text: `SELECT id FROM guests WHERE name = '${name}'`, values: [] };\n}\n\nconst { text, values } = findGuest(\"О'Нил\");\nconsole.log(text);\nconsole.log(values);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "SELECT id FROM guests WHERE name = $1\n[ \"О'Нил\" ]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "findGuest(\"О'Нил\")",
+          "to": "findGuest(\"Рен\")"
+        }
+      ],
+      "expectedStdout": "SELECT id FROM guests WHERE name = $1\n[ 'Рен' ]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "findGuest(\"О'Нил\")",
+          "to": "findGuest(\"x' OR '1'='1\")"
+        }
+      ],
+      "expectedStdout": "SELECT id FROM guests WHERE name = $1\n[ \"x' OR '1'='1\" ]\n"
+    }
+  ],
+  "hints": [
+    "Текст запроса теперь постоянный.",
+    "values: [name]",
+    "return { text: \"SELECT id FROM guests WHERE name = $1\", values: [name] };"
+  ],
+  "solution": "function findGuest(name) {\n    return { text: \"SELECT id FROM guests WHERE name = $1\", values: [name] };\n}\n\nconst { text, values } = findGuest(\"О'Нил\");\nconsole.log(text);\nconsole.log(values);\n",
+  "explanation": "Имя О'Нил тоже наконец работает.",
+  "difficulty": "easy"
+}

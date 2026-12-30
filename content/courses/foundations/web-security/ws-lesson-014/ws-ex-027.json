@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-027",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Имя не от модели",
+  "purpose": "Взять гостя из сессии, а не из просьбы модели.",
+  "statement": "Модель прислала вызов инструмента `call`, и в нём есть `guest`. Верь только сессии: покажи адрес того, кто вошёл, что бы ни написала модель.",
+  "starterCode": "const session = { guest: \"Рен\" };\nconst addresses = { Рен: \"мастерская\", Вера: \"касса\", Мира: \"кафе\" };\n\nfunction showAddress(call) {\n    return addresses[call.guest];\n}\n\nconsole.log(showAddress({ guest: \"Вера\" }));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "мастерская\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ guest: \"Вера\" }",
+          "to": "{ guest: \"Мира\" }"
+        }
+      ],
+      "expectedStdout": "мастерская\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "session = { guest: \"Рен\" }",
+          "to": "session = { guest: \"Мира\" }"
+        }
+      ],
+      "expectedStdout": "кафе\n"
+    }
+  ],
+  "hints": [
+    "Имя: `session.guest`.",
+    "Поле `call.guest` вообще не используй.",
+    "return addresses[session.guest];"
+  ],
+  "solution": "const session = { guest: \"Рен\" };\nconst addresses = { Рен: \"мастерская\", Вера: \"касса\", Мира: \"кафе\" };\n\nfunction showAddress(call) {\n    return addresses[session.guest];\n}\n\nconsole.log(showAddress({ guest: \"Вера\" }));\n",
+  "explanation": "Чего нет в инструменте, того нельзя выпросить.",
+  "difficulty": "easy"
+}

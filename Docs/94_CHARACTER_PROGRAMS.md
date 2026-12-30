@@ -1038,3 +1038,23 @@
 | Дельта | compote-day | sd-ex-916 |
 | Вера | favourite-crash | sd-ex-917 |
 | Марк | boat-not-bridge | sd-ex-918 |
+
+### Безопасность веб-приложений
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Дельта | kitchen-window | ws-ex-901 |
+| Вера | ren-captain | ws-ex-902 |
+| Иона | read-aloud | ws-ex-903 |
+| Мира | pie-queue | ws-ex-904 |
+| Кай | door-seven | ws-ex-905 |
+| Вера | timur-poems | ws-ex-906 |
+| Дельта | gloves | ws-ex-907 |
+| Рен | potato-admiral | ws-ex-908 |
+| Сэм | knock-three-times | ws-ex-909 |
+| Иона | key-inside | ws-ex-910 |
+| Рен | man-from-manual | ws-ex-911 |
+| Марк | mark-sign | ws-ex-912 |
+| Кай | night-air | ws-ex-913 |
+| Аравинд | kind-robot | ws-ex-914 |
+| Дельта | sneeze-door | ws-ex-915 |

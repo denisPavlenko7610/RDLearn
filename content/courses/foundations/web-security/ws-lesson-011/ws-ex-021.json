@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-021",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Пакет с лишней буквой",
+  "purpose": "Заметить пакет, похожий на знаменитый.",
+  "statement": "Функция `distance` считает, во скольких буквах отличаются имена. Допиши `suspicious(name)`: верни знаменитое имя, если до него расстояние 1 или 2, но не 0. Иначе верни `null`.",
+  "starterCode": "const famous = [\"express\", \"react\", \"lodash\"];\nfunction distance(a, b) {\n    let row = [...Array(b.length + 1).keys()];\n    for (let i = 1; i <= a.length; i++) {\n        const next = [i];\n        for (let j = 1; j <= b.length; j++)\n            next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));\n        row = next;\n    }\n    return row[b.length];\n}\n\nfunction suspicious(name) {\n    return famous.includes(name) ? name : null;\n}\n\nfor (const name of [\"expres\", \"react\", \"my-tool\"]) console.log(name, suspicious(name) ?? \"спокойно\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "expres express\nreact спокойно\nmy-tool спокойно\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"expres\", \"react\", \"my-tool\"]",
+          "to": "[\"raect\", \"lodahs\", \"express\"]"
+        }
+      ],
+      "expectedStdout": "raect react\nlodahs lodash\nexpress спокойно\n"
+    }
+  ],
+  "hints": [
+    "Если имя само есть в списке, оно настоящее.",
+    "Ищи `find` по `famous`.",
+    "famous.includes(name) ? null : famous.find(other => distance(name, other) <= 2) ?? null"
+  ],
+  "solution": "const famous = [\"express\", \"react\", \"lodash\"];\nfunction distance(a, b) {\n    let row = [...Array(b.length + 1).keys()];\n    for (let i = 1; i <= a.length; i++) {\n        const next = [i];\n        for (let j = 1; j <= b.length; j++)\n            next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));\n        row = next;\n    }\n    return row[b.length];\n}\n\nfunction suspicious(name) {\n    if (famous.includes(name)) return null;\n    return famous.find(other => distance(name, other) <= 2) ?? null;\n}\n\nfor (const name of [\"expres\", \"react\", \"my-tool\"]) console.log(name, suspicious(name) ?? \"спокойно\");\n",
+  "explanation": "Реестры делают такую же проверку при публикации.",
+  "difficulty": "easy"
+}

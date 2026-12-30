@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-009",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Не выйти из папки",
+  "purpose": "Отклонить имя, которое выводит из папки.",
+  "statement": "Допиши `isSafe(name)`: разрешены только буквы, цифры, дефис, подчёркивание и точка, а имя не начинается с точки. Черта `/` и `\\` запрещены.",
+  "starterCode": "function isSafe(name) {\n    return !name.startsWith(\"/\");\n}\n\nconsole.log([\"cat.png\", \"../secret\", \".env\", \"a/b.png\"].map(isSafe).join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "true false false false\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"cat.png\", \"../secret\", \".env\", \"a/b.png\"]",
+          "to": "[\"..\", \"photo_2-final.jpg\", \"C:\\\\\\\\boot\"]"
+        }
+      ],
+      "expectedStdout": "false true false\n"
+    }
+  ],
+  "hints": [
+    "Опиши разрешённое целиком: `/^[\\w-][\\w.-]*$/`.",
+    "`^` и `$` нужны оба, иначе проверится только кусок.",
+    "return /^[\\w-][\\w.-]*$/.test(name);"
+  ],
+  "solution": "function isSafe(name) {\n    return /^[\\w-][\\w.-]*$/.test(name);\n}\n\nconsole.log([\"cat.png\", \"../secret\", \".env\", \"a/b.png\"].map(isSafe).join(\" \"));\n",
+  "explanation": "Описано то, что можно. Новую хитрость придумают, а в список она не попадёт.",
+  "difficulty": "easy"
+}

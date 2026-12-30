@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-902",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Рен назначил себя капитаном",
+  "purpose": "Обновить только разрешённые поля и только у своей записи.",
+  "request": {
+    "programId": "ren-captain",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Рен прислал новый телефон, а вместе с ним «роль: капитан» и «зарплата: много». И программа всё записала! Пусть меняет только своё и только имя с телефоном. Остальное запиши мне отдельно, я полюбуюсь.",
+    "after": {
+      "mood": "laugh",
+      "text": "Телефон обновлён. Список желаний Рена повесила у кассы. Капитан из него получился бы громкий."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Раздели присланные ключи на два списка: разрешённые и остальные. И сначала проверь, что запись его."
+    }
+  },
+  "statement": "Допиши `update(guest, id, sent)`. Если записи нет или она чужая, верни `не найдено`. Иначе измени только поля из `allowed` и верни строку `отклонено: ` и лишние поля через запятую, либо `готово`, если лишних нет.",
+  "starterCode": "const allowed = [\"name\", \"phone\"];\nconst users = [\n    { id: 1, owner: \"Рен\", name: \"Рен\", phone: \"12\", role: \"механик\" },\n    { id: 2, owner: \"Вера\", name: \"Вера\", phone: \"34\", role: \"касса\" },\n];\n\nfunction update(guest, id, sent) {\n    const user = users.find(user => user.id === id);\n    Object.assign(user, sent);\n    return \"готово\";\n}\n\nconsole.log(update(\"Рен\", 1, { phone: \"77\", role: \"капитан\", pay: \"много\" }));\nconsole.log(users.map(({ name, phone, role }) => `${name} ${phone} ${role}`).join(\"\\n\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "отклонено: role, pay\nРен 77 механик\nВера 34 касса\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ phone: \"77\", role: \"капитан\", pay: \"много\" }",
+          "to": "{ name: \"Рен II\" }"
+        }
+      ],
+      "expectedStdout": "готово\nРен II 12 механик\nВера 34 касса\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "update(\"Рен\", 1,",
+          "to": "update(\"Рен\", 2,"
+        }
+      ],
+      "expectedStdout": "не найдено\nРен 12 механик\nВера 34 касса\n"
+    }
+  ],
+  "hints": [
+    "Лишние: `Object.keys(sent).filter(key => !allowed.includes(key))`.",
+    "Разрешённые записывай в цикле.",
+    "if (!user || user.owner !== guest) return \"не найдено\";"
+  ],
+  "solution": "const allowed = [\"name\", \"phone\"];\nconst users = [\n    { id: 1, owner: \"Рен\", name: \"Рен\", phone: \"12\", role: \"механик\" },\n    { id: 2, owner: \"Вера\", name: \"Вера\", phone: \"34\", role: \"касса\" },\n];\n\nfunction update(guest, id, sent) {\n    const user = users.find(user => user.id === id);\n    if (!user || user.owner !== guest) return \"не найдено\";\n    for (const key of allowed) if (key in sent) user[key] = sent[key];\n    const extra = Object.keys(sent).filter(key => !allowed.includes(key));\n    return extra.length ? `отклонено: ${extra.join(\", \")}` : \"готово\";\n}\n\nconsole.log(update(\"Рен\", 1, { phone: \"77\", role: \"капитан\", pay: \"много\" }));\nconsole.log(users.map(({ name, phone, role }) => `${name} ${phone} ${role}`).join(\"\\n\"));\n",
+  "explanation": "Лишние поля полезно видеть в журнале: честная страница их не присылает.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Два ключа, а не два пароля",
+  "purpose": "Отличить два фактора от одного дважды.",
+  "statement": "У каждого способа свой вид. Допиши `isTwoFactor(methods)`: верни `true`, если среди способов есть хотя бы два **разных** вида.",
+  "starterCode": "const kinds = {\n    пароль: \"знаю\", \"секретный вопрос\": \"знаю\",\n    ключ: \"имею\", \"код из приложения\": \"имею\",\n    отпечаток: \"я сам\",\n};\n\nfunction isTwoFactor(methods) {\n    return methods.length >= 2;\n}\n\nconsole.log(isTwoFactor([\"пароль\", \"секретный вопрос\"]));\nconsole.log(isTwoFactor([\"отпечаток\", \"ключ\"]));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "false\ntrue\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"пароль\", \"секретный вопрос\"]",
+          "to": "[\"пароль\", \"код из приложения\"]"
+        }
+      ],
+      "expectedStdout": "true\ntrue\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"отпечаток\", \"ключ\"]",
+          "to": "[\"ключ\", \"код из приложения\"]"
+        }
+      ],
+      "expectedStdout": "false\nfalse\n"
+    }
+  ],
+  "hints": [
+    "Вид способа: `kinds[method]`.",
+    "Разные считает `Set`.",
+    "return new Set(methods.map(method => kinds[method])).size >= 2;"
+  ],
+  "solution": "const kinds = {\n    пароль: \"знаю\", \"секретный вопрос\": \"знаю\",\n    ключ: \"имею\", \"код из приложения\": \"имею\",\n    отпечаток: \"я сам\",\n};\n\nfunction isTwoFactor(methods) {\n    return new Set(methods.map(method => kinds[method])).size >= 2;\n}\n\nconsole.log(isTwoFactor([\"пароль\", \"секретный вопрос\"]));\nconsole.log(isTwoFactor([\"отпечаток\", \"ключ\"]));\n",
+  "explanation": "Секретный вопрос это ещё один пароль, причём такой, что ответ есть в соцсетях.",
+  "difficulty": "easy"
+}

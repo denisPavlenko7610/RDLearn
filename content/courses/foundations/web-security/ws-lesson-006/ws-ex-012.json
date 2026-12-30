@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Длиннее, а не сложнее",
+  "purpose": "Проверить пароль по современным правилам.",
+  "statement": "Допиши `problem(password)`: верни `короткий`, если меньше 12 знаков; `утёк`, если он есть в `leaked` без учёта регистра; иначе `подходит`. Других правил нет.",
+  "starterCode": "const leaked = new Set([\"пирогпирогпирог\", \"123456789012\"]);\n\nfunction problem(password) {\n    return /\\d/.test(password) && /[!?]/.test(password) ? \"подходит\" : \"нужны цифра и знак\";\n}\n\nconsole.log([\"Пирог1!\", \"пирогпирогпирог\", \"четыре рыжих кота\"].map(problem).join(\", \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "короткий, утёк, подходит\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"Пирог1!\", \"пирогпирогпирог\", \"четыре рыжих кота\"]",
+          "to": "[\"123456789012\", \"ПИРОГпирогпирог\", \"аааааааааааа\"]"
+        }
+      ],
+      "expectedStdout": "утёк, утёк, подходит\n"
+    }
+  ],
+  "hints": [
+    "Порядок проверок: сначала длина.",
+    "`leaked.has(password.toLowerCase())`.",
+    "Пробелы разрешены: длинная фраза это отличный пароль."
+  ],
+  "solution": "const leaked = new Set([\"пирогпирогпирог\", \"123456789012\"]);\n\nfunction problem(password) {\n    if (password.length < 12) return \"короткий\";\n    if (leaked.has(password.toLowerCase())) return \"утёк\";\n    return \"подходит\";\n}\n\nconsole.log([\"Пирог1!\", \"пирогпирогпирог\", \"четыре рыжих кота\"].map(problem).join(\", \"));\n",
+  "explanation": "«четыре рыжих кота едят суп» запомнить легко, а подобрать нельзя.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Человек из инструкции",
+  "purpose": "Найти, кто привёл в проект опасный пакет.",
+  "request": {
+    "programId": "man-from-manual",
+    "speaker": "ren",
+    "mood": "laugh",
+    "text": "Я просил только лампочку. Кто привёл человека? Покажи мне всю цепочку: кто за кем пришёл. А то он уже просит себе отдельную каюту.",
+    "after": {
+      "mood": "happy",
+      "text": "Лампочка, плафон, провод, инструкция, человек. Инструкцию выкинул. Человека оставил, он хорошо поёт."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Обходи в ширину: очередь путей. Дошёл до нужного имени, верни путь."
+    }
+  },
+  "statement": "Допиши `why(target)`: найди кратчайшую цепочку от `проект` до пакета `target` и верни имена через ` > `. Если такого пакета нет, верни `не установлен`. Зависимости лежат в `needs`, круги возможны.",
+  "starterCode": "const needs = {\n    проект: [\"лампочка\", \"чайник\"],\n    лампочка: [\"плафон\"],\n    плафон: [\"провод\"],\n    провод: [\"инструкция\", \"лампочка\"],\n    инструкция: [\"человек\"],\n    чайник: [\"провод\"],\n};\n\nfunction why(target) {\n    return needs.проект.includes(target) ? `проект > ${target}` : \"не установлен\";\n}\n\nconsole.log(why(\"человек\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "проект > чайник > провод > инструкция > человек\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "why(\"человек\")",
+          "to": "why(\"провод\")"
+        }
+      ],
+      "expectedStdout": "проект > чайник > провод\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "why(\"человек\")",
+          "to": "why(\"ракета\")"
+        }
+      ],
+      "expectedStdout": "не установлен\n"
+    }
+  ],
+  "hints": [
+    "В очереди храни пути, а не имена: `[[\"проект\"]]`.",
+    "Последний в пути: `path.at(-1)`.",
+    "Посещённые имена запоминай в `Set`, иначе попадёшь в круг."
+  ],
+  "solution": "const needs = {\n    проект: [\"лампочка\", \"чайник\"],\n    лампочка: [\"плафон\"],\n    плафон: [\"провод\"],\n    провод: [\"инструкция\", \"лампочка\"],\n    инструкция: [\"человек\"],\n    чайник: [\"провод\"],\n};\n\nfunction why(target) {\n    const queue = [[\"проект\"]];\n    const seen = new Set([\"проект\"]);\n    while (queue.length) {\n        const path = queue.shift();\n        if (path.at(-1) === target) return path.join(\" > \");\n        for (const next of needs[path.at(-1)] ?? []) {\n            if (seen.has(next)) continue;\n            seen.add(next);\n            queue.push([...path, next]);\n        }\n    }\n    return \"не установлен\";\n}\n\nconsole.log(why(\"человек\"));\n",
+  "explanation": "Это команда `npm explain`. С неё начинают разговор «а кто это вообще поставил».",
+  "difficulty": "hard"
+}

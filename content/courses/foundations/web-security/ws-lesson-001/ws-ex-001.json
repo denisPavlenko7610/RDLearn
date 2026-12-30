@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-001",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Цена не из запроса",
+  "purpose": "Взять цену из своего источника, а не из запроса.",
+  "statement": "Сервер складывает `price` из запроса. Возьми цену каждого товара из `prices`. Неизвестный товар пропусти.",
+  "starterCode": "const prices = { чай: 80, пирог: 150 };\nconst items = [{ dish: \"чай\", count: 2, price: 1 }, { dish: \"пирог\", count: 1, price: 1 }];\n\nlet total = 0;\nfor (const { count, price } of items) total += price * count;\nconsole.log(total);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "310\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ dish: \"чай\", count: 2, price: 1 }",
+          "to": "{ dish: \"чай\", count: 3, price: 0 }"
+        }
+      ],
+      "expectedStdout": "390\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ dish: \"чай\", count: 2, price: 1 }",
+          "to": "{ dish: \"золото\", count: 5, price: -100 }"
+        }
+      ],
+      "expectedStdout": "150\n"
+    }
+  ],
+  "hints": [
+    "В запросе остаются только `dish` и `count`.",
+    "Цена: `prices[dish]`.",
+    "if (dish in prices) total += prices[dish] * count;"
+  ],
+  "solution": "const prices = { чай: 80, пирог: 150 };\nconst items = [{ dish: \"чай\", count: 2, price: 1 }, { dish: \"пирог\", count: 1, price: 1 }];\n\nlet total = 0;\nfor (const { dish, count } of items) if (dish in prices) total += prices[dish] * count;\nconsole.log(total);\n",
+  "explanation": "Цена из запроса это просьба, а не факт.",
+  "difficulty": "easy"
+}

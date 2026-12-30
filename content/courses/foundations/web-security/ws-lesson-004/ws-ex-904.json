@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-904",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Очередь с пирогами",
+  "purpose": "Сделать так, чтобы экранирование нельзя было забыть.",
+  "request": {
+    "programId": "pie-queue",
+    "speaker": "mira",
+    "mood": "worried",
+    "text": "Каждый раз кто-нибудь забывает обезвредить текст, и снова очередь с пирогами! Сделай так, чтобы забыть было нельзя. Пусть шаблон сам чистит всё, что в него вставили.",
+    "after": {
+      "mood": "laugh",
+      "text": "Теперь шаблон чистит сам. Пироги целы. Одного гостя с пирогом я всё-таки пустила, пирог был хороший."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Первым параметром приходят куски текста, остальными значения. Чисти только значения, куски твои."
+    }
+  },
+  "statement": "Допиши тег `html`: он склеивает куски шаблона `parts` и значения, пропуская каждое значение через `escapeHtml(String(value))`. Сами куски не трогай.",
+  "starterCode": "const escapeHtml = text => text.replaceAll(\"&\", \"&amp;\").replaceAll(\"<\", \"&lt;\").replaceAll(\">\", \"&gt;\").replaceAll('\"', \"&quot;\");\n\nfunction html(parts, ...values) {\n    return parts.reduce((page, part, i) => page + values[i - 1] + part);\n}\n\nconst { name, price } = { name: \"<Кай>\", price: 5 };\nconsole.log(html`<li title=\"${name}\">${name}: ${price}</li>`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "<li title=\"&lt;Кай&gt;\">&lt;Кай&gt;: 5</li>\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ name: \"<Кай>\", price: 5 }",
+          "to": "{ name: \"Рен & Мира\", price: \"<0>\" }"
+        }
+      ],
+      "expectedStdout": "<li title=\"Рен &amp; Мира\">Рен &amp; Мира: &lt;0&gt;</li>\n"
+    }
+  ],
+  "hints": [
+    "`parts` на один элемент длиннее, чем `values`.",
+    "Начни с `parts[0]` и добавляй по паре: значение, следующий кусок.",
+    "return parts.reduce((page, part, i) => page + escapeHtml(String(values[i - 1])) + part);"
+  ],
+  "solution": "const escapeHtml = text => text.replaceAll(\"&\", \"&amp;\").replaceAll(\"<\", \"&lt;\").replaceAll(\">\", \"&gt;\").replaceAll('\"', \"&quot;\");\n\nfunction html(parts, ...values) {\n    return parts.reduce((page, part, i) => page + escapeHtml(String(values[i - 1])) + part);\n}\n\nconst { name, price } = { name: \"<Кай>\", price: 5 };\nconsole.log(html`<li title=\"${name}\">${name}: ${price}</li>`);\n",
+  "explanation": "По этому принципу устроены lit, React и Razor: безопасный путь самый короткий.",
+  "difficulty": "hard"
+}

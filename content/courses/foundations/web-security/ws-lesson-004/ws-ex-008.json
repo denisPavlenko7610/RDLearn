@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Куда ведёт ссылка",
+  "purpose": "Пропустить только безопасные адреса.",
+  "statement": "Допиши `safeLink(address)`: верни адрес, если он начинается с `https://` или `http://` без учёта регистра и пробелов по краям. Иначе верни `#`.",
+  "starterCode": "function safeLink(address) {\n    return address.includes(\"javascript\") ? \"#\" : address;\n}\n\nconsole.log([\" https://horizon.example \", \"javascript:steal()\", \"HTTP://old.example\"].map(safeLink).join(\"\\n\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "https://horizon.example\n#\nHTTP://old.example\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\" https://horizon.example \", \"javascript:steal()\", \"HTTP://old.example\"]",
+          "to": "[\"data:text/html,hi\", \"https://a.example\", \"  JavaScript:x\"]"
+        }
+      ],
+      "expectedStdout": "#\nhttps://a.example\n#\n"
+    }
+  ],
+  "hints": [
+    "Убери пробелы: `address.trim()`.",
+    "Проверка: `/^https?:\\/\\//i.test(...)`.",
+    "return /^https?:\\/\\//i.test(clean) ? clean : \"#\";"
+  ],
+  "solution": "function safeLink(address) {\n    const clean = address.trim();\n    return /^https?:\\/\\//i.test(clean) ? clean : \"#\";\n}\n\nconsole.log([\" https://horizon.example \", \"javascript:steal()\", \"HTTP://old.example\"].map(safeLink).join(\"\\n\"));\n",
+  "explanation": "Список разрешённых начал короткий. Список опасных никто не помнит целиком.",
+  "difficulty": "medium"
+}

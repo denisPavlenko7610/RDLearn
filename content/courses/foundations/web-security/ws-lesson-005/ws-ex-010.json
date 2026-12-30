@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Что внутри на самом деле",
+  "purpose": "Определить тип файла по первым байтам.",
+  "statement": "Допиши `kindOf(bytes)`: верни имя типа из `signatures`, если файл начинается с его байтов, иначе `неизвестно`.",
+  "starterCode": "const signatures = { png: [0x89, 0x50, 0x4e, 0x47], jpg: [0xff, 0xd8, 0xff], gif: [0x47, 0x49, 0x46] };\n\nfunction kindOf(bytes) {\n    return \"png\";\n}\n\nconsole.log(kindOf([0x89, 0x50, 0x4e, 0x47, 0x0d]));\nconsole.log(kindOf([0x4d, 0x5a, 0x90, 0x00]));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "png\nнеизвестно\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[0x4d, 0x5a, 0x90, 0x00]",
+          "to": "[0xff, 0xd8, 0xff, 0xe0]"
+        }
+      ],
+      "expectedStdout": "png\njpg\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[0x4d, 0x5a, 0x90, 0x00]",
+          "to": "[0x89, 0x50]"
+        }
+      ],
+      "expectedStdout": "png\nнеизвестно\n"
+    }
+  ],
+  "hints": [
+    "Перебирай `Object.entries(signatures)`.",
+    "Совпасть должен каждый байт подписи: `every((byte, i) => bytes[i] === byte)`.",
+    "find(([, start]) => start.every((byte, i) => bytes[i] === byte))"
+  ],
+  "solution": "const signatures = { png: [0x89, 0x50, 0x4e, 0x47], jpg: [0xff, 0xd8, 0xff], gif: [0x47, 0x49, 0x46] };\n\nfunction kindOf(bytes) {\n    const found = Object.entries(signatures).find(([, start]) => start.every((byte, i) => bytes[i] === byte));\n    return found ? found[0] : \"неизвестно\";\n}\n\nconsole.log(kindOf([0x89, 0x50, 0x4e, 0x47, 0x0d]));\nconsole.log(kindOf([0x4d, 0x5a, 0x90, 0x00]));\n",
+  "explanation": "Имя «котик.png» ничего не доказывает. Первые байты хотя бы что-то говорят.",
+  "difficulty": "medium"
+}

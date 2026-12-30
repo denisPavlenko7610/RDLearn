@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Не то, что записано",
+  "purpose": "Сравнить установленное с lock-файлом.",
+  "statement": "Сравни `lock` и `installed`: имя и отпечаток. Выведи `лишний: имя`, если пакета нет в списке; `подменён: имя`, если отпечаток другой; `нет: имя`, если записанный пакет не установлен. Сначала идёшь по установленным.",
+  "starterCode": "const lock = { express: \"aa1\", lodash: \"bb2\", zod: \"cc3\" };\nconst installed = { express: \"aa1\", lodash: \"ff9\", minr: \"00\" };\n\nfor (const [name, print] of Object.entries(installed)) {\n    if (print !== lock[name]) console.log(`подменён: ${name}`);\n}\nconsole.log(\"проверка окончена\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "подменён: lodash\nлишний: minr\nнет: zod\nпроверка окончена\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ express: \"aa1\", lodash: \"ff9\", minr: \"00\" }",
+          "to": "{ express: \"aa1\", lodash: \"bb2\", zod: \"cc3\" }"
+        }
+      ],
+      "expectedStdout": "проверка окончена\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ express: \"aa1\", lodash: \"ff9\", minr: \"00\" }",
+          "to": "{}"
+        }
+      ],
+      "expectedStdout": "нет: express\nнет: lodash\nнет: zod\nпроверка окончена\n"
+    }
+  ],
+  "hints": [
+    "Лишний: `!(name in lock)`.",
+    "Подменён: отпечатки не равны.",
+    "Второй цикл по `lock` ищет пропавшие."
+  ],
+  "solution": "const lock = { express: \"aa1\", lodash: \"bb2\", zod: \"cc3\" };\nconst installed = { express: \"aa1\", lodash: \"ff9\", minr: \"00\" };\n\nfor (const [name, print] of Object.entries(installed)) {\n    if (!(name in lock)) console.log(`лишний: ${name}`);\n    else if (print !== lock[name]) console.log(`подменён: ${name}`);\n}\nfor (const name of Object.keys(lock)) if (!(name in installed)) console.log(`нет: ${name}`);\nconsole.log(\"проверка окончена\");\n",
+  "explanation": "Это и делает `npm ci`: не совпало, сборки не будет.",
+  "difficulty": "medium"
+}

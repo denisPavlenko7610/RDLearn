@@ -68,6 +68,9 @@ monaco.editor.defineTheme('rdlearn-light', {
     },
 });
 
+const editorLabel = (language: string) =>
+    [messages.editor.ariaLabel, messages.editor.languages[language]].filter(Boolean).join(' ');
+
 function CodeEditor({
     ref,
     value,
@@ -100,7 +103,7 @@ function CodeEditor({
             value: options.value,
             language: options.language,
             theme: options.theme === 'light' ? 'rdlearn-light' : 'rdlearn-dark',
-            ariaLabel: messages.editor.ariaLabel,
+            ariaLabel: editorLabel(options.language),
             automaticLayout: true,
             minimap: {enabled: false},
             lineNumbers: 'on',

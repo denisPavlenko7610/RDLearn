@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Ключ внутри архива",
+  "purpose": "Сменить ключ подписи, не сломав старые пропуска.",
+  "request": {
+    "programId": "key-inside",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Менял замок, и все старые пропуска умерли сразу. Очередь до лифта. Сделай два ключа: новым подписываем, старым ещё проверяем. А отозванным не проверяем ничего.",
+    "after": {
+      "mood": "laugh",
+      "text": "Замок сменил, очереди нет. Запасной ключ отдал Мире. Не в архив. Я учусь."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "В пропуске есть номер ключа. Подписывай ключом, у которого `status` равен `new`, проверяй любым, кроме `revoked`."
+    }
+  },
+  "statement": "Допиши `issue(text)`: подпиши ключом со статусом `new` и верни `{ text, key, signature }`, где `key` это номер ключа. Допиши `check(pass)`: `true`, если ключ известен, не `revoked` и подпись совпала.",
+  "starterCode": "const sign = (secret, text) => `${secret}:${text.length}`;\nconst keys = [{ id: 1, secret: \"к1\", status: \"old\" }, { id: 2, secret: \"к2\", status: \"new\" }];\n\nfunction issue(text) {\n    const key = keys[0];\n    return { text, key: key.id, signature: sign(key.secret, text) };\n}\nfunction check(pass) {\n    const key = keys.find(key => key.id === pass.key);\n    return pass.signature.length > 0;\n}\n\nconst old = { text: \"Рен\", key: 1, signature: \"к1:3\" };\nconst fresh = issue(\"Кай\");\nconsole.log(fresh.key, check(fresh), check(old), check({ ...fresh, text: \"Кай, капитан\" }));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2 true true false\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ id: 1, secret: \"к1\", status: \"old\" }, { id: 2, secret: \"к2\", status: \"new\" }",
+          "to": "{ id: 1, secret: \"к1\", status: \"revoked\" }, { id: 2, secret: \"к2\", status: \"new\" }"
+        }
+      ],
+      "expectedStdout": "2 true false false\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ id: 1, secret: \"к1\", status: \"old\" }, { id: 2, secret: \"к2\", status: \"new\" }",
+          "to": "{ id: 1, secret: \"к1\", status: \"new\" }, { id: 2, secret: \"к2\", status: \"revoked\" }"
+        }
+      ],
+      "expectedStdout": "1 true true false\n"
+    }
+  ],
+  "hints": [
+    "Ключ для подписи: `keys.find(key => key.status === \"new\")`.",
+    "Для проверки ищи по номеру из пропуска.",
+    "return Boolean(key) && key.status !== \"revoked\" && pass.signature === sign(key.secret, pass.text);"
+  ],
+  "solution": "const sign = (secret, text) => `${secret}:${text.length}`;\nconst keys = [{ id: 1, secret: \"к1\", status: \"old\" }, { id: 2, secret: \"к2\", status: \"new\" }];\n\nfunction issue(text) {\n    const key = keys.find(key => key.status === \"new\");\n    return { text, key: key.id, signature: sign(key.secret, text) };\n}\nfunction check(pass) {\n    const key = keys.find(key => key.id === pass.key);\n    return Boolean(key) && key.status !== \"revoked\" && pass.signature === sign(key.secret, pass.text);\n}\n\nconst old = { text: \"Рен\", key: 1, signature: \"к1:3\" };\nconst fresh = issue(\"Кай\");\nconsole.log(fresh.key, check(fresh), check(old), check({ ...fresh, text: \"Кай, капитан\" }));\n",
+  "explanation": "Номер ключа (`kid`) в токене нужен именно для этого.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Ночной эфир",
+  "purpose": "Восстановить по журналу, что сделал чужой.",
+  "request": {
+    "programId": "night-air",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Ночью в эфире кто-то ходил под именем Миры. Мира спала, я слышал. Собери всё, что сделали из этого сеанса после входа с чужого адреса. По времени! И отдельно, какие двери трогали.",
+    "after": {
+      "mood": "laugh",
+      "text": "Три двери, один отчёт. Печенья он не нашёл: печенье у меня. Я на посту."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Найди вход с адреса, которого нет в `known`. Возьми его `session` и собери все записи с ней."
+    }
+  },
+  "statement": "Найди первый успешный `вход`, чей адрес `from` не входит в `known[guest]`. Выведи все записи его сессии по времени: `время событие цель` (у входа цели нет). Затем строку `затронуто: ` и разные цели по алфавиту через запятую. Если чужих входов нет, выведи `чужих нет`.",
+  "starterCode": "const known = { Мира: [\"10.1\"], Вера: [\"10.2\"] };\nconst journal = [\n    { time: \"03:20\", guest: \"Мира\", session: \"s7\", event: \"скачал\", target: \"отчёт\" },\n    { time: \"02:00\", guest: \"Вера\", session: \"s2\", from: \"10.2\", event: \"вход\" },\n    { time: \"03:12\", guest: \"Мира\", session: \"s7\", from: \"77.7\", event: \"вход\" },\n    { time: \"03:14\", guest: \"Мира\", session: \"s7\", event: \"открыл\", target: \"касса\" },\n    { time: \"03:15\", guest: \"Вера\", session: \"s2\", event: \"открыл\", target: \"меню\" },\n    { time: \"03:22\", guest: \"Мира\", session: \"s7\", event: \"открыл\", target: \"касса\" },\n];\n\nconst alien = journal.find(row => row.event === \"вход\");\nif (!alien) {\n    console.log(\"чужих нет\");\n} else {\n    const rows = journal;\n    for (const { time, event, target } of rows) console.log([time, event, target].filter(Boolean).join(\" \"));\n    console.log(\"затронуто: ?\");\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "03:12 вход\n03:14 открыл касса\n03:20 скачал отчёт\n03:22 открыл касса\nзатронуто: касса, отчёт\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ time: \"03:12\", guest: \"Мира\", session: \"s7\", from: \"77.7\", event: \"вход\" }",
+          "to": "{ time: \"03:12\", guest: \"Мира\", session: \"s7\", from: \"10.1\", event: \"вход\" }"
+        }
+      ],
+      "expectedStdout": "чужих нет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "known = { Мира: [\"10.1\"], Вера: [\"10.2\"] }",
+          "to": "known = { Мира: [\"10.1\", \"77.7\"], Вера: [\"10.3\"] }"
+        }
+      ],
+      "expectedStdout": "02:00 вход\n03:15 открыл меню\nзатронуто: меню\n"
+    }
+  ],
+  "hints": [
+    "Подозрительный: `row.event === \"вход\" && !known[row.guest].includes(row.from)`.",
+    "Сортировка по `time`: это строки, сравнивай через `localeCompare`.",
+    "Цели: `new Set(rows.map(row => row.target).filter(Boolean))`."
+  ],
+  "solution": "const known = { Мира: [\"10.1\"], Вера: [\"10.2\"] };\nconst journal = [\n    { time: \"03:20\", guest: \"Мира\", session: \"s7\", event: \"скачал\", target: \"отчёт\" },\n    { time: \"02:00\", guest: \"Вера\", session: \"s2\", from: \"10.2\", event: \"вход\" },\n    { time: \"03:12\", guest: \"Мира\", session: \"s7\", from: \"77.7\", event: \"вход\" },\n    { time: \"03:14\", guest: \"Мира\", session: \"s7\", event: \"открыл\", target: \"касса\" },\n    { time: \"03:15\", guest: \"Вера\", session: \"s2\", event: \"открыл\", target: \"меню\" },\n    { time: \"03:22\", guest: \"Мира\", session: \"s7\", event: \"открыл\", target: \"касса\" },\n];\n\nconst alien = journal.find(row => row.event === \"вход\" && !known[row.guest].includes(row.from));\nif (!alien) {\n    console.log(\"чужих нет\");\n} else {\n    const rows = journal\n        .filter(row => row.session === alien.session)\n        .sort((a, b) => a.time.localeCompare(b.time));\n    for (const { time, event, target } of rows) console.log([time, event, target].filter(Boolean).join(\" \"));\n    const targets = new Set(rows.map(row => row.target).filter(Boolean));\n    console.log(`затронуто: ${[...targets].sort().join(\", \")}`);\n}\n",
+  "explanation": "С этого списка начинается письмо тем, чьи данные открыли.",
+  "difficulty": "hard"
+}

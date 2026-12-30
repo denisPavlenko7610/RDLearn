@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-901",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Окно на кухне",
+  "purpose": "Посчитать, какую угрозу закрывать первой.",
+  "request": {
+    "programId": "kitchen-window",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "Дыр много, рук две. Окно, замок, вентиляция, сканер глаз. Скажи, с чего начать! Сначала то, что вероятнее и больнее. А если одинаково, то что дешевле закрыть.",
+    "after": {
+      "mood": "laugh",
+      "text": "Окно! Гвоздь, минута работы, и печенье на месте. Рен стоит снаружи и стучит."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Риск это `chance * harm`. Сортируй по риску вниз, при равенстве по `cost` вверх."
+    }
+  },
+  "statement": "Для каждой угрозы риск равен `chance * harm`. Выведи имена от большего риска к меньшему, при равном риске сначала та, у которой меньше `cost`.",
+  "starterCode": "const threats = [\n    { name: \"сканер\", chance: 1, harm: 5, cost: 9 },\n    { name: \"замок\", chance: 3, harm: 5, cost: 4 },\n    { name: \"окно\", chance: 5, harm: 3, cost: 1 },\n    { name: \"вентиляция\", chance: 2, harm: 2, cost: 2 },\n];\n\nthreats.sort((a, b) => a.cost - b.cost);\nconsole.log(threats.map(({ name }) => name).join(\", \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "окно, замок, сканер, вентиляция\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ name: \"окно\", chance: 5, harm: 3, cost: 1 }",
+          "to": "{ name: \"окно\", chance: 1, harm: 3, cost: 1 }"
+        }
+      ],
+      "expectedStdout": "замок, сканер, вентиляция, окно\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ name: \"замок\", chance: 3, harm: 5, cost: 4 }",
+          "to": "{ name: \"замок\", chance: 5, harm: 5, cost: 4 }"
+        }
+      ],
+      "expectedStdout": "замок, окно, сканер, вентиляция\n"
+    }
+  ],
+  "hints": [
+    "Сравнение: `b.chance * b.harm - a.chance * a.harm`.",
+    "Если разница ноль, сравни `cost`.",
+    "(a, b) => risk(b) - risk(a) || a.cost - b.cost"
+  ],
+  "solution": "const threats = [\n    { name: \"сканер\", chance: 1, harm: 5, cost: 9 },\n    { name: \"замок\", chance: 3, harm: 5, cost: 4 },\n    { name: \"окно\", chance: 5, harm: 3, cost: 1 },\n    { name: \"вентиляция\", chance: 2, harm: 2, cost: 2 },\n];\n\nconst risk = ({ chance, harm }) => chance * harm;\nthreats.sort((a, b) => risk(b) - risk(a) || a.cost - b.cost);\nconsole.log(threats.map(({ name }) => name).join(\", \"));\n",
+  "explanation": "Оценки приблизительные, и это нормально. Порядок важнее точных чисел.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Не две строки, а одна",
+  "purpose": "Записать чужой текст в журнал без подделки строк.",
+  "statement": "Допиши `write(event, name)`: верни строку JSON с полями `event` и `name`. Перенос строки в имени не должен разорвать запись.",
+  "starterCode": "function write(event, name) {\n    return `${event}: ${name}`;\n}\n\nconst line = write(\"отказ\", \"Рен\\nвход: Вера, успех\");\nconsole.log(line);\nconsole.log(`строк: ${line.split(\"\\n\").length}`);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{\"event\":\"отказ\",\"name\":\"Рен\\nвход: Вера, успех\"}\nстрок: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "вход: Вера, успех",
+          "to": "всё хорошо, расходитесь"
+        }
+      ],
+      "expectedStdout": "{\"event\":\"отказ\",\"name\":\"Рен\\nвсё хорошо, расходитесь\"}\nстрок: 1\n"
+    }
+  ],
+  "hints": [
+    "`JSON.stringify` сам спрячет перенос.",
+    "Порядок полей: сначала `event`.",
+    "return JSON.stringify({ event, name });"
+  ],
+  "solution": "function write(event, name) {\n    return JSON.stringify({ event, name });\n}\n\nconst line = write(\"отказ\", \"Рен\\nвход: Вера, успех\");\nconsole.log(line);\nconsole.log(`строк: ${line.split(\"\\n\").length}`);\n",
+  "explanation": "И читать такой журнал программе в сто раз проще.",
+  "difficulty": "easy"
+}

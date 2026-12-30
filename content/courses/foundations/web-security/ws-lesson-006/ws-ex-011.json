@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Своя соль каждому",
+  "purpose": "Добавить соль и проверить пароль при входе.",
+  "statement": "Допиши `check(user, password)`: посчитай `toy(user.salt + password)` и сравни с `user.hash`.",
+  "starterCode": "function toy(text) {\n    let value = 7;\n    for (const char of text) value = (value * 31 + char.codePointAt(0)) % 1_000_003;\n    return value.toString(36);\n}\nconst users = [\n    { name: \"Вера\", salt: \"a1\", hash: toy(\"a1\" + \"пирог\") },\n    { name: \"Рен\", salt: \"z9\", hash: toy(\"z9\" + \"ключ\") },\n];\n\nfunction check(user, password) {\n    return toy(password) === user.hash;\n}\n\nconsole.log(check(users[0], \"пирог\"));\nconsole.log(check(users[1], \"пирог\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "true\nfalse\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "check(users[1], \"пирог\")",
+          "to": "check(users[1], \"ключ\")"
+        }
+      ],
+      "expectedStdout": "true\ntrue\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "check(users[0], \"пирог\")",
+          "to": "check(users[0], \"Пирог\")"
+        }
+      ],
+      "expectedStdout": "false\nfalse\n"
+    }
+  ],
+  "hints": [
+    "Соль лежит рядом с хешем.",
+    "Порядок тот же, что при записи: сначала соль.",
+    "return toy(user.salt + password) === user.hash;"
+  ],
+  "solution": "function toy(text) {\n    let value = 7;\n    for (const char of text) value = (value * 31 + char.codePointAt(0)) % 1_000_003;\n    return value.toString(36);\n}\nconst users = [\n    { name: \"Вера\", salt: \"a1\", hash: toy(\"a1\" + \"пирог\") },\n    { name: \"Рен\", salt: \"z9\", hash: toy(\"z9\" + \"ключ\") },\n];\n\nfunction check(user, password) {\n    return toy(user.salt + password) === user.hash;\n}\n\nconsole.log(check(users[0], \"пирог\"));\nconsole.log(check(users[1], \"пирог\"));\n",
+  "explanation": "Сам пароль нигде не хранится, и узнать его из базы нельзя.",
+  "difficulty": "easy"
+}

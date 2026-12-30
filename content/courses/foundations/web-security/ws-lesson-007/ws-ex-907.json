@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-907",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Перчатки для Дельты",
+  "purpose": "Провести сессию от входа до выхода без дыр.",
+  "request": {
+    "programId": "gloves",
+    "speaker": "delta",
+    "mood": "thinking",
+    "text": "Номер сессии ходит по рукам. Сделай так: вошёл, получил новый номер. Вышел, номер мёртв. Сменил пароль, все остальные номера тоже мертвы, а мой живой! Я дважды проверю.",
+    "after": {
+      "mood": "laugh",
+      "text": "Проверила трижды. Чужие номера холодные, мой тёплый. Перчатки сняла."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "При входе удали присланный номер и создай новый. При смене пароля удали все сессии этого гостя, кроме текущей."
+    }
+  },
+  "statement": "Допиши три функции. `login(guest, oldId)` удаляет сессию `oldId`, создаёт новую с номером `newId()` и возвращает номер. `logout(id)` удаляет сессию. `changePassword(id)` удаляет все сессии этого гостя, кроме `id`.",
+  "starterCode": "let count = 0;\nconst newId = () => `s${++count}`;\nconst sessions = new Map([[\"чужой-номер\", \"никто\"]]);\n\nfunction login(guest, oldId) {\n    const id = oldId ?? newId();\n    sessions.set(id, guest);\n    return id;\n}\nfunction logout(id) {\n}\nfunction changePassword(id) {\n}\n\nconst laptop = login(\"Дельта\", \"чужой-номер\");\nconst phone = login(\"Дельта\");\nconst guest = login(\"Рен\");\nchangePassword(phone);\nconsole.log([laptop, phone, guest].map(id => sessions.has(id)).join(\" \"));\nlogout(guest);\nconsole.log([...sessions.keys()].join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "false true true\ns2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "login(\"Рен\")",
+          "to": "login(\"Дельта\")"
+        }
+      ],
+      "expectedStdout": "false true false\ns2\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "changePassword(phone)",
+          "to": "logout(phone)"
+        }
+      ],
+      "expectedStdout": "true false true\ns1\n"
+    }
+  ],
+  "hints": [
+    "Сессии лежат в `Map`: номер и имя гостя.",
+    "Удалять из `Map` прямо в цикле можно.",
+    "for (const [other, name] of sessions) if (name === guest && other !== id) sessions.delete(other);"
+  ],
+  "solution": "let count = 0;\nconst newId = () => `s${++count}`;\nconst sessions = new Map([[\"чужой-номер\", \"никто\"]]);\n\nfunction login(guest, oldId) {\n    sessions.delete(oldId);\n    const id = newId();\n    sessions.set(id, guest);\n    return id;\n}\nfunction logout(id) {\n    sessions.delete(id);\n}\nfunction changePassword(id) {\n    const guest = sessions.get(id);\n    for (const [other, name] of sessions) if (name === guest && other !== id) sessions.delete(other);\n}\n\nconst laptop = login(\"Дельта\", \"чужой-номер\");\nconst phone = login(\"Дельта\");\nconst guest = login(\"Рен\");\nchangePassword(phone);\nconsole.log([laptop, phone, guest].map(id => sessions.has(id)).join(\" \"));\nlogout(guest);\nconsole.log([...sessions.keys()].join(\" \"));\n",
+  "explanation": "Смена пароля без закрытия чужих сессий оставляет вора внутри.",
+  "difficulty": "hard"
+}

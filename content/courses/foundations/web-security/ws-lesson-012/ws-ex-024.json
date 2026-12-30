@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Табличка без лишнего",
+  "purpose": "Отдать гостю безопасный ответ об ошибке.",
+  "statement": "Допиши `reply(error)`. Для ошибок с полем `safe: true` верни их `status` и `message`. Для остальных `500` и `Что-то сломалось`. В обоих случаях добавь `id` из `nextId()` и запиши в `journal` строку `id: настоящий текст`.",
+  "starterCode": "let count = 0;\nconst nextId = () => `e${++count}`;\nconst journal = [];\n\nfunction reply(error) {\n    return { status: 500, message: error.message };\n}\n\nconsole.log(reply({ safe: true, status: 409, message: \"Мест нет\" }));\nconsole.log(reply({ message: \"connect 10.0.0.7:5432\" }));\nconsole.log(journal.join(\"\\n\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{ status: 409, message: 'Мест нет', id: 'e1' }\n{ status: 500, message: 'Что-то сломалось', id: 'e2' }\ne1: Мест нет\ne2: connect 10.0.0.7:5432\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ safe: true, status: 409, message: \"Мест нет\" }",
+          "to": "{ message: \"нет файла /srv/app/keys.json\" }"
+        }
+      ],
+      "expectedStdout": "{ status: 500, message: 'Что-то сломалось', id: 'e1' }\n{ status: 500, message: 'Что-то сломалось', id: 'e2' }\ne1: нет файла /srv/app/keys.json\ne2: connect 10.0.0.7:5432\n"
+    }
+  ],
+  "hints": [
+    "Номер возьми один раз и используй дважды.",
+    "В журнал всегда пиши `error.message`.",
+    "return error.safe ? { status: error.status, message: error.message, id } : { status: 500, … };"
+  ],
+  "solution": "let count = 0;\nconst nextId = () => `e${++count}`;\nconst journal = [];\n\nfunction reply(error) {\n    const id = nextId();\n    journal.push(`${id}: ${error.message}`);\n    return error.safe\n        ? { status: error.status, message: error.message, id }\n        : { status: 500, message: \"Что-то сломалось\", id };\n}\n\nconsole.log(reply({ safe: true, status: 409, message: \"Мест нет\" }));\nconsole.log(reply({ message: \"connect 10.0.0.7:5432\" }));\nconsole.log(journal.join(\"\\n\"));\n",
+  "explanation": "«Мест нет» гостю знать полезно. Адрес базы бесполезно и опасно.",
+  "difficulty": "medium"
+}

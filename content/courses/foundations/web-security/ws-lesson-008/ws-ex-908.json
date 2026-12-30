@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-908",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Адмирал из картошки",
+  "purpose": "Обновлять пропуск и заметить, что его украли.",
+  "request": {
+    "programId": "potato-admiral",
+    "speaker": "ren",
+    "mood": "laugh",
+    "text": "Короткий пропуск на пять минут и одноразовый талон, чтобы брать новый. Принесли потраченный талон? Значит, его скопировали! Тогда отменяй все талоны этого гостя. Да, и мои тоже.",
+    "after": {
+      "mood": "happy",
+      "text": "Потраченный талон принёс Тимур. Все талоны сгорели, вошёл заново. Адмиралом больше не зовут."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "У каждого талона есть гость и отметка «потрачен». Пришёл потраченный, удали все талоны этого гостя."
+    }
+  },
+  "statement": "Допиши `refresh(id)`. Нет такого талона: `вход заново`. Талон уже потрачен: удали все талоны его гостя и верни `кража: вход заново`. Иначе отметь потраченным, создай новый для того же гостя и верни его номер.",
+  "starterCode": "let count = 1;\nconst tickets = new Map([[\"t1\", { guest: \"Рен\", used: false }]]);\n\nfunction refresh(id) {\n    const ticket = tickets.get(id);\n    return ticket ? id : \"вход заново\";\n}\n\nfor (const id of [\"t1\", \"t2\", \"t1\", \"t3\"]) console.log(id, \"->\", refresh(id));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "t1 -> t2\nt2 -> t3\nt1 -> кража: вход заново\nt3 -> вход заново\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"t1\", \"t2\", \"t1\", \"t3\"]",
+          "to": "[\"t1\", \"t2\", \"t3\", \"t9\"]"
+        }
+      ],
+      "expectedStdout": "t1 -> t2\nt2 -> t3\nt3 -> t4\nt9 -> вход заново\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"t1\", \"t2\", \"t1\", \"t3\"]",
+          "to": "[\"t1\", \"t1\", \"t2\"]"
+        }
+      ],
+      "expectedStdout": "t1 -> t2\nt1 -> кража: вход заново\nt2 -> вход заново\n"
+    }
+  ],
+  "hints": [
+    "Записи: `tickets.get(id)` это `{ guest, used }`.",
+    "Удаление всех: цикл по `tickets` и сравнение `guest`.",
+    "ticket.used = true; tickets.set(next, { guest: ticket.guest, used: false });"
+  ],
+  "solution": "let count = 1;\nconst tickets = new Map([[\"t1\", { guest: \"Рен\", used: false }]]);\n\nfunction refresh(id) {\n    const ticket = tickets.get(id);\n    if (!ticket) return \"вход заново\";\n    if (ticket.used) {\n        for (const [other, { guest }] of tickets) if (guest === ticket.guest) tickets.delete(other);\n        return \"кража: вход заново\";\n    }\n    ticket.used = true;\n    const next = `t${++count}`;\n    tickets.set(next, { guest: ticket.guest, used: false });\n    return next;\n}\n\nfor (const id of [\"t1\", \"t2\", \"t1\", \"t3\"]) console.log(id, \"->\", refresh(id));\n",
+  "explanation": "Кто пришёл первым, вор или хозяин, узнать нельзя. Поэтому выходят оба, а войдёт снова только тот, кто знает пароль.",
+  "difficulty": "hard"
+}

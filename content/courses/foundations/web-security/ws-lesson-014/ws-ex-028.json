@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-028",
+  "locale": "ru",
+  "revision": 2,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Две черты из трёх",
+  "purpose": "Заметить опасное сочетание инструментов.",
+  "statement": "У каждого инструмента есть черты: `private`, `untrusted`, `outside`. Допиши `isDangerous(names)`: верни `true`, если вместе выбранные инструменты дают **все три** черты.",
+  "starterCode": "const tools = {\n    почта: [\"private\", \"untrusted\"],\n    страница: [\"untrusted\"],\n    отправить: [\"outside\"],\n    браузер: [\"untrusted\", \"outside\"],\n    меню: [],\n};\n\nfunction isDangerous(names) {\n    return names.length >= 3;\n}\n\nfor (const names of [[\"почта\", \"страница\", \"меню\"], [\"браузер\", \"почта\"]])\n    console.log(names.join(\"+\"), isDangerous(names) ? \"опасно\" : \"можно\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "почта+страница+меню можно\nбраузер+почта опасно\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"почта\", \"страница\", \"меню\"], [\"браузер\", \"почта\"]",
+          "to": "[\"отправить\"], [\"почта\", \"страница\", \"отправить\"]"
+        }
+      ],
+      "expectedStdout": "отправить можно\nпочта+страница+отправить опасно\n"
+    }
+  ],
+  "hints": [
+    "Собери черты в `Set`: `names.flatMap(name => tools[name])`.",
+    "Проверь размер.",
+    "return new Set(names.flatMap(name => tools[name])).size === 3;"
+  ],
+  "solution": "const tools = {\n    почта: [\"private\", \"untrusted\"],\n    страница: [\"untrusted\"],\n    отправить: [\"outside\"],\n    браузер: [\"untrusted\", \"outside\"],\n    меню: [],\n};\n\nfunction isDangerous(names) {\n    return new Set(names.flatMap(name => tools[name])).size === 3;\n}\n\nfor (const names of [[\"почта\", \"страница\", \"меню\"], [\"браузер\", \"почта\"]])\n    console.log(names.join(\"+\"), isDangerous(names) ? \"опасно\" : \"можно\");\n",
+  "explanation": "Опасен не инструмент, а набор. Поэтому набор и проверяют.",
+  "difficulty": "medium"
+}

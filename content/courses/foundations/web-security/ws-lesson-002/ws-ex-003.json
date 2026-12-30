@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-003",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Моё пальто",
+  "purpose": "Добавить хозяина в условие поиска.",
+  "statement": "Функция `take(guest, number)` выдаёт любую вещь по номерку. Сделай так, чтобы она отдавала только вещь этого гостя, иначе `не найдено`.",
+  "starterCode": "const coats = [{ number: 5, owner: \"Кай\", item: \"шарф\" }, { number: 7, owner: \"Вера\", item: \"пальто\" }];\n\nfunction take(guest, number) {\n    const coat = coats.find(coat => coat.number === number);\n    return coat ? coat.item : \"не найдено\";\n}\n\nconsole.log(take(\"Кай\", 5));\nconsole.log(take(\"Кай\", 7));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "шарф\nне найдено\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "take(\"Кай\", 7)",
+          "to": "take(\"Вера\", 7)"
+        }
+      ],
+      "expectedStdout": "шарф\nпальто\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "take(\"Кай\", 7)",
+          "to": "take(\"Кай\", 99)"
+        }
+      ],
+      "expectedStdout": "шарф\nне найдено\n"
+    }
+  ],
+  "hints": [
+    "В `find` нужны два условия.",
+    "Второе: `coat.owner === guest`.",
+    "coats.find(coat => coat.number === number && coat.owner === guest)"
+  ],
+  "solution": "const coats = [{ number: 5, owner: \"Кай\", item: \"шарф\" }, { number: 7, owner: \"Вера\", item: \"пальто\" }];\n\nfunction take(guest, number) {\n    const coat = coats.find(coat => coat.number === number && coat.owner === guest);\n    return coat ? coat.item : \"не найдено\";\n}\n\nconsole.log(take(\"Кай\", 5));\nconsole.log(take(\"Кай\", 7));\n",
+  "explanation": "Одинаковый ответ для чужого и несуществующего номера ничего не подсказывает.",
+  "difficulty": "easy"
+}

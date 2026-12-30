@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-019",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Не показывать в журнале",
+  "purpose": "Спрятать секретные поля перед записью в журнал.",
+  "statement": "Допиши `safe(record)`: верни копию, где значения полей из `hidden` заменены на `***`. Остальное оставь.",
+  "starterCode": "const hidden = [\"password\", \"token\", \"card\"];\n\nfunction safe(record) {\n    return record;\n}\n\nconsole.log(safe({ name: \"Рен\", password: \"болт\", page: \"/login\" }));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{ name: 'Рен', password: '***', page: '/login' }\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ name: \"Рен\", password: \"болт\", page: \"/login\" }",
+          "to": "{ token: \"k3\", card: \"4111\", sum: 80 }"
+        }
+      ],
+      "expectedStdout": "{ token: '***', card: '***', sum: 80 }\n"
+    }
+  ],
+  "hints": [
+    "Собери новый объект из `Object.entries(record)`.",
+    "Условие: `hidden.includes(key)`.",
+    "Object.fromEntries(entries.map(([key, value]) => [key, hidden.includes(key) ? \"***\" : value]))"
+  ],
+  "solution": "const hidden = [\"password\", \"token\", \"card\"];\n\nfunction safe(record) {\n    return Object.fromEntries(\n        Object.entries(record).map(([key, value]) => [key, hidden.includes(key) ? \"***\" : value]),\n    );\n}\n\nconsole.log(safe({ name: \"Рен\", password: \"болт\", page: \"/login\" }));\n",
+  "explanation": "Журнал читают многие, и живёт он дольше, чем кажется.",
+  "difficulty": "easy"
+}

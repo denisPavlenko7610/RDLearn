@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Дверь, которая открывается от чиха",
+  "purpose": "Составить отчёт проверки и решить, можно ли выпускать.",
+  "request": {
+    "programId": "sneeze-door",
+    "speaker": "delta",
+    "mood": "happy",
+    "text": "Обошла станцию, записала находки как попало. Собери мне отчёт: сначала страшное, потом остальное, повторы склей. И скажи честно, открываем завтра или нет. Если есть хоть одна страшная, не открываем!",
+    "after": {
+      "mood": "laugh",
+      "text": "Не открываем: дверь от чиха. Рен чихнул для проверки и вышел в коридор вместе с дверью."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Склей по имени и месту, посчитай разные места. Порядок: `высокая`, `средняя`, `низкая`, внутри по имени."
+    }
+  },
+  "statement": "Сгруппируй `findings` по `name`. Для каждой группы выведи `важность имя: N`, где `N` это число **разных** мест. Порядок по важности из `order`, внутри по алфавиту. Последняя строка: `не выпускаем`, если есть хоть одна `высокая`, иначе `можно выпускать`.",
+  "starterCode": "const order = [\"высокая\", \"средняя\", \"низкая\"];\nconst findings = [\n    { name: \"нет заголовка\", level: \"низкая\", place: \"кафе\" },\n    { name: \"журнал с паролем\", level: \"средняя\", place: \"касса\" },\n    { name: \"журнал с паролем\", level: \"средняя\", place: \"касса\" },\n    { name: \"журнал с паролем\", level: \"средняя\", place: \"радио\" },\n    { name: \"дверь от чиха\", level: \"высокая\", place: \"склад\" },\n    { name: \"болтливая ошибка\", level: \"средняя\", place: \"лифт\" },\n];\n\nfor (const { name, level } of findings) console.log(`${level} ${name}: 1`);\nconsole.log(\"можно выпускать\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "высокая дверь от чиха: 1\nсредняя болтливая ошибка: 1\nсредняя журнал с паролем: 2\nнизкая нет заголовка: 1\nне выпускаем\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ name: \"дверь от чиха\", level: \"высокая\", place: \"склад\" }",
+          "to": "{ name: \"дверь от чиха\", level: \"низкая\", place: \"шкаф\" }"
+        }
+      ],
+      "expectedStdout": "средняя болтливая ошибка: 1\nсредняя журнал с паролем: 2\nнизкая дверь от чиха: 1\nнизкая нет заголовка: 1\nможно выпускать\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ name: \"нет заголовка\", level: \"низкая\", place: \"кафе\" }",
+          "to": "{ name: \"ключ под ковриком\", level: \"высокая\", place: \"архив\" }"
+        }
+      ],
+      "expectedStdout": "высокая дверь от чиха: 1\nвысокая ключ под ковриком: 1\nсредняя болтливая ошибка: 1\nсредняя журнал с паролем: 2\nне выпускаем\n"
+    }
+  ],
+  "hints": [
+    "Группа: `{ level, places: new Set() }` в `Map` по имени.",
+    "Сравнение: `order.indexOf(a.level) - order.indexOf(b.level)`, при равенстве `localeCompare`.",
+    "findings.some(({ level }) => level === \"высокая\")"
+  ],
+  "solution": "const order = [\"высокая\", \"средняя\", \"низкая\"];\nconst findings = [\n    { name: \"нет заголовка\", level: \"низкая\", place: \"кафе\" },\n    { name: \"журнал с паролем\", level: \"средняя\", place: \"касса\" },\n    { name: \"журнал с паролем\", level: \"средняя\", place: \"касса\" },\n    { name: \"журнал с паролем\", level: \"средняя\", place: \"радио\" },\n    { name: \"дверь от чиха\", level: \"высокая\", place: \"склад\" },\n    { name: \"болтливая ошибка\", level: \"средняя\", place: \"лифт\" },\n];\n\nconst groups = new Map();\nfor (const { name, level, place } of findings) {\n    if (!groups.has(name)) groups.set(name, { name, level, places: new Set() });\n    groups.get(name).places.add(place);\n}\nconst sorted = [...groups.values()].sort(\n    (a, b) => order.indexOf(a.level) - order.indexOf(b.level) || a.name.localeCompare(b.name));\nfor (const { name, level, places } of sorted) console.log(`${level} ${name}: ${places.size}`);\nconsole.log(findings.some(({ level }) => level === \"высокая\") ? \"не выпускаем\" : \"можно выпускать\");\n",
+  "explanation": "Повторы раздувают отчёт, и главное тонет. Хороший отчёт помещается на один экран.",
+  "difficulty": "hard"
+}

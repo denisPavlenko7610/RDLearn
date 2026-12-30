@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Чужими руками",
+  "purpose": "Пропустить только свои запросы, которые меняют данные.",
+  "statement": "Допиши `allow({ method, site, token })`. `GET` и `HEAD` пропускай всегда. Остальные: только если `site` равен `same-origin` **и** токен совпал с `session.csrf`.",
+  "starterCode": "const session = { csrf: \"q8\" };\n\nfunction allow({ method, site, token }) {\n    return token === session.csrf;\n}\n\nconst requests = [\n    { method: \"GET\", site: \"cross-site\" },\n    { method: \"POST\", site: \"same-origin\", token: \"q8\" },\n    { method: \"POST\", site: \"cross-site\", token: \"q8\" },\n    { method: \"POST\", site: \"same-origin\" },\n];\nconsole.log(requests.map(allow).join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "true true false false\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ method: \"POST\", site: \"cross-site\", token: \"q8\" }",
+          "to": "{ method: \"DELETE\", site: \"same-origin\", token: \"q8\" }"
+        }
+      ],
+      "expectedStdout": "true true true false\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ method: \"GET\", site: \"cross-site\" }",
+          "to": "{ method: \"HEAD\", site: \"none\" }"
+        }
+      ],
+      "expectedStdout": "true true false false\n"
+    }
+  ],
+  "hints": [
+    "Безопасные методы: `[\"GET\", \"HEAD\"].includes(method)`.",
+    "Для остальных нужны оба условия.",
+    "return site === \"same-origin\" && token === session.csrf;"
+  ],
+  "solution": "const session = { csrf: \"q8\" };\n\nfunction allow({ method, site, token }) {\n    if ([\"GET\", \"HEAD\"].includes(method)) return true;\n    return site === \"same-origin\" && token === session.csrf;\n}\n\nconst requests = [\n    { method: \"GET\", site: \"cross-site\" },\n    { method: \"POST\", site: \"same-origin\", token: \"q8\" },\n    { method: \"POST\", site: \"cross-site\", token: \"q8\" },\n    { method: \"POST\", site: \"same-origin\" },\n];\nconsole.log(requests.map(allow).join(\" \"));\n",
+  "explanation": "Условие держится на том, что `GET` ничего не меняет.",
+  "difficulty": "medium"
+}

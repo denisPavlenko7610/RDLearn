@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-906",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Стихи Тимура",
+  "purpose": "Остановить подбор, не закрыв дверь хозяину.",
+  "request": {
+    "programId": "timur-poems",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Тимур пробует пароли по рифме. Пятая попытка, десятая, сороковая! Пусть после трёх ошибок ждёт, и каждый раз дольше. Но если я сама вошла верно, считать с нуля. И не говори ему, есть ли такой гость.",
+    "after": {
+      "mood": "laugh",
+      "text": "Тимур ждёт четыре минуты. За это время он написал поэму. Про ожидание."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Три ошибки прощаем. После каждой следующей ожидание `2 ** (fails - 3)` минут. Успех удаляет запись."
+    }
+  },
+  "statement": "Допиши `login(name, password, now)`. Пока `now < until`, верни `подожди`. Верный пароль: сбрось счётчик, верни `привет`. Неверный или нет гостя: увеличь `fails`; если их 3 или больше, `until = now + 2 ** (fails - 3)`. Верни `не подошло`.",
+  "starterCode": "const passwords = { Вера: \"пирог\" };\nconst attempts = new Map();\n\nfunction login(name, password, now) {\n    return passwords[name] === undefined ? \"нет такого гостя\" : passwords[name] === password ? \"привет\" : \"не подошло\";\n}\n\nconst tries = [\n    [\"Вера\", \"творог\", 0], [\"Вера\", \"порог\", 2], [\"Вера\", \"рог\", 3],\n    [\"Вера\", \"пирог\", 3.5], [\"Вера\", \"сапог\", 5], [\"Вера\", \"пирог\", 6], [\"Вера\", \"пирог\", 7], [\"Призрак\", \"у\", 7],\n];\nfor (const [name, password, now] of tries) console.log(now, login(name, password, now));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0 не подошло\n2 не подошло\n3 не подошло\n3.5 подожди\n5 не подошло\n6 подожди\n7 привет\n7 не подошло\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"Вера\", \"сапог\", 5]",
+          "to": "[\"Вера\", \"пирог\", 5]"
+        }
+      ],
+      "expectedStdout": "0 не подошло\n2 не подошло\n3 не подошло\n3.5 подожди\n5 привет\n6 привет\n7 привет\n7 не подошло\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"Вера\", \"порог\", 2]",
+          "to": "[\"Вера\", \"пирог\", 2]"
+        }
+      ],
+      "expectedStdout": "0 не подошло\n2 привет\n3 не подошло\n3.5 привет\n5 не подошло\n6 привет\n7 привет\n7 не подошло\n"
+    }
+  ],
+  "hints": [
+    "Храни в `Map`: `{ fails, until }`.",
+    "Для незнакомого имени всё то же самое.",
+    "attempts.delete(name) при успехе."
+  ],
+  "solution": "const passwords = { Вера: \"пирог\" };\nconst attempts = new Map();\n\nfunction login(name, password, now) {\n    const state = attempts.get(name) ?? { fails: 0, until: 0 };\n    if (now < state.until) return \"подожди\";\n    if (passwords[name] !== undefined && passwords[name] === password) {\n        attempts.delete(name);\n        return \"привет\";\n    }\n    state.fails++;\n    if (state.fails >= 3) state.until = now + 2 ** (state.fails - 3);\n    attempts.set(name, state);\n    return \"не подошло\";\n}\n\nconst tries = [\n    [\"Вера\", \"творог\", 0], [\"Вера\", \"порог\", 2], [\"Вера\", \"рог\", 3],\n    [\"Вера\", \"пирог\", 3.5], [\"Вера\", \"сапог\", 5], [\"Вера\", \"пирог\", 6], [\"Вера\", \"пирог\", 7], [\"Призрак\", \"у\", 7],\n];\nfor (const [name, password, now] of tries) console.log(now, login(name, password, now));\n",
+  "explanation": "Растущая пауза мешает программе и почти не мешает человеку. Полная блокировка опаснее: ею чужой закроет вход хозяину.",
+  "difficulty": "hard"
+}

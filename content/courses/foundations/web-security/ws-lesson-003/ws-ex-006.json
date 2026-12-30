@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Порядок из списка",
+  "purpose": "Разрешить только известные колонки и направления.",
+  "statement": "Из запроса пришли `column` и `direction`. Собери `ORDER BY`: колонку возьми из `columns`, а неизвестную замени на `id`; направление `DESC`, только если пришло ровно `desc`, иначе `ASC`.",
+  "starterCode": "const columns = { цена: \"price\", имя: \"name\" };\n\nfunction orderBy(column, direction) {\n    return `ORDER BY ${column} ${direction}`;\n}\n\nconsole.log(orderBy(\"цена\", \"desc\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ORDER BY price DESC\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "orderBy(\"цена\", \"desc\")",
+          "to": "orderBy(\"имя\", \"вниз\")"
+        }
+      ],
+      "expectedStdout": "ORDER BY name ASC\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "orderBy(\"цена\", \"desc\")",
+          "to": "orderBy(\"price; DROP TABLE dishes\", \"desc\")"
+        }
+      ],
+      "expectedStdout": "ORDER BY id DESC\n"
+    }
+  ],
+  "hints": [
+    "`columns[column] ?? \"id\"`.",
+    "`direction === \"desc\" ? \"DESC\" : \"ASC\"`.",
+    "Чужой текст в ответ не попадает совсем."
+  ],
+  "solution": "const columns = { цена: \"price\", имя: \"name\" };\n\nfunction orderBy(column, direction) {\n    return `ORDER BY ${columns[column] ?? \"id\"} ${direction === \"desc\" ? \"DESC\" : \"ASC\"}`;\n}\n\nconsole.log(orderBy(\"цена\", \"desc\"));\n",
+  "explanation": "В запрос попали только твои слова. Чужие лишь выбирали, какие.",
+  "difficulty": "medium"
+}

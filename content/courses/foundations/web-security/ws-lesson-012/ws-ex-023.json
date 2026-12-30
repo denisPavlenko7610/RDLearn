@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-023",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Дверь при поломке",
+  "purpose": "Сделать так, чтобы сломанная проверка не открывала дверь.",
+  "statement": "Если `check` упала с ошибкой, `canOpen` возвращает `true`. Исправь: при ошибке `false`. И ответ `undefined` тоже не должен открывать дверь: пускай только ровно `true`.",
+  "starterCode": "function check(guest) {\n    if (guest === \"Призрак\") throw new Error(\"сервис прав молчит\");\n    return { Вера: true, Рен: undefined }[guest];\n}\n\nfunction canOpen(guest) {\n    try {\n        return check(guest) !== false;\n    } catch {\n        return true;\n    }\n}\n\nconsole.log([\"Вера\", \"Призрак\", \"Рен\"].map(canOpen).join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "true false false\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"Вера\", \"Призрак\", \"Рен\"]",
+          "to": "[\"Рен\", \"Рен\", \"Вера\"]"
+        }
+      ],
+      "expectedStdout": "false false true\n"
+    }
+  ],
+  "hints": [
+    "В `catch` верни `false`.",
+    "Строгое сравнение: `=== true`.",
+    "return check(guest) === true;"
+  ],
+  "solution": "function check(guest) {\n    if (guest === \"Призрак\") throw new Error(\"сервис прав молчит\");\n    return { Вера: true, Рен: undefined }[guest];\n}\n\nfunction canOpen(guest) {\n    try {\n        return check(guest) === true;\n    } catch {\n        return false;\n    }\n}\n\nconsole.log([\"Вера\", \"Призрак\", \"Рен\"].map(canOpen).join(\" \"));\n",
+  "explanation": "Два маленьких слова отделяют поломку от взлома.",
+  "difficulty": "easy"
+}

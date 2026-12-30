@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кто выбирает алгоритм",
+  "purpose": "Не дать токену самому решить, как его проверять.",
+  "statement": "Допиши `verify(token)`. Разрешён только алгоритм `RS256`. Если в заголовке другой, верни `отказ: алгоритм`. Если подпись не совпала с `sign(token.payload)`, верни `отказ: подпись`. Иначе верни `принят`.",
+  "starterCode": "const sign = payload => `${payload.length}#RS256`;\nconst checks = { RS256: token => token.signature === sign(token.payload), none: () => true };\n\nfunction verify(token) {\n    return checks[token.alg]?.(token) ? \"принят\" : \"отказ: подпись\";\n}\n\nconsole.log(verify({ alg: \"RS256\", payload: \"роль: гость\", signature: \"11#RS256\" }));\nconsole.log(verify({ alg: \"none\", payload: \"роль: адмирал\", signature: \"\" }));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "принят\nотказ: алгоритм\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ alg: \"none\", payload: \"роль: адмирал\", signature: \"\" }",
+          "to": "{ alg: \"RS256\", payload: \"роль: адмирал\", signature: \"картошка\" }"
+        }
+      ],
+      "expectedStdout": "принят\nотказ: подпись\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ alg: \"none\", payload: \"роль: адмирал\", signature: \"\" }",
+          "to": "{ alg: \"HS256\", payload: \"роль: гость\", signature: \"13#RS256\" }"
+        }
+      ],
+      "expectedStdout": "принят\nотказ: алгоритм\n"
+    }
+  ],
+  "hints": [
+    "Сначала алгоритм, потом подпись.",
+    "Не бери функцию проверки по имени из токена.",
+    "if (token.alg !== \"RS256\") return \"отказ: алгоритм\";"
+  ],
+  "solution": "const sign = payload => `${payload.length}#RS256`;\nconst checks = { RS256: token => token.signature === sign(token.payload), none: () => true };\n\nfunction verify(token) {\n    if (token.alg !== \"RS256\") return \"отказ: алгоритм\";\n    return checks.RS256(token) ? \"принят\" : \"отказ: подпись\";\n}\n\nconsole.log(verify({ alg: \"RS256\", payload: \"роль: гость\", signature: \"11#RS256\" }));\nconsole.log(verify({ alg: \"none\", payload: \"роль: адмирал\", signature: \"\" }));\n",
+  "explanation": "Правило выбирает тот, кто проверяет.",
+  "difficulty": "medium"
+}

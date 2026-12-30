@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-002",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Количество бывает разным",
+  "purpose": "Проверить чужое число до того, как им пользоваться.",
+  "statement": "Из запроса пришло `count`. Верни `true`, только если это целое число от 1 до 20. Строки, дроби, отрицательные и `null` не подходят.",
+  "starterCode": "function isCount(count) {\n    return count <= 20;\n}\n\nconsole.log([3, -5, 2.5, \"7\", null, 21].map(isCount).join(\" \"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "true false false false false false\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[3, -5, 2.5, \"7\", null, 21]",
+          "to": "[1, 20, 0, NaN]"
+        }
+      ],
+      "expectedStdout": "true true false false\n"
+    }
+  ],
+  "hints": [
+    "Целое ли это число, скажет `Number.isInteger`.",
+    "Для строки `\"5\"` он ответит `false`, и это правильно.",
+    "return Number.isInteger(count) && count >= 1 && count <= 20;"
+  ],
+  "solution": "function isCount(count) {\n    return Number.isInteger(count) && count >= 1 && count <= 20;\n}\n\nconsole.log([3, -5, 2.5, \"7\", null, 21].map(isCount).join(\" \"));\n",
+  "explanation": "Минус пять пирогов однажды вернули покупателю деньги. Список разрешённого короче и надёжнее списка запретов.",
+  "difficulty": "medium"
+}

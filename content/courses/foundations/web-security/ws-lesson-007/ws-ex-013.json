@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Все флаги на месте",
+  "purpose": "Проверить настройки cookie входа.",
+  "statement": "Допиши `missing(cookie)`: верни список обязательных флагов, которых нет в строке: `HttpOnly`, `Secure`, `SameSite`. Регистр не важен.",
+  "starterCode": "const required = [\"HttpOnly\", \"Secure\", \"SameSite\"];\n\nfunction missing(cookie) {\n    return required;\n}\n\nconsole.log(missing(\"session=k3; HttpOnly; Path=/\").join(\", \") || \"всё на месте\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Secure, SameSite\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "session=k3; HttpOnly; Path=/",
+          "to": "session=k3; secure; httponly; samesite=lax"
+        }
+      ],
+      "expectedStdout": "всё на месте\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "session=k3; HttpOnly; Path=/",
+          "to": "session=k3"
+        }
+      ],
+      "expectedStdout": "HttpOnly, Secure, SameSite\n"
+    }
+  ],
+  "hints": [
+    "Приведи строку к нижнему регистру.",
+    "Оставь те флаги, которых в ней нет: `filter`.",
+    "required.filter(flag => !cookie.toLowerCase().includes(flag.toLowerCase()))"
+  ],
+  "solution": "const required = [\"HttpOnly\", \"Secure\", \"SameSite\"];\n\nfunction missing(cookie) {\n    return required.filter(flag => !cookie.toLowerCase().includes(flag.toLowerCase()));\n}\n\nconsole.log(missing(\"session=k3; HttpOnly; Path=/\").join(\", \") || \"всё на месте\");\n",
+  "explanation": "Такую проверку делает и сканер, и твой собственный тест. Тест быстрее.",
+  "difficulty": "easy"
+}

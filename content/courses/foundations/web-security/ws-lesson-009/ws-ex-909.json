@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-909",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Постучать три раза",
+  "purpose": "Собрать восстановление пароля без обходных дверей.",
+  "request": {
+    "programId": "knock-three-times",
+    "speaker": "sam",
+    "mood": "laugh",
+    "text": "Сейф закрывается на два ключа, а записка сбоку открывает всё. Сделай записку честной: ссылка на пятнадцать минут, один раз, и старые ссылки сгорают. И ключ от телефона пусть остаётся на месте!",
+    "after": {
+      "mood": "laugh",
+      "text": "Постучал три раза. Никто не открыл. Лучший день для сейфа."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "При новой просьбе удали старые ссылки этого гостя. При смене пароля удали ссылку до проверки срока."
+    }
+  },
+  "statement": "Допиши `ask(email, token, now)` и `reset(token, password, now)`. Новая просьба удаляет прежние ссылки этой почты и живёт 15 минут. `reset` принимает ссылку один раз и только в срок, меняет пароль, закрывает все сессии (`sessions = 0`), второй фактор не трогает. Ответы `готово` или `не подходит`.",
+  "starterCode": "const user = { email: \"sam\", password: \"старый\", twoFactor: true, sessions: 3 };\nconst links = new Map();\n\nfunction ask(email, token, now) {\n    links.set(token, { email, until: Infinity });\n}\nfunction reset(token, password, now) {\n    const link = links.get(token);\n    if (!link) return \"не подходит\";\n    user.password = password;\n    user.twoFactor = false;\n    return \"готово\";\n}\n\nask(\"sam\", \"a\", 0);\nask(\"sam\", \"b\", 2);\nconsole.log(reset(\"b\", \"новый\", 10));\nconsole.log(reset(\"b\", \"ещё раз\", 11));\nconsole.log(user);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "готово\nне подходит\n{ email: 'sam', password: 'новый', twoFactor: true, sessions: 0 }\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "reset(\"b\", \"новый\", 10)",
+          "to": "reset(\"a\", \"новый\", 10)"
+        }
+      ],
+      "expectedStdout": "не подходит\nготово\n{ email: 'sam', password: 'ещё раз', twoFactor: true, sessions: 0 }\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "reset(\"b\", \"новый\", 10)",
+          "to": "reset(\"b\", \"новый\", 90)"
+        }
+      ],
+      "expectedStdout": "не подходит\nне подходит\n{ email: 'sam', password: 'старый', twoFactor: true, sessions: 3 }\n"
+    }
+  ],
+  "hints": [
+    "Прежние ссылки: цикл по `links` и сравнение почты.",
+    "Срок: `now <= until`.",
+    "Ссылку удаляй сразу, как нашёл: и верную, и просроченную."
+  ],
+  "solution": "const user = { email: \"sam\", password: \"старый\", twoFactor: true, sessions: 3 };\nconst links = new Map();\n\nfunction ask(email, token, now) {\n    for (const [old, link] of links) if (link.email === email) links.delete(old);\n    links.set(token, { email, until: now + 15 });\n}\nfunction reset(token, password, now) {\n    const link = links.get(token);\n    links.delete(token);\n    if (!link || now > link.until) return \"не подходит\";\n    user.password = password;\n    user.sessions = 0;\n    return \"готово\";\n}\n\nask(\"sam\", \"a\", 0);\nask(\"sam\", \"b\", 2);\nconsole.log(reset(\"b\", \"новый\", 10));\nconsole.log(reset(\"b\", \"ещё раз\", 11));\nconsole.log(user);\n",
+  "explanation": "Последняя ссылка побеждает: старые письма в почте больше не опасны.",
+  "difficulty": "hard"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-029",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Шесть дыр",
+  "purpose": "Найти опасные места в строках кода.",
+  "statement": "Допиши таблицу `smells`: добавь правило, которое находит `innerHTML` и называет его `XSS`. Программа выведет номера строк с находками.",
+  "starterCode": "const code = [\"const id = 5;\", \"db.query(`SELECT ${id}`);\", \"panel.innerHTML = note;\"];\nconst smells = [\n    [\"SQL\", /query\\(`[^`]*\\$\\{/],\n];\n\ncode.forEach((line, index) => {\n    for (const [name, shape] of smells) if (shape.test(line)) console.log(`${index + 1}: ${name}`);\n});\nconsole.log(\"конец\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2: SQL\n3: XSS\nконец\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"panel.innerHTML = note;\"",
+          "to": "\"panel.textContent = note;\""
+        }
+      ],
+      "expectedStdout": "2: SQL\nконец\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"db.query(`SELECT ${id}`);\"",
+          "to": "\"title.innerHTML= '';\""
+        }
+      ],
+      "expectedStdout": "2: XSS\n3: XSS\nконец\n"
+    }
+  ],
+  "hints": [
+    "Правило это пара: имя и регулярное выражение.",
+    "Выражение: `/\\.innerHTML\\s*=/`.",
+    "[\"XSS\", /\\.innerHTML\\s*=/],"
+  ],
+  "solution": "const code = [\"const id = 5;\", \"db.query(`SELECT ${id}`);\", \"panel.innerHTML = note;\"];\nconst smells = [\n    [\"SQL\", /query\\(`[^`]*\\$\\{/],\n    [\"XSS\", /\\.innerHTML\\s*=/],\n];\n\ncode.forEach((line, index) => {\n    for (const [name, shape] of smells) if (shape.test(line)) console.log(`${index + 1}: ${name}`);\n});\nconsole.log(\"конец\");\n",
+  "explanation": "Так устроены простые сканеры кода. Они ловят повторы, а думать всё равно тебе.",
+  "difficulty": "easy"
+}

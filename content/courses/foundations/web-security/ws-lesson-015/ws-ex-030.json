@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Заказ без дыр",
+  "purpose": "Исправить обработчик заказа по найденным пунктам.",
+  "statement": "Допиши `order(session, body)`. Нет `session`: `{ status: 401 }`. Блюда нет в `prices`: `{ status: 400 }`. Иначе верни `{ status: 201, guest, sum, note }`: гость из сессии, сумма из `prices`, заметка через `escapeHtml` (если её нет, пустая строка).",
+  "starterCode": "const prices = { чай: 80, пирог: 150 };\nconst escapeHtml = text => text.replaceAll(\"&\", \"&amp;\").replaceAll(\"<\", \"&lt;\").replaceAll(\">\", \"&gt;\");\n\nfunction order(session, body) {\n    return { status: 201, guest: body.guest, sum: body.price, note: body.note };\n}\n\nconsole.log(order({ guest: \"Рен\" }, { dish: \"чай\", guest: \"Вера\", price: 1, note: \"<b>горячий</b>\" }));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{ status: 201, guest: 'Рен', sum: 80, note: '&lt;b&gt;горячий&lt;/b&gt;' }\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ guest: \"Рен\" }, { dish: \"чай\"",
+          "to": "null, { dish: \"чай\""
+        }
+      ],
+      "expectedStdout": "{ status: 401 }\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ dish: \"чай\", guest: \"Вера\", price: 1, note: \"<b>горячий</b>\" }",
+          "to": "{ dish: \"золото\", price: 1 }"
+        }
+      ],
+      "expectedStdout": "{ status: 400 }\n"
+    }
+  ],
+  "hints": [
+    "Из тела нужны только `dish` и `note`.",
+    "`escapeHtml(note ?? \"\")`.",
+    "return { status: 201, guest: session.guest, sum: prices[dish], note: escapeHtml(note ?? \"\") };"
+  ],
+  "solution": "const prices = { чай: 80, пирог: 150 };\nconst escapeHtml = text => text.replaceAll(\"&\", \"&amp;\").replaceAll(\"<\", \"&lt;\").replaceAll(\">\", \"&gt;\");\n\nfunction order(session, body) {\n    if (!session) return { status: 401 };\n    const { dish, note } = body;\n    if (!Object.hasOwn(prices, dish)) return { status: 400 };\n    return { status: 201, guest: session.guest, sum: prices[dish], note: escapeHtml(note ?? \"\") };\n}\n\nconsole.log(order({ guest: \"Рен\" }, { dish: \"чай\", guest: \"Вера\", price: 1, note: \"<b>горячий</b>\" }));\n",
+  "explanation": "Всё, что гость мог подделать, теперь просто не читается.",
+  "difficulty": "medium"
+}

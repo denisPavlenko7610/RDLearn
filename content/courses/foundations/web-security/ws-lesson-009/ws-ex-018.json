@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Запасные коды",
+  "purpose": "Принять запасной код ровно один раз.",
+  "statement": "Допиши `useBackup(code)`: если код есть в `codes`, удали его и верни `вошли, осталось N`. Иначе верни `не подошёл`. Пробелы и дефисы в коде не важны, регистр тоже.",
+  "starterCode": "const codes = new Set([\"ab12\", \"cd34\", \"ef56\"]);\n\nfunction useBackup(code) {\n    return codes.has(code) ? `вошли, осталось ${codes.size}` : \"не подошёл\";\n}\n\nfor (const code of [\"AB-12\", \"ab12\", \"cd 34\"]) console.log(code, useBackup(code));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "AB-12 вошли, осталось 2\nab12 не подошёл\ncd 34 вошли, осталось 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"AB-12\", \"ab12\", \"cd 34\"]",
+          "to": "[\"ef56\", \"EF-56\", \"нет\"]"
+        }
+      ],
+      "expectedStdout": "ef56 вошли, осталось 2\nEF-56 не подошёл\nнет не подошёл\n"
+    }
+  ],
+  "hints": [
+    "Приведи код: `code.replace(/[\\s-]/g, \"\").toLowerCase()`.",
+    "`Set.delete` возвращает `true`, если было что удалять.",
+    "return codes.delete(clean) ? `вошли, осталось ${codes.size}` : \"не подошёл\";"
+  ],
+  "solution": "const codes = new Set([\"ab12\", \"cd34\", \"ef56\"]);\n\nfunction useBackup(code) {\n    const clean = code.replace(/[\\s-]/g, \"\").toLowerCase();\n    return codes.delete(clean) ? `вошли, осталось ${codes.size}` : \"не подошёл\";\n}\n\nfor (const code of [\"AB-12\", \"ab12\", \"cd 34\"]) console.log(code, useBackup(code));\n",
+  "explanation": "Проверка и удаление в одном действии: второй раз код не сработает даже одновременно.",
+  "difficulty": "medium"
+}

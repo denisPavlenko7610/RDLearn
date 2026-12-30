@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Слишком много «не найдено»",
+  "purpose": "Заметить того, кто перебирает чужие номера.",
+  "statement": "Для каждого гостя посчитай ответы `404` в `journal` за последние `window` секунд от `now` включительно. Выведи имена тех, у кого их `limit` или больше, по алфавиту. Если таких нет, выведи `тихо`.",
+  "starterCode": "const now = 100;\nconst window = 60;\nconst limit = 3;\nconst journal = [\n    { time: 10, guest: \"Кай\", status: 404 }, { time: 50, guest: \"Кай\", status: 404 }, { time: 60, guest: \"Кай\", status: 404 },\n    { time: 90, guest: \"Рен\", status: 404 }, { time: 91, guest: \"Рен\", status: 404 }, { time: 92, guest: \"Рен\", status: 200 },\n    { time: 93, guest: \"Рен\", status: 404 },\n];\n\nconst counts = {};\nfor (const row of journal) counts[row.guest] = (counts[row.guest] ?? 0) + 1;\nconst names = Object.keys(counts).filter(name => counts[name] >= limit).sort();\nconsole.log(names.length ? names.join(\", \") : \"тихо\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Рен\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "limit = 3",
+          "to": "limit = 5"
+        }
+      ],
+      "expectedStdout": "тихо\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "window = 60",
+          "to": "window = 1000"
+        }
+      ],
+      "expectedStdout": "Кай, Рен\n"
+    }
+  ],
+  "hints": [
+    "Свежие: `now - row.time <= window`.",
+    "Счётчик в объекте: `counts[row.guest] = (counts[row.guest] ?? 0) + 1`.",
+    "names.length ? names.join(\", \") : \"тихо\""
+  ],
+  "solution": "const now = 100;\nconst window = 60;\nconst limit = 3;\nconst journal = [\n    { time: 10, guest: \"Кай\", status: 404 }, { time: 50, guest: \"Кай\", status: 404 }, { time: 60, guest: \"Кай\", status: 404 },\n    { time: 90, guest: \"Рен\", status: 404 }, { time: 91, guest: \"Рен\", status: 404 }, { time: 92, guest: \"Рен\", status: 200 },\n    { time: 93, guest: \"Рен\", status: 404 },\n];\n\nconst counts = {};\nfor (const row of journal)\n    if (row.status === 404 && now - row.time <= window) counts[row.guest] = (counts[row.guest] ?? 0) + 1;\nconst names = Object.keys(counts).filter(name => counts[name] >= limit).sort();\nconsole.log(names.length ? names.join(\", \") : \"тихо\");\n",
+  "explanation": "Один `404` это опечатка. Пять подряд это человек, который крутит цифры в адресе.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-905",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Дверь семь",
+  "purpose": "Проверить каждый шаг перенаправления, а не только первый адрес.",
+  "request": {
+    "programId": "door-seven",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Адрес хороший, картинка нашего друга. А он отвечает: «Вообще-то иди к двери семь». И я иду! Научи меня проверять каждую дверь, а не только первую. И не ходить по кругу до ужина.",
+    "after": {
+      "mood": "laugh",
+      "text": "На второй двери я сказал «нет» и повесил трубку. Очень взрослое чувство."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "В цикле: проверь имя, загляни в `redirects`. Есть новый адрес, повтори. Шагов не больше `limit`."
+    }
+  },
+  "statement": "Допиши `follow(host)`. Проверь, что `host` есть в `allowed`, иначе верни `отказ: имя`. Если для него есть запись в `redirects`, перейди туда и проверь снова. Больше `limit` переходов: `отказ: слишком долго`. Иначе верни `скачали с имя`.",
+  "starterCode": "const allowed = new Set([\"images.example\", \"photos.example\"]);\nconst redirects = { \"images.example\": \"door-seven\" };\nconst limit = 3;\n\nfunction follow(host) {\n    let steps = 0;\n    while (redirects[host] && steps++ < limit) host = redirects[host];\n    return `скачали с ${host}`;\n}\n\nconsole.log(follow(\"images.example\"));\nconsole.log(follow(\"photos.example\"));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "отказ: door-seven\nскачали с photos.example\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"images.example\": \"door-seven\"",
+          "to": "\"images.example\": \"photos.example\""
+        }
+      ],
+      "expectedStdout": "скачали с photos.example\nскачали с photos.example\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"images.example\": \"door-seven\"",
+          "to": "\"images.example\": \"photos.example\", \"photos.example\": \"images.example\""
+        }
+      ],
+      "expectedStdout": "отказ: слишком долго\nотказ: слишком долго\n"
+    }
+  ],
+  "hints": [
+    "Проверка стоит в начале каждого шага.",
+    "Счётчик переходов растёт только при перенаправлении.",
+    "if (++steps > limit) return \"отказ: слишком долго\";"
+  ],
+  "solution": "const allowed = new Set([\"images.example\", \"photos.example\"]);\nconst redirects = { \"images.example\": \"door-seven\" };\nconst limit = 3;\n\nfunction follow(host) {\n    let steps = 0;\n    while (true) {\n        if (!allowed.has(host)) return `отказ: ${host}`;\n        if (!redirects[host]) return `скачали с ${host}`;\n        if (++steps > limit) return \"отказ: слишком долго\";\n        host = redirects[host];\n    }\n}\n\nconsole.log(follow(\"images.example\"));\nconsole.log(follow(\"photos.example\"));\n",
+  "explanation": "Проверенный адрес отвечает только за себя. За следующий отвечает следующая проверка.",
+  "difficulty": "hard"
+}

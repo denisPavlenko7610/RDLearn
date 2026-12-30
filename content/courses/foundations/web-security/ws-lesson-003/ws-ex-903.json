@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-903",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Дежурный читает вслух",
+  "purpose": "Собрать запрос с несколькими необязательными условиями без склейки данных.",
+  "request": {
+    "programId": "read-aloud",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "Дежурный ищет записки по автору, по дню, по всему сразу. И каждый раз склеивает фразу из чужих слов. Научи его говорить номерами: первое, второе. А сами слова пусть подаёт на подносе.",
+    "after": {
+      "mood": "laugh",
+      "text": "Номера вслух, слова на подносе. Двери закрыты. Поднос, правда, забрала Мира."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Для каждого условия добавь значение в массив, а номер параметра это длина массива после добавления."
+    }
+  },
+  "statement": "Допиши `search(filters)`. Для каждого известного поля из `fields`, которое есть в `filters`, добавь условие `поле = $N` и значение в `values`. Условия соедини через ` AND `. Неизвестные поля пропусти. Если условий нет, верни запрос без `WHERE`.",
+  "starterCode": "const fields = [\"author\", \"day\", \"topic\"];\n\nfunction search(filters) {\n    const where = [];\n    const values = [];\n    for (const [name, value] of Object.entries(filters)) where.push(`${name} = '${value}'`);\n    const text = \"SELECT * FROM notes\" + (where.length ? ` WHERE ${where.join(\" AND \")}` : \"\");\n    return { text, values };\n}\n\nconst { text, values } = search({ author: \"Рен\", day: \"2092-04-01\" });\nconsole.log(text);\nconsole.log(values);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "SELECT * FROM notes WHERE author = $1 AND day = $2\n[ 'Рен', '2092-04-01' ]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ author: \"Рен\", day: \"2092-04-01\" }",
+          "to": "{ day: \"2092-04-01\", password: \"x\" }"
+        }
+      ],
+      "expectedStdout": "SELECT * FROM notes WHERE day = $1\n[ '2092-04-01' ]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{ author: \"Рен\", day: \"2092-04-01\" }",
+          "to": "{}"
+        }
+      ],
+      "expectedStdout": "SELECT * FROM notes\n[]\n"
+    }
+  ],
+  "hints": [
+    "Идёшь по `Object.entries(filters)`, проверяешь `fields.includes(name)`.",
+    "Номер: `values.push(value)` возвращает новую длину массива.",
+    "where.push(`${name} = $${values.push(value)}`);"
+  ],
+  "solution": "const fields = [\"author\", \"day\", \"topic\"];\n\nfunction search(filters) {\n    const where = [];\n    const values = [];\n    for (const [name, value] of Object.entries(filters))\n        if (fields.includes(name)) where.push(`${name} = $${values.push(value)}`);\n    const text = \"SELECT * FROM notes\" + (where.length ? ` WHERE ${where.join(\" AND \")}` : \"\");\n    return { text, values };\n}\n\nconst { text, values } = search({ author: \"Рен\", day: \"2092-04-01\" });\nconsole.log(text);\nconsole.log(values);\n",
+  "explanation": "Так внутри устроены построители запросов. Имена полей из своего списка, значения отдельно.",
+  "difficulty": "hard"
+}

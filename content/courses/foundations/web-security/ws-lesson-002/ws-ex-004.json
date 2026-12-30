@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ws-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Закрыто, если не сказано",
+  "purpose": "Сделать запрет поведением по умолчанию.",
+  "statement": "Допиши `can(role, action)`: разрешено, только если действие есть в списке этой роли. Неизвестная роль и неизвестное действие запрещены.",
+  "starterCode": "const rules = { гость: [\"меню\"], повар: [\"меню\", \"кухня\"], кассир: [\"меню\", \"касса\"] };\n\nfunction can(role, action) {\n    if (role === \"гость\" && action !== \"меню\") return false;\n    return true;\n}\n\nconst asks = [[\"гость\", \"меню\"], [\"повар\", \"касса\"], [\"призрак\", \"кухня\"]];\nfor (const [role, action] of asks) console.log(role, action, can(role, action) ? \"можно\" : \"нельзя\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "гость меню можно\nповар касса нельзя\nпризрак кухня нельзя\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"повар\", \"касса\"]",
+          "to": "[\"кассир\", \"касса\"]"
+        }
+      ],
+      "expectedStdout": "гость меню можно\nкассир касса можно\nпризрак кухня нельзя\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"гость\", \"меню\"]",
+          "to": "[\"admin\", \"касса\"]"
+        }
+      ],
+      "expectedStdout": "admin касса нельзя\nповар касса нельзя\nпризрак кухня нельзя\n"
+    }
+  ],
+  "hints": [
+    "У неизвестной роли списка нет: `rules[role]` это `undefined`.",
+    "Поможет `rules[role]?.includes(action)`.",
+    "return rules[role]?.includes(action) ?? false;"
+  ],
+  "solution": "const rules = { гость: [\"меню\"], повар: [\"меню\", \"кухня\"], кассир: [\"меню\", \"касса\"] };\n\nfunction can(role, action) {\n    return rules[role]?.includes(action) ?? false;\n}\n\nconst asks = [[\"гость\", \"меню\"], [\"повар\", \"касса\"], [\"призрак\", \"кухня\"]];\nfor (const [role, action] of asks) console.log(role, action, can(role, action) ? \"можно\" : \"нельзя\");\n",
+  "explanation": "Опечатка в имени роли закрывает дверь, а не открывает.",
+  "difficulty": "medium"
+}

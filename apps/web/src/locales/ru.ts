@@ -983,7 +983,18 @@ export const ru = {
     },
     sourceReset: 'Сбросить код до стартовой версии? Все текущие изменения будут потеряны.',
     editor: {
-        ariaLabel: 'Редактор кода C#',
+        ariaLabel: 'Редактор кода',
+        languages: {
+            csharp: 'C#',
+            python: 'Python',
+            javascript: 'JavaScript',
+            typescript: 'TypeScript',
+            lua: 'Lua',
+            sql: 'SQL',
+            pgsql: 'PostgreSQL',
+            html: 'HTML',
+            css: 'CSS',
+        } as Record<string, string>,
     },
     practice: {
         simulation: {
