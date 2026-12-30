@@ -1,0 +1,158 @@
+<!-- Диспетчерская порта для уроков об автотестах: вход, две роли, таблица и вопрос перед отправкой. -->
+<title>Порт «Горизонт»</title>
+<style>
+    body { font-family: system-ui, sans-serif; max-width: 38rem; margin: 0 auto; padding: 1rem; color: #10212b; background: #eef6f8; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    h1 { font-size: 1.25rem; margin: 0; }
+    button { font: inherit; padding: .35rem .8rem; border: 0; border-radius: .5rem; color: #fff; background: #0f5c73; cursor: pointer; }
+    button:disabled { background: #8ba4ad; }
+    input, select { font: inherit; padding: .3rem .5rem; border: 1px solid #8ba4ad; border-radius: .4rem; }
+    form { display: flex; gap: .7rem; flex-wrap: wrap; align-items: end; margin: 1rem 0; }
+    form.login { flex-direction: column; align-items: start; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    td, th { text-align: left; padding: .45rem; border-bottom: 1px solid #cfe0e6; }
+    [role='alert'] { color: #a3172b; font-weight: 700; }
+</style>
+<header><h1>Порт «Горизонт»</h1><div id="user"></div></header>
+<main></main>
+<p role="status"></p>
+<p role="alert"></p>
+
+<script type="module">
+    const main = document.querySelector('main');
+    const user = document.querySelector('#user');
+    const status = document.querySelector('[role=status]');
+    const alert = document.querySelector('[role=alert]');
+    const readSession = () => JSON.parse(localStorage.getItem('session') ?? 'null');
+    const call = async (path, method = 'GET', body) => {
+        const response = await fetch(path, {
+            method,
+            headers: {authorization: 'Bearer ' + (readSession()?.token ?? ''), 'content-type': 'application/json'},
+            body: body && JSON.stringify(body),
+        });
+        if (!response.ok) throw new Error((await response.json()).title);
+        return response.status === 204 ? undefined : response.json();
+    };
+    const say = (good = '', bad = '') => {
+        status.textContent = good;
+        alert.textContent = bad;
+    };
+
+    function showLogin() {
+        user.replaceChildren();
+        main.innerHTML = '<form class="login"><label>Почта <input name="email" type="email"></label><label>Пароль <input name="password" type="password"></label><button>Войти</button></form>';
+        main.querySelector('form').addEventListener('submit', async event => {
+            event.preventDefault();
+            const {email, password} = event.target;
+            say();
+            try {
+                const session = await call('/api/login', 'POST', {email: email.value, password: password.value});
+                localStorage.setItem('session', JSON.stringify(session));
+                await showShips();
+            } catch (error) {
+                say('', error.message);
+            }
+        });
+    }
+
+    async function showShips() {
+        const {name, role} = readSession();
+        const isDispatcher = role === 'dispatcher' || fault === 'guest-sends';
+        user.innerHTML = `<span>${name}</span> <button>Выйти</button>`;
+        user.querySelector('button').addEventListener('click', () => {
+            if (fault !== 'keeps-session') localStorage.removeItem('session');
+            say();
+            showLogin();
+        });
+        main.innerHTML = `
+            <form><label>Состояние <select><option value="">Все</option><option value="dock">В порту</option><option value="sea">В море</option></select></label></form>
+            <table aria-label="Корабли"><thead><tr><th>Корабль</th><th>Причал</th><th>Состояние</th><th></th></tr></thead><tbody></tbody></table>
+            ${isDispatcher ? '<form aria-label="Новый корабль"><label>Название <input name="ship"></label><label>Номер причала <input name="dock" type="number" min="1" max="9"></label><button>Принять</button></form>' : ''}`;
+        const select = main.querySelector('select');
+        const draw = async () => {
+            const ships = await call('/api/ships');
+            main.querySelector('tbody').replaceChildren(
+                ...ships
+                    .filter(ship => !select.value || fault === 'no-filter' || (ship.dock ? 'dock' : 'sea') === select.value)
+                    .map(ship => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `<td>${ship.name}</td><td>${ship.dock ?? '—'}</td><td>${ship.dock ? 'В порту' : 'В море'}</td><td>${isDispatcher && ship.dock ? '<button>Отправить</button>' : ''}</td>`;
+                        row.querySelector('button')?.addEventListener('click', async () => {
+                            if (fault !== 'no-question' && !window.confirm(`Отправить «${ship.name}» в море?`)) return;
+                            await call(`/api/ships/${ship.id}/departure`, 'POST');
+                            say(`«${ship.name}» уходит в море`);
+                            await draw();
+                        });
+                        return row;
+                    }),
+            );
+        };
+        select.addEventListener('change', draw);
+        main.querySelector('form[aria-label]')?.addEventListener('submit', async event => {
+            event.preventDefault();
+            const {ship, dock} = event.target;
+            say();
+            try {
+                await call('/api/ships', 'POST', {name: ship.value, dock: Number(dock.value)});
+                say(`«${ship.value}» принят`);
+                event.target.reset();
+                await draw();
+            } catch (error) {
+                say('', error.message);
+            }
+        });
+        await draw();
+    }
+    if (readSession()) await showShips();
+    else showLogin();
+</script>
+<!-- server.js -->
+const people = {
+    'iona@port.example': {password: 'мостик', token: 'dispatcher-token', name: 'Иона', role: 'dispatcher'},
+    'guest@port.example': {password: 'чайка', token: 'guest-token', name: 'Гость', role: 'guest'},
+};
+let ships = [
+    {id: 1, name: 'Буревестник', dock: 1},
+    {id: 2, name: 'Тихая вода', dock: 4},
+    {id: 3, name: 'Старый дракон', dock: null},
+];
+let last = 3;
+const refuse = (status, title) => Response.json({title, status}, {status});
+
+export default async function (request) {
+    const {pathname} = new URL(request.url);
+    const body = request.method === 'POST' && request.headers.get('content-type')?.includes('json') ? JSON.parse((await request.text()) || '{}') : {};
+    await new Promise(done => setTimeout(done, 80));
+    if (pathname === '/api/login') {
+        const person = people[body.email];
+        if (!person || person.password !== body.password) return refuse(401, 'Почта или пароль не подходят');
+        const {password, ...session} = person;
+        return Response.json(session);
+    }
+    const token = request.headers.get('authorization')?.replace('Bearer ', '');
+    const person = Object.values(people).find(one => one.token === token);
+    if (!person) return refuse(401, 'Сначала войди');
+    if (pathname === '/api/ships' && request.method === 'GET') return Response.json(ships);
+    if (person.role !== 'dispatcher') return refuse(403, 'Нужен диспетчер');
+    if (pathname === '/api/ships' && request.method === 'POST') {
+        const name = body.name?.trim();
+        if (!name) return refuse(400, 'У корабля должно быть название');
+        if (!(body.dock >= 1 && body.dock <= 9)) return refuse(400, 'Причалы от 1 до 9');
+        if (ships.some(ship => ship.dock === body.dock) && fault !== 'two-in-dock') return refuse(409, `Причал ${body.dock} занят`);
+        const ship = {id: ++last, name, dock: body.dock};
+        ships = [...ships, ship];
+        return Response.json(ship, {status: 201});
+    }
+    const [, id, action] = /^\/api\/ships\/(\d+)(\/departure)?$/.exec(pathname) ?? [];
+    const ship = ships.find(one => one.id === Number(id));
+    if (!ship) return refuse(404, 'Такого корабля нет');
+    if (action && request.method === 'POST') {
+        ships = ships.map(one => (one === ship ? {...one, dock: null} : one));
+        return Response.json({...ship, dock: null});
+    }
+    if (request.method === 'DELETE') {
+        ships = ships.filter(one => one !== ship);
+        return new Response(null, {status: 204});
+    }
+    return refuse(405, 'Так нельзя');
+}

@@ -25,6 +25,21 @@ export function toScript(file: SourceFile, transforms: Transform[] = []): string
     }).code;
 }
 
+/** `new Function` and `"use strict"` put these lines before the code of the learner. */
+const linesBefore = 3;
+
+/** The line of the learner's file where the error was made. */
+export function findPlace(
+    {stack = ''}: Error,
+    files: readonly SourceFile[],
+): {file: SourceFile; line: number} | undefined {
+    for (const [, name, line] of stack.matchAll(/([\w-]+(?:\.\w+)*\.[jt]sx?):(\d+):\d+/g)) {
+        const file = files.find(other => other.name === name);
+        if (file) return {file, line: Number(line) - linesBefore};
+    }
+    return undefined;
+}
+
 const baseName = (path: string) => path.replace(/^\.\//, '').replace(/\.\w+$/, '');
 
 /** Runs the first file; the others run when something imports them. */
@@ -45,7 +60,9 @@ export function runFiles(
             if (!found) throw new SourceError(`Не найден файл или библиотека «${path}».`);
             return load(found);
         };
-        new Function('require', 'exports', `"use strict";\n${compile(file)}`)(require, exports);
+        // The name lets an error tell the file and the line, see `findPlace`.
+        const code = `"use strict";\n${compile(file)}\n//# sourceURL=${file.name}`;
+        new Function('require', 'exports', code)(require, exports);
         return exports;
     };
     if (!files.length) throw new SourceError('Кода пока нет.');

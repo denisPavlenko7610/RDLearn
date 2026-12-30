@@ -44,6 +44,9 @@ function askFrame(
     });
 }
 
+const change = (source: string, {replace = []}: PageGoal) =>
+    replace.reduce((text, {from, to}) => text.replaceAll(from, () => to), source);
+
 /** Runs the code in hidden frames, acts as the goals say and looks at the page after that. */
 export async function checkLivePage(
     id: string,
@@ -53,7 +56,7 @@ export async function checkLivePage(
     explain: (problem: PageProblem) => string,
 ): Promise<RunnerResult> {
     const started = performance.now();
-    const problems = await Promise.all(goals.map(goal => askFrame(id, kind, source, goal)));
+    const problems = await Promise.all(goals.map(goal => askFrame(id, kind, change(source, goal), goal)));
     const timedOut = problems.includes('timeout');
     const tests = goals.map((goal, index) => {
         const problem = problems[index];

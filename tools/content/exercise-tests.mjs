@@ -19,6 +19,9 @@ export function findExerciseProblems({ kind, language, terminal, tests, starterC
     if (tests.some((test) => test.steps) && language === 'html' && !starterCode.includes('<script')) {
       problems.push('needs a <script> in the starter code: a page without scripts has no steps');
     }
+    for (const { from } of tests.flatMap((test) => test.replace ?? [])) {
+      if (![starterCode, solution].every((code) => code.includes(from))) problems.push(`has no "${from}" to replace`);
+    }
     return problems;
   }
 

@@ -39,8 +39,16 @@ function fail(error: unknown) {
     report({type: 'error', id: current, message: failure, line: error instanceof SourceError ? error.line : undefined});
 }
 
-async function show(kind: LivePageKind, text: string) {
+/** What an error of the page means. A test of Playwright goes on after it, as a browser does. */
+let failPage = fail;
+
+async function show(kind: LivePageKind, text: string, isShown: boolean) {
     try {
+        if (kind === 'playwright') {
+            const {runPlaywright} = await import('./playwright/index.ts');
+            await runPlaywright(text, {isShown, report: tellRequest, onPageError: listener => (failPage = listener)});
+            return;
+        }
         const server = splitFiles(text, 'page').find(isServerFile);
         const source = server ? withoutLines(text, server) : text;
         if (server) (await import('./server.ts')).startServer(server, tellRequest);
@@ -70,7 +78,7 @@ const maxExtraWait = 2_000;
 const retryPause = 100;
 
 async function checkGoal(goal: PageGoal, kind: LivePageKind, source: string): Promise<PageProblem | null> {
-    await show(kind, source);
+    await show(kind, source, false);
     await settle();
     for (const step of goal.steps ?? []) {
         if (failure !== undefined) break;
@@ -107,11 +115,12 @@ for (const name of ['log', 'info', 'warn', 'error'] as const) {
 }
 
 /** Notes of the browser itself, such as a late ResizeObserver. WebKit hides their text from a frame without an origin. */
-const isBrowserNote = ({error, message}: ErrorEvent) => !error && /^(?:Script error\.|ResizeObserver loop)/.test(message);
+const isBrowserNote = ({error, message}: ErrorEvent) =>
+    !error && /^(?:Script error\.|ResizeObserver loop)/.test(message);
 window.addEventListener('error', event => {
-    if (!isBrowserNote(event)) fail(event.error ?? event.message);
+    if (!isBrowserNote(event)) failPage(event.error ?? event.message);
 });
-window.addEventListener('unhandledrejection', event => fail(event.reason));
+window.addEventListener('unhandledrejection', event => failPage(event.reason));
 // A link or a form would replace the lesson's page with an error of the browser.
 window.addEventListener('submit', event => event.preventDefault());
 window.addEventListener('click', event => {
@@ -128,7 +137,7 @@ window.addEventListener('message', (event: MessageEvent<unknown>) => {
     if (!isSourceWithinLimit(request.source)) return;
     current = request.id;
     if (request.type === 'show') {
-        void show(request.kind, request.source);
+        void show(request.kind, request.source, true);
         return;
     }
     void checkGoal(request.goal, request.kind, request.source).then(problem =>

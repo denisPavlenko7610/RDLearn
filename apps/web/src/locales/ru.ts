@@ -326,6 +326,7 @@ export const ru = {
         pages: 'HTML и CSS',
         react: 'React',
         vue: 'Vue',
+        playwright: 'Playwright',
         angular: 'Angular',
         title: (count: number) => `Задания с проверкой: ${count}`,
         loadError: 'Не удалось загрузить список заданий.',

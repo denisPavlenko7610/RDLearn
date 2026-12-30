@@ -100,6 +100,14 @@ for (const kind of livePageKinds) {
   });
 }
 
+/** Tests of a lesson pass; an example with a failing test on purpose is marked `broken`. */
+const exampleGoals: Record<string, object[]> = {
+  playwright: [
+    { id: "passed", title: "", select: "#tests li[data-status='passed']" },
+    { id: "failed", title: "", select: "#tests li[data-status='failed']", count: 0 },
+  ],
+};
+
 async function checkExamples(page: Page, kind: string) {
   const examples = readPageCourses((file) => file.endsWith("lesson.md")).flatMap(({ file, text }) =>
     [...text.matchAll(/^```(\w+) run([^\n]*)\n([\s\S]*?)^```/gm)]
@@ -112,13 +120,13 @@ async function checkExamples(page: Page, kind: string) {
   await page.goto("/about");
   const problems = await page.evaluate(`(async () => {
     ${readPageCheck()}
-    const goals = [{ id: "drawn", title: "", select: "body > *" }];
+    const goals = ${JSON.stringify(exampleGoals[kind] ?? [{ id: "drawn", title: "", select: "body > *" }])};
     const queue = ${JSON.stringify(examples)};
     const found = [];
     await Promise.all(Array.from({ length: 4 }, async () => {
       for (let next = queue.shift(); next; next = queue.shift()) {
         const { status, tests } = await checkLivePage(next.id, next.kind, goals, next.source, JSON.stringify);
-        if (status !== "passed") found.push(next.id + ": " + (tests[0]?.actual ?? status));
+        if (status !== "passed") found.push(next.id + ": " + (tests.find((item) => !item.passed)?.actual ?? status));
       }
     }));
     return found;

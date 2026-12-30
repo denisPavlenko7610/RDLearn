@@ -430,7 +430,7 @@ export const testKit = String.raw`(function (report) {
         if (!failure && pending.some(entry => !entry.awaited)) {
             failure = {error: new Error('Promise returned by an assertion was not awaited. Add "await" before expect(...).')};
         }
-        for (const {afterEach} of [...groups].reverse()) for (const action of afterEach) await attempt(action);
+        for (const {afterEach} of [...groups].reverse()) for (const action of [...afterEach].reverse()) await attempt(action);
         const path = [...groups.map(item => item.name), name].filter(Boolean).join(' > ');
         const error = failure?.error;
         report({name: path, status: failure ? 'failed' : 'passed', message: failure && (error instanceof Error ? error.name + ': ' + error.message : 'Error: ' + show(error))});

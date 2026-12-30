@@ -13,6 +13,8 @@ export interface PageGoal {
      * `wait 50`. Only pages with scripts have steps, and every goal starts from a new page.
      */
     steps?: string[];
+    /** Changes of the learner's code before the run: a test must notice that the site under test is broken. */
+    replace?: {from: string; to: string}[];
     /** Width of the page in pixels; `defaultPageWidth` without it. */
     width?: number;
     /** Keeps the elements with exactly this text; line breaks and extra spaces do not matter. */

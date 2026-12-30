@@ -5,7 +5,7 @@ export interface SourceFile {
     firstLine: number;
 }
 
-const marker = /^(?:\/\/|<!--)\s+([\w-]+(?:\.test)?\.(?:vue|tsx?|jsx?))(?:\s+-->)?\s*$/;
+const marker = /^(?:\/\/|<!--)\s+([\w-]+(?:\.(?:test|spec))?\.(?:vue|html|tsx?|jsx?))(?:\s+-->)?\s*$/;
 
 /** One text holds several files: `// Card.tsx` or `<!-- Card.vue -->` alone on a line starts the next one. */
 export function splitFiles(text: string, mainName: string): SourceFile[] {

@@ -1,0 +1,204 @@
+<!-- Кофейня для уроков об автотестах. `fault` ломает её нарочно, список поломок в Docs/ADR-036-playwright-runner.md. -->
+<title>Кофейня «Горизонт»</title>
+<style>
+    body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 0 auto; padding: 1rem; color: #22201d; background: #fffaf2; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    h1 { font-size: 1.25rem; margin: 0; }
+    nav { display: flex; gap: 1rem; }
+    a { color: #8a3b12; }
+    button { font: inherit; padding: .35rem .8rem; border: 0; border-radius: .5rem; color: #fff; background: #8a3b12; cursor: pointer; }
+    button:disabled { background: #a69a8e; cursor: default; }
+    input, select { font: inherit; padding: .3rem .5rem; border: 1px solid #a69a8e; border-radius: .4rem; }
+    ul { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: .5rem; }
+    li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: .75rem; padding: .5rem .75rem; border-radius: .6rem; background: #fff; border: 1px solid #eadfce; }
+    li h2 { font-size: 1rem; margin: 0; }
+    p { margin: .4rem 0; }
+    form { display: grid; gap: .7rem; justify-items: start; margin-top: 1rem; }
+    fieldset { border: 1px solid #eadfce; border-radius: .5rem; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    td, th { text-align: left; padding: .35rem; border-bottom: 1px solid #eadfce; }
+    [role='alert'] { color: #a3172b; font-weight: 700; }
+</style>
+<header>
+    <h1>Кофейня «Горизонт»</h1>
+    <nav>
+        <a href="#/">Меню</a>
+        <a href="#/cart">Корзина: <span data-testid="cart-count">0</span></a>
+    </nav>
+</header>
+<main></main>
+<p role="status"></p>
+
+<script type="module">
+    const main = document.querySelector('main');
+    const status = document.querySelector('[role=status]');
+    const cart = JSON.parse(localStorage.getItem('cart') ?? '{}');
+    let menu = [];
+    let discount = 0;
+
+    const element = (html) => {
+        const box = document.createElement('div');
+        box.innerHTML = html;
+        return box.firstElementChild;
+    };
+    const lines = () => menu.filter(({id}) => cart[id]).map(dish => ({...dish, count: cart[dish.id]}));
+    const total = () => {
+        const sum = lines().reduce((all, {price, count}) => all + price * (fault === 'one-of-each' ? 1 : count), 0);
+        return Math.round(sum * (1 - discount));
+    };
+    const save = () => {
+        localStorage.setItem('cart', JSON.stringify(cart));
+        const count = Object.values(cart).reduce((all, one) => all + one, 0);
+        if (fault !== 'old-count') document.querySelector('[data-testid=cart-count]').textContent = count;
+    };
+    const change = (id, step) => {
+        cart[id] = (cart[id] ?? 0) + step;
+        if (cart[id] < 1) delete cart[id];
+        save();
+    };
+
+    function showMenu() {
+        main.replaceChildren(
+            element('<form role="search"><label>Поиск <input type="search"></label><label><input type="checkbox"> Только без кофеина</label></form>'),
+            element('<ul aria-label="Меню"></ul>'),
+        );
+        const [search, calm] = main.querySelectorAll('input');
+        const list = main.querySelector('ul');
+        const draw = () => {
+            const text = fault === 'strict-search' ? search.value : search.value.trim().toLowerCase();
+            const found = menu.filter(dish => (fault === 'strict-search' ? dish.name : dish.name.toLowerCase()).includes(text) && (!calm.checked || !dish.caffeine));
+            list.replaceChildren(
+                ...found.map(dish => {
+                    const isOut = !dish.left && fault !== 'sold-out';
+                    const item = element(`<li><h2>${dish.name}</h2><span>${dish.price} грн</span><button ${isOut ? 'disabled' : ''}>${dish.left ? 'В корзину' : 'Закончился'}</button></li>`);
+                    item.querySelector('button').addEventListener('click', () => {
+                        change(dish.id, 1);
+                        status.textContent = `${dish.name} в корзине`;
+                    });
+                    return item;
+                }),
+            );
+            if (!found.length) list.replaceChildren(element('<li>Ничего не нашлось</li>'));
+        };
+        search.addEventListener('input', draw);
+        calm.addEventListener('change', draw);
+        draw();
+    }
+
+    function showCart() {
+        if (!lines().length) {
+            main.replaceChildren(element('<p>Корзина пуста</p>'));
+            return;
+        }
+        main.replaceChildren(
+            element('<table><thead><tr><th>Блюдо</th><th>Сколько</th><th>Цена</th><th></th></tr></thead><tbody></tbody></table>'),
+            element('<p>Итого: <strong data-testid="total"></strong></p>'),
+            element('<form><label>Промокод <input name="code"></label><button>Применить</button></form>'),
+            element('<p><a href="#/order">Оформить заказ</a></p>'),
+        );
+        const draw = () => {
+            main.querySelector('tbody').replaceChildren(
+                ...lines().map(({id, name, price, count}) => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td>${name}</td><td>${count}</td><td>${price * count} грн</td><td><button aria-label="Убрать ${name}">−</button></td>`;
+                    row.querySelector('button').addEventListener('click', () => {
+                        change(id, -1);
+                        if (lines().length) draw();
+                        else showCart();
+                    });
+                    return row;
+                }),
+            );
+            main.querySelector('[data-testid=total]').textContent = `${total()} грн`;
+        };
+        main.querySelector('form').addEventListener('submit', event => {
+            event.preventDefault();
+            const code = event.target.code.value.trim().toUpperCase();
+            discount = code === 'ЧАЙ10' && fault !== 'no-discount' ? 0.1 : 0;
+            status.textContent = code === 'ЧАЙ10' ? 'Скидка 10 %' : 'Такого промокода нет';
+            draw();
+        });
+        draw();
+    }
+
+    function showOrder() {
+        main.replaceChildren(
+            element(`<form aria-label="Заказ">
+                <label>Имя <input name="who" required></label>
+                <label>Столик <select name="table"><option value="">Выбери столик</option><option value="window">У окна</option><option value="stage">У сцены</option><option value="quiet">Тихий угол</option></select></label>
+                <fieldset><legend>Как подать</legend><label><input type="radio" name="way" value="here" checked> Здесь</label> <label><input type="radio" name="way" value="away"> С собой</label></fieldset>
+                <label><input type="checkbox" name="hot"> Знаю, что чай горячий</label>
+                <button>Заказать</button>
+            </form>`),
+            element('<p role="alert"></p>'),
+        );
+        const form = main.querySelector('form');
+        const alert = main.querySelector('[role=alert]');
+        form.noValidate = true;
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            alert.textContent = '';
+            if (!form.who.value.trim() && fault !== 'nameless') return void (alert.textContent = 'Напиши имя');
+            if (!form.table.value) return void (alert.textContent = 'Выбери столик');
+            if (!form.hot.checked) return void (alert.textContent = 'Чай правда горячий, поставь галочку');
+            const button = form.querySelector('button');
+            if (fault !== 'double-order') button.disabled = true;
+            const response = await fetch('/api/orders', {
+                method: 'POST',
+                headers: {'content-type': 'application/json'},
+                body: JSON.stringify({who: form.who.value.trim(), table: form.table.value, away: form.way.value === 'away', lines: lines().map(({id, count}) => ({id, count}))}),
+            }).catch(() => undefined);
+            button.disabled = false;
+            if (!response?.ok) {
+                if (fault !== 'silent-error') alert.textContent = response ? 'Кухня не приняла заказ. Попробуй ещё раз' : 'Нет связи. Заказ не отправлен';
+                return;
+            }
+            const {number, who} = await response.json();
+            if (fault !== 'full-cart') Object.keys(cart).forEach(id => delete cart[id]);
+            save();
+            main.replaceChildren(element(`<section><h2>Заказ принят</h2><p>Номер ${number}, ${who}. Готовим</p></section>`));
+        });
+    }
+
+    function route() {
+        status.textContent = '';
+        const path = location.hash.slice(1) || '/';
+        if (path === '/cart') showCart();
+        else if (path === '/order') showOrder();
+        else showMenu();
+    }
+    main.textContent = 'Загружаем меню…';
+    const response = await fetch('/api/menu').catch(() => undefined);
+    if (response?.ok) {
+        menu = await response.json();
+        save();
+        window.addEventListener('hashchange', route);
+        route();
+    } else main.replaceChildren(element('<p role="alert">Меню не загрузилось</p>'));
+</script>
+<!-- server.js -->
+const menu = [
+    {id: 1, name: 'Чай с мятой', price: 45, caffeine: false, left: 12},
+    {id: 2, name: 'Чай чёрный', price: 40, caffeine: true, left: 9},
+    {id: 3, name: 'Какао', price: 60, caffeine: false, left: 7},
+    {id: 4, name: 'Пирог с вишней', price: 85, caffeine: false, left: 4},
+    {id: 5, name: 'Драконий чай', price: 300, caffeine: true, left: 0},
+];
+let last = 40;
+const later = ms => new Promise(done => setTimeout(done, ms));
+
+export default async function (request) {
+    const {pathname} = new URL(request.url);
+    if (pathname === '/api/menu' && request.method === 'GET') {
+        await later(fault === 'slow' ? 1500 : 120);
+        return Response.json(menu);
+    }
+    if (pathname === '/api/orders' && request.method === 'POST') {
+        const {who, lines} = await request.json();
+        await later(150);
+        if (!who) return Response.json({title: 'Нужно имя', status: 400}, {status: 400});
+        if (!lines?.length) return Response.json({title: 'Пустой заказ', status: 400}, {status: 400});
+        return Response.json({number: ++last, who}, {status: 201});
+    }
+    return Response.json({title: 'Нет такого адреса', status: 404}, {status: 404});
+}

@@ -10,7 +10,7 @@
     "id": { "$ref": "#/$defs/id" },
     "locale": { "$ref": "#/$defs/locale" },
     "revision": { "type": "integer", "minimum": 1 },
-    "language": { "enum": ["csharp", "aspnet", "fastapi", "python", "pandas", "lua", "luau", "javascript", "typescript", "sql", "postgres", "cpp", "c", "shell", "html", "react", "vue", "angular"] },
+    "language": { "enum": ["csharp", "aspnet", "fastapi", "python", "pandas", "lua", "luau", "javascript", "typescript", "sql", "postgres", "cpp", "c", "shell", "html", "react", "vue", "angular", "playwright"] },
     "kind": { "enum": ["ConsoleOutput", "VisualSimulation", "Terminal", "WebPage"] },
     "inputMode": { "enum": ["replay"] },
     "grid": { "$ref": "#/$defs/grid" },
@@ -56,11 +56,11 @@
       "if": { "properties": { "kind": { "const": "WebPage" } } },
       "then": {
         "properties": {
-          "language": { "enum": ["html", "react", "vue", "angular"] },
+          "language": { "enum": ["html", "react", "vue", "angular", "playwright"] },
           "tests": { "type": "array", "items": { "$ref": "#/$defs/pageGoal" } }
         }
       },
-      "else": { "properties": { "language": { "not": { "enum": ["html", "react", "vue", "angular"] } } } }
+      "else": { "properties": { "language": { "not": { "enum": ["html", "react", "vue", "angular", "playwright"] } } } }
     },
     {
       "if": { "properties": { "kind": { "enum": ["ConsoleOutput", "VisualSimulation"] } } },
@@ -136,6 +136,16 @@
           "type": "array",
           "minItems": 1,
           "items": { "type": "string", "pattern": "^(click .+|type .+ = .*|press .+ \\S+|wait \\d{1,4})$" }
+        },
+        "replace": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to"],
+            "properties": { "from": { "$ref": "#/$defs/codeLine" }, "to": { "$ref": "#/$defs/codeLine" } }
+          }
         },
         "width": { "type": "integer", "minimum": 240, "maximum": 1920 },
         "text": { "$ref": "#/$defs/nonEmpty" },

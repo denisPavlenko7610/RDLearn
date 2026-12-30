@@ -2,6 +2,7 @@ import * as React from 'react';
 import {flushSync} from 'react-dom';
 import {createRoot, type Root} from 'react-dom/client';
 import {toAccessibleName} from './accessible-name.ts';
+import {isReachable, readRole} from './roles.ts';
 
 /** The part of React Testing Library and user-event that the lessons use. The real one needs a development build of React. */
 const pause = globalThis.setTimeout;
@@ -20,62 +21,6 @@ export function createStage() {
     stage.id = 'test-stage';
     document.body.append(stage);
     return stage;
-}
-
-const inputRoles: Record<string, string> = {
-    checkbox: 'checkbox',
-    radio: 'radio',
-    range: 'slider',
-    number: 'spinbutton',
-    search: 'searchbox',
-    button: 'button',
-    submit: 'button',
-    reset: 'button',
-    text: 'textbox',
-    email: 'textbox',
-    tel: 'textbox',
-    url: 'textbox',
-};
-const tagRoles: Record<string, string> = {
-    BUTTON: 'button',
-    TEXTAREA: 'textbox',
-    SELECT: 'combobox',
-    OPTION: 'option',
-    UL: 'list',
-    OL: 'list',
-    LI: 'listitem',
-    NAV: 'navigation',
-    MAIN: 'main',
-    ARTICLE: 'article',
-    DIALOG: 'dialog',
-    TABLE: 'table',
-    TR: 'row',
-    TD: 'cell',
-    TH: 'columnheader',
-    HR: 'separator',
-    OUTPUT: 'status',
-    PROGRESS: 'progressbar',
-    P: 'paragraph',
-};
-
-function readRole(element: Element): string | undefined {
-    const own = element.getAttribute('role');
-    if (own) return own;
-    if (/^H[1-6]$/.test(element.tagName)) return 'heading';
-    if (element instanceof HTMLInputElement) return inputRoles[element.type];
-    if (element instanceof HTMLAnchorElement) return element.hasAttribute('href') ? 'link' : undefined;
-    if (element instanceof HTMLImageElement) return element.alt === '' ? 'presentation' : 'img';
-    if (element instanceof HTMLFormElement) return toAccessibleName(element) ? 'form' : undefined;
-    return tagRoles[element.tagName];
-}
-
-function isReachable(element: Element): boolean {
-    for (let node: Element | null = element; node; node = node.parentElement) {
-        if (node.getAttribute('aria-hidden') === 'true') return false;
-        const {display, visibility} = getComputedStyle(node);
-        if (display === 'none' || visibility === 'hidden') return false;
-    }
-    return true;
 }
 
 const all = (scope: Element) => [...scope.querySelectorAll<HTMLElement>('*')];

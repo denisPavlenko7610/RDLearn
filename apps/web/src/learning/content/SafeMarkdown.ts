@@ -25,7 +25,7 @@ export function SafeMarkdown({children, components, sections = false}: SafeMarkd
             // A single tilde stays text: it is ordinary prose, not strikethrough.
             remarkPlugins: [[remarkGfm, {singleTilde: false}], remarkRequests],
             rehypePlugins: [
-                [rehypeHighlight, {languages: {...common, gdscript, xml: htmlWithServer}, aliases: {csharp: ['aspnet'], python: ['fastapi', 'pandas'], sql: ['postgres'], xml: ['vue'], typescript: ['react', 'angular']}, plainText: ['text', 'quiz', 'predict', 'order', 'fill', 'bug', 'pairs', 'talk', 'compare', 'work', ...visualKinds]}],
+                [rehypeHighlight, {languages: {...common, gdscript, xml: htmlWithServer}, aliases: {csharp: ['aspnet'], python: ['fastapi', 'pandas'], sql: ['postgres'], xml: ['vue'], typescript: ['react', 'angular', 'playwright']}, plainText: ['text', 'quiz', 'predict', 'order', 'fill', 'bug', 'pairs', 'talk', 'compare', 'work', ...visualKinds]}],
                 rehypeHeadingAnchors,
                 ...(sections ? [rehypeLessonSections] : []),
             ],
