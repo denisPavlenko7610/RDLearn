@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-036",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Где кучнее",
+  "purpose": "Найти части, в которых собрались почти все ошибки.",
+  "statement": "В `bugs` названия частей, где нашли ошибки. Посчитай ошибки по частям и напечатай части от большего к меньшему: `доставка: 5`. Остановись, как только напечатанные вместе дадут не меньше 80 % всех ошибок.",
+  "starterCode": "const bugs = ['доставка', 'доставка', 'корзина', 'доставка', 'профиль', 'поиск', 'доставка', 'корзина', 'корзина', 'доставка'];\nconst counts = {};\nfor (const part of bugs) {\n  counts[part] = 1;\n}\nlet seen = 0;\nfor (const [part, count] of Object.entries(counts)) {\n  seen += count;\n  console.log(part + ': ' + count);\n}\nconsole.log('это ' + seen + ' из ' + bugs.length);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "доставка: 5\nкорзина: 3\nэто 8 из 10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "'профиль', 'поиск'",
+          "to": "'корзина', 'корзина'"
+        }
+      ],
+      "expectedStdout": "доставка: 5\nкорзина: 5\nэто 10 из 10\n"
+    }
+  ],
+  "hints": [
+    "Счётчик: `counts[part] = (counts[part] ?? 0) + 1`.",
+    "`Object.entries(counts).sort((a, b) => b[1] - a[1])`",
+    "if (seen >= bugs.length * 0.8) break;"
+  ],
+  "solution": "const bugs = ['доставка', 'доставка', 'корзина', 'доставка', 'профиль', 'поиск', 'доставка', 'корзина', 'корзина', 'доставка'];\nconst counts = {};\nfor (const part of bugs) {\n  counts[part] = (counts[part] ?? 0) + 1;\n}\nlet seen = 0;\nfor (const [part, count] of Object.entries(counts).sort((a, b) => b[1] - a[1])) {\n  if (seen >= bugs.length * 0.8) break;\n  seen += count;\n  console.log(part + ': ' + count);\n}\nconsole.log('это ' + seen + ' из ' + bugs.length);\n",
+  "explanation": "Две части из пяти дали почти всё. Туда и пойдёт следующая прогулка.",
+  "difficulty": "medium"
+}

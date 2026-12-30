@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-920",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Четыреста замков за минуту",
+  "purpose": "Написать табличную проверку своими руками.",
+  "request": {
+    "programId": "four-hundred-locks",
+    "speaker": "delta",
+    "mood": "happy",
+    "text": "ДАЙТЕ ТАБЛИЦУ И ПРАВИЛО. ОСТАЛЬНОЕ СДЕЛАЮ САМА. ВКУС СУПА НЕ ПРЕДЛАГАТЬ.",
+    "after": {
+      "mood": "proud",
+      "text": "ПРОВЕРЕНО. ОДИН ЗАМОК НЕ ПРАВ. Я С НИМ ПОГОВОРЮ."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "ТАБЛИЦА ИЗМЕНИЛАСЬ. ПОВТОРИТЬ."
+    }
+  },
+  "statement": "Допиши `each(rows, check)`: для каждой строки `[вход, ожидаем]` вызови `check(вход)` и напечатай `ок вход` или `упало вход: ждали …, получили …`. В конце напечатай `упало: N`.",
+  "starterCode": "const opens = code => code.length === 4 && code !== '1234';\n\nfunction each(rows, check) {\n  let failed = 0;\n  console.log(check(rows[0][0]));\n  console.log('упало: ' + failed);\n}\n\neach([['7391', true], ['1234', false], ['12', false], ['0000', false]], opens);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ок 7391\nок 1234\nок 12\nупало 0000: ждали false, получили true\nупало: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "['0000', false]",
+          "to": "['777', false]"
+        }
+      ],
+      "expectedStdout": "ок 7391\nок 1234\nок 12\nок 777\nупало: 0\n"
+    }
+  ],
+  "hints": [
+    "Разбери строку: `for (const [input, expected] of rows)`.",
+    "Сравнение: `actual === expected`.",
+    "Счётчик падений увеличивай там же, где печатаешь."
+  ],
+  "solution": "const opens = code => code.length === 4 && code !== '1234';\n\nfunction each(rows, check) {\n  let failed = 0;\n  for (const [input, expected] of rows) {\n    const actual = check(input);\n    if (actual === expected) {\n      console.log('ок ' + input);\n    } else {\n      failed++;\n      console.log('упало ' + input + ': ждали ' + expected + ', получили ' + actual);\n    }\n  }\n  console.log('упало: ' + failed);\n}\n\neach([['7391', true], ['1234', false], ['12', false], ['0000', false]], opens);\n",
+  "explanation": "Ты написал маленький `test.each`. Настоящий делает то же и красиво красит.",
+  "difficulty": "medium"
+}

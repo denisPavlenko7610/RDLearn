@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Таблица сама",
+  "purpose": "Построить все сочетания программой.",
+  "statement": "Построй все сочетания ответов «да» и «нет» для списка `conditions` и напечатай их по строке: ответы через пробел. Порядок: сначала все «да», последнее условие меняется быстрее всех.",
+  "starterCode": "const conditions = ['билет', 'долг'];\nlet rows = [[]];\nrows = [['да'], ['нет']];\nconsole.log(conditions.join(' '));\nfor (const row of rows) console.log(row.join(' '));\nconsole.log('сочетаний: ' + rows.length);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "билет долг\nда да\nда нет\nнет да\nнет нет\nсочетаний: 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "['билет', 'долг']",
+          "to": "['билет', 'долг', 'ребёнок']"
+        }
+      ],
+      "expectedStdout": "билет долг ребёнок\nда да да\nда да нет\nда нет да\nда нет нет\nнет да да\nнет да нет\nнет нет да\nнет нет нет\nсочетаний: 8\n"
+    }
+  ],
+  "hints": [
+    "Начни со списка с одной пустой строкой и для каждого условия удвой его.",
+    "`rows.flatMap(row => [[...row, 'да'], [...row, 'нет']])`",
+    "for (const condition of conditions) rows = …"
+  ],
+  "solution": "const conditions = ['билет', 'долг'];\nlet rows = [[]];\nfor (const condition of conditions) {\n  rows = rows.flatMap(row => [[...row, 'да'], [...row, 'нет']]);\n}\nconsole.log(conditions.join(' '));\nfor (const row of rows) console.log(row.join(' '));\nconsole.log('сочетаний: ' + rows.length);\n",
+  "explanation": "Каждый проход удваивает число строк: 1, 2, 4, 8.",
+  "difficulty": "medium"
+}

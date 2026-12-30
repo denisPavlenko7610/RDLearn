@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Правило словами",
+  "purpose": "Превратить описание в случаи.",
+  "statement": "Описание: «Заказ от 1000 монет везут бесплатно, остальные за 90. Участникам клуба доставка бесплатна всегда. За хрупкое берут 40 сверху, со всех». Случай это `[сумма, в клубе, хрупкое, цена]`. Найди все поломки не больше чем за 6 случаев.",
+  "starterCode": "import { hunt } from 'bug-lab';\n\nhunt('доставка', [\n  [500, false, false, 90],\n], { limit: 6 });\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Цена доставки\nВсе поломки найдены: 6 из 6\n"
+    }
+  ],
+  "hints": [
+    "«Со всех» значит и с участников клуба, и с больших заказов.",
+    "Ровно 1000 это уже «от 1000».",
+    "[500, true, true, 40],"
+  ],
+  "solution": "import { hunt } from 'bug-lab';\n\nhunt('доставка', [\n  [500, false, false, 90],\n  [500, true, true, 40],\n  [1000, false, true, 40],\n  [500, false, true, 130],\n  [2000, true, false, 0],\n], { limit: 6 });\n",
+  "explanation": "Последние два слова описания, «со всех», закрыли сразу две поломки.",
+  "difficulty": "medium"
+}

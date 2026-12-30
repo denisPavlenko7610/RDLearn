@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-042",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кнопка на ходу",
+  "purpose": "Проверить модель лифта по состояниям.",
+  "statement": "Допиши `press(state, action)`: из `закрыт` действие `вызов` ведёт в `открыт`, из `открыт` действие `этаж` ведёт в `едет`, из `едет` действие `приехал` ведёт в `открыт`. Всё остальное не меняет состояние.",
+  "starterCode": "function press(state, action) {\n  return action === 'вызов' ? 'открыт' : state;\n}\n\nlet state = 'закрыт';\nfor (const action of ['вызов', 'этаж', 'вызов', 'приехал']) {\n  const before = state;\n  state = press(state, action);\n  console.log(action + ': ' + before + ' -> ' + state);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "вызов: закрыт -> открыт\nэтаж: открыт -> едет\nвызов: едет -> едет\nприехал: едет -> открыт\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "['вызов', 'этаж', 'вызов', 'приехал']",
+          "to": "['этаж', 'вызов', 'приехал', 'этаж']"
+        }
+      ],
+      "expectedStdout": "этаж: закрыт -> закрыт\nвызов: закрыт -> открыт\nприехал: открыт -> открыт\nэтаж: открыт -> едет\n"
+    }
+  ],
+  "hints": [
+    "Запиши переходы объектом: `{ закрыт: { вызов: 'открыт' } }`.",
+    "Нет перехода, остаёмся: `?? state`.",
+    "return moves[state][action] ?? state;"
+  ],
+  "solution": "function press(state, action) {\n  const moves = {\n    закрыт: { вызов: 'открыт' },\n    открыт: { этаж: 'едет' },\n    едет: { приехал: 'открыт' },\n  };\n  return moves[state][action] ?? state;\n}\n\nlet state = 'закрыт';\nfor (const action of ['вызов', 'этаж', 'вызов', 'приехал']) {\n  const before = state;\n  state = press(state, action);\n  console.log(action + ': ' + before + ' -> ' + state);\n}\n",
+  "explanation": "Последняя строка таблицы держит двери запертыми на ходу. Её и проверяют первой.",
+  "difficulty": "medium"
+}

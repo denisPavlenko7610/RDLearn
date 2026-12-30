@@ -238,6 +238,11 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'nd-server': 'serverRoom',
     'nd-data': 'vault',
     'nd-life': 'controlDesk',
+    // testing-basics
+    'tb-start': 'testRange',
+    'tb-design': 'laboratory',
+    'tb-kinds': 'bridge',
+    'tb-work': 'bureau',
     // frontend-testing
     'ft-logic': 'laboratory',
     'ft-time': 'clockTower',

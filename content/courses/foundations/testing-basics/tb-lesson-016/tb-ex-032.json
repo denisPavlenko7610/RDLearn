@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-032",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Тоннель без двойников",
+  "purpose": "Научить сервер узнавать повторный запрос.",
+  "statement": "Приложение повторяет запрос, если ответ потерялся, и посылает тот же `id`. Допиши `createOrder`: если заказ с таким `id` уже есть, верни его, а нового не создавай.",
+  "starterCode": "const orders = new Map();\nlet last = 0;\n\nfunction createOrder(id, dish) {\n  const order = { number: ++last, dish };\n  orders.set(last, order);\n  return order;\n}\n\nconst first = createOrder('a1', 'пирог');\nconst again = createOrder('a1', 'пирог');\nconst other = createOrder('a1', 'чай');\nconsole.log(first.number, again.number, other.number);\nconsole.log('заказов: ' + orders.size);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1 1 1\nзаказов: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "createOrder('a1', 'чай')",
+          "to": "createOrder('b2', 'чай')"
+        }
+      ],
+      "expectedStdout": "1 1 2\nзаказов: 2\n"
+    }
+  ],
+  "hints": [
+    "Заказы лежат в `Map`: ключ это `id`.",
+    "Проверка: `if (orders.has(id)) return orders.get(id);`",
+    "Поставь её до создания."
+  ],
+  "solution": "const orders = new Map();\nlet last = 0;\n\nfunction createOrder(id, dish) {\n  if (orders.has(id)) return orders.get(id);\n  const order = { number: ++last, dish };\n  orders.set(id, order);\n  return order;\n}\n\nconst first = createOrder('a1', 'пирог');\nconst again = createOrder('a1', 'пирог');\nconst other = createOrder('a1', 'чай');\nconsole.log(first.number, again.number, other.number);\nconsole.log('заказов: ' + orders.size);\n",
+  "explanation": "Повтор стал безопасным. Такой номер называют ключом идемпотентности.",
+  "difficulty": "medium"
+}

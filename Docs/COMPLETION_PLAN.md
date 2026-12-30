@@ -2758,6 +2758,9 @@ Pages Function с D1 ([ADR-019](ADR-019-visit-counter.md)); облачные к�
   ([ADR-034](ADR-034-fastapi-runner.md)). FastAPI стал шестнадцатой технологией опросника и добавлен во все сравнения серверов.
 - [x] **CF-3723 · L** pandas, NumPy и Matplotlib в раннере: язык `pandas`, таблицы уроков, графики под примером
   ([ADR-035](ADR-035-pandas-runner.md)). Готов курс `data-analysis`. От CF-3704 остались `math-for-data` и `bi-dashboards`.
+- [x] **CF-3724 · M** Лаборатория ошибок для уроков тестирования: `import {hunt, pairs, review, sort} from 'bug-lab'` прячет сломанные
+  копии программ, случаи ученика ловят их по одной. Готов курс `testing-basics`. От CF-3710 остались `api-testing`,
+  `e2e-testing` и `load-testing`.
 - [ ] **CF-3722 · XL** Django: отдельный курс `django` с админкой, ORM и входом. Сначала решить, как запускать Django в Pyodide.
 - [ ] `Sonnet / Sol` **CF-3370 · L** Unreal, модуль 2 «Blueprint» (UE-006–010). Закрывает CF-1196–1200. Зависит от
   CF-3369.

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-919",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Премия за запятые",
+  "purpose": "Посчитать долю ошибок, которые утекли к гостям.",
+  "request": {
+    "programId": "comma-bonus",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "Начальник принёс график: ошибок находим всё больше, ура. А гости жалуются тоже всё больше. Посчитай число, которое не соврёт.",
+    "after": {
+      "mood": "proud",
+      "text": "Вот оно, честное число. Начальник попросил график покрасивее, я отказал с уважением."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Прошёл ещё один месяц. Доля растёт или падает?"
+    }
+  },
+  "statement": "В каждом месяце `ours` нашли мы, `guests` нашли гости. Напечатай `месяц: утекло N%`, где N это доля ошибок гостей от всех, округлённая до целого. В конце напечатай `становится лучше`, если доля последнего месяца меньше первого, иначе `становится хуже`.",
+  "starterCode": "const months = [\n  { name: 'октябрь', ours: 36, guests: 4 },\n  { name: 'ноябрь', ours: 48, guests: 12 },\n  { name: 'декабрь', ours: 60, guests: 30 },\n];\nconst leaks = months.map(month => month.guests);\nmonths.forEach((month, index) => console.log(month.name + ': утекло ' + leaks[index] + '%'));\nconsole.log(leaks.at(-1) < leaks[0] ? 'становится лучше' : 'становится хуже');\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "октябрь: утекло 10%\nноябрь: утекло 20%\nдекабрь: утекло 33%\nстановится хуже\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "ours: 60, guests: 30",
+          "to": "ours: 90, guests: 6"
+        }
+      ],
+      "expectedStdout": "октябрь: утекло 10%\nноябрь: утекло 20%\nдекабрь: утекло 6%\nстановится лучше\n"
+    }
+  ],
+  "hints": [
+    "Всего: `ours + guests`.",
+    "Доля: `Math.round((guests / total) * 100)`.",
+    "leaks.at(-1) < leaks[0]"
+  ],
+  "solution": "const months = [\n  { name: 'октябрь', ours: 36, guests: 4 },\n  { name: 'ноябрь', ours: 48, guests: 12 },\n  { name: 'декабрь', ours: 60, guests: 30 },\n];\nconst leaks = months.map(month => Math.round((month.guests / (month.ours + month.guests)) * 100));\nmonths.forEach((month, index) => console.log(month.name + ': утекло ' + leaks[index] + '%'));\nconsole.log(leaks.at(-1) < leaks[0] ? 'становится лучше' : 'становится хуже');\n",
+  "explanation": "Ошибок находим вдвое больше, но к гостям утекает всё большая часть. График начальника это прятал.",
+  "difficulty": "medium"
+}

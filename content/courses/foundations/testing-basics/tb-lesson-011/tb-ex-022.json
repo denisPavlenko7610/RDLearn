@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-022",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Два верных куска",
+  "purpose": "Проверить стык двух частей.",
+  "statement": "`pack` складывает заказ в строку, `unpack` читает её на складе. Допиши проверку стыка: для каждого заказа из `orders` сравни блюдо до и после дороги. Напечатай `доехало: …` с названием, если оно не изменилось, иначе `потерялось: …`.",
+  "starterCode": "const pack = order => order.dish + ',' + order.count;\nconst unpack = text => {\n  const [dish, count] = text.split(',');\n  return { dish, count: Number(count) };\n};\n\nconst orders = [{ dish: 'суп', count: 2 }, { dish: 'чай с мёдом', count: 1 }, { dish: 'пирог, вишня', count: 3 }];\nfor (const order of orders) {\n  console.log('доехало: ' + order.dish);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "доехало: суп\nдоехало: чай с мёдом\nпотерялось: пирог, вишня\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "'чай с мёдом'",
+          "to": "'чай, большой'"
+        }
+      ],
+      "expectedStdout": "доехало: суп\nпотерялось: чай, большой\nпотерялось: пирог, вишня\n"
+    }
+  ],
+  "hints": [
+    "Дорога туда и обратно: `unpack(pack(order))`.",
+    "Сравни `result.dish` и `order.dish`.",
+    "const arrived = unpack(pack(order));"
+  ],
+  "solution": "const pack = order => order.dish + ',' + order.count;\nconst unpack = text => {\n  const [dish, count] = text.split(',');\n  return { dish, count: Number(count) };\n};\n\nconst orders = [{ dish: 'суп', count: 2 }, { dish: 'чай с мёдом', count: 1 }, { dish: 'пирог, вишня', count: 3 }];\nfor (const order of orders) {\n  const arrived = unpack(pack(order));\n  console.log((arrived.dish === order.dish ? 'доехало: ' : 'потерялось: ') + order.dish);\n}\n",
+  "explanation": "Запятая внутри названия ломает договор. Каждая часть по отдельности о ней не знает.",
+  "difficulty": "medium"
+}

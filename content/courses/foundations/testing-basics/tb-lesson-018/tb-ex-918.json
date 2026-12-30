@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-918",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Буря и бантики",
+  "purpose": "Пересчитать риски, когда новость меняет картину.",
+  "request": {
+    "programId": "storm-bows",
+    "speaker": "iona",
+    "mood": "surprised",
+    "text": "Пришла сводка погоды, и всё поменялось! То, что вчера было пустяком, сегодня держит весь порт. Пересчитай, с чего начинать.",
+    "after": {
+      "mood": "proud",
+      "text": "Якорь держит. Бантики держатся тоже, из принципа."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сводку обновили. Порядок тот же?"
+    }
+  },
+  "statement": "В `news` новая вероятность для некоторых частей. Обнови `chance` у частей, которых касаются новости, и напечатай части от большего риска к меньшему: `якорь 25`. Если новости подняли риск части, допиши ` (было 5)`.",
+  "starterCode": "const parts = [\n  { name: 'арфа', chance: 1, harm: 1 },\n  { name: 'бантики', chance: 2, harm: 1 },\n  { name: 'маяк', chance: 2, harm: 4 },\n  { name: 'якорь', chance: 1, harm: 5 },\n];\nconst news = { якорь: 5, арфа: 4 };\nconst rows = parts.map(part => ({ name: part.name, before: part.chance * part.harm, risk: part.chance * part.harm }));\nrows.sort((a, b) => b.risk - a.risk);\nfor (const { name, before, risk } of rows) {\n  console.log(name + ' ' + risk + (risk > before ? ` (было ${before})` : ''));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "якорь 25 (было 5)\nмаяк 8\nарфа 4 (было 1)\nбантики 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ якорь: 5, арфа: 4 }",
+          "to": "{ маяк: 4, бантики: 5 }"
+        }
+      ],
+      "expectedStdout": "маяк 16 (было 8)\nбантики 5 (было 2)\nякорь 5\nарфа 1\n"
+    }
+  ],
+  "hints": [
+    "Запомни старый риск до обновления.",
+    "Новая вероятность: `news[part.name] ?? part.chance`.",
+    "risk > before ? ` (было ${before})` : ''"
+  ],
+  "solution": "const parts = [\n  { name: 'арфа', chance: 1, harm: 1 },\n  { name: 'бантики', chance: 2, harm: 1 },\n  { name: 'маяк', chance: 2, harm: 4 },\n  { name: 'якорь', chance: 1, harm: 5 },\n];\nconst news = { якорь: 5, арфа: 4 };\nconst rows = parts.map(part => ({\n  name: part.name,\n  before: part.chance * part.harm,\n  risk: (news[part.name] ?? part.chance) * part.harm,\n}));\nrows.sort((a, b) => b.risk - a.risk);\nfor (const { name, before, risk } of rows) {\n  console.log(name + ' ' + risk + (risk > before ? ` (было ${before})` : ''));\n}\n",
+  "explanation": "Оценка риска не высечена в камне. Новость пришла, порядок изменился.",
+  "difficulty": "medium"
+}

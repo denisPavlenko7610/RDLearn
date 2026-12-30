@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-910",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Некто Чрезвычайно",
+  "purpose": "Сделать отказ понятным человеку.",
+  "request": {
+    "programId": "long-swimmer",
+    "speaker": "timur",
+    "mood": "laugh",
+    "text": "Табло в бассейне отвечает одним словом «ошибка». Люди стоят мокрые и гадают, что не так. Пусть скажет по-человечески.",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь все знают, что не так, и стоят мокрые, но спокойные."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Записались ещё трое. Табло справится и с ними?"
+    }
+  },
+  "statement": "Допиши `explain(name)`: она возвращает подсказку для первого найденного нарушения или `'добро пожаловать, …'` с именем без пробелов по краям. Подсказки: `'напиши имя'` для пустого, `'имя короче на N'`, где N это сколько знаков лишних сверх 12, `'без цифр, пожалуйста'`.",
+  "starterCode": "function explain(name) {\n  return name ? 'добро пожаловать, ' + name : 'ошибка';\n}\n\nconsole.log(explain('  Тимур '));\nconsole.log(explain('   '));\nconsole.log(explain('Т1мур'));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "добро пожаловать, Тимур\nнапиши имя\nбез цифр, пожалуйста\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "'  Тимур '",
+          "to": "'Чрезвычайно важный'"
+        }
+      ],
+      "expectedStdout": "имя короче на 6\nнапиши имя\nбез цифр, пожалуйста\n"
+    }
+  ],
+  "hints": [
+    "Сначала `const clean = name.trim()`.",
+    "Лишние знаки: `clean.length - 12`.",
+    "Есть ли цифра: `/\\d/.test(clean)`."
+  ],
+  "solution": "function explain(name) {\n  const clean = name.trim();\n  if (!clean) return 'напиши имя';\n  if (clean.length > 12) return 'имя короче на ' + (clean.length - 12);\n  if (/\\d/.test(clean)) return 'без цифр, пожалуйста';\n  return 'добро пожаловать, ' + clean;\n}\n\nconsole.log(explain('  Тимур '));\nconsole.log(explain('   '));\nconsole.log(explain('Т1мур'));\n",
+  "explanation": "Хороший отказ говорит, что сделать, и сразу сколько.",
+  "difficulty": "medium"
+}

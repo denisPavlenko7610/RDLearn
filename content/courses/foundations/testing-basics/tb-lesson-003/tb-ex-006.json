@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-006",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Проверка по списку",
+  "purpose": "Отметить, что из чек-листа прошло, а что нет.",
+  "statement": "В `results` записаны ожидание и то, что вышло на самом деле. Напечатай для каждой строки `прошло` или `упало`, потом двоеточие и название, а в конце число упавших.",
+  "starterCode": "const results = [\n  { name: 'вход с верным паролем', expected: 'Привет, Кай', actual: 'Привет, Кай' },\n  { name: 'вход с неверным паролем', expected: 'Пароль не подошёл', actual: 'Ошибка 500' },\n  { name: 'вход с пустыми полями', expected: 'Заполни оба поля', actual: 'Заполни оба поля' },\n];\nlet failed = 0;\nfor (const check of results) {\n  console.log('прошло: ' + check.name);\n}\nconsole.log('упало всего: ' + failed);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "прошло: вход с верным паролем\nупало: вход с неверным паролем\nпрошло: вход с пустыми полями\nупало всего: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "actual: 'Привет, Кай'",
+          "to": "actual: 'Привет, undefined'"
+        }
+      ],
+      "expectedStdout": "упало: вход с верным паролем\nупало: вход с неверным паролем\nпрошло: вход с пустыми полями\nупало всего: 2\n"
+    }
+  ],
+  "hints": [
+    "Прошло, если `expected` и `actual` одинаковые.",
+    "Сравнивает `===`, счётчик растёт через `failed++`.",
+    "const ok = check.expected === check.actual;"
+  ],
+  "solution": "const results = [\n  { name: 'вход с верным паролем', expected: 'Привет, Кай', actual: 'Привет, Кай' },\n  { name: 'вход с неверным паролем', expected: 'Пароль не подошёл', actual: 'Ошибка 500' },\n  { name: 'вход с пустыми полями', expected: 'Заполни оба поля', actual: 'Заполни оба поля' },\n];\nlet failed = 0;\nfor (const check of results) {\n  const ok = check.expected === check.actual;\n  if (!ok) failed++;\n  console.log((ok ? 'прошло: ' : 'упало: ') + check.name);\n}\nconsole.log('упало всего: ' + failed);\n",
+  "explanation": "Так и работает любой автотест: ожидание рядом с фактом и сравнение.",
+  "difficulty": "easy"
+}

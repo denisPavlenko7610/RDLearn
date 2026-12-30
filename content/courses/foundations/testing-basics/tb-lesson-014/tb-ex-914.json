@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-914",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Сорок страниц до супа",
+  "purpose": "Проверить обещанную скорость по замерам.",
+  "request": {
+    "programId": "forty-pages",
+    "speaker": "lada",
+    "mood": "worried",
+    "text": "Обещали, что 95 из ста гостей ждут не дольше трёхсот. Среднее вышло красивое, а люди ворчат. Проверь обещание честно.",
+    "after": {
+      "mood": "happy",
+      "text": "Теперь видно, кто ворчал не зря. Им суп вне очереди."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Автомат подкрутили. Обещание сдержано?"
+    }
+  },
+  "statement": "В `times` время ответов в миллисекундах. Напечатай `среднее: …`, округлённое до целого, `95%: …`, то есть такое время, быстрее или наравне с которым 95 % ответов, и `обещание сдержано` или `обещание нарушено`: предел 300.",
+  "starterCode": "const times = [100, 110, 90, 120, 105, 115, 95, 130, 100, 110, 90, 120, 105, 115, 95, 130, 140, 125, 910, 880];\nconst average = Math.round(times.reduce((sum, time) => sum + time, 0) / times.length);\nconst p95 = average;\nconsole.log('среднее: ' + average);\nconsole.log('95%: ' + p95);\nconsole.log(p95 <= 300 ? 'обещание сдержано' : 'обещание нарушено');\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "среднее: 189\n95%: 880\nобещание нарушено\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "910, 880",
+          "to": "210, 280"
+        }
+      ],
+      "expectedStdout": "среднее: 124\n95%: 210\nобещание сдержано\n"
+    }
+  ],
+  "hints": [
+    "Отсортируй копию: `[...times].sort((a, b) => a - b)`.",
+    "Место в списке: `Math.ceil(times.length * 0.95) - 1`.",
+    "p95 <= 300 ? 'обещание сдержано' : 'обещание нарушено'"
+  ],
+  "solution": "const times = [100, 110, 90, 120, 105, 115, 95, 130, 100, 110, 90, 120, 105, 115, 95, 130, 140, 125, 910, 880];\nconst average = Math.round(times.reduce((sum, time) => sum + time, 0) / times.length);\nconst sorted = [...times].sort((a, b) => a - b);\nconst p95 = sorted[Math.ceil(times.length * 0.95) - 1];\nconsole.log('среднее: ' + average);\nconsole.log('95%: ' + p95);\nconsole.log(p95 <= 300 ? 'обещание сдержано' : 'обещание нарушено');\n",
+  "explanation": "Среднее 189 выглядело прекрасно, а каждый десятый гость ждал почти секунду.",
+  "difficulty": "medium"
+}

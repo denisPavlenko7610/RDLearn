@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Обход карты",
+  "purpose": "Прочитать таблицу переходов программой.",
+  "statement": "В `moves` записаны разрешённые переходы: `moves[состояние][действие]`. Допиши функцию `walk`: она идёт по списку действий и возвращает последнее состояние, а если действие запрещено, строку `нельзя: действие`.",
+  "starterCode": "const moves = {\n  закрыта: { открыть: 'открыта', запереть: 'заперта' },\n  открыта: { закрыть: 'закрыта' },\n  заперта: { отпереть: 'закрыта' },\n};\n\nfunction walk(start, actions) {\n  let state = start;\n  for (const action of actions) {\n    state = action;\n  }\n  return state;\n}\n\nconsole.log(walk('закрыта', ['открыть', 'закрыть', 'запереть']));\nconsole.log(walk('заперта', ['отпереть', 'открыть']));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "заперта\nоткрыта\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "['открыть', 'закрыть', 'запереть']",
+          "to": "['открыть', 'запереть', 'отпереть']"
+        }
+      ],
+      "expectedStdout": "нельзя: запереть\nоткрыта\n"
+    }
+  ],
+  "hints": [
+    "Следующее состояние: `moves[state]?.[action]`.",
+    "Если его нет, сразу верни строку: `return 'нельзя: ' + action`.",
+    "Не забудь переставить `state` на новое."
+  ],
+  "solution": "const moves = {\n  закрыта: { открыть: 'открыта', запереть: 'заперта' },\n  открыта: { закрыть: 'закрыта' },\n  заперта: { отпереть: 'закрыта' },\n};\n\nfunction walk(start, actions) {\n  let state = start;\n  for (const action of actions) {\n    const next = moves[state]?.[action];\n    if (!next) return 'нельзя: ' + action;\n    state = next;\n  }\n  return state;\n}\n\nconsole.log(walk('закрыта', ['открыть', 'закрыть', 'запереть']));\nconsole.log(walk('заперта', ['отпереть', 'открыть']));\n",
+  "explanation": "Такая таблица может быть и самой программой, и образцом для её проверки.",
+  "difficulty": "medium"
+}

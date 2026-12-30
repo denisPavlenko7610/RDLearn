@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-913",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Тайный ход",
+  "purpose": "Поймать двойное нажатие и починить его.",
+  "request": {
+    "programId": "secret-passage",
+    "speaker": "zoya",
+    "mood": "laugh",
+    "text": "Гуляла в роли Нетерпеливой. Нажала «Записаться» дважды и попала в экспедицию дважды. Второе место занял мой рюкзак. Останови это!",
+    "after": {
+      "mood": "happy",
+      "text": "Рюкзак вернулся в рюкзаки. В экспедиции снова люди."
+    },
+    "again": {
+      "mood": "worried",
+      "text": "Кнопка всё ещё пускает второй раз. Рюкзак уже пакует меня."
+    }
+  },
+  "statement": "Запись отправляется на сервер, ответ приходит не сразу. Сделай так, чтобы после первого нажатия кнопка стала неактивной до ответа, а в `#count` было число записей от сервера. Два быстрых нажатия должны дать одну запись.",
+  "starterCode": "<button id=\"join\">Записаться</button>\n<p>Записано: <b id=\"count\">0</b></p>\n\n<script type=\"module\">\n    const button = document.querySelector('#join');\n    button.addEventListener('click', async () => {\n        const response = await fetch('/api/join', { method: 'POST' });\n        const { count } = await response.json();\n        document.querySelector('#count').textContent = count;\n    });\n</script>\n<!-- server.js -->\nlet count = 0;\n\nexport default async function (request) {\n    count++;\n    const answer = count;\n    await new Promise(done => setTimeout(done, 40));\n    return Response.json({ count: answer });\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Два нажатия, одна запись",
+      "select": "#count",
+      "text": "1",
+      "steps": [
+        "click #join",
+        "click #join",
+        "wait 150"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Потом можно записать друга",
+      "select": "#count",
+      "text": "2",
+      "steps": [
+        "click #join",
+        "wait 150",
+        "click #join",
+        "wait 150"
+      ]
+    }
+  ],
+  "hints": [
+    "Кнопку выключает `button.disabled = true`.",
+    "Включи её обратно после ответа: `button.disabled = false`.",
+    "Строки ставь до `await fetch` и после него."
+  ],
+  "solution": "<button id=\"join\">Записаться</button>\n<p>Записано: <b id=\"count\">0</b></p>\n\n<script type=\"module\">\n    const button = document.querySelector('#join');\n    button.addEventListener('click', async () => {\n        button.disabled = true;\n        const response = await fetch('/api/join', { method: 'POST' });\n        const { count } = await response.json();\n        document.querySelector('#count').textContent = count;\n        button.disabled = false;\n    });\n</script>\n<!-- server.js -->\nlet count = 0;\n\nexport default async function (request) {\n    count++;\n    const answer = count;\n    await new Promise(done => setTimeout(done, 40));\n    return Response.json({ count: answer });\n}\n",
+  "explanation": "На медленном интернете люди жмут дважды почти всегда. Сервер тоже должен это выдержать, но начинают с кнопки.",
+  "difficulty": "hard"
+}

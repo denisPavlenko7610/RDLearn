@@ -1346,3 +1346,29 @@
 | Аравинд | two-lifts | da-ex-925 |
 | Дельта | city-key | da-ex-926 |
 | Вера | first-line | da-ex-927 |
+
+### Основы тестирования
+
+| Герой | Идентификатор программы | Задание |
+|---|---|---|
+| Арсен | zero-coins | tb-ex-901 |
+| Мира | brighter-lamps | tb-ex-902 |
+| Вера | shift-note | tb-ex-903 |
+| Даша | all-bad | tb-ex-904 |
+| Рен | two-pots | tb-ex-905 |
+| Иона | tenth-birthday | tb-ex-906 |
+| Аравинд | parent-refusal | tb-ex-907 |
+| Кай | veteran-pie | tb-ex-908 |
+| Дельта | singing-syrup | tb-ex-909 |
+| Тимур | long-swimmer | tb-ex-910 |
+| Арсен | wrong-key | tb-ex-911 |
+| Сэм | chandelier-screw | tb-ex-912 |
+| Зоя | secret-passage | tb-ex-913 |
+| Лада | forty-pages | tb-ex-914 |
+| Марк | window-forecast | tb-ex-915 |
+| Кай | gloves-weather | tb-ex-916 |
+| Рен | door-sheet | tb-ex-917 |
+| Иона | storm-bows | tb-ex-918 |
+| Аравинд | comma-bonus | tb-ex-919 |
+| Дельта | four-hundred-locks | tb-ex-920 |
+| Тимур | grand-piano-report | tb-ex-921 |

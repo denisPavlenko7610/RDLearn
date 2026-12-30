@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-911",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Ключ от другой двери",
+  "purpose": "Посчитать, сколько времени занимает пирамида.",
+  "request": {
+    "programId": "wrong-key",
+    "speaker": "arsen",
+    "mood": "worried",
+    "text": "Начальник хочет, чтобы всё проверялось перед каждым выпуском. Говорит, пять минут, не больше. А у меня одних сквозных сорок штук.",
+    "after": {
+      "mood": "proud",
+      "text": "Уложились! Начальник засёк время секундомером и теперь проверяет секундомер."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Добавили ещё проверок. Влезаем?"
+    }
+  },
+  "statement": "У каждого уровня в `levels` есть `count` проверок и `seconds` на одну. Напечатай для каждого `название: N с`, потом `всего: … мин` с одним знаком после точки, а в конце `успеваем`, если всего не больше `limit` минут, иначе `не успеваем`.",
+  "starterCode": "const levels = [\n  { name: 'модульные', count: 900, seconds: 0.01 },\n  { name: 'интеграционные', count: 60, seconds: 0.5 },\n  { name: 'сквозные', count: 40, seconds: 6 },\n];\nconst limit = 5;\nlet total = levels.length;\nfor (const level of levels) console.log(level.name + ': ' + level.count + ' с');\nconsole.log('всего: ' + (total / 60).toFixed(1) + ' мин');\nconsole.log(total / 60 <= limit ? 'успеваем' : 'не успеваем');\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "модульные: 9 с\nинтеграционные: 30 с\nсквозные: 240 с\nвсего: 4.7 мин\nуспеваем\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "count: 40, seconds: 6",
+          "to": "count: 60, seconds: 8"
+        }
+      ],
+      "expectedStdout": "модульные: 9 с\nинтеграционные: 30 с\nсквозные: 480 с\nвсего: 8.7 мин\nне успеваем\n"
+    }
+  ],
+  "hints": [
+    "Время уровня: `count * seconds`.",
+    "Минуты: сумма, делённая на 60, `toFixed(1)`.",
+    "total / 60 <= limit ? 'успеваем' : 'не успеваем'"
+  ],
+  "solution": "const levels = [\n  { name: 'модульные', count: 900, seconds: 0.01 },\n  { name: 'интеграционные', count: 60, seconds: 0.5 },\n  { name: 'сквозные', count: 40, seconds: 6 },\n];\nconst limit = 5;\nlet total = 0;\nfor (const level of levels) {\n  const time = level.count * level.seconds;\n  total += time;\n  console.log(level.name + ': ' + time + ' с');\n}\nconsole.log('всего: ' + (total / 60).toFixed(1) + ' мин');\nconsole.log(total / 60 <= limit ? 'успеваем' : 'не успеваем');\n",
+  "explanation": "Сорок сквозных проверок съели почти всё время, девятьсот модульных его не заметили.",
+  "difficulty": "medium"
+}

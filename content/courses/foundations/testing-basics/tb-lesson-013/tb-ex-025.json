@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-025",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Почини прогулку",
+  "purpose": "Исправить ошибки, найденные при исследовании.",
+  "statement": "Прогулка нашла три ошибки. Исправь функцию `price` и проверку: от 5 чашек скидка 10 %, заказ меньше 1 чашки не принимается с ответом `Нужна хотя бы одна чашка`, после заказа цена снова 45 грн.",
+  "starterCode": "<label>Чашек <input id=\"cups\" value=\"1\"></label>\n<b id=\"sum\">45 грн</b>\n<button id=\"order\">Заказать</button>\n<p id=\"answer\"></p>\n\n<script type=\"module\">\n    const cups = document.querySelector('#cups');\n    const sum = document.querySelector('#sum');\n    const answer = document.querySelector('#answer');\n    const price = count => (count > 5 ? count * 45 * 0.9 : count * 45);\n\n    cups.addEventListener('input', () => {\n        sum.textContent = price(Number(cups.value)) + ' грн';\n    });\n    document.querySelector('#order').addEventListener('click', () => {\n        const count = Number(cups.value);\n        if (count > 10) {\n            answer.textContent = 'Столько чая у нас нет';\n            return;\n        }\n        answer.textContent = 'Несём чашек: ' + count;\n        cups.value = 1;\n    });\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Пять чашек со скидкой",
+      "select": "#sum",
+      "text": "202.5 грн",
+      "steps": [
+        "type #cups = 5"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Ноль чашек не принимают",
+      "select": "#answer",
+      "text": "Нужна хотя бы одна чашка",
+      "steps": [
+        "type #cups = 0",
+        "click #order"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "После заказа цена за одну чашку",
+      "select": "#sum",
+      "text": "45 грн",
+      "steps": [
+        "type #cups = 3",
+        "click #order"
+      ]
+    }
+  ],
+  "hints": [
+    "«От пяти» это `cups >= 5`.",
+    "Проверку на меньше одной поставь рядом с проверкой на десять.",
+    "После заказа обнови сумму: `sum.textContent = price(1) + ' грн'`."
+  ],
+  "solution": "<label>Чашек <input id=\"cups\" value=\"1\"></label>\n<b id=\"sum\">45 грн</b>\n<button id=\"order\">Заказать</button>\n<p id=\"answer\"></p>\n\n<script type=\"module\">\n    const cups = document.querySelector('#cups');\n    const sum = document.querySelector('#sum');\n    const answer = document.querySelector('#answer');\n    const price = count => (count >= 5 ? count * 45 * 0.9 : count * 45);\n\n    cups.addEventListener('input', () => {\n        sum.textContent = price(Number(cups.value)) + ' грн';\n    });\n    document.querySelector('#order').addEventListener('click', () => {\n        const count = Number(cups.value);\n        if (count > 10) {\n            answer.textContent = 'Столько чая у нас нет';\n            return;\n        }\n        if (count < 1) {\n            answer.textContent = 'Нужна хотя бы одна чашка';\n            return;\n        }\n        answer.textContent = 'Несём чашек: ' + count;\n        cups.value = 1;\n        sum.textContent = price(1) + ' грн';\n    });\n</script>\n",
+  "explanation": "Одна прогулка, три отчёта, три починки. Теперь для каждой нужен автотест.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-915",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Метеоролог у окна",
+  "purpose": "Автоматически назвать виноватого по трём признакам.",
+  "request": {
+    "programId": "window-forecast",
+    "speaker": "mark",
+    "mood": "laugh",
+    "text": "Жалоб на прогноз двадцать штук. Разбирать всех по винтику я больше не дам. Напиши, кого звать, по записи разговора.",
+    "after": {
+      "mood": "happy",
+      "text": "Приёмник собрали обратно. Осталась одна лишняя пружина, но он говорит, что ему легко."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пришла ещё одна запись. Кого звать теперь?"
+    }
+  },
+  "statement": "Допиши `guilty(talk)`. Поля: `sent` ушёл ли запрос, `requestOk` верен ли он, `answerOk` верен ли ответ, `screenOk` верно ли на экране. Верни `'страница'`, `'сервер'` или `'никто'`, проверяя по порядку: запрос не ушёл или неверен это страница, ответ неверен это сервер, экран неверен снова страница.",
+  "starterCode": "function guilty(talk) {\n  return talk.screenOk ? 'никто' : 'сервер';\n}\n\nconsole.log(guilty({ sent: true, requestOk: true, answerOk: false, screenOk: false }));\nconsole.log(guilty({ sent: false, requestOk: true, answerOk: true, screenOk: false }));\nconsole.log(guilty({ sent: true, requestOk: true, answerOk: true, screenOk: false }));\nconsole.log(guilty({ sent: true, requestOk: true, answerOk: true, screenOk: true }));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "сервер\nстраница\nстраница\nникто\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ sent: true, requestOk: true, answerOk: false, screenOk: false }",
+          "to": "{ sent: true, requestOk: false, answerOk: false, screenOk: false }"
+        }
+      ],
+      "expectedStdout": "страница\nстраница\nстраница\nникто\n"
+    }
+  ],
+  "hints": [
+    "Порядок проверок важен: сначала запрос, потом ответ, потом экран.",
+    "if (!talk.sent || !talk.requestOk) return 'страница';"
+  ],
+  "solution": "function guilty(talk) {\n  if (!talk.sent || !talk.requestOk) return 'страница';\n  if (!talk.answerOk) return 'сервер';\n  return talk.screenOk ? 'никто' : 'страница';\n}\n\nconsole.log(guilty({ sent: true, requestOk: true, answerOk: false, screenOk: false }));\nconsole.log(guilty({ sent: false, requestOk: true, answerOk: true, screenOk: false }));\nconsole.log(guilty({ sent: true, requestOk: true, answerOk: true, screenOk: false }));\nconsole.log(guilty({ sent: true, requestOk: true, answerOk: true, screenOk: true }));\n",
+  "explanation": "Неверный ответ на неверный запрос это не вина сервера. Поэтому запрос проверяют первым.",
+  "difficulty": "medium"
+}

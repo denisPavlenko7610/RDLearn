@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-040",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Окупится или нет",
+  "purpose": "Посчитать, какие автотесты стоит писать.",
+  "statement": "Для каждой проверки известны минуты: `manual` вручную, `write` на написание, и число запусков `runs` в год. Уход стоит 1 минуту за запуск. Напечатай `название: +N ч`, если за год экономия больше нуля, иначе `название: вручную`. Часы округли до целых.",
+  "starterCode": "const checks = [\n  { name: 'вход', manual: 5, write: 120, runs: 250 },\n  { name: 'годовой отчёт', manual: 60, write: 600, runs: 1 },\n  { name: 'скидки', manual: 40, write: 240, runs: 50 },\n];\nfor (const check of checks) {\n  const saved = check.manual;\n  console.log(check.name + ': ' + (saved > 0 ? '+' + Math.round(saved / 60) + ' ч' : 'вручную'));\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "вход: +15 ч\nгодовой отчёт: вручную\nскидки: +29 ч\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "runs: 250",
+          "to": "runs: 10"
+        }
+      ],
+      "expectedStdout": "вход: вручную\nгодовой отчёт: вручную\nскидки: +29 ч\n"
+    }
+  ],
+  "hints": [
+    "Экономия: `runs * (manual - 1) - write` минут.",
+    "Часы: `Math.round(saved / 60)`.",
+    "saved > 0 ? '+' + hours + ' ч' : 'вручную'"
+  ],
+  "solution": "const checks = [\n  { name: 'вход', manual: 5, write: 120, runs: 250 },\n  { name: 'годовой отчёт', manual: 60, write: 600, runs: 1 },\n  { name: 'скидки', manual: 40, write: 240, runs: 50 },\n];\nfor (const check of checks) {\n  const saved = check.runs * (check.manual - 1) - check.write;\n  console.log(check.name + ': ' + (saved > 0 ? '+' + Math.round(saved / 60) + ' ч' : 'вручную'));\n}\n",
+  "explanation": "Отчёт раз в год проще проверить руками, чем кормить тест круглый год.",
+  "difficulty": "medium"
+}

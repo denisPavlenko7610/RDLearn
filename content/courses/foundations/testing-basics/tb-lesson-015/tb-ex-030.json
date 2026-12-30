@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-030",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Чини свою сторону",
+  "purpose": "Найти и исправить ошибку на странице, не трогая сервер.",
+  "statement": "Гости жалуются: цена в десять раз больше, а недоступный чай можно заказать. Сервер отвечает верно: у чая есть `price` и `available`. Исправь только страницу: покажи верную цену, а кнопку сделай неактивной, если `available` равно `false`.",
+  "starterCode": "<p>Чай: <b id=\"price\">?</b></p>\n<button id=\"order\">Заказать</button>\n\n<script type=\"module\">\n    const order = document.querySelector('#order');\n    const response = await fetch('/api/tea');\n    const tea = await response.json();\n    document.querySelector('#price').textContent = tea.price * 10 + ' грн';\n</script>\n<!-- server.js -->\nexport default function (request) {\n    return Response.json({ price: 45, available: false });\n}\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Цена как в ответе",
+      "select": "#price",
+      "text": "45 грн",
+      "steps": [
+        "wait 80"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "title": "Чая нет, кнопка неактивна",
+      "select": "#order[disabled]",
+      "count": 1,
+      "steps": [
+        "wait 80"
+      ]
+    }
+  ],
+  "hints": [
+    "Посмотри на ответ сервера в списке запросов под страницей.",
+    "Цена приходит уже в гривнах, умножать не нужно.",
+    "order.disabled = !tea.available;"
+  ],
+  "solution": "<p>Чай: <b id=\"price\">?</b></p>\n<button id=\"order\">Заказать</button>\n\n<script type=\"module\">\n    const order = document.querySelector('#order');\n    const response = await fetch('/api/tea');\n    const tea = await response.json();\n    document.querySelector('#price').textContent = tea.price + ' грн';\n    order.disabled = !tea.available;\n</script>\n<!-- server.js -->\nexport default function (request) {\n    return Response.json({ price: 45, available: false });\n}\n",
+  "explanation": "Сервер прислал всё, что нужно. Страница просто не посмотрела.",
+  "difficulty": "medium"
+}

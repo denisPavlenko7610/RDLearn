@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-037",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Отчёт на полстраницы",
+  "purpose": "Собрать короткий отчёт о прогоне.",
+  "statement": "У каждой проверки есть `status`: `прошла`, `упала` или `не успели`, и `critical`. Напечатай `прошло: 3 из 4 сделанных`, `не успели: 1` и вывод: `выпускать нельзя: …` с названием первой упавшей критичной, а если таких нет, `критичного нет`.",
+  "starterCode": "const checks = [\n  { name: 'вход', status: 'прошла', critical: true },\n  { name: 'поиск', status: 'прошла', critical: false },\n  { name: 'оплата', status: 'упала', critical: true },\n  { name: 'чек', status: 'прошла', critical: false },\n  { name: 'возврат', status: 'не успели', critical: true },\n];\nconst done = checks;\nconst passed = checks.length;\nconst blocker = undefined;\nconsole.log('прошло: ' + passed + ' из ' + done.length + ' сделанных');\nconsole.log('не успели: ' + (checks.length - done.length));\nconsole.log(blocker ? 'выпускать нельзя: ' + blocker.name : 'критичного нет');\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "прошло: 3 из 4 сделанных\nне успели: 1\nвыпускать нельзя: оплата\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "name: 'оплата', status: 'упала'",
+          "to": "name: 'оплата', status: 'прошла'"
+        }
+      ],
+      "expectedStdout": "прошло: 4 из 4 сделанных\nне успели: 1\nкритичного нет\n"
+    }
+  ],
+  "hints": [
+    "«Сделанные» это все, кроме `не успели`.",
+    "Первую критичную найдёт `checks.find(…)`.",
+    "blocker ? 'выпускать нельзя: ' + blocker.name : 'критичного нет'"
+  ],
+  "solution": "const checks = [\n  { name: 'вход', status: 'прошла', critical: true },\n  { name: 'поиск', status: 'прошла', critical: false },\n  { name: 'оплата', status: 'упала', critical: true },\n  { name: 'чек', status: 'прошла', critical: false },\n  { name: 'возврат', status: 'не успели', critical: true },\n];\nconst done = checks.filter(check => check.status !== 'не успели');\nconst passed = done.filter(check => check.status === 'прошла').length;\nconst blocker = checks.find(check => check.critical && check.status === 'упала');\nconsole.log('прошло: ' + passed + ' из ' + done.length + ' сделанных');\nconsole.log('не успели: ' + (checks.length - done.length));\nconsole.log(blocker ? 'выпускать нельзя: ' + blocker.name : 'критичного нет');\n",
+  "explanation": "«3 из 4 сделанных» честнее, чем «3 из 5» и чем «75 %».",
+  "difficulty": "medium"
+}

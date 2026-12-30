@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-035",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "День до выпуска",
+  "purpose": "Набрать самые рискованные проверки в отведённое время.",
+  "statement": "У каждой проверки есть `chance`, `harm` и `minutes`. Возьми проверки от большего риска к меньшему, пока они помещаются в `left` минут. Если проверка не помещается, пропусти её и попробуй следующую. Напечатай взятые названия, а ниже `не успели: …` через запятую или `не успели: ничего`.",
+  "starterCode": "const checks = [\n  { name: 'подвал сайта', chance: 1, harm: 1, minutes: 10 },\n  { name: 'оплата', chance: 3, harm: 5, minutes: 60 },\n  { name: 'новый поиск', chance: 5, harm: 2, minutes: 45 },\n  { name: 'возврат денег', chance: 2, harm: 4, minutes: 50 },\n];\nlet left = 120;\nconst missed = [];\nfor (const check of checks) {\n  left -= check.minutes;\n  console.log(check.name);\n}\nconsole.log('не успели: ' + (missed.join(', ') || 'ничего'));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "оплата\nновый поиск\nподвал сайта\nне успели: возврат денег\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "left = 120",
+          "to": "left = 200"
+        }
+      ],
+      "expectedStdout": "оплата\nновый поиск\nвозврат денег\nподвал сайта\nне успели: ничего\n"
+    }
+  ],
+  "hints": [
+    "Сортировка: `b.chance * b.harm - (a.chance * a.harm)`.",
+    "Помещается: `check.minutes <= left`, тогда уменьши `left`.",
+    "Непоместившиеся складывай в отдельный список."
+  ],
+  "solution": "const checks = [\n  { name: 'подвал сайта', chance: 1, harm: 1, minutes: 10 },\n  { name: 'оплата', chance: 3, harm: 5, minutes: 60 },\n  { name: 'новый поиск', chance: 5, harm: 2, minutes: 45 },\n  { name: 'возврат денег', chance: 2, harm: 4, minutes: 50 },\n];\nlet left = 120;\nconst missed = [];\nconst byRisk = checks.toSorted((a, b) => b.chance * b.harm - a.chance * a.harm);\nfor (const check of byRisk) {\n  if (check.minutes <= left) {\n    left -= check.minutes;\n    console.log(check.name);\n  } else {\n    missed.push(check.name);\n  }\n}\nconsole.log('не успели: ' + (missed.join(', ') || 'ничего'));\n",
+  "explanation": "Список «не успели» такая же часть отчёта, как и список проверенного.",
+  "difficulty": "medium"
+}

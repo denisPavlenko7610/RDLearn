@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Найди лишних",
+  "purpose": "Разложить готовые данные по классам и убрать повторы.",
+  "statement": "Функция `classOf` говорит, к какому классу относится вес посылки. В `weights` много лишнего. Оставь по одному весу на класс, первый встреченный, и напечатай `класс: вес`. Ниже напечатай, сколько проверок сэкономлено.",
+  "starterCode": "const classOf = weight => {\n  if (weight <= 0) return 'невозможный';\n  if (weight <= 2) return 'лёгкая';\n  if (weight <= 10) return 'обычная';\n  return weight <= 30 ? 'тяжёлая' : 'не берём';\n};\nconst weights = [1, 0.5, 5, 7, 2, 25, 40];\nconst chosen = new Map(weights.map(weight => [weight, weight]));\nfor (const [name, weight] of chosen) console.log(name + ': ' + weight);\nconsole.log('сэкономлено: ' + (weights.length - chosen.size));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "лёгкая: 1\nобычная: 5\nтяжёлая: 25\nне берём: 40\nсэкономлено: 3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[1, 0.5, 5, 7, 2, 25, 40]",
+          "to": "[12, 15, 3, 50, 0, 60, 1]"
+        }
+      ],
+      "expectedStdout": "тяжёлая: 12\nобычная: 3\nне берём: 50\nневозможный: 0\nлёгкая: 1\nсэкономлено: 2\n"
+    }
+  ],
+  "hints": [
+    "Помогает `Map`: ключ это класс, значение это вес.",
+    "Клади вес, только если класса ещё нет: `if (!chosen.has(name))`.",
+    "weights.length - chosen.size"
+  ],
+  "solution": "const classOf = weight => {\n  if (weight <= 0) return 'невозможный';\n  if (weight <= 2) return 'лёгкая';\n  if (weight <= 10) return 'обычная';\n  return weight <= 30 ? 'тяжёлая' : 'не берём';\n};\nconst weights = [1, 0.5, 5, 7, 2, 25, 40];\nconst chosen = new Map();\nfor (const weight of weights) {\n  const name = classOf(weight);\n  if (!chosen.has(name)) chosen.set(name, weight);\n}\nfor (const [name, weight] of chosen) console.log(name + ': ' + weight);\nconsole.log('сэкономлено: ' + (weights.length - chosen.size));\n",
+  "explanation": "Программа не знает, какие веса «интересные». Она знает только, где кончается один класс и начинается другой.",
+  "difficulty": "medium"
+}

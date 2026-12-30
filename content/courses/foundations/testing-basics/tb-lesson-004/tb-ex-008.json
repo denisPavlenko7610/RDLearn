@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Лишние шаги",
+  "purpose": "Сократить путь к ошибке.",
+  "statement": "Функция `breaks(steps)` отвечает, повторяется ли сбой на этом списке шагов. Пройди по шагам: если без шага сбой остаётся, шаг лишний. Напечатай самый короткий список через ` → `.",
+  "starterCode": "const needed = ['положить чай', 'обновить страницу'];\nconst breaks = steps => needed.every(step => steps.includes(step));\n\nlet path = ['открыть сайт', 'войти', 'сменить язык', 'положить чай', 'убрать чай из избранного', 'обновить страницу'];\npath = path.slice(0, 3);\nconsole.log(path.join(' → '));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "положить чай → обновить страницу\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "['положить чай', 'обновить страницу']",
+          "to": "['войти', 'сменить язык', 'обновить страницу']"
+        }
+      ],
+      "expectedStdout": "войти → сменить язык → обновить страницу\n"
+    }
+  ],
+  "hints": [
+    "Попробуй убрать шаг: `path.filter(step => step !== name)`.",
+    "Если `breaks(shorter)` всё ещё `true`, оставь короткий список: `path = shorter`.",
+    "for (const name of [...path]) { … }"
+  ],
+  "solution": "const needed = ['положить чай', 'обновить страницу'];\nconst breaks = steps => needed.every(step => steps.includes(step));\n\nlet path = ['открыть сайт', 'войти', 'сменить язык', 'положить чай', 'убрать чай из избранного', 'обновить страницу'];\nfor (const name of [...path]) {\n  const shorter = path.filter(step => step !== name);\n  if (breaks(shorter)) path = shorter;\n}\nconsole.log(path.join(' → '));\n",
+  "explanation": "Этот приём умеют и программы: они сами укорачивают вход, на котором упал тест.",
+  "difficulty": "medium"
+}

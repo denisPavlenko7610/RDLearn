@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-026",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Записки с прогулки",
+  "purpose": "Собрать заметки сессии в отчёт.",
+  "statement": "В `notes` заметки вида `ошибка: …`, `вопрос: …`, `идея: …`. Напечатай отчёт сессии: для каждого вида строку `ошибка (2)` с числом заметок, а под ней сами заметки с отступом в два пробела. Виды идут в порядке первого появления.",
+  "starterCode": "const notes = [\n  'ошибка: пять чашек без скидки',\n  'вопрос: сколько чая в день',\n  'ошибка: ноль чашек принимают',\n  'идея: проверить с телефона',\n];\nconst groups = new Map();\nfor (const note of notes) {\n  groups.set(note, [note]);\n}\nfor (const [kind, texts] of groups) {\n  console.log(kind + ' (' + texts.length + ')');\n  for (const text of texts) console.log('  ' + text);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ошибка (2)\n  пять чашек без скидки\n  ноль чашек принимают\nвопрос (1)\n  сколько чая в день\nидея (1)\n  проверить с телефона\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "'вопрос: сколько чая в день'",
+          "to": "'ошибка: имя пустое'"
+        }
+      ],
+      "expectedStdout": "ошибка (3)\n  пять чашек без скидки\n  имя пустое\n  ноль чашек принимают\nидея (1)\n  проверить с телефона\n"
+    }
+  ],
+  "hints": [
+    "Раздели заметку по первому `': '`: `note.split(': ')`.",
+    "Сложи в `Map`: ключ это вид, значение это список.",
+    "groups.set(kind, [...(groups.get(kind) ?? []), text])"
+  ],
+  "solution": "const notes = [\n  'ошибка: пять чашек без скидки',\n  'вопрос: сколько чая в день',\n  'ошибка: ноль чашек принимают',\n  'идея: проверить с телефона',\n];\nconst groups = new Map();\nfor (const note of notes) {\n  const [kind, text] = note.split(': ');\n  groups.set(kind, [...(groups.get(kind) ?? []), text]);\n}\nfor (const [kind, texts] of groups) {\n  console.log(kind + ' (' + texts.length + ')');\n  for (const text of texts) console.log('  ' + text);\n}\n",
+  "explanation": "Отчёт сессии короткий: что нашли, что непонятно, куда идти в следующий раз.",
+  "difficulty": "medium"
+}

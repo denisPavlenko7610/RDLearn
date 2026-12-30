@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-024",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Кого задела правка",
+  "purpose": "Выбрать проверки по связям.",
+  "statement": "У каждой проверки в `checks` есть список `parts`, которых она касается. Правили части из списка `changed`. Напечатай названия проверок, которые задевают хотя бы одну из них, в порядке списка, а ниже сколько проверок можно пропустить.",
+  "starterCode": "const changed = ['скидка'];\nconst checks = [\n  { name: 'вход по почте', parts: ['вход', 'письмо'] },\n  { name: 'корзина с промокодом', parts: ['корзина', 'скидка'] },\n  { name: 'поиск чая', parts: ['поиск'] },\n  { name: 'чек после оплаты', parts: ['оплата', 'скидка', 'письмо'] },\n];\nconst chosen = checks.slice(0, 1);\nfor (const check of chosen) console.log(check.name);\nconsole.log('можно пропустить: ' + (checks.length - chosen.length));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "корзина с промокодом\nчек после оплаты\nможно пропустить: 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "['скидка']",
+          "to": "['вход', 'письмо']"
+        }
+      ],
+      "expectedStdout": "вход по почте\nчек после оплаты\nможно пропустить: 2\n"
+    }
+  ],
+  "hints": [
+    "`check.parts.some(part => changed.includes(part))`",
+    "Отобранные: `checks.filter(…)`.",
+    "checks.length - chosen.length"
+  ],
+  "solution": "const changed = ['скидка'];\nconst checks = [\n  { name: 'вход по почте', parts: ['вход', 'письмо'] },\n  { name: 'корзина с промокодом', parts: ['корзина', 'скидка'] },\n  { name: 'поиск чая', parts: ['поиск'] },\n  { name: 'чек после оплаты', parts: ['оплата', 'скидка', 'письмо'] },\n];\nconst chosen = checks.filter(check => check.parts.some(part => changed.includes(part)));\nfor (const check of chosen) console.log(check.name);\nconsole.log('можно пропустить: ' + (checks.length - chosen.length));\n",
+  "explanation": "Так работает и умный запуск автотестов: сначала то, что связано с правкой.",
+  "difficulty": "medium"
+}

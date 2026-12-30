@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-031",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Какие телефоны взять",
+  "purpose": "Выбрать устройства по статистике гостей.",
+  "statement": "В `phones` доли гостей в процентах. Бери телефоны от самых популярных, пока вместе они не дадут хотя бы `goal` процентов. Напечатай выбранные по одному с долей: `Pixel 9: 25%`, а ниже `покрыто: …%`.",
+  "starterCode": "const phones = [\n  { name: 'Galaxy S25', share: 20 },\n  { name: 'iPhone SE', share: 9 },\n  { name: 'Pixel 9', share: 25 },\n  { name: 'iPhone 17', share: 24 },\n  { name: 'Redmi 12', share: 15 },\n  { name: 'Moto G', share: 7 },\n];\nconst goal = 65;\nlet covered = 0;\nfor (const phone of phones) {\n  covered += phone.share;\n  console.log(phone.name + ': ' + phone.share + '%');\n}\nconsole.log('покрыто: ' + covered + '%');\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Pixel 9: 25%\niPhone 17: 24%\nGalaxy S25: 20%\nпокрыто: 69%\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "goal = 65",
+          "to": "goal = 85"
+        }
+      ],
+      "expectedStdout": "Pixel 9: 25%\niPhone 17: 24%\nGalaxy S25: 20%\nRedmi 12: 15%\niPhone SE: 9%\nпокрыто: 93%\n"
+    }
+  ],
+  "hints": [
+    "Сначала сортировка по доле от большей.",
+    "Цикл с остановкой: `if (covered >= goal) break;`.",
+    "phones.sort((a, b) => b.share - a.share)"
+  ],
+  "solution": "const phones = [\n  { name: 'Galaxy S25', share: 20 },\n  { name: 'iPhone SE', share: 9 },\n  { name: 'Pixel 9', share: 25 },\n  { name: 'iPhone 17', share: 24 },\n  { name: 'Redmi 12', share: 15 },\n  { name: 'Moto G', share: 7 },\n];\nconst goal = 65;\nlet covered = 0;\nphones.sort((a, b) => b.share - a.share);\nfor (const phone of phones) {\n  if (covered >= goal) break;\n  covered += phone.share;\n  console.log(phone.name + ': ' + phone.share + '%');\n}\nconsole.log('покрыто: ' + covered + '%');\n",
+  "explanation": "Три телефона из шести дали больше двух третей гостей. Следующие три добавят по чуть-чуть.",
+  "difficulty": "medium"
+}

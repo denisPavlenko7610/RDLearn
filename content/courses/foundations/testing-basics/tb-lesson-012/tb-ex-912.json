@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-912",
+  "locale": "ru",
+  "revision": 1,
+  "language": "javascript",
+  "kind": "ConsoleOutput",
+  "title": "Винт от люстры",
+  "purpose": "Сравнить два прогона и найти новые поломки.",
+  "request": {
+    "programId": "chandelier-screw",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "До моей починки всё записали, после тоже. Помоги понять, что сломал лично я, а что было кривым и до меня.",
+    "after": {
+      "mood": "laugh",
+      "text": "Лично моих поломок две! Остальные я получил в наследство вместе с люстрой."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Подкрутил ещё раз. Стало лучше или просто тише?"
+    }
+  },
+  "statement": "В `before` и `after` результаты проверок до и после правки: `true` прошла, `false` упала. Напечатай три строки: `сломали: …`, `починили: …`, `как было: …`. В первых двух названия через запятую и пробел или `ничего`, в третьей число проверок без изменений.",
+  "starterCode": "const before = { кофеварка: false, стойка: true, люстра: true, запах: true, дверь: false };\nconst after = { кофеварка: true, стойка: true, люстра: false, запах: true, дверь: false };\nObject.assign(before, { полка: true, свет: true, звонок: true });\nObject.assign(after, { полка: false, свет: true, звонок: false });\nconst broken = Object.keys(after).filter(name => !after[name]);\nconst fixed = Object.keys(after).filter(name => after[name]);\nconsole.log('сломали: ' + (broken.join(', ') || 'ничего'));\nconsole.log('починили: ' + (fixed.join(', ') || 'ничего'));\nconsole.log('как было: ' + Object.keys(before).filter(name => before[name] === after[name]).length);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "сломали: люстра, полка, звонок\nпочинили: кофеварка\nкак было: 4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "полка: false, свет: true, звонок: false",
+          "to": "полка: true, свет: true, звонок: true"
+        }
+      ],
+      "expectedStdout": "сломали: люстра\nпочинили: кофеварка\nкак было: 6\n"
+    }
+  ],
+  "hints": [
+    "Сломали: было `true`, стало `false`.",
+    "`Object.keys(before).filter(name => before[name] && !after[name])`",
+    "names.join(', ') || 'ничего'"
+  ],
+  "solution": "const before = { кофеварка: false, стойка: true, люстра: true, запах: true, дверь: false };\nconst after = { кофеварка: true, стойка: true, люстра: false, запах: true, дверь: false };\nObject.assign(before, { полка: true, свет: true, звонок: true });\nObject.assign(after, { полка: false, свет: true, звонок: false });\nconst broken = Object.keys(before).filter(name => before[name] && !after[name]);\nconst fixed = Object.keys(before).filter(name => !before[name] && after[name]);\nconsole.log('сломали: ' + (broken.join(', ') || 'ничего'));\nconsole.log('починили: ' + (fixed.join(', ') || 'ничего'));\nconsole.log('как было: ' + Object.keys(before).filter(name => before[name] === after[name]).length);\n",
+  "explanation": "Смотреть только на «упало сейчас» нечестно: часть падала и раньше.",
+  "difficulty": "medium"
+}

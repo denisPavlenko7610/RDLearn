@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "tb-ex-028",
+  "locale": "ru",
+  "revision": 1,
+  "language": "html",
+  "kind": "WebPage",
+  "title": "Чай без мыши",
+  "purpose": "Сделать выбор доступным с клавиатуры.",
+  "statement": "Сейчас чай выбирают только мышью. Замени `span` на настоящие кнопки с типом `button` и отмечай выбранную атрибутом `aria-pressed=\"true\"`, а у остальных `\"false\"`.",
+  "starterCode": "<div>\n    <span class=\"tea\">Мята</span>\n    <span class=\"tea\">Чабрец</span>\n</div>\n\n<script type=\"module\">\n    const teas = document.querySelectorAll('.tea');\n    for (const tea of teas) {\n        tea.addEventListener('click', () => {\n            tea.style.background = 'gold';\n        });\n    }\n</script>\n",
+  "tests": [
+    {
+      "id": "goal-1",
+      "title": "Обе плитки это кнопки",
+      "select": "button.tea",
+      "count": 2
+    },
+    {
+      "id": "goal-2",
+      "title": "Мята выбрана",
+      "select": ".tea:first-child",
+      "attributes": {
+        "aria-pressed": "true"
+      },
+      "steps": [
+        "click .tea:first-child"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "title": "После чабреца мята отпущена",
+      "select": ".tea:first-child",
+      "attributes": {
+        "aria-pressed": "false"
+      },
+      "steps": [
+        "click .tea:first-child",
+        "click .tea:last-child"
+      ]
+    }
+  ],
+  "hints": [
+    "Элемент: `<button type=\"button\" class=\"tea\" aria-pressed=\"false\">Мята</button>`.",
+    "Атрибут ставит `tea.setAttribute('aria-pressed', 'true')`.",
+    "В цикле пройди по всем и сравни: `String(other === tea)`."
+  ],
+  "solution": "<div>\n    <button type=\"button\" class=\"tea\" aria-pressed=\"false\">Мята</button>\n    <button type=\"button\" class=\"tea\" aria-pressed=\"false\">Чабрец</button>\n</div>\n\n<script type=\"module\">\n    const teas = document.querySelectorAll('.tea');\n    for (const tea of teas) {\n        tea.addEventListener('click', () => {\n            for (const other of teas) other.setAttribute('aria-pressed', String(other === tea));\n        });\n    }\n</script>\n",
+  "explanation": "Настоящая кнопка сама ловит `Tab`, `Enter` и пробел, а программа чтения скажет «нажата».",
+  "difficulty": "medium"
+}
