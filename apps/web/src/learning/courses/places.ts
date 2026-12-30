@@ -297,6 +297,39 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'sql-deep': 'observatory',
 };
 
+/** Every direction has its own sign: the thing people of this job make. */
+export const directionPlaces: Readonly<Record<string, DrawingId>> = {
+    'programming-start': 'laptop',
+    'backend-dotnet': 'sharpServer',
+    'fullstack-dotnet': 'sharpBridge',
+    'frontend-developer': 'page',
+    'python-developer': 'snake',
+    'unity-developer': 'cube',
+    'godot-developer': 'platformer',
+    'unreal-developer': 'landscape',
+    'roblox-developer': 'bricks',
+    'android-developer': 'phoneApps',
+    'ios-developer': 'phoneWatch',
+    'maui-developer': 'threeScreens',
+    'ai-engineer': 'robot',
+    'cpp-developer': 'gearPlus',
+    'fullstack-javascript': 'braces',
+    'java-developer': 'coffee',
+    'go-developer': 'lanes',
+    'php-developer': 'pageMaker',
+    'flutter-developer': 'layers',
+    'react-native-developer': 'twinPhones',
+    'ml-engineer': 'neurons',
+    'data-analyst': 'chart',
+    'data-engineer': 'pipes',
+    'rust-developer': 'gearLock',
+    'embedded-developer': 'board',
+    'devops-engineer': 'loop',
+    'qa-automation': 'bug',
+    'security-engineer': 'shield',
+    'software-architect': 'blueprint',
+};
+
 /** What a course is about, planned ones included: a sign of the technology or a place of the city. */
 export const coursePlaces: Readonly<Record<string, DrawingId>> = {
     'csharp-basic': 'terminal',
@@ -398,39 +431,10 @@ export const coursePlaces: Readonly<Record<string, DrawingId>> = {
     'code-review': 'codeReview',
     'ai-coding': 'robot',
     architecture: 'blueprint',
-    'job-search': 'talk',
-};
-
-/** Every direction has its own sign: the thing people of this job make. */
-export const directionPlaces: Readonly<Record<string, DrawingId>> = {
-    'programming-start': 'laptop',
-    'backend-dotnet': 'sharpServer',
-    'fullstack-dotnet': 'sharpBridge',
-    'frontend-developer': 'page',
-    'python-developer': 'snake',
-    'unity-developer': 'cube',
-    'godot-developer': 'platformer',
-    'unreal-developer': 'landscape',
-    'roblox-developer': 'bricks',
-    'android-developer': 'phoneApps',
-    'ios-developer': 'phoneWatch',
-    'maui-developer': 'threeScreens',
-    'ai-engineer': 'robot',
-    'cpp-developer': 'gearPlus',
-    'fullstack-javascript': 'braces',
-    'java-developer': 'coffee',
-    'go-developer': 'lanes',
-    'php-developer': 'pageMaker',
-    'flutter-developer': 'layers',
-    'react-native-developer': 'twinPhones',
-    'ml-engineer': 'neurons',
-    'data-analyst': 'chart',
-    'data-engineer': 'pipes',
-    'rust-developer': 'gearLock',
-    'embedded-developer': 'board',
-    'devops-engineer': 'loop',
-    'qa-automation': 'bug',
-    'security-engineer': 'shield',
-    'interview-prep': 'talk',
-    'software-architect': 'blueprint',
+    ...Object.fromEntries(
+        Object.entries(directionPlaces).flatMap(([id, sign]) => [
+            [`${id}-project`, sign],
+            [`${id}-interview`, 'talk'],
+        ]),
+    ),
 };
