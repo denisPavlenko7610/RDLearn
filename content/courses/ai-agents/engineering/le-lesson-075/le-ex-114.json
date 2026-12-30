@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-114",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Разговор с перебиванием",
+  "purpose": "Сказать предложения по порядку и остановиться там, где перебили.",
+  "statement": "Допиши `talk(chunks, speed, interrupt)`. `chunks`: `(мс, текст)`, когда пришёл кусок от модели. Склей их в предложения (конец: `.`, `!` или `?` в конце накопленного), предложение готово в момент последнего куска. Говорим по очереди: начало это `max(готово, конец прошлого)`, длина `число слов * speed`. Верни `(первый звук, история)`: `первый звук` это начало первого предложения; `история`: сказанное до `interrupt`. Предложение закончилось не позже `interrupt` (или `interrupt is None`): целиком; началось раньше, но не закончилось: первые `int((interrupt - начало) / speed)` слов и `\"…\"`, дальше не говорим; не началось: не попадает.",
+  "starterCode": "CHUNKS = [(200, \"Рейс семь \"), (400, \"сегодня.\"), (600, \" Уходит в \"), (900, \"полдень!\"), (1000, \" Удачи\")]\n\ndef talk(chunks, speed, interrupt):\n    return chunks[0][0], [\"\".join(text for _, text in chunks)]\n\nprint(talk(CHUNKS, speed=400, interrupt=2000))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(400, ['Рейс семь сегодня.', 'Уходит …'])\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "interrupt=2000",
+          "to": "interrupt=None"
+        }
+      ],
+      "expectedStdout": "(400, ['Рейс семь сегодня.', 'Уходит в полдень!'])\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "interrupt=2000",
+          "to": "interrupt=1000"
+        }
+      ],
+      "expectedStdout": "(400, ['Рейс …'])\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "(400, \"сегодня.\")",
+          "to": "(3000, \"сегодня.\")"
+        }
+      ],
+      "expectedStdout": "(3000, [])\n"
+    }
+  ],
+  "hints": [
+    "Накопленный текст проверяй после `strip()`.",
+    "Кусочков может не хватить до знака конца: такой остаток не произносим.",
+    "begin = max(ready, end); end = begin + len(words) * speed"
+  ],
+  "solution": "CHUNKS = [(200, \"Рейс семь \"), (400, \"сегодня.\"), (600, \" Уходит в \"), (900, \"полдень!\"), (1000, \" Удачи\")]\n\ndef talk(chunks, speed, interrupt):\n    ready, buffer = [], \"\"\n    for at, text in chunks:\n        buffer = (buffer + text).lstrip()\n        if buffer.rstrip().endswith((\".\", \"!\", \"?\")):\n            ready.append((at, buffer.strip()))\n            buffer = \"\"\n    first, history, end = None, [], 0\n    for at, text in ready:\n        words = text.split()\n        begin = max(at, end)\n        end = begin + len(words) * speed\n        first = begin if first is None else first\n        if interrupt is not None and begin >= interrupt:\n            break\n        if interrupt is not None and end > interrupt:\n            history.append(\" \".join(words[: int((interrupt - begin) / speed)] + [\"…\"]))\n            break\n        history.append(text)\n    return first, history\n\nprint(talk(CHUNKS, speed=400, interrupt=2000))\n",
+  "explanation": "Второе предложение почти всегда готово раньше, чем закончилось первое. Поэтому паузы не слышно.",
+  "difficulty": "hard"
+}

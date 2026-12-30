@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-113",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Разобрать накладную",
+  "purpose": "Решить, что сохранить самому, а что показать человеку.",
+  "statement": "Допиши `route(invoice)`. Поля: `rows` (список `{\"name\", \"count\", \"price\", \"sum\"}`), `total`. Собери `ask`: 1) для каждой строки с `None` в любом поле: `\"<name>: не видно <поле>\"` (первое такое поле в порядке `count, price, sum`); 2) если ничего не скрыто, но `count * price` отличается от `sum` больше чем на 0.01: `\"<name>: не сходится\"`; 3) если `total` отличается от суммы известных `sum` больше чем на 0.01 **и** скрытых `sum` нет: `\"итог: не сходится\"`. Скрыта `sum`, но известны `count` и `price`: впиши её сам, не спрашивая. Верни `(\"сохранить\", [])` или `(\"человеку\", ask)`.",
+  "starterCode": "INVOICE = {\n    \"rows\": [\n        {\"name\": \"Канат\", \"count\": 4, \"price\": 25.0, \"sum\": 100.0},\n        {\"name\": \"Фонарь\", \"count\": 3, \"price\": 18.0, \"sum\": None},\n    ],\n    \"total\": 154.0,\n}\n\ndef route(invoice):\n    return \"человеку\", [\"проверить всё\"]\n\nprint(route(INVOICE))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "('сохранить', [])\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"count\": 3, \"price\": 18.0, \"sum\": None",
+          "to": "\"count\": None, \"price\": 18.0, \"sum\": 54.0"
+        }
+      ],
+      "expectedStdout": "('человеку', ['Фонарь: не видно count'])\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"total\": 154.0",
+          "to": "\"total\": 134.0"
+        }
+      ],
+      "expectedStdout": "('человеку', ['итог: не сходится'])\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "\"count\": 4, \"price\": 25.0, \"sum\": 100.0",
+          "to": "\"count\": 4, \"price\": 26.0, \"sum\": 100.0"
+        }
+      ],
+      "expectedStdout": "('человеку', ['Канат: не сходится'])\n"
+    }
+  ],
+  "hints": [
+    "Сначала дополни `sum`, где это возможно, потом проверяй.",
+    "Не меняй исходные строки: работай с копией `dict(row)`.",
+    "if row[\"sum\"] is None and None not in (row[\"count\"], row[\"price\"]):"
+  ],
+  "solution": "INVOICE = {\n    \"rows\": [\n        {\"name\": \"Канат\", \"count\": 4, \"price\": 25.0, \"sum\": 100.0},\n        {\"name\": \"Фонарь\", \"count\": 3, \"price\": 18.0, \"sum\": None},\n    ],\n    \"total\": 154.0,\n}\n\ndef route(invoice):\n    ask, rows = [], [dict(row) for row in invoice[\"rows\"]]\n    for row in rows:\n        if row[\"sum\"] is None and None not in (row[\"count\"], row[\"price\"]):\n            row[\"sum\"] = row[\"count\"] * row[\"price\"]\n        hidden = next((field for field in (\"count\", \"price\", \"sum\") if row[field] is None), None)\n        if hidden:\n            ask.append(f\"{row['name']}: не видно {hidden}\")\n        elif abs(row[\"count\"] * row[\"price\"] - row[\"sum\"]) > 0.01:\n            ask.append(f\"{row['name']}: не сходится\")\n    sums = [row[\"sum\"] for row in rows]\n    if None not in sums and abs(sum(sums) - invoice[\"total\"]) > 0.01:\n        ask.append(\"итог: не сходится\")\n    return (\"человеку\", ask) if ask else (\"сохранить\", [])\n\nprint(route(INVOICE))\n",
+  "explanation": "Вычислить пропавшее можно, а вот исправлять увиденное молча нельзя: ошибиться мог и сам документ.",
+  "difficulty": "medium"
+}

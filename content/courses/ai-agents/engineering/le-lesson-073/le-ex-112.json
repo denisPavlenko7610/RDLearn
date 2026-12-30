@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-112",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Приёмка модели",
+  "purpose": "Выбрать сохранение и решить, выпускать ли его.",
+  "statement": "Допиши `accept(checkpoints, rival, keep)`. Сохранение: `{\"step\", \"hidden\", \"scores\"}`, где `scores`: темы и доли. Возьми сохранение с наименьшей `hidden` (при равенстве более раннее). Верни `(step, решение)`: если `scores[\"главное\"]` меньше, чем у `rival[\"главное\"]` минус `GAP`: `\"слабее соперника\"`; если какая-то тема из `keep` упала больше чем на `DROP` против `rival`: `\"разучилась: a, b\"` (по алфавиту); иначе `\"выпускаем\"`.",
+  "starterCode": "GAP, DROP = 0.03, 0.05\nRIVAL = {\"главное\": 0.93, \"опасное\": 0.99, \"английский\": 0.9}\nCHECKPOINTS = [\n    {\"step\": 50, \"hidden\": 1.2, \"scores\": {\"главное\": 0.8, \"опасное\": 0.99, \"английский\": 0.9}},\n    {\"step\": 100, \"hidden\": 0.9, \"scores\": {\"главное\": 0.91, \"опасное\": 0.98, \"английский\": 0.88}},\n    {\"step\": 150, \"hidden\": 1.0, \"scores\": {\"главное\": 0.92, \"опасное\": 0.7, \"английский\": 0.6}},\n]\n\ndef accept(checkpoints, rival, keep):\n    last = checkpoints[-1]\n    return last[\"step\"], \"выпускаем\"\n\nprint(accept(CHECKPOINTS, RIVAL, [\"опасное\", \"английский\"]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(100, 'выпускаем')\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"опасное\": 0.98",
+          "to": "\"опасное\": 0.8"
+        }
+      ],
+      "expectedStdout": "(100, 'разучилась: опасное')\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"hidden\": 0.9",
+          "to": "\"hidden\": 1.1"
+        }
+      ],
+      "expectedStdout": "(150, 'разучилась: английский, опасное')\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "GAP, DROP = 0.03, 0.05",
+          "to": "GAP, DROP = 0.01, 0.05"
+        }
+      ],
+      "expectedStdout": "(100, 'слабее соперника')\n"
+    }
+  ],
+  "hints": [
+    "`min(checkpoints, key=lambda c: (c[\"hidden\"], c[\"step\"]))`.",
+    "Из-за дробей сравнивай `round(было - стало, 4) > DROP`.",
+    "lost = sorted(name for name in keep if round(rival[name] - scores[name], 4) > DROP)"
+  ],
+  "solution": "GAP, DROP = 0.03, 0.05\nRIVAL = {\"главное\": 0.93, \"опасное\": 0.99, \"английский\": 0.9}\nCHECKPOINTS = [\n    {\"step\": 50, \"hidden\": 1.2, \"scores\": {\"главное\": 0.8, \"опасное\": 0.99, \"английский\": 0.9}},\n    {\"step\": 100, \"hidden\": 0.9, \"scores\": {\"главное\": 0.91, \"опасное\": 0.98, \"английский\": 0.88}},\n    {\"step\": 150, \"hidden\": 1.0, \"scores\": {\"главное\": 0.92, \"опасное\": 0.7, \"английский\": 0.6}},\n]\n\ndef accept(checkpoints, rival, keep):\n    best = min(checkpoints, key=lambda item: (item[\"hidden\"], item[\"step\"]))\n    scores = best[\"scores\"]\n    if round(rival[\"главное\"] - scores[\"главное\"], 4) > GAP:\n        return best[\"step\"], \"слабее соперника\"\n    lost = sorted(name for name in keep if round(rival[name] - scores[name], 4) > DROP)\n    return best[\"step\"], f\"разучилась: {', '.join(lost)}\" if lost else \"выпускаем\"\n\nprint(accept(CHECKPOINTS, RIVAL, [\"опасное\", \"английский\"]))\n",
+  "explanation": "Самое позднее сохранение часто худшее, хотя его ошибка на обучении самая красивая.",
+  "difficulty": "hard"
+}

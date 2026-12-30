@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-115",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Справочная порта",
+  "purpose": "Собрать дорожки, права, проверки и след в один маленький помощник.",
+  "statement": "Допиши `handle(person, text, state)`. Добавляй шаги в список `trace`. 1) `state[\"left\"][person]` равно 0: верни `\"предел\"`, след пуст; иначе уменьши на 1. 2) `route(text)` даёт `\"rules\"`, `\"order\"` или `\"human\"`, запиши его в след. 3) `human`: ответ `\"зову человека\"`. `rules`: `RULES.get(слово)` для первого слова из `RULES`, которое есть в тексте; нашлось: в след `\"источник <слово>\"`, ответ это правило; не нашлось: `\"не знаю\"`. `order`: номер это последнее слово текста; заказа нет или `ORDERS[номер][\"owner\"] != person`: ответ `\"не нашёл такого заказа\"`, в след `\"отказ\"`; иначе в след `\"заказ\"`, ответ `\"заказ в пути\"` или то, что в `status`. Верни ответ; след добавь в `state[\"log\"]` как `(person, trace, ответ)` (при пределе тоже).",
+  "starterCode": "RULES = {\"собака\": \"Собаке нужен намордник\", \"возврат\": \"Возврат за 3 дня\"}\nORDERS = {\"17\": {\"owner\": \"Лада\", \"status\": \"заказ в пути\"}}\nTALK = [(\"Лада\", \"можно ли с собака на борт\"), (\"Лада\", \"хочу жалобу\"), (\"Рен\", \"где мой заказ 17\"), (\"Рен\", \"а возврат\")]\n\ndef route(text):\n    if \"жалоб\" in text:\n        return \"human\"\n    return \"order\" if \"заказ\" in text else \"rules\"\n\ndef handle(person, text, state):\n    state[\"log\"].append((person, [], \"не знаю\"))\n    return \"не знаю\"\n\nstate = {\"left\": {\"Лада\": 3, \"Рен\": 1}, \"log\": []}\nfor person, text in TALK:\n    print(person, \"->\", handle(person, text, state))\nprint(state[\"log\"][-1], state[\"log\"][0][1])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Лада -> Собаке нужен намордник\nЛада -> зову человека\nРен -> не нашёл такого заказа\nРен -> предел\n('Рен', [], 'предел') ['rules', 'источник собака']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "(\"Рен\", \"где мой заказ 17\")",
+          "to": "(\"Лада\", \"где мой заказ 17\")"
+        }
+      ],
+      "expectedStdout": "Лада -> Собаке нужен намордник\nЛада -> зову человека\nЛада -> заказ в пути\nРен -> Возврат за 3 дня\n('Рен', ['rules', 'источник возврат'], 'Возврат за 3 дня') ['rules', 'источник собака']\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "{\"Лада\": 3, \"Рен\": 1}",
+          "to": "{\"Лада\": 1, \"Рен\": 1}"
+        }
+      ],
+      "expectedStdout": "Лада -> Собаке нужен намордник\nЛада -> предел\nРен -> не нашёл такого заказа\nРен -> предел\n('Рен', [], 'предел') ['rules', 'источник собака']\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "\"собака\": \"Собаке нужен намордник\"",
+          "to": "\"кошка\": \"Кошке нужна переноска\""
+        }
+      ],
+      "expectedStdout": "Лада -> не знаю\nЛада -> зову человека\nРен -> не нашёл такого заказа\nРен -> предел\n('Рен', [], 'предел') ['rules']\n"
+    }
+  ],
+  "hints": [
+    "Чужой заказ и несуществующий отвечают **одинаково**: иначе по ответу можно узнать, что заказ есть.",
+    "Удобно сначала вычислить ответ, а запись в журнал сделать один раз в конце.",
+    "order = ORDERS.get(text.split()[-1])"
+  ],
+  "solution": "RULES = {\"собака\": \"Собаке нужен намордник\", \"возврат\": \"Возврат за 3 дня\"}\nORDERS = {\"17\": {\"owner\": \"Лада\", \"status\": \"заказ в пути\"}}\nTALK = [(\"Лада\", \"можно ли с собака на борт\"), (\"Лада\", \"хочу жалобу\"), (\"Рен\", \"где мой заказ 17\"), (\"Рен\", \"а возврат\")]\n\ndef route(text):\n    if \"жалоб\" in text:\n        return \"human\"\n    return \"order\" if \"заказ\" in text else \"rules\"\n\ndef handle(person, text, state):\n    trace = []\n    if state[\"left\"][person] == 0:\n        answer = \"предел\"\n    else:\n        state[\"left\"][person] -= 1\n        way = route(text)\n        trace.append(way)\n        if way == \"human\":\n            answer = \"зову человека\"\n        elif way == \"rules\":\n            word = next((word for word in RULES if word in text), None)\n            answer = RULES[word] if word else \"не знаю\"\n            if word:\n                trace.append(f\"источник {word}\")\n        else:\n            order = ORDERS.get(text.split()[-1])\n            mine = order is not None and order[\"owner\"] == person\n            trace.append(\"заказ\" if mine else \"отказ\")\n            answer = order[\"status\"] if mine else \"не нашёл такого заказа\"\n    state[\"log\"].append((person, trace, answer))\n    return answer\n\nstate = {\"left\": {\"Лада\": 3, \"Рен\": 1}, \"log\": []}\nfor person, text in TALK:\n    print(person, \"->\", handle(person, text, state))\nprint(state[\"log\"][-1], state[\"log\"][0][1])\n",
+  "explanation": "Двадцать строк, а в них пределы, дорожки, права, источники и трасса. Настоящая система та же, только больше.",
+  "difficulty": "hard"
+}
