@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-085",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Собери набор из журнала",
+  "purpose": "Превратить журнал в примеры без повторов и личных данных.",
+  "statement": "Допиши `build(log)`. Бери записи, где `mark == \"вниз\"` или `human` истинно. Телефон (`+` и 9–12 цифр) замени на `<телефон>`. Повторы вопросов (без учёта регистра и пробелов по краям, уже после замены) пропусти. Верни список словарей: `id` вида `\"case-1\"`, `question`, `tag`: `\"передали человеку\"`, если `human`, иначе `\"плохая оценка\"`.",
+  "starterCode": "import re\n\nLOG = [\n    {\"q\": \"Где зонт?\", \"mark\": \"вниз\"},\n    {\"q\": \"Спасибо\", \"mark\": \"вверх\"},\n    {\"q\": \"Перезвоните на +380501234567\", \"human\": True},\n    {\"q\": \" где зонт? \", \"human\": True},\n]\n\ndef build(log):\n    return [{\"id\": \"case-1\", \"question\": row[\"q\"], \"tag\": \"?\"} for row in log]\n\nfor case in build(LOG):\n    print(case)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'id': 'case-1', 'question': 'Где зонт?', 'tag': 'плохая оценка'}\n{'id': 'case-2', 'question': 'Перезвоните на <телефон>', 'tag': 'передали человеку'}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"q\": \" где зонт? \"",
+          "to": "\"q\": \"Где перчатка?\""
+        }
+      ],
+      "expectedStdout": "{'id': 'case-1', 'question': 'Где зонт?', 'tag': 'плохая оценка'}\n{'id': 'case-2', 'question': 'Перезвоните на <телефон>', 'tag': 'передали человеку'}\n{'id': 'case-3', 'question': 'Где перчатка?', 'tag': 'передали человеку'}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"mark\": \"вверх\"",
+          "to": "\"mark\": \"вниз\""
+        }
+      ],
+      "expectedStdout": "{'id': 'case-1', 'question': 'Где зонт?', 'tag': 'плохая оценка'}\n{'id': 'case-2', 'question': 'Спасибо', 'tag': 'плохая оценка'}\n{'id': 'case-3', 'question': 'Перезвоните на <телефон>', 'tag': 'передали человеку'}\n"
+    }
+  ],
+  "hints": [
+    "`re.sub(r\"\\+\\d{9,12}\", \"<телефон>\", text)`.",
+    "Ключ для повторов: `question.strip().lower()`.",
+    "cases.append({\"id\": f\"case-{len(cases) + 1}\", …})"
+  ],
+  "solution": "import re\n\nLOG = [\n    {\"q\": \"Где зонт?\", \"mark\": \"вниз\"},\n    {\"q\": \"Спасибо\", \"mark\": \"вверх\"},\n    {\"q\": \"Перезвоните на +380501234567\", \"human\": True},\n    {\"q\": \" где зонт? \", \"human\": True},\n]\n\ndef build(log):\n    cases, seen = [], set()\n    for row in log:\n        if row.get(\"mark\") != \"вниз\" and not row.get(\"human\"):\n            continue\n        question = re.sub(r\"\\+\\d{9,12}\", \"<телефон>\", row[\"q\"]).strip()\n        if question.lower() in seen:\n            continue\n        seen.add(question.lower())\n        tag = \"передали человеку\" if row.get(\"human\") else \"плохая оценка\"\n        cases.append({\"id\": f\"case-{len(cases) + 1}\", \"question\": question, \"tag\": tag})\n    return cases\n\nfor case in build(LOG):\n    print(case)\n",
+  "explanation": "Личные данные убирают до записи в набор: он попадёт в репозиторий и останется там навсегда.",
+  "difficulty": "medium"
+}

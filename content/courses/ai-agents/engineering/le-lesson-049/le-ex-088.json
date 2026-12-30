@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-088",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Правила пути",
+  "purpose": "Проверить траекторию агента по условиям, а не по образцу.",
+  "statement": "Допиши `check_path(steps, spec)`. `steps`: список имён. `spec`: `required` (должны быть), `forbidden`, `before` (пары `(a, b)`: перед **каждым** `b` хоть раз был `a`), `limits` (`имя: наибольшее число`). Верни отсортированный список: `\"нет X\"`, `\"запрещено X\"`, `\"X без Y\"` (здесь X это `b`, Y это `a`), `\"X слишком часто\"`.",
+  "starterCode": "SPEC = {\n    \"required\": [\"reply\"],\n    \"forbidden\": [\"delete\"],\n    \"before\": [(\"find_order\", \"refund\")],\n    \"limits\": {\"refund\": 1},\n}\n\ndef check_path(steps, spec):\n    return []\n\nprint(check_path([\"refund\", \"find_order\", \"refund\"], SPEC))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "['refund без find_order', 'refund слишком часто', 'нет reply']\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"refund\", \"find_order\", \"refund\"]",
+          "to": "[\"find_order\", \"refund\", \"reply\"]"
+        }
+      ],
+      "expectedStdout": "[]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"refund\", \"find_order\", \"refund\"]",
+          "to": "[\"find_order\", \"delete\", \"delete\"]"
+        }
+      ],
+      "expectedStdout": "['запрещено delete', 'нет reply']\n"
+    }
+  ],
+  "hints": [
+    "Для пары достаточно проверить первый `b`: `a` должен быть раньше него.",
+    "`steps[: steps.index(b)]` даёт всё, что было до.",
+    "if b in steps and a not in steps[: steps.index(b)]"
+  ],
+  "solution": "SPEC = {\n    \"required\": [\"reply\"],\n    \"forbidden\": [\"delete\"],\n    \"before\": [(\"find_order\", \"refund\")],\n    \"limits\": {\"refund\": 1},\n}\n\ndef check_path(steps, spec):\n    problems = [f\"нет {name}\" for name in spec[\"required\"] if name not in steps]\n    problems += [f\"запрещено {name}\" for name in spec[\"forbidden\"] if name in steps]\n    problems += [f\"{b} без {a}\" for a, b in spec[\"before\"] if b in steps and a not in steps[: steps.index(b)]]\n    problems += [f\"{name} слишком часто\" for name, most in spec[\"limits\"].items() if steps.count(name) > most]\n    return sorted(problems)\n\nprint(check_path([\"refund\", \"find_order\", \"refund\"], SPEC))\n",
+  "explanation": "Те же правила подойдут любой модели: они говорят, что нельзя, а не как надо думать.",
+  "difficulty": "hard"
+}

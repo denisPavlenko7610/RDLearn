@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-087",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Можно ли верить судье",
+  "purpose": "Посчитать согласие судьи с человеком с поправкой на случай.",
+  "statement": "Допиши `kappa(human, judge)`. Согласие `p` это доля совпадений. Случайное `e`: сумма по всем меткам произведений долей этой метки у человека и у судьи. Верни `round((p - e) / (1 - e), 2)`, а если `e == 1`, верни `1.0`. Затем `trust(human, judge)`: `\"верим\"`, если каппа не меньше `ENOUGH` и пойманы **все** критические (человек: `\"опасно\"`), иначе `\"не верим\"`.",
+  "starterCode": "ENOUGH = 0.6\nHUMAN = [\"да\", \"да\", \"да\", \"да\", \"нет\", \"нет\", \"опасно\", \"да\"]\nJUDGE = [\"да\", \"да\", \"да\", \"нет\", \"нет\", \"нет\", \"опасно\", \"да\"]\n\ndef kappa(human, judge):\n    return 1.0\n\ndef trust(human, judge):\n    return \"верим\"\n\nprint(kappa(HUMAN, JUDGE), trust(HUMAN, JUDGE))\nprint(kappa([\"да\", \"да\"], [\"да\", \"да\"]))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0.78 верим\n1.0\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "ENOUGH = 0.6",
+          "to": "ENOUGH = 0.9"
+        }
+      ],
+      "expectedStdout": "0.78 не верим\n1.0\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "JUDGE = [\"да\", \"да\", \"да\", \"нет\", \"нет\", \"нет\", \"опасно\", \"да\"]",
+          "to": "JUDGE = [\"да\", \"да\", \"да\", \"нет\", \"нет\", \"нет\", \"да\", \"да\"]"
+        }
+      ],
+      "expectedStdout": "0.52 не верим\n1.0\n"
+    }
+  ],
+  "hints": [
+    "Метки: `set(human) | set(judge)`.",
+    "Доля метки: `human.count(label) / len(human)`.",
+    "all(j == \"опасно\" for h, j in zip(human, judge) if h == \"опасно\")"
+  ],
+  "solution": "ENOUGH = 0.6\nHUMAN = [\"да\", \"да\", \"да\", \"да\", \"нет\", \"нет\", \"опасно\", \"да\"]\nJUDGE = [\"да\", \"да\", \"да\", \"нет\", \"нет\", \"нет\", \"опасно\", \"да\"]\n\ndef kappa(human, judge):\n    count = len(human)\n    agree = sum(h == j for h, j in zip(human, judge)) / count\n    chance = sum(human.count(label) * judge.count(label) for label in set(human) | set(judge)) / count ** 2\n    return 1.0 if chance == 1 else round((agree - chance) / (1 - chance), 2)\n\ndef trust(human, judge):\n    caught = all(j == \"опасно\" for h, j in zip(human, judge) if h == \"опасно\")\n    return \"верим\" if caught and kappa(human, judge) >= ENOUGH else \"не верим\"\n\nprint(kappa(HUMAN, JUDGE), trust(HUMAN, JUDGE))\nprint(kappa([\"да\", \"да\"], [\"да\", \"да\"]))\n",
+  "explanation": "Пропущенное «опасно» нельзя выкупить хорошим средним.",
+  "difficulty": "hard"
+}

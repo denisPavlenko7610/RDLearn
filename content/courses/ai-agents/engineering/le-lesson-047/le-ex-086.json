@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-086",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверки с причинами",
+  "purpose": "Собрать проверку, которая называет первую найденную причину.",
+  "statement": "Допиши `verify(answer, sources, limit)`. Верни первую причину по порядку: пустой ответ (или пробелы): `\"пусто\"`; длиннее `limit` знаков: `\"длинно: N\"`; есть ссылки `[n]` на несуществующий источник: `\"нет источника n\"` (наименьший номер); нет ни одной ссылки: `\"без ссылок\"`; число из ответа (кроме номеров в скобках), которого нет ни в одном источнике: `\"выдумано: X\"` (первое в ответе). Иначе `\"ок\"`.",
+  "starterCode": "import re\n\nSOURCES = [\"Билет на Север: 30 монет\", \"Вылет в 10 часов\"]\n\ndef verify(answer, sources, limit):\n    return \"ок\" if answer else \"пусто\"\n\nprint(verify(\"Билет 30 монет [1], вылет в 10 часов [2]\", SOURCES, 100))\nprint(verify(\"Билет 30 монет\", SOURCES, 50))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ок\nбез ссылок\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Билет 30 монет [1]",
+          "to": "Билет 35 монет [1]"
+        }
+      ],
+      "expectedStdout": "выдумано: 35\nбез ссылок\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "в 10 часов [2]",
+          "to": "в 10 часов [3]"
+        }
+      ],
+      "expectedStdout": "нет источника 3\nбез ссылок\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "100)",
+          "to": "20)"
+        }
+      ],
+      "expectedStdout": "длинно: 40\nбез ссылок\n"
+    }
+  ],
+  "hints": [
+    "Номера ссылок: `re.findall(r\"\\[(\\d+)\\]\", answer)`.",
+    "Убери ссылки перед поиском чисел: `re.sub(r\"\\[\\d+\\]\", \"\", answer)`.",
+    "next((n for n in re.findall(r\"\\d+\", clean) if n not in known), None)"
+  ],
+  "solution": "import re\n\nSOURCES = [\"Билет на Север: 30 монет\", \"Вылет в 10 часов\"]\n\ndef verify(answer, sources, limit):\n    if not answer.strip():\n        return \"пусто\"\n    if len(answer) > limit:\n        return f\"длинно: {len(answer)}\"\n    links = sorted(int(n) for n in re.findall(r\"\\[(\\d+)\\]\", answer))\n    wrong = next((n for n in links if not 1 <= n <= len(sources)), None)\n    if wrong is not None:\n        return f\"нет источника {wrong}\"\n    if not links:\n        return \"без ссылок\"\n    known = set(re.findall(r\"\\d+\", \" \".join(sources)))\n    clean = re.sub(r\"\\[\\d+\\]\", \"\", answer)\n    made_up = next((n for n in re.findall(r\"\\d+\", clean) if n not in known), None)\n    return f\"выдумано: {made_up}\" if made_up else \"ок\"\n\nprint(verify(\"Билет 30 монет [1], вылет в 10 часов [2]\", SOURCES, 100))\nprint(verify(\"Билет 30 монет\", SOURCES, 50))\n",
+  "explanation": "Источники нумеруются с единицы, поэтому ссылка `[0]` тоже ошибка.",
+  "difficulty": "hard"
+}
