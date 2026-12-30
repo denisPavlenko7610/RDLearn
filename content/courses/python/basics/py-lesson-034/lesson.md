@@ -42,6 +42,82 @@ with Gate():
 > Освобождение ресурса не зависит от того, как закончился блок.
 ```
 
+```walk
+with Gate():
+    raise ValueError("сбой")
+print("дальше")
+---
+Вызван `__enter__`: открыт
+> 1
+Внутри случилась ошибка
+> 2
+Всё равно вызван `__exit__`: закрыт
+> 1
+Он вернул `False`, поэтому ошибка пошла дальше, и третья строка не выполнится
+> 3
+```
+
+```python run crash
+class Gate:
+    def __enter__(self):
+        print("открыт")
+
+    def __exit__(self, exc_type, exc, traceback):
+        print("закрыт, причина:", exc)
+        return False
+
+with Gate():
+    raise ValueError("насос")
+```
+
+Дверь закрылась **до** того, как программа упала.
+
+```predict py-q-624
+Что выведет программа?
+---
+class Gate:
+    def __enter__(self):
+        print("вход")
+
+    def __exit__(self, *details):
+        print("выход")
+
+def go():
+    with Gate():
+        return "ответ"
+
+print(go())
+= вход
+= выход
+= ответ
+> `return` тоже не проскочит мимо `__exit__`. Три параметра можно собрать звёздочкой, если они не нужны.
+```
+
+```predict py-q-625
+Что выведет программа?
+---
+class Lamp:
+    def __enter__(self):
+        return "свет"
+
+    def __exit__(self, *details):
+        pass
+
+with Lamp() as x:
+    print(x)
+= свет
+> После `as` оказывается то, что вернул `__enter__`, а не сам менеджер. Поэтому `__enter__` часто возвращает `self`.
+```
+
+```pairs
+Соедини менеджер из жизни с тем, что он обещает.
+open(path) = закрыть файл
+TemporaryDirectory() = удалить папку
+lock в потоках = отпустить замок
+соединение с базой = сохранить или отменить изменения
+> Общее у них одно: что начали, то закончат.
+```
+
 ## То же через try и finally
 
 ```python run
@@ -155,8 +231,260 @@ with Gate():
 `with` закрывает соединение с базой, замок, временную папку, сеанс браузера. Правило короткое: если у чего-то есть `close`, ищи форму с `with`. Утечки соединений на сервере чаще всего рождаются там, где её забыли.
 ```
 
+## Несколько менеджеров сразу
+
+Через запятую можно открыть несколько. Закроются они в обратном порядке.
+
+```python run
+from contextlib import contextmanager
+
+@contextmanager
+def door(name):
+    print("+", name)
+    try:
+        yield
+    finally:
+        print("-", name)
+
+with door("внешняя"), door("внутренняя"):
+    print("  внутри шлюза")
+```
+
+```text output
++ внешняя
++ внутренняя
+  внутри шлюза
+- внутренняя
+- внешняя
+```
+
+```quiz py-q-626
+Почему сначала закрылась внутренняя?
+- [ ] По алфавиту
+- [ ] Случайно
+- [x] Она открылась последней и могла зависеть от внешней
+> Как матрёшка: собираем изнутри.
+```
+
+```python run
+from pathlib import Path
+
+Path("in.txt").write_text("вода\nгаз\n", encoding="utf-8")
+
+with (
+    open("in.txt", encoding="utf-8") as source,
+    open("out.txt", "w", encoding="utf-8") as target,
+):
+    for line in source:
+        target.write(line.upper())
+
+print(Path("out.txt").read_text(encoding="utf-8"), end="")
+```
+
+```text output
+ВОДА
+ГАЗ
+```
+
+## Забыли finally
+
+В менеджере из функции без `try` и `finally` уборка не сработает при ошибке.
+
+```python run
+from contextlib import contextmanager
+
+@contextmanager
+def lamp():
+    print("включена")
+    yield
+    print("выключена")
+
+try:
+    with lamp():
+        raise ValueError("сбой")
+except ValueError:
+    print("лампа осталась гореть")
+```
+
+```text output
+включена
+лампа осталась гореть
+```
+
+```bug
+Замок не освобождается, если внутри ошибка. Куда добавить защиту?
+---
+from contextlib import contextmanager
+@contextmanager
+def locked(lock):
+    lock.append("занят")
+    yield  <-
+    lock.clear()
+> `yield` нужно обернуть: `try: yield`, а уборку перенести в `finally`.
+```
+
+```quiz py-q-627
+Что писать до `try`, а что внутри?
+- [x] До `try` — захват, внутри — `yield`
+- [ ] Всё внутрь
+- [ ] Всё до
+> Если захват не удался, освобождать нечего.
+```
+
+## Готовое в contextlib
+
+```python run
+from contextlib import suppress
+from pathlib import Path
+
+with suppress(FileNotFoundError):
+    Path("нет.txt").unlink()
+print("идём дальше")
+```
+
+```text output
+идём дальше
+```
+
+`suppress` проглатывает названную ошибку. Подходит, когда отсутствие — нормальный случай.
+
+```python run
+import io
+from contextlib import redirect_stdout
+
+buffer = io.StringIO()
+with redirect_stdout(buffer):
+    print("это не на экран")
+print("поймали:", buffer.getvalue().strip())
+```
+
+```text output
+поймали: это не на экран
+```
+
+```quiz py-q-628
+Чем опасен `suppress(Exception)`?
+- [ ] Ничем
+- [x] Спрячет и настоящие ошибки, в том числе опечатки
+- [ ] Работает медленно
+> Называй один конкретный вид.
+```
+
+## Временная перемена
+
+Менеджер умеет не только открывать. Он может **временно поменять** настройку и вернуть её назад.
+
+```python run
+from contextlib import contextmanager
+
+settings = {"volume": 7, "mode": "day"}
+
+@contextmanager
+def temporary(settings, **changes):
+    before = dict(settings)
+    settings.update(changes)
+    try:
+        yield settings
+    finally:
+        settings.clear()
+        settings.update(before)
+
+with temporary(settings, volume=1, mode="night"):
+    print(settings)
+print(settings)
+```
+
+```text output
+{'volume': 1, 'mode': 'night'}
+{'volume': 7, 'mode': 'day'}
+```
+
+```quiz py-q-629
+Почему сохранили `dict(settings)`, а не просто `settings`?
+- [ ] Для красоты
+- [x] Нужна копия: иначе `before` — тот же самый словарь
+- [ ] `settings` нельзя присвоить
+> Возвращать было бы нечего: «прежние» настройки изменились бы вместе с нынешними.
+```
+
+```fill py-q-630
+Настройку нужно вернуть при любом исходе. Что вставить?
+---
+from contextlib import contextmanager
+@contextmanager
+def night(state):
+    state["mode"] = "night"
+    try:
+        yield
+    [[finally|except|else]]:
+        state["mode"] = "day"
+state = {}
+with night(state):
+    pass
+print(state)
+> `finally` сработает и после ошибки, и без неё.
+```
+
+## Шлюз, который закроется сам
+
+```python run
+class Airlock:
+    def __init__(self, name, journal):
+        self.name = name
+        self.journal = journal
+        self.is_open = False
+
+    def __enter__(self):
+        self.is_open = True
+        self.journal.append(f"{self.name}: открыт")
+        return self
+
+    def __exit__(self, exc_type, exc, traceback):
+        self.is_open = False
+        reason = "обычный выход" if exc is None else f"авария: {exc}"
+        self.journal.append(f"{self.name}: закрыт, {reason}")
+        return False
+
+journal = []
+gate = Airlock("G4", journal)
+
+with gate:
+    journal.append("  проход бригады")
+
+try:
+    with gate as current:
+        journal.append(f"  открыт сейчас: {current.is_open}")
+        raise RuntimeError("скачок давления")
+except RuntimeError:
+    journal.append("смену предупредили")
+
+print("\n".join(journal))
+print("открыт:", gate.is_open)
+```
+
+```text output
+G4: открыт
+  проход бригады
+G4: закрыт, обычный выход
+G4: открыт
+  открыт сейчас: True
+G4: закрыт, авария: скачок давления
+смену предупредили
+открыт: False
+```
+
+```quiz py-q-631
+Что изменится, если `__exit__` вернёт `True`?
+- [x] Аварию никто снаружи не увидит, и смену не предупредят
+- [ ] Шлюз не закроется
+- [ ] Ничего
+> Запись «смену предупредили» не появится. Поэтому глушить ошибки — редкий и осознанный выбор.
+```
+
 ## Что запомнить
 
-- `with` вызывает `__enter__` на входе и `__exit__` на выходе всегда.
-- `finally` даёт ту же гарантию без менеджера.
-- `contextlib.contextmanager` делает менеджер из генератора.
+- `__exit__` вызовется и после `return`, и после ошибки. `return True` из него прячет ошибку.
+- После `as` стоит то, что вернул `__enter__`.
+- В менеджере из функции `yield` оборачивают в `try` и `finally`.
+- Несколько менеджеров пишут через запятую, закрываются они в обратном порядке.
+- `suppress(Вид)` глушит одну ожидаемую ошибку.
