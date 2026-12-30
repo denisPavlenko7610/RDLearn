@@ -164,7 +164,6 @@ public interface IMessenger
 ```
 
 ```csharp change src/Beacon/Notifications/TelegramMessenger.cs
-+using System.Globalization;
  using System.Net;
 +using System.Text.Json;
  using Microsoft.Extensions.Options;

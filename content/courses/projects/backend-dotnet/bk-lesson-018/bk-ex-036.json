@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-036",
+  "locale": "ru",
+  "revision": 2,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Код ответа",
+  "purpose": "Не выдавать лишнего кодом ответа",
+  "statement": "Напиши `Code(known, allowed, exists)`: кто неизвестен — 401; известен, но записи для него нет (`exists` ложь) — 404; есть, но нельзя — 403; иначе 200.",
+  "starterCode": "Console.WriteLine(Code(true, false, false));\n\nstatic int Code(bool known, bool allowed, bool exists)\n{\n    // Проверь по порядку: кто ты, есть ли запись, можно ли тебе\n    return allowed ? 200 : 403;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "404\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Code(true, false, false)",
+          "to": "Code(false, true, true)"
+        }
+      ],
+      "expectedStdout": "401\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "Code(true, false, false)",
+          "to": "Code(true, false, true)"
+        }
+      ],
+      "expectedStdout": "403\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "Code(true, false, false)",
+          "to": "Code(true, true, true)"
+        }
+      ],
+      "expectedStdout": "200\n"
+    }
+  ],
+  "hints": [
+    "Порядок проверок и есть решение.",
+    "Сначала «кто ты», потом «видишь ли ты это», потом «можно ли тебе»."
+  ],
+  "solution": "Console.WriteLine(Code(true, false, false));\n\nstatic int Code(bool known, bool allowed, bool exists)\n{\n    if (!known)\n        return 401;\n    if (!exists)\n        return 404;\n    return allowed ? 200 : 403;\n}\n",
+  "explanation": "404 раньше 403: чужой не должен узнать, что запись существует.",
+  "difficulty": "easy"
+}

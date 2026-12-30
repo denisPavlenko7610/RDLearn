@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "bk-ex-035",
+  "locale": "ru",
+  "revision": 2,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Замок после ошибок",
+  "purpose": "Собрать защиту от перебора пароля",
+  "statement": "События входа: `ок`, `мимо`, `пауза`. Пять промахов подряд запирают дверь: дальше `ок` и `мимо` дают `заперто`, пока не случится `пауза`, которая отпирает и обнуляет счёт. Удачный вход счёт обнуляет. Напиши `Attempts(events)`: ответы через пробел — `вошёл`, `нет`, `заперто`; на `пауза` ответа нет. Пятый промах ещё отвечает `нет`.",
+  "starterCode": "using System.Collections.Generic;\n\nConsole.WriteLine(Attempts([\"мимо\", \"мимо\", \"мимо\", \"мимо\", \"мимо\", \"ок\", \"пауза\", \"ок\"]));\n\nstatic string Attempts(string[] events)\n{\n    // Считай промахи подряд и помни про запертую дверь\n    var answers = new List<string>();\n    foreach (string e in events)\n        answers.Add(e == \"ок\" ? \"вошёл\" : \"нет\");\n    return string.Join(\" \", answers);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "нет нет нет нет нет заперто вошёл\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"мимо\", \"мимо\", \"мимо\", \"мимо\", \"мимо\", \"ок\", \"пауза\", \"ок\"",
+          "to": "\"мимо\", \"ок\", \"мимо\""
+        }
+      ],
+      "expectedStdout": "нет вошёл нет\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"мимо\", \"мимо\", \"мимо\", \"мимо\", \"мимо\", \"ок\", \"пауза\", \"ок\"",
+          "to": "\"мимо\", \"мимо\", \"мимо\", \"мимо\", \"ок\", \"мимо\", \"ок\""
+        }
+      ],
+      "expectedStdout": "нет нет нет нет вошёл нет вошёл\n"
+    }
+  ],
+  "hints": [
+    "Держи счётчик промахов подряд.",
+    "Сначала проверь, не заперто ли: `misses >= 5`.",
+    "Запертая дверь не пускает даже с верным паролем: иначе перебор просто узнал бы ответ."
+  ],
+  "solution": "using System.Collections.Generic;\n\nConsole.WriteLine(Attempts([\"мимо\", \"мимо\", \"мимо\", \"мимо\", \"мимо\", \"ок\", \"пауза\", \"ок\"]));\n\nstatic string Attempts(string[] events)\n{\n    var answers = new List<string>();\n    int misses = 0;\n    foreach (string e in events)\n    {\n        if (e == \"пауза\")\n        {\n            misses = 0;\n        }\n        else if (misses >= 5)\n        {\n            answers.Add(\"заперто\");\n        }\n        else if (e == \"ок\")\n        {\n            answers.Add(\"вошёл\");\n            misses = 0;\n        }\n        else\n        {\n            answers.Add(\"нет\");\n            misses++;\n        }\n    }\n    return string.Join(\" \", answers);\n}\n",
+  "explanation": "Замок на учётную запись не заменяет ограничение по адресу: чужой может запирать тебя нарочно. Второе добавим позже.",
+  "difficulty": "medium"
+}
