@@ -33,7 +33,7 @@ test("the exercises of both topics accept their solutions", async ({
   for (const id of ["csc-ex-001", "csc-ex-002", "csc-ex-003", "csc-ex-004"]) {
     await page.goto("/practice/" + id);
     const check = page.getByRole("button", { name: /Проверить/ });
-    await expect(check).toBeEnabled({ timeout: 180_000 });
+    await expect(check).toBeEnabled({ timeout: 360_000 });
     await replaceSource(page, readSolution(id));
     await check.click();
     await expect(page.locator("#practice-output .result-state")).toHaveText(

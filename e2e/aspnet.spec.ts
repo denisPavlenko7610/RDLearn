@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { replaceSource } from "./monaco-helper";
 import { readSolution } from "./solutions";
 
-const slow = { timeout: 180_000 };
+const slow = { timeout: 360_000 };
 
 test("a lesson runs a server and shows every answer", async ({ page }) => {
   await page.goto("/learn/aspnet-core/aspnet-middleware");

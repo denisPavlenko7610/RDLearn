@@ -19,7 +19,8 @@ export default defineConfig({
   projects: [
     primaryBrowserProject,
     { name: "firefox", use: { browserName: "firefox" } },
-    { name: "webkit", use: { browserName: "webkit" } },
+    // WebKit on the build server runs .NET several times slower: one compilation can take minutes there.
+    { name: "webkit", use: { browserName: "webkit" }, timeout: 600_000 },
   ],
   use: {
     baseURL: "http://127.0.0.1:5173",

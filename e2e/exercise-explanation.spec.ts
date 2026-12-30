@@ -20,7 +20,7 @@ test("shows exercise explanation only after success", async ({ page }) => {
   await expect(breakdown).toHaveCount(0);
 
   const checkButton = page.getByRole("button", { name: /Проверить/ });
-  await expect(checkButton).toBeEnabled({ timeout: 180_000 });
+  await expect(checkButton).toBeEnabled({ timeout: 360_000 });
   const helpButton = page.getByRole("button", { name: "Помоги разобраться" });
   const replaceCode = async (source: string) => {
     await replaceSource(page, source);

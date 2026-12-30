@@ -46,7 +46,7 @@ test("learner completes the first C# exercise in the browser runtime", async ({
     await expect(page.getByRole("heading", {name: "Сигнал"})).toBeVisible();
 
     const checkButton = page.getByRole("button", {name: /Проверить/});
-    await expect(checkButton).toBeEnabled({timeout: 180_000});
+    await expect(checkButton).toBeEnabled({timeout: 360_000});
     const editor = page.locator(".monaco-editor .view-lines");
     await expect(editor).toBeVisible();
     await editor.click();
@@ -247,7 +247,7 @@ test("runner reports a network failure and recovers when runtime assets return",
 
     networkUnavailable = false;
     await page.getByRole("button", {name: "Повторить загрузку"}).click();
-    await expect(page.locator(".runtime-status.online")).toBeVisible({timeout: 180_000});
+    await expect(page.locator(".runtime-status.online")).toBeVisible({timeout: 360_000});
 });
 
 test("runner startup failure offers a retry that restores the runtime", async ({
@@ -270,7 +270,7 @@ test("runner startup failure offers a retry that restores the runtime", async ({
 
     await expect(page.getByText("Не удалось загрузить среду C#.")).toBeVisible();
     await page.getByRole("button", {name: "Повторить загрузку"}).click();
-    await expect(page.locator(".runtime-status.online")).toBeVisible({timeout: 180_000});
+    await expect(page.locator(".runtime-status.online")).toBeVisible({timeout: 360_000});
 });
 
 test("runner ignores parent messages carrying a third-party origin", async ({
@@ -322,7 +322,7 @@ test("playground runs the starter and the learner's own program", async ({
                                                                          }) => {
     await page.goto("/playground");
     const runButton = page.getByRole("button", {name: /Запустить/});
-    await expect(runButton).toBeEnabled({timeout: 180_000});
+    await expect(runButton).toBeEnabled({timeout: 360_000});
     await expect(page.getByRole("button", {name: /Проверить/})).toHaveCount(0);
 
     await runButton.click();
@@ -353,7 +353,7 @@ test("lesson example runs, can be edited, and quiz explains the answer", async (
     await example.getByRole("button", {name: /Запустить/}).click();
     await expect(example.locator(".lesson-example-output")).toHaveText(
         "A7\n80\n2.5\nTrue",
-        {timeout: 180_000},
+        {timeout: 360_000},
     );
 
     await example.getByRole("button", {name: "Изменить"}).click();
@@ -483,7 +483,7 @@ test("a constant answer fails with other data and a changed data line is explain
     });
     await page.goto("/practice/cs-ex-012");
     const checkButton = page.getByRole("button", {name: /Проверить/});
-    await expect(checkButton).toBeEnabled({timeout: 180_000});
+    await expect(checkButton).toBeEnabled({timeout: 360_000});
     await expect(page.locator(".task-copy")).toContainText(dataLine);
 
     const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
@@ -518,7 +518,7 @@ test("a constant answer fails with other data and a changed data line is explain
 // The runner is downloaded only after the learner starts working with code.
 async function loadRunner(page: Page) {
     await page.locator(".monaco-editor .view-lines").click();
-    await expect(page.locator(".runtime-status.online")).toBeVisible({timeout: 180_000});
+    await expect(page.locator(".runtime-status.online")).toBeVisible({timeout: 360_000});
 }
 
 async function runInPlayground(page: Page, source: string) {
@@ -527,7 +527,7 @@ async function runInPlayground(page: Page, source: string) {
     await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
     await page.keyboard.insertText(source);
     const runButton = page.getByRole("button", {name: /Запустить/});
-    await expect(runButton).toBeEnabled({timeout: 180_000});
+    await expect(runButton).toBeEnabled({timeout: 360_000});
     await runButton.click();
 }
 
@@ -590,14 +590,14 @@ test("stopped and timed out checks do not complete the exercise", async ({
     await page.getByRole("button", {name: /Остановить/}).click();
     await expect(state).toHaveText("ОСТАНОВЛЕНО");
     expect(await saved()).toEqual({attempts: [], completed: 0, events: 0});
-    await expect(checkButton).toBeEnabled({timeout: 180_000});
+    await expect(checkButton).toBeEnabled({timeout: 360_000});
 
     // The timeout takes 30 real seconds and does not depend on the browser.
     if (browserName !== "chromium") return;
     await checkButton.click();
     await expect(state).toHaveText("ТАЙМ-АУТ", {timeout: 45_000});
     await expect.poll(saved).toEqual({attempts: ["timeout"], completed: 0, events: 0});
-    await expect(checkButton).toBeEnabled({timeout: 180_000});
+    await expect(checkButton).toBeEnabled({timeout: 360_000});
 });
 
 test("a runner with another protocol version is reported instead of loading forever", async ({
@@ -691,7 +691,7 @@ test("a character stays beside the learner and reacts to the code", async ({page
     await page.goto("/practice/cs-ex-005");
     await expect(companion).toHaveAttribute("data-speaker", "kai");
     const checkButton = page.getByRole("button", {name: /Проверить/});
-    await expect(checkButton).toBeEnabled({timeout: 180_000});
+    await expect(checkButton).toBeEnabled({timeout: 360_000});
     await checkButton.click();
     await expect(page.locator(".result-state")).toHaveText("ОШИБКА КОМПИЛЯЦИИ");
     await expect(line).toHaveText("Сборка не прошла. Город в безопасности.");
@@ -795,8 +795,8 @@ test("learned blocks open after their lesson and are inserted as one undo step",
     await expect.poll(lines).toEqual(filled);
     await blocks.getByRole("button", {name: "Вывод"}).click();
     await page.keyboard.insertText("total");
-    await page.getByRole("button", {name: /Запустить/}).click({timeout: 180_000});
-    await expect(page.locator(".stdout")).toHaveText("3", {timeout: 180_000});
+    await page.getByRole("button", {name: /Запустить/}).click({timeout: 360_000});
+    await expect(page.locator(".stdout")).toHaveText("3", {timeout: 360_000});
 });
 
 test("a new visitor gets the introduction, then home shows one main button", async ({page}) => {
@@ -1030,15 +1030,15 @@ test("a long sitting offers a break only under a solved exercise", async ({page}
     );
     const offer = page.getByRole("button", {name: "На сегодня хватит"});
     const editor = page.locator(".monaco-editor .view-lines");
-    await expect(editor).toBeVisible({timeout: 180_000});
+    await expect(editor).toBeVisible({timeout: 360_000});
     await editor.click();
     const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
     await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
     await page.keyboard.insertText('Console.WriteLine("READY");');
     await expect(offer).toBeHidden();
-    await page.getByRole("button", {name: /Проверить/}).click({timeout: 180_000});
+    await page.getByRole("button", {name: /Проверить/}).click({timeout: 360_000});
 
-    await expect(offer).toBeVisible({timeout: 180_000});
+    await expect(offer).toBeVisible({timeout: 360_000});
     await expect(page.getByRole("link", {name: "Дальше"})).toHaveAttribute("href", "/practice/cs-ex-002");
     await offer.click();
     await expect(page.getByText("До встречи!")).toBeVisible();
@@ -1215,7 +1215,7 @@ test("practice keeps one main action, help in one place and rare actions in a me
     // The help holds hints only: a ready solution is not offered.
     const help = page.getByRole("region", {name: "Если нужна помощь"});
     await expect(help.getByRole("button")).toHaveText(["Подсказка (1 из 3)"]);
-    await expect(checkButton).toBeEnabled({timeout: 180_000});
+    await expect(checkButton).toBeEnabled({timeout: 360_000});
     await checkButton.focus();
     await page.keyboard.press("Tab");
     const more = page.getByRole("button", {name: "Ещё", exact: true});
@@ -1240,8 +1240,8 @@ test("practice keeps one main action, help in one place and rare actions in a me
     await page.keyboard.press(isMac ? "Meta+A" : "Control+A");
     await page.keyboard.press("Backspace");
     await page.keyboard.insertText(code);
-    await checkButton.click({timeout: 180_000});
-    await expect(output.locator(".task-passed")).toBeVisible({timeout: 180_000});
+    await checkButton.click({timeout: 360_000});
+    await expect(output.locator(".task-passed")).toBeVisible({timeout: 360_000});
     await expect(output).toBeFocused();
     await expect(page.locator(".editor-panel")).toBeHidden();
 
@@ -1304,7 +1304,7 @@ test("the story line of a lesson is said once, when the lesson is completed", as
     const solve = async (id: string, source: string) => {
         await page.goto("/practice/" + id);
         const checkButton = page.getByRole("button", {name: /Проверить/});
-        await expect(checkButton).toBeEnabled({timeout: 180_000});
+        await expect(checkButton).toBeEnabled({timeout: 360_000});
         const editor = page.locator(".monaco-editor .view-lines");
         await editor.click();
         const isMac = await page.evaluate(() => navigator.userAgent.includes("Macintosh"));
@@ -1330,11 +1330,11 @@ test("after three failed checks the hero stays and a hint is offered", async ({p
     await page.goto("/practice/cs-ex-002");
     const check = page.getByRole("button", {name: /Проверить/});
     const offer = page.getByRole("button", {name: "Помоги разобраться"});
-    await expect(check).toBeEnabled({timeout: 180_000});
+    await expect(check).toBeEnabled({timeout: 360_000});
     for (let attempt = 0; attempt < 3; attempt += 1) {
         await expect(offer).toHaveCount(0);
         await check.click();
-        await expect(page.locator(".result-state")).toHaveText("ОШИБКА КОМПИЛЯЦИИ", {timeout: 180_000});
+        await expect(page.locator(".result-state")).toHaveText("ОШИБКА КОМПИЛЯЦИИ", {timeout: 360_000});
         await expect(check).toBeEnabled();
     }
     await offer.click();

@@ -47,7 +47,7 @@ test("shows module summary after the module is completed", async ({ page }) => {
   }, moduleExercises);
 
   const checkButton = page.getByRole("button", { name: /Проверить/ });
-  await expect(checkButton).toBeEnabled({ timeout: 180_000 });
+  await expect(checkButton).toBeEnabled({ timeout: 360_000 });
   await replaceSource(page, solution);
   await checkButton.click();
 
@@ -167,12 +167,12 @@ test("keeps the final scene message as plain text in local settings", async ({
 
   await page.goto("/practice/cs-ex-043");
   const checkButton = page.getByRole("button", { name: /Проверить/ });
-  await expect(checkButton).toBeEnabled({ timeout: 180_000 });
+  await expect(checkButton).toBeEnabled({ timeout: 360_000 });
   await replaceSource(page, solution);
   await checkButton.click();
 
   await expect(page.locator(".module-completion")).toHaveCount(1, {
-    timeout: 180_000,
+    timeout: 360_000,
   });
   const scene = page.getByRole("dialog", {
     name: "Сцена после модуля «Исключения, LINQ и проект»",
@@ -183,7 +183,7 @@ test("keeps the final scene message as plain text in local settings", async ({
   }
   await expect(scene).toContainText(
     "Завтра придёт новый стажёр. Что ему сказать?",
-    { timeout: 180_000 },
+    { timeout: 360_000 },
   );
   const message = '<img src=x onerror="alert(1)">';
   const input = scene.getByRole("textbox");

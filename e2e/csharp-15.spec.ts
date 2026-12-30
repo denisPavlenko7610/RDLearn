@@ -13,6 +13,6 @@ record Clear;
 record Lost(int Channel);
 union Signal(Clear, Lost);`,
   );
-  await page.getByRole("button", { name: /Запустить/ }).click({ timeout: 180_000 });
-  await expect(page.locator(".stdout")).toHaveText("канал 7", { timeout: 180_000 });
+  await page.getByRole("button", { name: /Запустить/ }).click({ timeout: 360_000 });
+  await expect(page.locator(".stdout")).toHaveText("канал 7", { timeout: 360_000 });
 });
