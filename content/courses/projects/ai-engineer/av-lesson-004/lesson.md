@@ -114,6 +114,7 @@ target.close()
 ```python file src/archivist/documents.py
 from datetime import datetime
 from pathlib import PureWindowsPath
+from typing import BinaryIO
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Response, UploadFile
@@ -123,12 +124,16 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
 from archivist.db import Db
-from archivist.files import Files, FileTooBig
+from archivist.files import Files, FileStore, FileTooBig
 from archivist.tables import Document
 
 KINDS = {".md": "markdown", ".txt": "text", ".pdf": "pdf"}
 
 router = APIRouter(prefix="/api/documents", tags=["documents"])
+
+
+class UnknownKind(Exception):
+    pass
 
 
 class DocumentView(BaseModel):
@@ -143,18 +148,14 @@ class DocumentView(BaseModel):
     created_at: datetime
 
 
-@router.post("", status_code=201)
-async def upload(file: UploadFile, db: Db, files: Files, response: Response) -> DocumentView:
+async def add_document(db: Db, files: FileStore, name: str, source: BinaryIO) -> tuple[Document, bool]:
+    """Returns the document and whether it is new: the same content is kept once."""
     # A Windows path understands both kinds of slashes.
-    name = PureWindowsPath(file.filename or "").name
+    name = PureWindowsPath(name).name
     kind = KINDS.get(PureWindowsPath(name).suffix.lower())
     if kind is None:
-        raise HTTPException(415, f"Подойдут файлы: {', '.join(KINDS)}")
-    try:
-        saved = await run_in_threadpool(files.save, file.file)
-    except FileTooBig:
-        raise HTTPException(413, f"Файл больше {files.max_bytes // 1024**2} МБ") from None
-
+        raise UnknownKind
+    saved = await run_in_threadpool(files.save, source)
     added = await db.scalar(
         insert(Document)
         .values(name=name, kind=kind, size=saved.size, sha256=saved.sha256)
@@ -162,10 +163,21 @@ async def upload(file: UploadFile, db: Db, files: Files, response: Response) -> 
         .returning(Document)
     )
     await db.commit()
-    if added is None:
+    known = select(Document).where(Document.sha256 == saved.sha256)
+    return added or (await db.scalars(known)).one(), added is not None
+
+
+@router.post("", status_code=201)
+async def upload(file: UploadFile, db: Db, files: Files, response: Response) -> DocumentView:
+    try:
+        document, is_new = await add_document(db, files, file.filename or "", file.file)
+    except UnknownKind:
+        raise HTTPException(415, f"Подойдут файлы: {', '.join(KINDS)}") from None
+    except FileTooBig:
+        raise HTTPException(413, f"Файл больше {files.max_bytes // 1024**2} МБ") from None
+    if not is_new:
         response.status_code = 200
-        added = (await db.scalars(select(Document).where(Document.sha256 == saved.sha256))).one()
-    return DocumentView.model_validate(added)
+    return DocumentView.model_validate(document)
 
 
 @router.get("")
@@ -183,6 +195,8 @@ async def remove(document_id: UUID, db: Db, files: Files) -> None:
     await db.commit()
     await run_in_threadpool(files.remove, document.sha256)
 ```
+
+Сама работа живёт в `add_document`, а маршрут только переводит её беды на язык HTTP. Скоро ту же функцию позовёт загрузчик примеров, которому никакой HTTP не нужен.
 
 ```pairs av-q-403
 Соедини приём и беду, от которой он спасает.
@@ -237,7 +251,7 @@ PureWindowsPath(...).name = имя «..\\..\\secret.md» с чужого ком�
 ```python file tests/test_documents.py
 import pytest
 from fastapi import FastAPI
-from httpx import AsyncClient, Response
+from httpx2 import AsyncClient, Response
 
 pytestmark = pytest.mark.anyio
 

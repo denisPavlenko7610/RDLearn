@@ -14,7 +14,7 @@
 uv init --bare --package archivist
 cd archivist
 uv add fastapi "uvicorn[standard]" pydantic-settings
-uv add --dev pytest httpx anyio ruff
+uv add --dev pytest httpx2 anyio ruff
 ```
 
 Файлы из прошлого урока (`examples`, `evals`, `README.md`) положи сюда же. Получившийся `pyproject.toml` дополним настройками проверок.
@@ -35,7 +35,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "anyio>=4.17",
-    "httpx>=0.29",
+    "httpx2>=2.18",
     "pytest>=9.2",
     "ruff>=0.17",
 ]
@@ -163,7 +163,7 @@ from pathlib import Path
 
 import pytest
 from fastapi import FastAPI
-from httpx import ASGITransport, AsyncClient
+from httpx2 import ASGITransport, AsyncClient
 
 from archivist.main import create_app
 from archivist.settings import Settings
@@ -198,7 +198,7 @@ async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
 
 ```python file tests/test_health.py
 import pytest
-from httpx import AsyncClient
+from httpx2 import AsyncClient
 
 pytestmark = pytest.mark.anyio
 
