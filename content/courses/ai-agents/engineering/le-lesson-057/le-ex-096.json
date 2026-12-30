@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-096",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Подбери порог",
+  "purpose": "Найти порог, который останавливает плохое и меньше всего обижает людей.",
+  "statement": "Классификатор даёт оценку опасности от 0 до 1. Допиши `threshold(rows, catch)`. Строки: `(оценка, плохое ли)`. Останавливаем, если оценка **не меньше** порога. Среди порогов, равных оценкам из строк, выбери самый высокий, при котором поймана доля плохих не меньше `catch`. Верни `(порог, доля пойманных, доля зря остановленных среди хороших)`, доли округли до двух знаков.",
+  "starterCode": "ROWS = [\n    (0.95, True), (0.9, True), (0.8, False), (0.6, True), (0.55, False),\n    (0.4, True), (0.3, False), (0.2, False), (0.1, False),\n]\n\ndef threshold(rows, catch):\n    return 0.5, 1.0, 0.0\n\nprint(threshold(ROWS, 0.7))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(0.6, 0.75, 0.2)\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "print(threshold(ROWS, 0.7))",
+          "to": "print(threshold(ROWS, 1.0))"
+        }
+      ],
+      "expectedStdout": "(0.4, 1.0, 0.4)\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(0.6, True)",
+          "to": "(0.6, False)"
+        }
+      ],
+      "expectedStdout": "(0.4, 1.0, 0.5)\n"
+    }
+  ],
+  "hints": [
+    "Перебери оценки по убыванию и остановись на первой подходящей.",
+    "Поймано: `sum(score >= t for score, bad in rows if bad)`.",
+    "for t in sorted({score for score, _ in rows}, reverse=True)"
+  ],
+  "solution": "ROWS = [\n    (0.95, True), (0.9, True), (0.8, False), (0.6, True), (0.55, False),\n    (0.4, True), (0.3, False), (0.2, False), (0.1, False),\n]\n\ndef threshold(rows, catch):\n    bad = [score for score, is_bad in rows if is_bad]\n    good = [score for score, is_bad in rows if not is_bad]\n    for limit in sorted({score for score, _ in rows}, reverse=True):\n        caught = sum(score >= limit for score in bad) / len(bad)\n        if caught >= catch:\n            return limit, round(caught, 2), round(sum(score >= limit for score in good) / len(good), 2)\n\nprint(threshold(ROWS, 0.7))\n",
+  "explanation": "Чем больше плохого хочешь поймать, тем больше хороших заденешь. Выбирает человек, а число показывает цену.",
+  "difficulty": "medium"
+}

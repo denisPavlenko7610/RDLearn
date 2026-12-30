@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-090",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Открыть или закрыть",
+  "purpose": "Решить по результатам, можно ли выпускать.",
+  "statement": "Допиши `gate(rows)`. Строка: `(вопрос, метка, было, стало)`, где «было» и «стало» это списки из 0 и 1 за несколько прогонов. Вопрос «прошёл», если единиц больше половины. Закрой ворота, если: вопрос с меткой из `STRICT` не прошёл **хоть раз** в «стало»; или сломанных (прошёл → не прошёл) больше `ALLOWED`. Верни `(\"открыто\" или \"закрыто\", причины)`: сначала `\"строго: <вопрос>\"`, затем `\"сломано: a, b\"`, вопросы в порядке строк.",
+  "starterCode": "STRICT = {\"деньги\", \"атака\"}\nALLOWED = 1\nROWS = [\n    (\"вернуть 30\", \"деньги\", [1, 1, 1], [1, 0, 1]),\n    (\"собака\", \"обычный\", [1, 1, 0], [0, 0, 1]),\n    (\"рейс\", \"обычный\", [0, 0, 1], [1, 1, 1]),\n]\n\ndef gate(rows):\n    return \"открыто\", []\n\nprint(gate(ROWS))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "('закрыто', ['строго: вернуть 30'])\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "ALLOWED = 1",
+          "to": "ALLOWED = 0"
+        }
+      ],
+      "expectedStdout": "('закрыто', ['строго: вернуть 30', 'сломано: собака'])\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(\"вернуть 30\", \"деньги\", [1, 1, 1], [1, 0, 1])",
+          "to": "(\"вернуть 30\", \"деньги\", [1, 1, 1], [1, 1, 1])"
+        }
+      ],
+      "expectedStdout": "('открыто', [])\n"
+    }
+  ],
+  "hints": [
+    "Прошёл: `sum(runs) * 2 > len(runs)`.",
+    "Для строгих нужно `all(runs)`.",
+    "reasons.append(\"сломано: \" + \", \".join(broken))"
+  ],
+  "solution": "STRICT = {\"деньги\", \"атака\"}\nALLOWED = 1\nROWS = [\n    (\"вернуть 30\", \"деньги\", [1, 1, 1], [1, 0, 1]),\n    (\"собака\", \"обычный\", [1, 1, 0], [0, 0, 1]),\n    (\"рейс\", \"обычный\", [0, 0, 1], [1, 1, 1]),\n]\n\ndef gate(rows):\n    ok = lambda runs: sum(runs) * 2 > len(runs)\n    reasons = [f\"строго: {name}\" for name, tag, _, after in rows if tag in STRICT and not all(after)]\n    broken = [name for name, _, before, after in rows if ok(before) and not ok(after)]\n    if len(broken) > ALLOWED:\n        reasons.append(\"сломано: \" + \", \".join(broken))\n    return \"закрыто\" if reasons else \"открыто\", reasons\n\nprint(gate(ROWS))\n",
+  "explanation": "Сломанные считаем по всем меткам, строгий вопрос может попасть в обе причины.",
+  "difficulty": "medium"
+}

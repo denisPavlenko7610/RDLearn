@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-089",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Решение по парам",
+  "purpose": "Сравнить два варианта и не принять случайность за улучшение.",
+  "statement": "Допиши `decide(before, after)`. Посчитай `better` и `worse`. Вероятность случайности `p` как в уроке: удвоенный хвост монеты, не больше 1; если изменений нет, `p = 1`. Верни `(better, worse, решение)`: `\"берём\"`, если `p < LIMIT` и лучше стало больше; `\"откатываем\"`, если `p < LIMIT` и больше хуже; иначе `\"не видно разницы\"`.",
+  "starterCode": "from math import comb\n\nLIMIT = 0.05\nBEFORE = [0] * 9 + [1] * 11\nAFTER = [1] * 19 + [0]\n\ndef decide(before, after):\n    return 0, 0, \"берём\" if sum(after) > sum(before) else \"не видно разницы\"\n\nprint(decide(BEFORE, AFTER))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "(9, 1, 'берём')\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "LIMIT = 0.05",
+          "to": "LIMIT = 0.01"
+        }
+      ],
+      "expectedStdout": "(9, 1, 'не видно разницы')\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "AFTER = [1] * 19 + [0]",
+          "to": "AFTER = [0] * 18 + [1] + [0]"
+        }
+      ],
+      "expectedStdout": "(0, 10, 'откатываем')\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "AFTER = [1] * 19 + [0]",
+          "to": "AFTER = [0, 0, 0] + [0] * 6 + [1] * 11"
+        }
+      ],
+      "expectedStdout": "(0, 0, 'не видно разницы')\n"
+    }
+  ],
+  "hints": [
+    "`comb(total, k)` это число способов.",
+    "Хвост: от `max(better, worse)` до `total` включительно, делённый на `2 ** total`.",
+    "p = min(1.0, 2 * tail) if total else 1.0"
+  ],
+  "solution": "from math import comb\n\nLIMIT = 0.05\nBEFORE = [0] * 9 + [1] * 11\nAFTER = [1] * 19 + [0]\n\ndef decide(before, after):\n    better = sum(b < a for b, a in zip(before, after))\n    worse = sum(b > a for b, a in zip(before, after))\n    total = better + worse\n    tail = sum(comb(total, k) for k in range(max(better, worse), total + 1)) / 2 ** total\n    p = min(1.0, 2 * tail) if total else 1.0\n    if p >= LIMIT:\n        return better, worse, \"не видно разницы\"\n    return better, worse, \"берём\" if better > worse else \"откатываем\"\n\nprint(decide(BEFORE, AFTER))\n",
+  "explanation": "Девять против одного уже не похоже на монету, а три против одного вполне.",
+  "difficulty": "medium"
+}

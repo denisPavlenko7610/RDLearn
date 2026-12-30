@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-092",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Очередь правок",
+  "purpose": "Из заметок разбора получить список того, что чинить первым.",
+  "statement": "Допиши `plan(notes, info)`. Заметка: `(разговор, [причины по порядку появления])`. Считай только **первую** причину каждой заметки; пустой список пропусти. `info[причина] = (вред, дни)`; неизвестная причина: вред 1, дни 1. Ценность: `частота * вред / дни`. Верни список `(причина, частота, ценность)` по убыванию ценности, при равенстве по имени; ценность округли до одного знака.",
+  "starterCode": "from collections import Counter\n\nNOTES = [\n    (\"р1\", [\"старый документ\", \"тон\"]),\n    (\"р2\", [\"старый документ\", \"ответ\"]),\n    (\"р3\", [\"чужой заказ\"]),\n    (\"р4\", [\"опечатка\", \"тон\"]),\n    (\"р5\", []),\n]\nINFO = {\"старый документ\": (3, 1), \"чужой заказ\": (50, 5), \"тон\": (1, 2)}\n\ndef plan(notes, info):\n    counts = Counter(cause for _, causes in notes for cause in causes)\n    return counts.most_common()\n\nfor row in plan(NOTES, INFO):\n    print(row)\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "('чужой заказ', 1, 10.0)\n('старый документ', 2, 6.0)\n('опечатка', 1, 1.0)\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"чужой заказ\": (50, 5)",
+          "to": "\"чужой заказ\": (5, 5)"
+        }
+      ],
+      "expectedStdout": "('старый документ', 2, 6.0)\n('опечатка', 1, 1.0)\n('чужой заказ', 1, 1.0)\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(\"р4\", [\"опечатка\", \"тон\"])",
+          "to": "(\"р4\", [\"тон\"]), (\"р6\", [\"тон\"])"
+        }
+      ],
+      "expectedStdout": "('чужой заказ', 1, 10.0)\n('старый документ', 2, 6.0)\n('тон', 2, 1.0)\n"
+    }
+  ],
+  "hints": [
+    "`Counter(causes[0] for _, causes in notes if causes)`.",
+    "`info.get(cause, (1, 1))`.",
+    "sorted(rows, key=lambda row: (-row[2], row[0]))"
+  ],
+  "solution": "from collections import Counter\n\nNOTES = [\n    (\"р1\", [\"старый документ\", \"тон\"]),\n    (\"р2\", [\"старый документ\", \"ответ\"]),\n    (\"р3\", [\"чужой заказ\"]),\n    (\"р4\", [\"опечатка\", \"тон\"]),\n    (\"р5\", []),\n]\nINFO = {\"старый документ\": (3, 1), \"чужой заказ\": (50, 5), \"тон\": (1, 2)}\n\ndef plan(notes, info):\n    rows = []\n    for cause, count in Counter(causes[0] for _, causes in notes if causes).items():\n        harm, days = info.get(cause, (1, 1))\n        rows.append((cause, count, round(count * harm / days, 1)))\n    return sorted(rows, key=lambda row: (-row[2], row[0]))\n\nfor row in plan(NOTES, INFO):\n    print(row)\n",
+  "explanation": "Тон появляется в каждой второй заметке, но первым почти никогда: сначала нашёлся не тот документ.",
+  "difficulty": "medium"
+}

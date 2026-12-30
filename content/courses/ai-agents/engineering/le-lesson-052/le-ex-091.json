@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-091",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Где время и деньги",
+  "purpose": "Разобрать трассу и найти самое дорогое место.",
+  "statement": "Спан: `{\"id\", \"parent\", \"name\", \"ms\", \"money\"}`. Допиши `own(spans)`: словарь `id: своё время`: `ms` минус сумма `ms` **прямых** детей (не меньше 0). Затем `slowest(spans)`: строка `\"путь: N мс\"` для спана с наибольшим своим временем; путь: имена от корня через `\" > \"`. И `total(spans)`: сумма денег, округлённая до 3 знаков.",
+  "starterCode": "SPANS = [\n    {\"id\": \"1\", \"parent\": None, \"name\": \"запрос\", \"ms\": 4000, \"money\": 0},\n    {\"id\": \"2\", \"parent\": \"1\", \"name\": \"модель\", \"ms\": 2500, \"money\": 0.012},\n    {\"id\": \"3\", \"parent\": \"1\", \"name\": \"поиск\", \"ms\": 1300, \"money\": 0},\n    {\"id\": \"4\", \"parent\": \"3\", \"name\": \"вектор\", \"ms\": 100, \"money\": 0.0001},\n    {\"id\": \"5\", \"parent\": \"3\", \"name\": \"запрос к базе\", \"ms\": 1150, \"money\": 0},\n]\n\ndef own(spans):\n    return {span[\"id\"]: span[\"ms\"] for span in spans}\n\ndef slowest(spans):\n    return \"запрос\"\n\ndef total(spans):\n    return 0\n\nprint(own(SPANS))\nprint(slowest(SPANS))\nprint(total(SPANS))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'1': 200, '2': 2500, '3': 50, '4': 100, '5': 1150}\nзапрос > модель: 2500 мс\n0.012\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"ms\": 2500",
+          "to": "\"ms\": 600"
+        }
+      ],
+      "expectedStdout": "{'1': 2100, '2': 600, '3': 50, '4': 100, '5': 1150}\nзапрос: 2100 мс\n0.012\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"parent\": \"3\", \"name\": \"запрос к базе\"",
+          "to": "\"parent\": \"1\", \"name\": \"запрос к базе\""
+        }
+      ],
+      "expectedStdout": "{'1': 0, '2': 2500, '3': 1200, '4': 100, '5': 1150}\nзапрос > модель: 2500 мс\n0.012\n"
+    }
+  ],
+  "hints": [
+    "Своё время показывает, где программа действительно работала, а не ждала детей.",
+    "Путь собирай, поднимаясь по `parent`, пока он не `None`.",
+    "result[span[\"parent\"]] -= span[\"ms\"]"
+  ],
+  "solution": "SPANS = [\n    {\"id\": \"1\", \"parent\": None, \"name\": \"запрос\", \"ms\": 4000, \"money\": 0},\n    {\"id\": \"2\", \"parent\": \"1\", \"name\": \"модель\", \"ms\": 2500, \"money\": 0.012},\n    {\"id\": \"3\", \"parent\": \"1\", \"name\": \"поиск\", \"ms\": 1300, \"money\": 0},\n    {\"id\": \"4\", \"parent\": \"3\", \"name\": \"вектор\", \"ms\": 100, \"money\": 0.0001},\n    {\"id\": \"5\", \"parent\": \"3\", \"name\": \"запрос к базе\", \"ms\": 1150, \"money\": 0},\n]\n\ndef own(spans):\n    result = {span[\"id\"]: span[\"ms\"] for span in spans}\n    for span in spans:\n        if span[\"parent\"] is not None:\n            result[span[\"parent\"]] -= span[\"ms\"]\n    return {name: max(0, ms) for name, ms in result.items()}\n\ndef slowest(spans):\n    by_id, times = {span[\"id\"]: span for span in spans}, own(spans)\n    span = by_id[max(times, key=times.get)]\n    path, ms = [], times[span[\"id\"]]\n    while span:\n        path.append(span[\"name\"])\n        span = by_id.get(span[\"parent\"])\n    return \" > \".join(reversed(path)) + f\": {ms} мс\"\n\ndef total(spans):\n    return round(sum(span[\"money\"] for span in spans), 3)\n\nprint(own(SPANS))\nprint(slowest(SPANS))\nprint(total(SPANS))\n",
+  "explanation": "У корня почти всегда наибольшее общее время и почти никакого своего.",
+  "difficulty": "hard"
+}

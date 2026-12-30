@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-098",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверка групп",
+  "purpose": "Заметить перекос и не поднять тревогу на трёх людях.",
+  "statement": "Допиши `fairness(rows)`. Строки: `(группа, одобрено ли)`. Группы, где меньше `SMALL` человек, не сравнивай, но перечисли. Верни словарь: `rates`: доля одобренных в остальных группах (два знака); `small`: маленькие группы по алфавиту; `verdict`: `\"мало данных\"`, если осталось меньше двух групп; `\"проверить\"`, если отношение наименьшей доли к наибольшей меньше 0.8; иначе `\"похоже\"`. Если наибольшая доля 0, вердикт `\"похоже\"`.",
+  "starterCode": "SMALL = 4\nROWS = [\n    (\"А\", 1), (\"А\", 1), (\"А\", 0), (\"А\", 1), (\"А\", 1),\n    (\"Б\", 1), (\"Б\", 0), (\"Б\", 0), (\"Б\", 1),\n    (\"В\", 0), (\"В\", 0),\n]\n\ndef fairness(rows):\n    return {\"rates\": {}, \"small\": [], \"verdict\": \"похоже\"}\n\nprint(fairness(ROWS))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "{'rates': {'А': 0.8, 'Б': 0.5}, 'small': ['В'], 'verdict': 'проверить'}\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "SMALL = 4",
+          "to": "SMALL = 2"
+        }
+      ],
+      "expectedStdout": "{'rates': {'А': 0.8, 'Б': 0.5, 'В': 0.0}, 'small': [], 'verdict': 'проверить'}\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "(\"Б\", 0), (\"Б\", 0)",
+          "to": "(\"Б\", 1), (\"Б\", 1)"
+        }
+      ],
+      "expectedStdout": "{'rates': {'А': 0.8, 'Б': 1.0}, 'small': ['В'], 'verdict': 'похоже'}\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "SMALL = 4",
+          "to": "SMALL = 5"
+        }
+      ],
+      "expectedStdout": "{'rates': {'А': 0.8}, 'small': ['Б', 'В'], 'verdict': 'мало данных'}\n"
+    }
+  ],
+  "hints": [
+    "Собери ответы по группам в словарь списков.",
+    "Отношение считай по неокруглённым долям.",
+    "low, high = min(values), max(values)"
+  ],
+  "solution": "SMALL = 4\nROWS = [\n    (\"А\", 1), (\"А\", 1), (\"А\", 0), (\"А\", 1), (\"А\", 1),\n    (\"Б\", 1), (\"Б\", 0), (\"Б\", 0), (\"Б\", 1),\n    (\"В\", 0), (\"В\", 0),\n]\n\ndef fairness(rows):\n    groups = {}\n    for name, yes in rows:\n        groups.setdefault(name, []).append(yes)\n    rates = {name: sum(v) / len(v) for name, v in groups.items() if len(v) >= SMALL}\n    if len(rates) < 2:\n        verdict = \"мало данных\"\n    else:\n        low, high = min(rates.values()), max(rates.values())\n        verdict = \"проверить\" if high and low / high < 0.8 else \"похоже\"\n    return {\n        \"rates\": {name: round(rate, 2) for name, rate in rates.items()},\n        \"small\": sorted(name for name in groups if name not in rates),\n        \"verdict\": verdict,\n    }\n\nprint(fairness(ROWS))\n",
+  "explanation": "Маленькую группу не прячут: её отсутствие в сравнении тоже находка.",
+  "difficulty": "medium"
+}

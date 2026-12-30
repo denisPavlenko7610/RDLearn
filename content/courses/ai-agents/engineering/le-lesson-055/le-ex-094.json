@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-094",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверь команду",
+  "purpose": "Разрешить агенту команды по правилам, а не по надежде.",
+  "statement": "Допиши `check(command, root)`. Знак из `SIGNS` в команде: `\"оболочка\"`. Разбери `shlex.split`; первая часть не в `RULES`: `\"команда\"`. Аргументы, начинающиеся с `-`, должны быть в списке флагов этой команды, иначе `\"флаг <флаг>\"`. Остальные аргументы это пути: после `(root / путь).resolve()` они должны остаться внутри `root`, иначе `\"путь <путь>\"`. Всё хорошо: `\"можно\"`. Ошибка разбора (`ValueError`): `\"кавычки\"`.",
+  "starterCode": "import shlex\nfrom pathlib import Path\n\nSIGNS = \";|&`$<>\\n\"\nRULES = {\"ls\": {\"-l\", \"-a\"}, \"cat\": {\"-n\"}}\n\ndef check(command, root):\n    return \"можно\" if command.split()[0] in RULES else \"команда\"\n\nfor command in [\"ls -R\", \"cat data/../../secret\", \"cat 'notes\", \"rm notes.md\"]:\n    print(command, \"->\", check(command, \"/tmp/work\"))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ls -R -> флаг -R\ncat data/../../secret -> путь data/../../secret\ncat 'notes -> кавычки\nrm notes.md -> команда\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"cat data/../../secret\"",
+          "to": "\"cat data/../notes.md\""
+        }
+      ],
+      "expectedStdout": "ls -R -> флаг -R\ncat data/../notes.md -> можно\ncat 'notes -> кавычки\nrm notes.md -> команда\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "\"ls -R\"",
+          "to": "\"ls -l data\""
+        }
+      ],
+      "expectedStdout": "ls -l data -> можно\ncat data/../../secret -> путь data/../../secret\ncat 'notes -> кавычки\nrm notes.md -> команда\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "\"cat 'notes\"",
+          "to": "\"cat notes.md > /tmp/x\""
+        }
+      ],
+      "expectedStdout": "ls -R -> флаг -R\ncat data/../../secret -> путь data/../../secret\ncat notes.md > /tmp/x -> оболочка\nrm notes.md -> команда\n"
+    }
+  ],
+  "hints": [
+    "Проверяй аргументы по порядку и возвращай первую проблему.",
+    "`Path(root).resolve()` тоже нужен, чтобы сравнивать одинаковое.",
+    "if not (base / part).resolve().is_relative_to(base)"
+  ],
+  "solution": "import shlex\nfrom pathlib import Path\n\nSIGNS = \";|&`$<>\\n\"\nRULES = {\"ls\": {\"-l\", \"-a\"}, \"cat\": {\"-n\"}}\n\ndef check(command, root):\n    if any(sign in command for sign in SIGNS):\n        return \"оболочка\"\n    try:\n        name, *parts = shlex.split(command) or [\"\"]\n    except ValueError:\n        return \"кавычки\"\n    if name not in RULES:\n        return \"команда\"\n    base = Path(root).resolve()\n    for part in parts:\n        if part.startswith(\"-\"):\n            if part not in RULES[name]:\n                return f\"флаг {part}\"\n        elif not (base / part).resolve().is_relative_to(base):\n            return f\"путь {part}\"\n    return \"можно\"\n\nfor command in [\"ls -R\", \"cat data/../../secret\", \"cat 'notes\", \"rm notes.md\"]:\n    print(command, \"->\", check(command, \"/tmp/work\"))\n",
+  "explanation": "Абсолютный путь `/etc` при сложении с корнем вытесняет его целиком, поэтому проверка работает и для него.",
+  "difficulty": "hard"
+}

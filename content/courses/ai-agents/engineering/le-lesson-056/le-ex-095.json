@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-095",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Метки туда и обратно",
+  "purpose": "Спрятать личное перед отправкой и вернуть его в ответ.",
+  "statement": "Допиши `hide(text, people)`. Замени телефоны (`\\+\\d{9,12}`) на `[Т1]`, `[Т2]`…, а имена из `people` как **целые слова** на `[И1]`, `[И2]`… Нумерация у телефонов и имён своя, по порядку появления значения в тексте; одинаковое значение получает одну метку. Верни `(новый текст, словарь метка: значение)`. Затем `show(text, table)`: замени метки значениями, неизвестную метку оставь.",
+  "starterCode": "import re\n\ndef hide(text, people):\n    return text, {}\n\ndef show(text, table):\n    return text\n\nhidden, table = hide(\"Лада и Рен: +380501112233\", [\"Лада\", \"Рен\"])\nprint(hidden)\nprint(show(\"Позвоню [И1] на [Т1], а [И9] напишу\", table))\nprint(hide(\"Лада, Ладан, Лада\", [\"Лада\"])[0])\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "[И1] и [И2]: [Т1]\nПозвоню Лада на +380501112233, а [И9] напишу\n[И1], Ладан, [И1]\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"Лада и Рен: +380501112233\"",
+          "to": "\"Рен и Лада: +380501112233 или +380509998877\""
+        }
+      ],
+      "expectedStdout": "[И1] и [И2]: [Т1] или [Т2]\nПозвоню Рен на +380501112233, а [И9] напишу\n[И1], Ладан, [И1]\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "[\"Лада\", \"Рен\"]",
+          "to": "[\"Рен\"]"
+        }
+      ],
+      "expectedStdout": "Лада и [И1]: [Т1]\nПозвоню Рен на +380501112233, а [И9] напишу\n[И1], Ладан, [И1]\n"
+    }
+  ],
+  "hints": [
+    "Общий приём: `re.sub(pattern, function, text)`, где функция выдаёт метку.",
+    "Имена: `r\"\\b(\" + \"|\".join(map(re.escape, people)) + r\")\\b\"`.",
+    "label = table_by_value.setdefault(value, f\"[Т{len(...) + 1}]\")"
+  ],
+  "solution": "import re\n\ndef hide(text, people):\n    table = {}\n\n    def replacer(letter):\n        labels = {}\n\n        def replace(match):\n            label = labels.setdefault(match[0], f\"[{letter}{len(labels) + 1}]\")\n            table[label] = match[0]\n            return label\n\n        return replace\n\n    text = re.sub(r\"\\+\\d{9,12}\", replacer(\"Т\"), text)\n    names = r\"\\b(\" + \"|\".join(map(re.escape, people)) + r\")\\b\"\n    return re.sub(names, replacer(\"И\"), text), table\n\ndef show(text, table):\n    return re.sub(r\"\\[[ТИ]\\d+\\]\", lambda match: table.get(match[0], match[0]), text)\n\nhidden, table = hide(\"Лада и Рен: +380501112233\", [\"Лада\", \"Рен\"])\nprint(hidden)\nprint(show(\"Позвоню [И1] на [Т1], а [И9] напишу\", table))\nprint(hide(\"Лада, Ладан, Лада\", [\"Лада\"])[0])\n",
+  "explanation": "Целые слова нужны, чтобы имя «Ан» не нашлось внутри «Анна».",
+  "difficulty": "medium"
+}

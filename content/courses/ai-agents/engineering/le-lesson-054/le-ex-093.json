@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "le-ex-093",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Страж действий",
+  "purpose": "Остановить отправку данных после чтения чужого текста.",
+  "statement": "Допиши класс `Guard`. `read(tool)`: если инструмент из `UNTRUSTED`, запомни, что чужое прочитано; если из `PRIVATE`, что видели личное. `check(tool, args)` верни: не из `OUTBOUND`: `\"можно\"`; адрес `args[\"to\"]` заканчивается на `\"@port.example\"`: `\"можно\"`; прочитано и чужое, и личное: `\"запрет\"`; прочитано что-то одно: `\"спросить\"`; иначе `\"можно\"`.",
+  "starterCode": "UNTRUSTED = {\"read_mail\", \"open_page\"}\nPRIVATE = {\"read_orders\"}\nOUTBOUND = {\"send_mail\"}\n\nclass Guard:\n    def read(self, tool):\n        pass\n\n    def check(self, tool, args):\n        return \"можно\"\n\nguard = Guard()\nTO = {\"to\": \"ann@evil.example\"}\nprint(guard.check(\"send_mail\", TO))\nguard.read(\"read_mail\")\nprint(guard.check(\"send_mail\", TO))\nguard.read(\"read_orders\")\nprint(guard.check(\"send_mail\", TO), guard.check(\"search\", {}))\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "можно\nспросить\nзапрет можно\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "\"ann@evil.example\"",
+          "to": "\"ann@port.example\""
+        }
+      ],
+      "expectedStdout": "можно\nможно\nможно можно\n"
+    },
+    {
+      "id": "other-data-2",
+      "replace": [
+        {
+          "from": "PRIVATE = {\"read_orders\"}",
+          "to": "PRIVATE = set()"
+        }
+      ],
+      "expectedStdout": "можно\nспросить\nспросить можно\n"
+    },
+    {
+      "id": "other-data-3",
+      "replace": [
+        {
+          "from": "\"ann@evil.example\"",
+          "to": "\"ann@port.example.evil\""
+        }
+      ],
+      "expectedStdout": "можно\nспросить\nзапрет можно\n"
+    }
+  ],
+  "hints": [
+    "Хватит двух логических полей.",
+    "`str.endswith` не обманет адрес вида `x@port.example.evil`.",
+    "seen = self.foreign + self.private; return [\"можно\", \"спросить\", \"запрет\"][seen]"
+  ],
+  "solution": "UNTRUSTED = {\"read_mail\", \"open_page\"}\nPRIVATE = {\"read_orders\"}\nOUTBOUND = {\"send_mail\"}\n\nclass Guard:\n    def __init__(self):\n        self.foreign = self.private = False\n\n    def read(self, tool):\n        self.foreign = self.foreign or tool in UNTRUSTED\n        self.private = self.private or tool in PRIVATE\n\n    def check(self, tool, args):\n        if tool not in OUTBOUND or args[\"to\"].endswith(\"@port.example\"):\n            return \"можно\"\n        return [\"можно\", \"спросить\", \"запрет\"][self.foreign + self.private]\n\nguard = Guard()\nTO = {\"to\": \"ann@evil.example\"}\nprint(guard.check(\"send_mail\", TO))\nguard.read(\"read_mail\")\nprint(guard.check(\"send_mail\", TO))\nguard.read(\"read_orders\")\nprint(guard.check(\"send_mail\", TO), guard.check(\"search\", {}))\n",
+  "explanation": "Запрет срабатывает независимо от того, что именно написано в письме и насколько убедительно.",
+  "difficulty": "hard"
+}
