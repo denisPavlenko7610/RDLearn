@@ -67,11 +67,11 @@ from contextlib import asynccontextmanager
 from io import BytesIO
 from pathlib import Path
 
-from archivist.documents import add_document
-from archivist.worker import Worker
 from fastapi import FastAPI
 
+from archivist.documents import add_document
 from archivist.main import create_app
+from archivist.worker import Worker
 
 EXAMPLES = {path.name: path.read_bytes() for path in Path("examples").iterdir()}
 

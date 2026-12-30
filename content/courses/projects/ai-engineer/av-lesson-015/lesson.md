@@ -111,7 +111,8 @@ def downgrade() -> None:
      def reply(prompt: str) -> str:
          """Repeats the sentence that has the most words in common with the question."""
 +        if "<источник" not in prompt:
-+            return " ".join(re.findall(r"(?:Человек|Новый вопрос): (.+)", prompt)[-2:])
++            questions = re.findall(r"(?:Человек|Новый вопрос): (.+)", prompt)
++            return " ".join(questions[-2:] if questions[-1].lower().startswith("а ") else questions[-1:])
          question = roots(prompt.rpartition("Вопрос:")[2])
 ```
 
