@@ -59,7 +59,9 @@ test("shows module summary after the module is completed", async ({ page }) => {
   await expect(summary.getByRole("heading", { level: 3 })).toHaveText(
     "Итоги модуля «Основы C#»",
   );
-  await expect(summary).toContainText("Терминал отвечает, батареи посчитаны");
+  await expect(summary).toContainText(
+    "Терминал отвечает, зажигается первый перрон",
+  );
   await expect(summary).toContainText("вывод");
   await expect(output.locator(".task-passed")).toContainText(
     "модуль пройден +50",
