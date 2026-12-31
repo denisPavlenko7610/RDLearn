@@ -76,11 +76,11 @@ test("shows module summary after the module is completed", async ({ page }) => {
   const scene = page.getByRole("dialog", {
     name: "Сцена после модуля «Основы C#»",
   });
-  await expect(scene).toContainText("Внизу загорается одна улица.");
+  await expect(scene).toContainText("На первом перроне зажигается свет.");
   await expect(summary).toBeVisible();
   await expect(output.locator(".task-passed")).toBeVisible();
   await scene.getByRole("button", { name: "Дальше" }).click();
-  await expect(scene).toContainText("Видишь пекарню на углу?");
+  await expect(scene).toContainText("Видишь кафе Сэма у первого перрона?");
   await page.keyboard.press("Escape");
   await expect(scene).toHaveCount(0);
   await expect(output).toBeFocused();

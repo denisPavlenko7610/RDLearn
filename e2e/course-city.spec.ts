@@ -45,7 +45,7 @@ test("the city lights only exercises solved for their current revision and goes 
 
     await page.reload();
     await expect(city.locator('[data-lit="true"]')).toHaveCount(2);
-    const signal = city.getByRole("button", {name: "Пекарня, окно 1: горит. Задание «Сигнал»"});
+    const signal = city.getByRole("button", {name: "Кафе у перрона, окно 1: горит. Задание «Сигнал»"});
     await signal.focus();
     await page.keyboard.press("Enter");
     await expect(signal).toHaveAttribute("aria-pressed", "true");

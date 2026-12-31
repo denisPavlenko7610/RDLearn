@@ -47,9 +47,9 @@ test("progress journal reveals completed stories but not future scene details", 
   await expect(
     journal.getByRole("heading", { name: "Журнал смены" }),
   ).toBeVisible();
-  await expect(journal).toContainText("Внизу загорается одна улица.");
+  await expect(journal).toContainText("На первом перроне зажигается свет.");
   await expect(journal).toContainText(
-    "Есть ответ! Под нами зажёгся первый фонарь.",
+    "Есть ответ! Зажёгся первый фонарь первого перрона.",
   );
   await expect(journal.locator(".progress-journal-upcoming")).toHaveCount(4);
   await expect(journal).not.toContainText(
