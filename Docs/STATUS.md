@@ -1,5 +1,17 @@
 # Статус RDLearn
 
+## Первое резюме для начинающих
+
+2026-12-31, **done**. В `intro-lesson-034` добавлен вводный разбор резюме, портфолио, отклика, сопроводительного письма и первого собеседования с образцом учебного проекта и правилами защиты личных данных.
+- Ревизия урока повышена до 2. `npm run content:validate` и `git diff --check` прошли; углублённая программа поиска работы остаётся в CF-3486.
+
+## Причина StackOverflowException в C# WASM
+
+2026-12-31, **partial**. Стек указывает на известный дефект Mono WASM-интерпретатора: без intrinsic вызов `System.Threading.Volatile.ReadBarrier` рекурсивно вызывает сам себя. Roslyn 5.13.0 приводит к этому пути; программа `cs-ex-008` с `/` и `%` не является источником рекурсии. Исправление .NET: [dotnet/runtime#124538](https://github.com/dotnet/runtime/pull/124538), backport для .NET 10 — [#130303](https://github.com/dotnet/runtime/pull/130303), включённый в .NET 10.0.12.
+- Диагностика: `test-results/module-completion-shows-mo-c1cf1-ter-the-module-is-completed-edge/attachments/browser-diagnostics-9f9e6376b78bc629900846430929f70cd9c49b10.json`; Playwright trace: `test-results/module-completion-shows-mo-c1cf1-ter-the-module-is-completed-edge/trace.zip`.
+- Локальный `runtimeconfig.json` указывает .NET Runtime 10.0.11; отпечаток `78090ff5e0b7` в E2E совпадает с текущей публикацией. Повторный Edge E2E падает на том же стеке, поскольку исправление входит только в .NET 10.0.12.
+- `npm run build --workspace apps/runner` прошёл; целевой Playwright E2E на .NET 10.0.11 падает при запуске упражнения, до проверки сводки. SDK/runtime не обновлялись; исправление не проверено.
+
 ## Понятия Agile, Kanban и Scrum для начинающих
 
 2026-12-31, **done**. В `intro-lesson-033` объяснены Agile, Kanban, Scrum, бэклог, спринт и ретроспектива; добавлен вопрос на различение подходов.

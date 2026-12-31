@@ -61,8 +61,19 @@ function bootWorker() {
     const current = new workers[language]();
     worker = current;
 
-    const fail = () => {
+    const fail = (event?: Event) => {
         if (worker !== current) return;
+        if (import.meta.env.DEV && event instanceof ErrorEvent) {
+            console.error('[RDLearn runner worker error]', {
+                message: event.message,
+                filename: event.filename,
+                lineno: event.lineno,
+                colno: event.colno,
+                error: event.error instanceof Error
+                    ? `${event.error.name}: ${event.error.message}\n${event.error.stack ?? ''}`
+                    : event.error,
+            });
+        }
         window.clearTimeout(startupTimer);
         current.terminate();
         worker = undefined;

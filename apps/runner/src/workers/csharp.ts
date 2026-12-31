@@ -180,6 +180,9 @@ async function execute(source: string, input: string, harness = ''): Promise<Exe
     const runResult: RunResult = await compilation.run(requests);
     if (!runResult.success) return compileError(runResult.diagnostics);
 
+    if (import.meta.env.DEV && runResult.stdErr) {
+        console.error('[RDLearn C# WASM raw stderr]', runResult.stdErr);
+    }
     const streams = separateStreams(runResult.stdOut, runResult.stdErr, stdoutMarker, stderrMarker);
     return {
         // Console.Error is captured separately, so raw stderr means an unhandled exception.

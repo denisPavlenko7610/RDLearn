@@ -1,7 +1,84 @@
-import { expect, test } from "@playwright/test";
-import { readFile } from "node:fs/promises";
+import { expect, test, type Page } from "@playwright/test";
+import { readFile, writeFile } from "node:fs/promises";
 import { replaceSource } from "./editor-helper";
 import { readSolution } from "./solutions";
+
+type BrowserDiagnostics = {
+  console: {
+    type: string;
+    text: string;
+    location: { url: string; lineNumber: number; columnNumber: number };
+  }[];
+  pageErrors: { name: string; message: string; stack?: string }[];
+  workers: { url: string; closed: boolean }[];
+  failedRequests: { method: string; url: string; error?: string }[];
+  httpErrors: { status: number; url: string }[];
+};
+
+const diagnosticsByPage = new WeakMap<Page, BrowserDiagnostics>();
+
+test.beforeEach(({ page }) => {
+  const diagnostics: BrowserDiagnostics = {
+    console: [],
+    pageErrors: [],
+    workers: [],
+    failedRequests: [],
+    httpErrors: [],
+  };
+  diagnosticsByPage.set(page, diagnostics);
+  page.on("console", (message) => {
+    if (message.type() === "error" || message.type() === "warning") {
+      diagnostics.console.push({
+        type: message.type(),
+        text: message.text(),
+        location: message.location(),
+      });
+    }
+  });
+  page.on("pageerror", (error) => {
+    diagnostics.pageErrors.push({
+      name: error.name,
+      message: error.message,
+      ...(error.stack ? { stack: error.stack } : {}),
+    });
+  });
+  page.on("worker", (worker) => {
+    const record = { url: worker.url(), closed: false };
+    diagnostics.workers.push(record);
+    worker.on("close", () => {
+      record.closed = true;
+    });
+  });
+  page.on("requestfailed", (request) => {
+    diagnostics.failedRequests.push({
+      method: request.method(),
+      url: request.url(),
+      ...(request.failure()?.errorText
+        ? { error: request.failure()?.errorText }
+        : {}),
+    });
+  });
+  page.on("response", (response) => {
+    if (response.status() >= 400) {
+      diagnostics.httpErrors.push({
+        status: response.status(),
+        url: response.url(),
+      });
+    }
+  });
+});
+
+test.afterEach(async ({ page }, testInfo) => {
+  const diagnostics = diagnosticsByPage.get(page);
+  if (diagnostics) {
+    const diagnosticsPath = testInfo.outputPath("browser-diagnostics.json");
+    await writeFile(diagnosticsPath, JSON.stringify(diagnostics, null, 2));
+    await testInfo.attach("browser-diagnostics", {
+      path: diagnosticsPath,
+      contentType: "application/json",
+    });
+  }
+});
 
 test("shows module summary after the module is completed", async ({ page }) => {
   const solution = readSolution("cs-ex-008");
