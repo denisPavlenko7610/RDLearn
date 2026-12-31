@@ -1,6 +1,6 @@
 # CF-202 — .NET эталонные решения
 
-Проверено: 2026-12-30T03:14:17.138Z. Цель: .NET 10, отдельная консольная программа и процесс для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
+Проверено: 2026-12-31T14:06:25.215Z. Цель: .NET 10, отдельная консольная программа и процесс для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
 
 | ID | Результат | Ожидаемый stdout |
 |---|---|---|
@@ -719,6 +719,135 @@
 | asp-ex-936/other-data | PASS | `PUT /seats/2\n200 OK\n{"id":2,"owner":"Зоя","version":2}\n\nPUT /seats/2\n200 OK\n{"id":2,"owner":"Лада","version":3}\n\nPUT /seats/2\n409 Conflict\n"Место уже занял Лада"\n` |
 | asp-ex-937 | PASS | `POST /tickets/1/refund\n200 OK\n100\n\nPOST /tickets/2/refund\n200 OK\n50\n\nGET /tickets\n200 OK\n[3,4]\n` |
 | asp-ex-937/other-data | PASS | `POST /tickets/3/refund\n200 OK\n80\n\nPOST /tickets/4/refund\n200 OK\n0\n\nPOST /tickets/9/refund\n404 Not Found\n\nGET /tickets\n200 OK\n[1,2,4]\n` |
+| bk-ex-001 | PASS | `262800000\n` |
+| bk-ex-001/other-data | PASS | `1576800000\n` |
+| bk-ex-001/other-data-2 | PASS | `21024000000\n` |
+| bk-ex-001/other-data-3 | PASS | `8760\n` |
+| bk-ex-002 | PASS | `сообщение в Telegram, страница состояния, проверка раз в минуту, тёмная тема\n` |
+| bk-ex-002/other-data | PASS | `сообщение в Telegram, страница состояния, тёмная тема\n` |
+| bk-ex-002/other-data-2 | PASS | `сообщение в Telegram, тёмная тема\n` |
+| bk-ex-002/other-data-3 | PASS | `сообщение в Telegram, страница состояния, проверка раз в минуту, тёмная тема, карта мира\n` |
+| bk-ex-003 | PASS | `True\n` |
+| bk-ex-003/other-data | PASS | `False\n` |
+| bk-ex-003/other-data-2 | PASS | `True\n` |
+| bk-ex-003/other-data-3 | PASS | `False\n` |
+| bk-ex-004 | PASS | `Core > Beacon > Tests\n` |
+| bk-ex-004/other-data | PASS | `круг\n` |
+| bk-ex-004/other-data-2 | PASS | `Shared > Core > Beacon > Tests\n` |
+| bk-ex-005 | PASS | `подождать\n` |
+| bk-ex-005/other-data | PASS | `перезапустить\n` |
+| bk-ex-005/other-data-2 | PASS | `слать запросы\n` |
+| bk-ex-005/other-data-3 | PASS | `перезапустить\n` |
+| bk-ex-006 | PASS | `80\n` |
+| bk-ex-006/other-data | PASS | `Debug\n` |
+| bk-ex-006/other-data-2 | PASS | `не задано\n` |
+| bk-ex-006/other-data-3 | PASS | `Маяк\n` |
+| bk-ex-007 | PASS | `https://station.example\n` |
+| bk-ex-007/other-data | PASS | `http://a.example/Board\n` |
+| bk-ex-007/other-data-2 | PASS | `нет\n` |
+| bk-ex-007/other-data-3 | PASS | `нет\n` |
+| bk-ex-008 | PASS | `True\n` |
+| bk-ex-008/other-data | PASS | `False\n` |
+| bk-ex-008/other-data-2 | PASS | `True\n` |
+| bk-ex-008/other-data-3 | PASS | `True\n` |
+| bk-ex-009 | PASS | `утром\n` |
+| bk-ex-009/other-data | PASS | `сейчас\n` |
+| bk-ex-009/other-data-2 | PASS | `утром\n` |
+| bk-ex-009/other-data-3 | PASS | `сейчас\n` |
+| bk-ex-010 | PASS | `new paid sent\n` |
+| bk-ex-010/other-data | PASS | `new ! paid cancelled\n` |
+| bk-ex-010/other-data-2 | PASS | `new paid sent !\n` |
+| bk-ex-010/other-data-3 | PASS | `new cancelled !\n` |
+| bk-ex-011 | PASS | `1-6 8-10\n` |
+| bk-ex-011/other-data | PASS | `1-9\n` |
+| bk-ex-011/other-data-2 | PASS | `1-3 5-6\n` |
+| bk-ex-011/other-data-3 | PASS | `1-2 7-8\n` |
+| bk-ex-012 | PASS | `осторожно\n` |
+| bk-ex-012/other-data | PASS | `смело\n` |
+| bk-ex-012/other-data-2 | PASS | `стоп\n` |
+| bk-ex-012/other-data-3 | PASS | `смело\n` |
+| bk-ex-013 | PASS | `next_check_at\n` |
+| bk-ex-013/other-data | PASS | `id\n` |
+| bk-ex-013/other-data-2 | PASS | `expected_text\n` |
+| bk-ex-014 | PASS | `2_Checks, 3_Teams\n` |
+| bk-ex-014/other-data | PASS | `\n` |
+| bk-ex-014/other-data-2 | PASS | `1_Sites, 2_Checks, 3_Teams\n` |
+| bk-ex-014/other-data-3 | PASS | `база новее кода\n` |
+| bk-ex-015 | PASS | `2 5 9 next=9\n` |
+| bk-ex-015/other-data | PASS | `11 14 20 next=нет\n` |
+| bk-ex-015/other-data-2 | PASS | `9 11 next=11\n` |
+| bk-ex-015/other-data-3 | PASS | ` next=нет\n` |
+| bk-ex-016 | PASS | `200: Табло, ревизия 2\n409: Табло, ревизия 2\n` |
+| bk-ex-016/other-data | PASS | `200: Табло, ревизия 2\n200: Часы, ревизия 3\n` |
+| bk-ex-016/other-data-2 | PASS | `409: Старое, ревизия 1\n200: Вовремя, ревизия 2\n` |
+| bk-ex-017 | PASS | `25.9\n` |
+| bk-ex-017/other-data | PASS | `63.2\n` |
+| bk-ex-017/other-data-2 | PASS | `5.0\n` |
+| bk-ex-018 | PASS | `1\n` |
+| bk-ex-018/other-data | PASS | `2\n` |
+| bk-ex-018/other-data-2 | PASS | `1\n` |
+| bk-ex-018/other-data-3 | PASS | `2\n` |
+| bk-ex-019 | PASS | `в порядке\n` |
+| bk-ex-019/other-data | PASS | `сломан сервер\n` |
+| bk-ex-019/other-data-2 | PASS | `медленно\n` |
+| bk-ex-019/other-data-3 | PASS | `ошибка запроса\n` |
+| bk-ex-019/other-data-4 | PASS | `странный код\n` |
+| bk-ex-020 | PASS | `не дождались\n` |
+| bk-ex-020/other-data | PASS | `закрываемся\n` |
+| bk-ex-020/other-data-2 | PASS | `готово\n` |
+| bk-ex-021 | PASS | `60\n` |
+| bk-ex-021/other-data | PASS | `20\n` |
+| bk-ex-021/other-data-2 | PASS | `15\n` |
+| bk-ex-022 | PASS | `3\n` |
+| bk-ex-022/other-data | PASS | `1\n` |
+| bk-ex-022/other-data-2 | PASS | `2\n` |
+| bk-ex-023 | PASS | `первый: 3,1\nвторой: 2\n` |
+| bk-ex-023/other-data | PASS | `первый: 3,1\nвторой: 2,1\n` |
+| bk-ex-023/other-data-2 | PASS | `первый: 3,1\nвторой: \n` |
+| bk-ex-024 | PASS | `150\n` |
+| bk-ex-024/other-data | PASS | `300\n` |
+| bk-ex-024/other-data-2 | PASS | `3\n` |
+| bk-ex-025 | PASS | `2-7\n` |
+| bk-ex-025/other-data | PASS | `нет\n` |
+| bk-ex-025/other-data-2 | PASS | `1-…\n` |
+| bk-ex-025/other-data-3 | PASS | `0-3\n` |
+| bk-ex-026 | PASS | `51\n` |
+| bk-ex-026/other-data | PASS | `1\n` |
+| bk-ex-026/other-data-2 | PASS | `4\n` |
+| bk-ex-027 | PASS | `280\n` |
+| bk-ex-027/other-data | PASS | `250\n` |
+| bk-ex-027/other-data-2 | PASS | `0\n` |
+| bk-ex-028 | PASS | `1\nвсего кусков: 4\n` |
+| bk-ex-028/other-data | PASS | `3\nвсего кусков: 4\n` |
+| bk-ex-028/other-data-2 | PASS | `3\nвсего кусков: 4\n` |
+| bk-ex-029 | PASS | `1:a 1:b 3:c\n` |
+| bk-ex-029/other-data | PASS | `1:a 1:b 3:c 3:d\n` |
+| bk-ex-029/other-data-2 | PASS | `ничего\n` |
+| bk-ex-029/other-data-3 | PASS | `0:a 0:b\n` |
+| bk-ex-030 | PASS | `люди не узнали\n` |
+| bk-ex-030/other-data | PASS | `ложная тревога\n` |
+| bk-ex-030/other-data-2 | PASS | `всё хорошо\n` |
+| bk-ex-030/other-data-3 | PASS | `всё хорошо\n` |
+| bk-ex-031 | PASS | `Табло не работает\n` |
+| bk-ex-031/other-data | PASS | `Табло снова работает, простой 17 мин\n` |
+| bk-ex-031/other-data-2 | PASS | `Касса снова работает, простой 2 ч 5 мин\n` |
+| bk-ex-032 | PASS | `принято\nповтор\n` |
+| bk-ex-032/other-data | PASS | `чужой\nчужой\n` |
+| bk-ex-032/other-data-2 | PASS | `старый\nстарый\n` |
+| bk-ex-033 | PASS | `90\n` |
+| bk-ex-033/other-data | PASS | `3600\n` |
+| bk-ex-033/other-data-2 | PASS | `45\n` |
+| bk-ex-033/other-data-3 | PASS | `2430\n` |
+| bk-ex-034 | PASS | `tg\n` |
+| bk-ex-034/other-data | PASS | `никого\n` |
+| bk-ex-034/other-data-2 | PASS | `hook,tg\n` |
+| bk-ex-035 | PASS | `нет нет нет нет нет заперто вошёл\n` |
+| bk-ex-035/other-data | PASS | `нет вошёл нет\n` |
+| bk-ex-035/other-data-2 | PASS | `нет нет нет нет вошёл нет вошёл\n` |
+| bk-ex-036 | PASS | `404\n` |
+| bk-ex-036/other-data | PASS | `401\n` |
+| bk-ex-036/other-data-2 | PASS | `403\n` |
+| bk-ex-036/other-data-3 | PASS | `200\n` |
 | cs-ex-001 | PASS | `READY\n` |
 | cs-ex-002 | PASS | `ONLINE\nSYSTEM OK\n` |
 | cs-ex-003 | PASS | `75\n45\n` |
@@ -1143,6 +1272,28 @@
 | dp-ex-090 | PASS | `New: 1, 10\nPaid: 2, 150\nShipped: 0, 0\nCancelled: 1, 70\nвсего: 3, 160\n` |
 | dp-ex-090/other-data | PASS | `New: 1, 10\nPaid: 1, 100\nShipped: 1, 50\nCancelled: 1, 70\nвсего: 3, 160\n` |
 | dp-ex-090/other-data-2 | PASS | `New: 1, 10\nPaid: 1, 50\nShipped: 0, 0\nCancelled: 2, 170\nвсего: 2, 60\n` |
+| fs-ex-006 | PASS | `GET /api/flowers\n200 OK\nAccess-Control-Allow-Origin: https://garden.example\n["мята"]\n\nOPTIONS /api/flowers/мята\n204 No Content\nAccess-Control-Allow-Origin: https://garden.example\nAccess-Control-Allow-Methods: GET,DELETE\n` |
+| fs-ex-006/other-data | PASS | `GET /api/flowers\n200 OK\n["мята"]\n\nDELETE /api/flowers/мята\n204 No Content\nAccess-Control-Allow-Origin: https://garden.example\n` |
+| fs-ex-008 | PASS | `GET /api/tunnels/1\n200 OK\n{"id":1,"state":"flooded","guard":"Марк"}\n\nGET /api/tunnels/2\n200 OK\n{"id":2,"state":"open"}\n` |
+| fs-ex-008/other-data | PASS | `GET /api/tunnels/3\n200 OK\n{"id":3,"state":"digging"}\n` |
+| fs-ex-012 | PASS | `POST /api/parcels\n400 Bad Request\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"weight":["Вес от 1 до 50 кг"],"city":["Укажи город"]}}\n\nPOST /api/parcels\n201 Created\nLocation: /api/parcels/1\n{"weight":5,"city":"Маяк"}\n` |
+| fs-ex-012/other-data | PASS | `POST /api/parcels\n400 Bad Request\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"weight":["Вес от 1 до 50 кг"]}}\n\nPOST /api/parcels\n400 Bad Request\nContent-Type: application/problem+json\n{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"city":["Укажи город"]}}\n` |
+| fs-ex-016 | PASS | `GET /api/schedule\n200 OK\nETag: "3"\n{"version":3,"trains":["Порт","Маяк"]}\n\nGET /api/schedule\n304 Not Modified\nETag: "3"\n` |
+| fs-ex-016/other-data | PASS | `POST /api/schedule\n204 No Content\n\nGET /api/schedule\n200 OK\nETag: "4"\n{"version":4,"trains":["Порт","Маяк"]}\n\nGET /api/schedule\n304 Not Modified\nETag: "4"\n` |
+| fs-ex-020 | PASS | `GET /api/log\n200 OK\n{"items":[{"id":8,"text":"чайка вернулась"},{"id":7,"text":"тишина"}],"next":7}\n\nGET /api/log?before=7\n200 OK\n{"items":[{"id":4,"text":"шторм"},{"id":2,"text":"чайка"}],"next":2}\n` |
+| fs-ex-020/other-data | PASS | `GET /api/log?before=2\n200 OK\n{"items":[{"id":1,"text":"туман"}],"next":null}\n\nPOST /api/log\n200 OK\n\nGET /api/log?before=7\n200 OK\n{"items":[{"id":4,"text":"шторм"},{"id":2,"text":"чайка"}],"next":2}\n\nGET /api/log\n200 OK\n{"items":[{"id":9,"text":"ветер вклеил новую"},{"id":8,"text":"чайка вернулась"}],"next":8}\n` |
+| fs-ex-022 | PASS | `GET /api/cabinet\n401 Unauthorized\n\nPOST /api/login/ren\n200 OK\nSet-Cookie: .AspNetCore.Cookies=L01pY3Jvc29m…; path=/; samesite=lax; httponly\n\nGET /api/cabinet\n200 OK\nКабинет: ren\n\nGET /api/safe\n403 Forbidden\n` |
+| fs-ex-022/other-data | PASS | `GET /api/safe\n401 Unauthorized\n\nPOST /api/login/vera\n200 OK\nSet-Cookie: .AspNetCore.Cookies=L01pY3Jvc29m…; path=/; samesite=lax; httponly\n\nGET /api/safe\n200 OK\nСейф открыт\n` |
+| fs-ex-024 | PASS | `POST /api/raw\n200 OK\n{"bytes":10}\n\nPOST /api/raw\n415 Unsupported Media Type\n` |
+| fs-ex-024/other-data | PASS | `POST /api/raw\n413 Payload Too Large\n\nPOST /api/raw\n200 OK\n{"bytes":14}\n` |
+| fs-ex-026 | PASS | `GET /api/live\n200 OK\nContent-Type: text/event-stream\nid: 1\ndata: поезд вышел\n\nid: 2\ndata: поезд в тоннеле\n\nid: 3\ndata: поезд поёт\n\nid: 4\ndata: поезд приехал\n\n\n` |
+| fs-ex-026/other-data | PASS | `GET /api/live\n200 OK\nContent-Type: text/event-stream\nid: 3\ndata: поезд поёт\n\nid: 4\ndata: поезд приехал\n\n\n\nGET /api/live\n200 OK\nContent-Type: text/event-stream\n` |
+| fs-ex-028 | PASS | `POST /api/parcels\n201 Created\nLocation: /api/parcels/1\n{"id":1,"city":"Порт"}\n\nPOST /api/parcels\n200 OK\n{"id":1,"city":"Порт"}\n` |
+| fs-ex-028/other-data | PASS | `POST /api/parcels\n201 Created\nLocation: /api/parcels/1\n{"id":1,"city":"Порт"}\n\nPOST /api/parcels\n201 Created\nLocation: /api/parcels/2\n{"id":2,"city":"Порт"}\n\nPOST /api/parcels\n400 Bad Request\n` |
+| fs-ex-030 | PASS | `GET /\n200 OK\nContent-Type: text/html\n<div id=root></div>\n\nGET /trains/7\n200 OK\nContent-Type: text/html\n<div id=root></div>\n\nGET /api/health\n200 OK\nжив\n` |
+| fs-ex-030/other-data | PASS | `GET /api/helth\n404 Not Found\n\nPOST /api/health/deep\n404 Not Found\n\nGET /about\n200 OK\nContent-Type: text/html\n<div id=root></div>\n` |
+| fs-ex-903 | PASS | `GET /api/news\n200 OK\nAccess-Control-Allow-Origin: https://board.example\n["Письма целы"]\n\nPOST /api/letters\n200 OK\n\nPOST /api/letters\n200 OK\nAccess-Control-Allow-Origin: https://city.example\n` |
+| fs-ex-903/other-data | PASS | `GET /api/news\n200 OK\nAccess-Control-Allow-Origin: https://city.example\n["Письма целы"]\n\nGET /api/news\n200 OK\n["Письма целы"]\n` |
 | gm-ex-001 | PASS | `-1\n` |
 | gm-ex-001/other-data | PASS | `1\n` |
 | gm-ex-001/other-data-2 | PASS | `0\n` |
@@ -1844,6 +1995,6 @@
 | jun-ex-058 | PASS | `LATE 8\nOK 8\nBAD\n` |
 | jun-ex-058/other-data | PASS | `OK 0\nBAD\nLATE 1\n` |
 
-Итог: **1839/1839**.
+Итог: **1990/1990**.
 
 Повторить: `npm run content:verify-dotnet`.
