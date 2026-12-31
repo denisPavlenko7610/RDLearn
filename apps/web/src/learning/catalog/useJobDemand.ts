@@ -9,11 +9,32 @@ export interface CompetitionSample {
     directions: Record<string, {vacancies: number; applications: number}>;
 }
 
+export interface JobFilter {
+    role?: string;
+    technology?: string;
+    query?: string;
+}
+
+export interface JobSearch {
+    filter: JobFilter;
+    count: number | null;
+    url?: string;
+    medianDays?: number;
+    closed?: number;
+}
+
 export interface DemandSnapshot {
-    filters?: Record<string, {role?: string; technology?: string; query?: string}>;
+    filters?: Record<string, JobFilter[]>;
     competition?: CompetitionSample;
     date: string;
-    directions: Record<string, {count: number; url: string; medianDays?: number; closed?: number} | null>;
+    directions: Record<string, {
+        count: number;
+        url: string;
+        filter: JobFilter;
+        searches: JobSearch[];
+        medianDays?: number;
+        closed?: number;
+    } | null>;
 }
 
 export function useJobDemand() {

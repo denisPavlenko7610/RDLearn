@@ -3,20 +3,20 @@ import filters from '../../apps/web/src/learning/catalog/job-filters.json' with 
 
 export {filters};
 
-// A recent snapshot can still describe an older set of roles.
+// A recent snapshot can still describe an older set of searches.
 export const matchesFilters = candidate => isDeepStrictEqual(candidate, filters);
 
 export function acceptsSlice(filter, result) {
     const link = URL.parse(result.cite?.url);
     if (link?.origin !== 'https://alion.io' || !/^\/jobs(?:\/|$)/.test(link.pathname)) return false;
-    if (Object.keys(filter).some(key => !result.filters_applied?.[key])) return false;
+    const applied = result.filters_applied ?? {};
+    const input = value => typeof value === 'string' ? value : value?.input;
+    if (Object.entries(filter).some(([key, value]) => input(applied[key]) !== value)) return false;
+    if (['role', 'technology', 'query'].some(key => !Object.hasOwn(filter, key) && applied[key])) return false;
 
-    // A technology total must not be narrowed to a job family or a specialisation.
-    if (filter.technology && !filter.role &&
-        (result.filters_applied.role || link.searchParams.has('role_ids') || link.searchParams.has('role_leaf_ids'))) {
-        return false;
-    }
-    if (filter.technology && ![...link.searchParams.keys()].some(key => /^technology_ids_\d+$/.test(key) && link.searchParams.get(key))) {
+    // Searches without a requested role must not be narrowed to one.
+    if (!filter.role &&
+        (applied.role || link.searchParams.has('role_ids') || link.searchParams.has('role_leaf_ids'))) {
         return false;
     }
     return true;

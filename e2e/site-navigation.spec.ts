@@ -34,3 +34,13 @@ test("mobile bottom navigation shows icons and keeps accessible labels", async (
     }
   }
 });
+
+test("market demand lists JavaScript searches separately", async ({ page }) => {
+  await page.goto("/about#job-demand");
+  await page.getByText("Данные по направлениям").click();
+
+  for (const technology of ["React", "Vue", "Angular", "Next.js", "Node.js", "NestJS"]) {
+    await expect(page.getByText(`Текст · ${technology} Developer`)).toBeVisible();
+  }
+  await expect(page.getByText("Fullstack C#/.NET-разработчик")).toBeVisible();
+});

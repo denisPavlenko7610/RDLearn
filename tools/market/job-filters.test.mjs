@@ -4,7 +4,7 @@ import {test} from 'node:test';
 import {acceptsSlice, filters, matchesFilters} from './job-filters.mjs';
 import snapshot from '../../apps/web/public/job-demand.json' with {type: 'json'};
 
-test('all career tracks have a filter and Fullstack tracks count their technology across all roles', async () => {
+test('all career tracks have multiple searches and Fullstack tracks include their technologies', async () => {
     const root = new URL('../../content/tracks/', import.meta.url);
     const titles = {};
     for (const name of await readdir(root)) {
@@ -14,39 +14,73 @@ test('all career tracks have a filter and Fullstack tracks count their technolog
     }
     assert.deepEqual(Object.keys(filters).sort(), Object.keys(titles).sort());
     for (const [id, title] of Object.entries(titles)) {
-        if (!/^Fullstack /i.test(title)) continue;
-        assert.deepEqual(Object.keys(filters[id]), ['technology'], id);
-        assert.ok(title.includes(filters[id].technology), id);
+        assert.ok(filters[id].length >= 2, id);
+        assert.ok(filters[id].every(filter => !filter.role), id);
+        if (/^Fullstack /i.test(title) && filters[id][0].technology) {
+            assert.ok(title.includes(filters[id][0].technology), id);
+        }
     }
-    for (const [id, technology] of Object.entries({
-        'backend-dotnet': '.NET', 'fullstack-javascript': 'JavaScript', 'java-developer': 'Java',
-        'go-developer': 'Go', 'php-developer': 'PHP', 'python-developer': 'Python',
-    })) assert.deepEqual(filters[id], {technology});
-    assert.deepEqual(filters['roblox-developer'], {role: 'Games', query: 'Roblox'});
-    assert.deepEqual(filters['data-engineer'], {role: 'Data Engineer'});
+    assert.deepEqual(filters['backend-dotnet'][0], {technology: '.NET'});
+    assert.ok(filters['backend-dotnet'].some(filter => filter.query === 'C# .NET Developer'));
+    assert.deepEqual(filters['python-developer'].map(filter => filter.query), [
+        'Python Developer', 'Python Web Developer', 'Python Django Developer', 'Python FastAPI Developer',
+    ]);
+    assert.deepEqual(filters['roblox-developer'][0], {query: 'Roblox'});
+    assert.deepEqual(filters['data-engineer'][0], {query: 'Data Engineer'});
+    assert.deepEqual(filters['fullstack-javascript'].map(filter => filter.query).filter(Boolean), [
+        'Full Stack JavaScript Developer', 'React Developer', 'Vue Developer', 'Angular Developer',
+        'Next.js Developer', 'Node.js Developer', 'NestJS Developer',
+    ]);
 });
 
-test('the snapshot identifies its filters and never reuses a Backend count as a technology total', () => {
+test('the snapshot identifies each search set and stores each result independently', () => {
     assert.ok(matchesFilters(snapshot.filters));
     assert.ok(!matchesFilters(undefined));
     const old = structuredClone(filters);
-    old['backend-dotnet'].role = 'Backend';
+    old['backend-dotnet'][0].technology = 'C# .NET';
     assert.ok(!matchesFilters(old));
-    for (const [id, filter] of Object.entries(filters)) {
+    for (const [id, candidates] of Object.entries(filters)) {
         const row = snapshot.directions[id];
         if (row === null) continue;
-        assert.ok(acceptsSlice(filter, {filters_applied: filter, cite: row}), id);
+        assert.equal(row.searches.length, candidates.length, id);
+        for (const [index, filter] of candidates.entries()) {
+            const search = row.searches[index];
+            assert.deepEqual(search.filter, filter, id);
+            if (search.count === null) continue;
+            assert.ok(acceptsSlice(filter, {filters_applied: filter, cite: search}), id);
+        }
     }
 });
 
-test('reject role-limited technology totals and missing technology or text filters', () => {
-    const dotnet = filters['backend-dotnet'];
-    const response = url => ({filters_applied: dotnet, cite: {url: 'https://alion.io/jobs?' + url}});
-    assert.ok(acceptsSlice(dotnet, response('technology_ids_1=199')));
-    assert.ok(!acceptsSlice(dotnet, response('role_ids=3&role_leaf_ids=614&technology_ids_1=199')));
-    assert.ok(!acceptsSlice(dotnet, response('role_ids=3&technology_ids_1=199')));
-    assert.ok(!acceptsSlice(dotnet, response('role_ids=3&role_leaf_ids=614')));
-    assert.ok(!acceptsSlice(filters['roblox-developer'], {
+test('reject role-limited results and missing technology or text filters', () => {
+    const dotnet = filters['backend-dotnet'][0];
+    const response = (filter, url) => ({filters_applied: filter, cite: {url: 'https://alion.io/jobs?' + url}});
+    assert.ok(acceptsSlice(dotnet, response(dotnet, 'technology_ids_1=199')));
+    assert.ok(!acceptsSlice(dotnet, response(dotnet, 'role_ids=3&role_leaf_ids=614&technology_ids_1=199')));
+    assert.ok(!acceptsSlice(dotnet, response(dotnet, 'role_ids=3&technology_ids_1=199')));
+    assert.ok(!acceptsSlice(dotnet, response(dotnet, 'role_ids=3&role_leaf_ids=614')));
+    assert.ok(!acceptsSlice({query: 'Python Developer'}, {
+        filters_applied: {query: 'Python Developer'}, cite: {url: 'https://alion.io/jobs?role_ids=3'},
+    }));
+    assert.ok(!acceptsSlice(filters['roblox-developer'][0], {
         filters_applied: {role: 'Games'}, cite: {url: 'https://alion.io/jobs/game-developer'},
     }));
+});
+
+test('accepts Alion filter descriptions only when every requested value matches', () => {
+    const filter = {technology: '.NET'};
+    const result = (applied, url = 'https://alion.io/jobs') => ({
+        filters_applied: applied,
+        cite: {url},
+    });
+    assert.ok(acceptsSlice(filter, result({
+        technology: {input: '.NET', technologies_matched: 1},
+    })));
+    assert.ok(!acceptsSlice(filter, result({
+        technology: {input: 'C'},
+    })));
+    assert.ok(!acceptsSlice(filter, result({technology: {input: '.NET'}, role: {input: 'Backend'}})));
+    assert.ok(!acceptsSlice(filter, result({technology: {input: '.NET'}}, 'https://alion.io/jobs?role_ids=3')));
+    assert.ok(acceptsSlice({query: 'AI Engineer'}, result({query: {input: 'AI Engineer'}})));
+    assert.ok(!acceptsSlice({query: 'AI Engineer'}, result({query: {input: 'Python Developer'}})));
 });

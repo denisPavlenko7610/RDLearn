@@ -2,16 +2,14 @@ import {Suspense, use, useEffect, useState} from 'react';
 import {loadContent} from '../../components/content-cache';
 import {messages} from '../../locales/index.ts';
 import type {CourseManifest} from '../content/preview-content';
-import {useJobDemand, type DemandSnapshot} from '../catalog/useJobDemand';
+import {useJobDemand, type DemandSnapshot, type JobFilter} from '../catalog/useJobDemand';
 
 const number = new Intl.NumberFormat('ru-RU');
 const date = new Intl.DateTimeFormat('ru-RU', {dateStyle: 'medium', timeZone: 'UTC'});
 const text = messages.about.marketDemand;
 const figureText = text.figures;
 
-function filterDescription(snapshot: DemandSnapshot, id: string) {
-    const filter = snapshot.filters?.[id];
-    if (!filter) return null;
+function filterDescription(filter: JobFilter) {
     const labels = figureText.filter;
     return (Object.keys(labels) as (keyof typeof labels)[])
         .filter(key => filter[key])
@@ -33,17 +31,29 @@ function MarketFigures({snapshot}: {snapshot: DemandSnapshot}) {
                     ?.filter(track => !track.start)
                     .map(({id, title}) => {
                         const row = snapshot.directions[id];
+                        const searches = snapshot.filters?.[id] ?? [];
                         return (
                             <li key={id}>
                                 <strong>{title}</strong>
-                                <small>{filterDescription(snapshot, id)}</small>
-                                <span>
-                                    {row ? (
-                                        <a href={row.url}>{figureText.openVacancies(number.format(row.count))}</a>
-                                    ) : (
-                                        figureText.noOpenVacancies
-                                    )}
-                                </span>
+                                <ul className="market-figure-searches">
+                                    {searches.map((filter, index) => {
+                                        const result = row?.searches[index];
+                                        return (
+                                            <li key={index}>
+                                                <small>{filterDescription(filter)}</small>
+                                                <span>
+                                                    {result?.count != null && result.url ? (
+                                                        <a href={result.url}>
+                                                            {figureText.openVacancies(number.format(result.count))}
+                                                        </a>
+                                                    ) : (
+                                                        figureText.noOpenVacancies
+                                                    )}
+                                                </span>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
                             </li>
                         );
                     })}
