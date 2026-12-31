@@ -46,7 +46,7 @@ Content-Type: application/problem+json
 
 POST /api/people
 400 Bad Request
-{"title":"One or more validation errors occurred.","errors":{"Login":["Логин от 3 до 20 букв"],"Age":["Возраст от 18 до 120"]}}
+{"title":"One or more validation errors occurred.","status":400,"errors":{"Login":["Логин от 3 до 20 букв"],"Age":["Возраст от 18 до 120"]}}
 ```
 
 Это формат **ProblemDetails**: код `400`, общий заголовок и словарь **`errors`**, где ключ это поле. Имя поля приходит так, как решил сервер, иногда с большой буквы. Приведи его к одному виду один раз.

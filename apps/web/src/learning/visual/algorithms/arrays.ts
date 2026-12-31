@@ -14,6 +14,41 @@ import {
 
 const numbers: Field = {name: 'data', label: 'Числа', kind: 'numbers', min: 1, max: 99, count: [2, 10]};
 
+const sensorLoops: Algorithm = {
+    title: 'Какой датчик пропустили?',
+    fields: [{name: 'size', label: 'Число датчиков (n)', kind: 'number', min: 1, max: 10}],
+    code: `
+for (int i = 1; i < n; i++) //@strict
+    Console.WriteLine(i); //@first
+
+for (int i = 1; i <= n; i++) //@inclusive
+    Console.WriteLine(i); //@second`,
+    run({size: n}) {
+        const trace = new Trace();
+        const sensors = Array.from({length: n}, (_, index) => index + 1);
+        const rows = (first: number, second: number) => [
+            cells('i < n', sensors, range(0, first - 1, 'done')),
+            cells('i <= n', sensors, range(0, second - 1, 'done')),
+        ];
+        for (let i = 1; i <= n; i++) {
+            if (i === n) {
+                trace.add('strict', `${i} < ${n} — нет. Датчик №${n} пропущен.`, rows(i - 1, 0), {n, i});
+                break;
+            }
+            trace.add('strict', `${i} < ${n} — да. Заходим в цикл.`, rows(i - 1, 0), {n, i});
+            trace.add('first', `Выводим номер ${i}. Затем i увеличится на 1.`, rows(i, 0), {n, i});
+        }
+        for (let i = 1; i <= n; i++) {
+            const note = i === n ? 'Равенство подходит, проверяем последний датчик.' : 'Заходим в цикл.';
+            trace.add('inclusive', `${i} <= ${n} — да. ${note}`, rows(n - 1, i - 1), {n, i});
+            trace.add('second', `Выводим номер ${i}. Затем i увеличится на 1.`, rows(n - 1, i), {n, i});
+        }
+        trace.add('inclusive', `${n + 1} <= ${n} — нет. Первый цикл вывел ${n - 1} из ${n}, второй — все номера.`,
+            rows(n - 1, n), {n, i: n + 1});
+        return trace.frames;
+    },
+};
+
 const runningSum: Algorithm = {
     title: 'Сумма показаний',
     code: `
@@ -461,6 +496,7 @@ void Add(int item)
 };
 
 export const arrays: Record<string, Algorithm> = {
+    'sensor-loops': sensorLoops,
     'running-sum': runningSum,
     'linear-search': linearSearch,
     'binary-search': binarySearch,

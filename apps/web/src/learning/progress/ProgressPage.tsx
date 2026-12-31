@@ -1,4 +1,5 @@
 import {useEffect, useState} from 'react';
+import {visitsCounted} from '../../infrastructure/analytics/visits';
 import {useProgressRevision} from '../../infrastructure/cloud/cloud-provider';
 import {useProgressDatabase} from '../../infrastructure/progress/progress-provider';
 import {Icon} from '../../components/Icon';
@@ -13,6 +14,7 @@ import {readStoryEnabled} from '../story/story-mode';
 import {summarizeProgress, type ProgressSummary} from './progress-summary';
 import {buildShiftJournal, type ShiftJournal} from './shift-journal';
 import {SkillList} from './SkillList';
+import {VisitorsLine} from '../info/VisitorsLine';
 import './progress-page.css';
 
 type ProgressState =
@@ -209,6 +211,7 @@ export function ProgressPage() {
                     <p className="progress-page-note">
                         {messages.progress.dataNote} <a href="/settings">{messages.progress.settingsPage}</a>.
                     </p>
+                    {visitsCounted && <VisitorsLine />}
                 </>
             )}
         </Page>

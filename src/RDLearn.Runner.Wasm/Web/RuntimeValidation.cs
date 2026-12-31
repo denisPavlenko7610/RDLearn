@@ -21,13 +21,13 @@ internal sealed class RuntimeValidation : IValidatableInfoResolver
 		}
 	}
 
-	public bool TryGetValidatableParameterInfo(ParameterInfo parameterInfo, [NotNullWhen(true)] out IValidatableInfo? validatableInfo)
+	public bool TryGetValidatableParameterInfo(ParameterInfo parameterInfo, [NotNullWhen(true)] out IValidatableParameterInfo? validatableInfo)
 	{
-		validatableInfo = null;
-		return false;
+		validatableInfo = TryGetValidatableTypeInfo(parameterInfo.ParameterType, out var rules) ? (Rules)rules : null;
+		return validatableInfo != null;
 	}
 
-	public bool TryGetValidatableTypeInfo(Type type, [NotNullWhen(true)] out IValidatableInfo? validatableInfo)
+	public bool TryGetValidatableTypeInfo(Type type, [NotNullWhen(true)] out IValidatableTypeInfo? validatableInfo)
 	{
 		validatableInfo = null;
 		// The SDK skips the types that its code cannot see.
@@ -47,21 +47,63 @@ internal sealed class RuntimeValidation : IValidatableInfoResolver
 		return true;
 	}
 
-	private sealed class Rules(Type type, IReadOnlyList<ValidatablePropertyInfo> members) : ValidatableTypeInfo(type, members)
+	private abstract class Rule : IValidatablePropertyInfo
 	{
-		private readonly ValidationAttribute[] _attributes = [.. type.GetCustomAttributes<ValidationAttribute>()];
-		protected override ValidationAttribute[] GetValidationAttributes() => _attributes;
+		public abstract void Validate(object? value, ValidateContext context);
+
+		public Task ValidateAsync(object? value, ValidateContext context, CancellationToken cancellationToken)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			Validate(value, context);
+			return Task.CompletedTask;
+		}
+
+		protected static void Check(object owner, object? value, string name, string display, string path,
+			IEnumerable<ValidationAttribute> attributes, ValidateContext context)
+		{
+			var validation = new ValidationContext(owner, context.ServiceProvider, null) { MemberName = name, DisplayName = display };
+			var results = new List<ValidationResult>();
+			Validator.TryValidateValue(value, validation, results, attributes);
+			foreach (var result in results)
+				context.AddValidationError(new ValidationError { Name = name, Path = path, Container = owner, ErrorMessage = result.ErrorMessage ?? display });
+		}
 	}
 
-	private sealed class Member(Type owner, PropertyInfo property, ParameterInfo? parameter)
-		: ValidatablePropertyInfo(owner, property.PropertyType, property.Name, property.GetCustomAttribute<DisplayAttribute>()?.Name ?? property.Name)
+	private sealed class Rules(Type type, Member[] members) : Rule, IValidatableTypeInfo, IValidatableParameterInfo
 	{
-		/// <summary>In a record the attributes stand at the parameter.</summary>
+		public override void Validate(object? value, ValidateContext context)
+		{
+			if (value is null) return;
+			foreach (var member in members) member.Validate(value, context);
+			if (value is IValidatableObject model)
+			{
+				foreach (var result in model.Validate(new ValidationContext(value, context.ServiceProvider, null)))
+				foreach (var name in result.MemberNames.DefaultIfEmpty(string.Empty))
+					context.AddValidationError(new ValidationError { Name = name, Path = name, Container = value, ErrorMessage = result.ErrorMessage ?? name });
+			}
+			Check(value, value, type.Name, type.Name, context.CurrentValidationPath, type.GetCustomAttributes<ValidationAttribute>(), context);
+		}
+
+		public bool TryFindProperty(string name, ValidationOptions options, [NotNullWhen(true)] out IValidatablePropertyInfo? property)
+		{
+			property = members.FirstOrDefault(member => member.Name == name);
+			return property != null;
+		}
+	}
+
+	private sealed class Member(Type owner, PropertyInfo property, ParameterInfo? parameter) : Rule
+	{
+		public string Name => property.Name;
 		private readonly ValidationAttribute[] _attributes =
 		[
 			.. property.GetCustomAttributes<ValidationAttribute>(), .. parameter?.GetCustomAttributes<ValidationAttribute>() ?? []
 		];
 
-		protected override ValidationAttribute[] GetValidationAttributes() => _attributes;
+		public override void Validate(object? value, ValidateContext context)
+		{
+			if (!owner.IsInstanceOfType(value) || _attributes.Length == 0) return;
+			string path = string.IsNullOrEmpty(context.CurrentValidationPath) ? Name : $"{context.CurrentValidationPath}.{Name}";
+			Check(value, property.GetValue(value), Name, property.GetCustomAttribute<DisplayAttribute>()?.GetName() ?? Name, path, _attributes, context);
+		}
 	}
 }

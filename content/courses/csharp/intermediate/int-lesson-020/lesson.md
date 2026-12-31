@@ -77,6 +77,33 @@ cocoa
 
 У `IReadOnlyList<T>` нет `Add` и `Clear`. Тип сразу говорит: читай, но не меняй.
 
+## Индексатор расширения
+
+У меню уже есть список позиций. Хочется читать третью позицию как `menu[2]`, но класс меню поставляет другая команда. **Индексатор** задаёт, что происходит при обращении через квадратные скобки. С C# 15 его можно объявить отдельно от класса.
+
+```csharp run
+using System.Collections.Generic;
+
+var menu = new Menu(["tea", "coffee", "cocoa"]);
+Console.WriteLine(menu[2]);
+
+record Menu(IReadOnlyList<string> Items);
+
+static class MenuAccess
+{
+    extension(Menu menu)
+    {
+        public string this[int index] => menu.Items[index];
+    }
+}
+```
+
+```text output
+cocoa
+```
+
+В блоке `extension(Menu menu)` имя `menu` обозначает объект слева от скобок. В `index` попадает число из скобок. Выражение справа от `=>` передаёт запрос списку. Что произойдёт при `menu[3]`? У списка из трёх элементов последний индекс равен двум. Обращение выйдет за границу, как и при обычном `menu.Items[3]`.
+
 ```predict csi-q-040
 Что выведет программа?
 ---

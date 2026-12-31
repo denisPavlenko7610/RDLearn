@@ -6,10 +6,10 @@
     -->
     <PropertyGroup>
         <Edition Condition="'$(Edition)' == ''">console</Edition>
-        <RuntimeFrameworkVersion>10.0.16</RuntimeFrameworkVersion>
+        <RuntimeFrameworkVersion>11.0.1</RuntimeFrameworkVersion>
         <RoslynVersion>5.13.0</RoslynVersion>
         <!-- The conversion to .wasm compares only file dates and would keep an older compiler after an update. -->
-        <IntermediateOutputPath>$(BaseIntermediateOutputPath)$(Configuration)/roslyn-$(RoslynVersion)-$(Edition)/</IntermediateOutputPath>
+        <IntermediateOutputPath>$(BaseIntermediateOutputPath)$(Configuration)/$(RuntimeFrameworkVersion)/roslyn-$(RoslynVersion)-$(Edition)/</IntermediateOutputPath>
         <OutputPath>bin/$(Configuration)/$(Edition)/</OutputPath>
         <OutputType>Exe</OutputType>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -71,25 +71,27 @@
             Microsoft.AspNetCore.Mvc.DataAnnotations; Microsoft.AspNetCore.Mvc.Formatters.Json; Microsoft.AspNetCore.Mvc.Localization; Microsoft.AspNetCore.OutputCaching;
             Microsoft.AspNetCore.RateLimiting; Microsoft.AspNetCore.RequestDecompression; Microsoft.AspNetCore.ResponseCaching; Microsoft.AspNetCore.ResponseCaching.Abstractions;
             Microsoft.AspNetCore.ResponseCompression; Microsoft.AspNetCore.Rewrite; Microsoft.AspNetCore.Routing; Microsoft.AspNetCore.Routing.Abstractions;
+            Microsoft.AspNetCore.Server.IIS; Microsoft.AspNetCore.Server.IISIntegration;
             Microsoft.AspNetCore.Server.Kestrel; Microsoft.AspNetCore.Server.Kestrel.Core; Microsoft.AspNetCore.Server.Kestrel.Transport.NamedPipes; Microsoft.AspNetCore.Server.Kestrel.Transport.Quic;
             Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets; Microsoft.AspNetCore.Session; Microsoft.AspNetCore.SignalR; Microsoft.AspNetCore.SignalR.Common;
             Microsoft.AspNetCore.SignalR.Core; Microsoft.AspNetCore.SignalR.Protocols.Json; Microsoft.AspNetCore.StaticAssets; Microsoft.AspNetCore.StaticFiles;
-            Microsoft.AspNetCore.WebSockets; Microsoft.AspNetCore.WebUtilities; Microsoft.Extensions.Caching.Abstractions; Microsoft.Extensions.Caching.Memory;
-            Microsoft.Extensions.Configuration; Microsoft.Extensions.Configuration.Abstractions; Microsoft.Extensions.Configuration.Binder; Microsoft.Extensions.Configuration.CommandLine;
+            Microsoft.AspNetCore.WebSockets; Microsoft.AspNetCore.WebUtilities; Microsoft.Extensions.Caching.Memory;
+            Microsoft.Extensions.Configuration; Microsoft.Extensions.Configuration.Binder; Microsoft.Extensions.Configuration.CommandLine;
             Microsoft.Extensions.Configuration.EnvironmentVariables; Microsoft.Extensions.Configuration.FileExtensions; Microsoft.Extensions.Configuration.Ini; Microsoft.Extensions.Configuration.Json;
-            Microsoft.Extensions.Configuration.KeyPerFile; Microsoft.Extensions.Configuration.UserSecrets; Microsoft.Extensions.DependencyInjection; Microsoft.Extensions.DependencyInjection.Abstractions;
-            Microsoft.Extensions.Diagnostics; Microsoft.Extensions.Diagnostics.Abstractions; Microsoft.Extensions.Diagnostics.HealthChecks; Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions;
-            Microsoft.Extensions.Features; Microsoft.Extensions.FileProviders.Abstractions; Microsoft.Extensions.FileProviders.Composite; Microsoft.Extensions.FileProviders.Embedded;
-            Microsoft.Extensions.FileProviders.Physical; Microsoft.Extensions.FileSystemGlobbing; Microsoft.Extensions.Hosting; Microsoft.Extensions.Hosting.Abstractions;
+            Microsoft.Extensions.Configuration.KeyPerFile; Microsoft.Extensions.Configuration.UserSecrets; Microsoft.Extensions.DependencyInjection;
+            Microsoft.Extensions.Diagnostics; Microsoft.Extensions.Diagnostics.HealthChecks; Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions;
+            Microsoft.Extensions.Features; Microsoft.Extensions.FileProviders.Composite; Microsoft.Extensions.FileProviders.Embedded;
+            Microsoft.Extensions.FileProviders.Physical; Microsoft.Extensions.FileSystemGlobbing; Microsoft.Extensions.Hosting;
             Microsoft.Extensions.Http; Microsoft.Extensions.Identity.Core; Microsoft.Extensions.Identity.Stores; Microsoft.Extensions.Localization;
-            Microsoft.Extensions.Localization.Abstractions; Microsoft.Extensions.Logging; Microsoft.Extensions.Logging.Abstractions; Microsoft.Extensions.Logging.Configuration;
-            Microsoft.Extensions.Logging.Console; Microsoft.Extensions.Logging.Debug; Microsoft.Extensions.Logging.EventSource; Microsoft.Extensions.Logging.TraceSource;
-            Microsoft.Extensions.ObjectPool; Microsoft.Extensions.Options; Microsoft.Extensions.Options.ConfigurationExtensions; Microsoft.Extensions.Options.DataAnnotations;
-            Microsoft.Extensions.Primitives; Microsoft.Extensions.Validation; Microsoft.Extensions.WebEncoders; Microsoft.Net.Http.Headers;
+            Microsoft.Extensions.Localization.Abstractions; Microsoft.Extensions.Logging; Microsoft.Extensions.Logging.Configuration;
+            Microsoft.Extensions.Logging.Console; Microsoft.Extensions.Logging.Debug; Microsoft.Extensions.Logging.EventLog; Microsoft.Extensions.Logging.EventSource; Microsoft.Extensions.Logging.TraceSource;
+            Microsoft.Extensions.ObjectPool; Microsoft.Extensions.Options.ConfigurationExtensions; Microsoft.Extensions.Options.DataAnnotations;
+            Microsoft.Extensions.Validation; Microsoft.Extensions.WebEncoders; Microsoft.Net.Http.Headers;
             System.Threading.RateLimiting" />
         <Reference Include="@(AspNetCoreAssembly)" HintPath="$(AspNetCoreDirectory)%(Identity).dll" />
         <LearnerReference Include="@(AspNetCoreAssembly)" />
         <LearnerReference Include="
+            Microsoft.Extensions.Caching.Abstractions; Microsoft.Extensions.Configuration.Abstractions; Microsoft.Extensions.DependencyInjection.Abstractions; Microsoft.Extensions.Diagnostics.Abstractions; Microsoft.Extensions.FileProviders.Abstractions; Microsoft.Extensions.Hosting.Abstractions; Microsoft.Extensions.Logging.Abstractions; Microsoft.Extensions.Options; Microsoft.Extensions.Primitives;
             System.Linq.Expressions; System.Security.Claims; System.Net.Primitives; System.Diagnostics.DiagnosticSource;
             System.IO.Pipelines; System.ComponentModel; System.ComponentModel.Annotations; System.Private.Uri;
             System.Net.Http; System.Net.Http.Json; System.Security.Cryptography" />
@@ -97,8 +99,8 @@
 
     <ItemGroup Condition="'$(Edition)' == 'web'">
         <!-- Entity Framework Core is downloaded by the first program that needs it (ADR-029). -->
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="10.0.16" />
-        <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.16" ExcludeAssets="all" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="11.0.1" />
+        <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="11.0.1" ExcludeAssets="all" />
         <ProjectReference Include="../RDLearn.Runner.Sqlite/Microsoft.Data.Sqlite.csproj" />
         <DatabaseReference Include="
             Microsoft.EntityFrameworkCore; Microsoft.EntityFrameworkCore.Abstractions; Microsoft.EntityFrameworkCore.Relational;

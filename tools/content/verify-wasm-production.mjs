@@ -216,7 +216,7 @@ try {
     const wasmReport = [
         '# CF-203 — C# эталоны в браузерном WASM runner',
         '',
-        'Проверено: ' + new Date().toISOString() + '. ' + browserName + ' headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 10); нормализованы только CRLF/LF.',
+        'Проверено: ' + new Date().toISOString() + '. ' + browserName + ' headless загрузил production preview runner; задания отправлены в собранный runtime Worker через контракт Check. stdout сравнивался с эталоном CF-202 (.NET 11); нормализованы только CRLF/LF.',
         '',
         '| ID | Результат | Статус runner | Ожидалось | Получено |',
         '|---|---|---|---|---|',

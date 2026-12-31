@@ -1,13 +1,13 @@
 # RDLearn
 
 RDLearn — образовательная платформа для практического изучения программирования и разработки игр. Основной стек
-приложения — ASP.NET Core Minimal API на C#/.NET 10 и React/TypeScript. ASP.NET Core является единственным источником
+приложения — ASP.NET Core Minimal API на C#/.NET 11 и React/TypeScript. ASP.NET Core является единственным источником
 учебного контента для web-клиента. Лаборатория C# остаётся браузерной: Roslyn компилирует пользовательский исходник
 внутри .NET WebAssembly, а отдельный Web Worker выполняет программу и тесты. Исходный код не отправляется API.
 
 ## Требования
 
-- .NET SDK `10.0.303`, закреплён в `global.json`. Нужен и для сборки runner.
+- .NET SDK `11.0.101`, закреплён в `global.json`. Нужен и для сборки runner.
 - Node.js 24.x и npm; зависимости закреплены в `package-lock.json`.
 - Рекомендуемая версия Node закреплена в `.nvmrc` (`24.15.0`).
 - Браузер с WebAssembly, Web Worker, iframe и CSP.
@@ -72,7 +72,7 @@ ASP.NET Core обязателен для работы web-клиента — в�
 - `apps/web` — React и TypeScript. В `src/app` находятся маршруты и оболочка сайта, в `src/learning` — каталог, уроки и прогресс, в `src/practice` — редактор и запуск заданий, в `src/infrastructure` — хранилища и интеграции.
 - `apps/runner` — приложение на отдельном origin, где выполняется код ученика. В `src/workers` находятся среды C#, Python, JavaScript, TypeScript, Lua, SQL и других языков, в `src/live` — интерактивные предпросмотры.
 - `packages` — общие контракты и инструменты. `runner-protocol` описывает сообщения между web и runner, `live-page` — контракт и проверки интерактивных страниц, `test-kit` — инструменты проверки заданий.
-- `src/RDLearn.Api` — ASP.NET Core Minimal API на .NET 10 и единый источник учебного контента для web. `src/RDLearn.Api.Tests` содержит тесты API, а `src/RDLearn.Runner.Wasm` — .NET WebAssembly-часть runner.
+- `src/RDLearn.Api` — ASP.NET Core Minimal API на .NET 11 и единый источник учебного контента для web. `src/RDLearn.Api.Tests` содержит тесты API, а `src/RDLearn.Runner.Wasm` — .NET WebAssembly-часть runner.
 - `content` — исходники курсов и статей, каталог направлений и уровней, JSON Schema. `tools/content` содержит валидатор структуры и связей, а также команды проверки учебных примеров.
 - `tools/deployment` — сборка и проверка публикации. Локально web обращается к API, а на Cloudflare Pages получает статические копии его ответов. Runner публикуется отдельно.
 - `apps/web/test` и `apps/runner/test` — тесты приложений, `e2e` — сквозные сценарии Playwright.

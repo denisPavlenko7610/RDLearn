@@ -72,5 +72,5 @@ programs.forEach(({id, expected}, index) => {
   failed += 1;
 });
 
-console.log(`Article examples: ${articles.length - failed}/${articles.length} passed on .NET 10.`);
+console.log(`Article examples: ${articles.length - failed}/${articles.length} passed on .NET 11.`);
 if (failed > 0) process.exitCode = 1;

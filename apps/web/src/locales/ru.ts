@@ -119,9 +119,9 @@ export const ru = {
             },
         ],
         marketDemand: {
-            title: 'Как считаем востребованность направлений',
+            title: 'Как считаем популярность направлений',
             scoringBasis:
-                'Учитываем только открытые вакансии на Alion без фильтра по стране и опыту. Другие площадки в подсчёт не входят.',
+                'Популярность определяем по числу открытых вакансий, а не по упоминаниям в интернете. Учитываем только открытые вакансии на Alion без фильтра по стране и опыту; другие площадки в подсчёт не входят.',
             scoringMethod:
                 'У направления с наибольшим числом вакансий шесть звёзд. Если вакансий вдвое меньше, ставим три звезды. Доли звезды округляем вверх. При нуле вакансий все звёзды пустые. Направления с одинаковым числом вакансий делят одно место.',
             detailsTitle: 'Данные по направлениям',
@@ -149,8 +149,10 @@ export const ru = {
         ],
         link: 'Сделать донат',
         report: 'Сообщить об ошибке на GitHub (нужен аккаунт)',
-        visitors: (month: string, total: number) => `Посетителей за ${month} — ${total}.`,
         cloudUsageTitle: 'Бесплатный лимит Firebase',
+        cloudUsageLoading: 'Проверяем, сколько места осталось в Firestore…',
+        cloudUsageUnavailable: (limit: number) =>
+            `Бесплатный объём Firestore — ${limit / 1024 ** 3} ГиБ. Данные о свободном месте пока недоступны.`,
         cloudUsageKinds: {reads: 'Чтений', writes: 'Записей', deletes: 'Удалений'},
         cloudUsageToday: (kind: string, used: number, limit: number, remaining: number) =>
             `${kind} сегодня: ${used.toLocaleString('ru-RU')} из ${limit.toLocaleString('ru-RU')}, осталось ${remaining.toLocaleString('ru-RU')}.`,
@@ -161,14 +163,6 @@ export const ru = {
         },
         cloudUsageNote:
             'Google отдаёт эти числа с опозданием на несколько минут, а дневной счёт начинает заново в полночь по Калифорнии: в 10 утра по Киеву.',
-        pagesUsageTitle: 'Состав публикации Cloudflare Pages',
-        pagesUsageWeb: 'Сайт',
-        pagesUsageRunner: 'Runner',
-        pagesUsageProject: (name: string, files: number, limit: number, remaining: number, bytes: number) => {
-            const size = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 1}).format(bytes / (1024 * 1024));
-            return `${name}: ${files.toLocaleString('ru-RU')} из ${limit.toLocaleString('ru-RU')} файлов, осталось ${remaining.toLocaleString('ru-RU')}; размер сборки — ${size} МиБ.`;
-        },
-        pagesUsageLink: 'Лимиты Cloudflare Pages',
     },
     privacy: {
         title: 'Приватность',
@@ -278,7 +272,7 @@ export const ru = {
             demand: {
                 vacancies: 'Вакансии в мире по данным Alion',
                 title: 'Востребованность',
-                popularity: 'Место по числу вакансий',
+                popularity: 'Популярность',
                 rank: (position: number, total: number) => position + ' из ' + total,
             },
             categories: {
@@ -1060,6 +1054,15 @@ export const ru = {
         readError: 'Не удалось прочитать прогресс из этого браузера.',
         retry: 'Повторить',
         statistics: 'Статистика',
+        siteStatistics: 'Статистика сайта',
+        visitors: (month: string, total: number) => `Посетителей за ${month} — ${total}.`,
+        limitsTitle: 'Лимиты',
+        siteUsageWeb: 'Сайт',
+        siteUsageRunner: 'Runner',
+        siteUsageProject: (name: string, files: number, limit: number, remaining: number, bytes: number) => {
+            const size = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 1}).format(bytes / (1024 * 1024));
+            return `${name}: ${files.toLocaleString('ru-RU')} из ${limit.toLocaleString('ru-RU')} файлов, осталось ${remaining.toLocaleString('ru-RU')}; размер сборки — ${size} МиБ.`;
+        },
         skills: 'Теперь ты умеешь',
         skillsLoading: 'Собираем список навыков…',
         skillsError: 'Не удалось загрузить список навыков. Обнови страницу чуть позже.',

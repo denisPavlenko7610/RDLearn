@@ -33,7 +33,7 @@ GET /crash
 fail: InvalidOperationException: База 10.0.0.7 не отвечает
 500 Internal Server Error
 Content-Type: application/problem+json
-{"type":"https://tools.ietf.org/html/rfc9110#section-15.6.1","title":"An error occurred while processing your request.","status":500,"traceId":"request-1"}
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.6.1","title":"Internal Server Error","status":500,"traceId":"request-1"}
 
 GET /empty
 404 Not Found

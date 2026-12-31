@@ -20,3 +20,17 @@ test("author projects are linked from the desktop sidebar and footer", async ({
       .getByRole("link", { name: "Проекты автора" }),
   ).toHaveAttribute("href", "/projects");
 });
+
+test("mobile bottom navigation shows icons and keeps accessible labels", async ({ page }) => {
+  await page.goto("/about");
+
+  const navigation = page.getByRole("navigation", { name: "Основная навигация" });
+  for (const width of [360, 412]) {
+    await page.setViewportSize({ width, height: 915 });
+    for (const label of ["Главная", "Мой курс", "Все курсы", "Песочница", "Прогресс"]) {
+      const link = navigation.getByRole("link", { name: label });
+      await expect(link).toBeVisible();
+      await expect(link.locator("span")).toHaveCSS("clip-path", "inset(50%)");
+    }
+  }
+});

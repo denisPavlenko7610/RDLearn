@@ -12,7 +12,7 @@ const apiAssembly = path.join(
   path.dirname(apiProject),
   "bin",
   "Release",
-  "net10.0",
+  "net11.0",
   "RDLearn.Api.dll",
 );
 const edgePath =

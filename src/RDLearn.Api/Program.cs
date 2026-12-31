@@ -91,7 +91,7 @@ app.MapGet(
 		new ApiHealthResponse(
 			Status: "ok",
 			Product: "RDLearn",
-			Runtime: ".NET 10"
+			Runtime: ".NET 11"
 		)
 	)
 );

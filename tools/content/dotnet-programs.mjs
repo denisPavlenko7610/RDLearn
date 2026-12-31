@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const compilerProject = path.join(import.meta.dirname, 'program-compiler', 'ProgramCompiler.csproj');
 /** Sends the requests to a server, see web-startup. */
-const startupHook = path.join(path.dirname(compilerProject), 'bin', 'Release', 'net10.0', 'WebStartup.dll');
+const startupHook = path.join(path.dirname(compilerProject), 'bin', 'Release', 'net11.0', 'WebStartup.dll');
 const timeoutMs = 60_000;
 
 function dotnet(args, options = {}) {

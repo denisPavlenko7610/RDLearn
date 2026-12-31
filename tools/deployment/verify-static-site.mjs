@@ -10,7 +10,7 @@ import path from "node:path";
 import { clientRoutes, staticSite, webDist } from "./static-site.mjs";
 
 const apiAssembly = path.resolve(
-  "src/RDLearn.Api/bin/Release/net10.0/RDLearn.Api.dll",
+  "src/RDLearn.Api/bin/Release/net11.0/RDLearn.Api.dll",
 );
 for (const file of [apiAssembly, path.join(staticSite, "_redirects")]) {
   if (!existsSync(file)) throw new Error(`Build it first: ${file}`);

@@ -81,7 +81,7 @@ Release gate: build, lint, typecheck, unit, integration, e2e smoke, content vali
 ## Сквозная проверка CF-2211
 
 1. Собери оба приложения и запусти статический production preview по [инструкции](17_DEPLOYMENT.md#локальная-проверка-production). Проверь сценарий ниже в чистом браузерном профиле.
-2. Для ASP.NET-профиля используй те же origin и `npm run publish:api`. Останови Vite preview сайта. Из `src/RDLearn.Api/bin/Release/net10.0/publish` запусти `dotnet RDLearn.Api.dll --urls http://127.0.0.1:4173`. Runner preview оставь на прежнем origin. Повтори сценарий в новом профиле.
+2. Для ASP.NET-профиля используй те же origin и `npm run publish:api`. Останови Vite preview сайта. Из `src/RDLearn.Api/bin/Release/net11.0/publish` запусти `dotnet RDLearn.Api.dll --urls http://127.0.0.1:4173`. Runner preview оставь на прежнем origin. Повтори сценарий в новом профиле.
 3. Открой `/learn`, перейди в «Вывод в консоль: Console.WriteLine», затем открой «Сигнал» по ссылке `/practice/cs-ex-001`. Выполни `Console.WriteLine("WRONG");` кнопкой «Запустить». Вывод появляется без попытки и XP.
 4. Нажми «Проверить». Дождись сохранения первой попытки и перезагрузи страницу. Черновик должен содержать WRONG, сохранённый результат — failed-tests 0/1, XP — 0.
 5. Замени WRONG на READY и нажми «Проверить». После сохранения второй попытки перезагрузи страницу. Проверь черновик, passed 1/1 и 10 XP.

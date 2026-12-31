@@ -5,7 +5,7 @@ import {analyticsConfig, trackEvent} from '../../infrastructure/analytics/analyt
 import {InfoSections, type InfoSection} from '../../components/InfoSections.ts';
 import {Page, PageHeader} from '../../components/Page';
 import {visitsCounted} from '../../infrastructure/analytics/visits';
-import {VisitorsLine} from './VisitorsLine';
+import {CloudUsageInfo} from './CloudUsageInfo';
 import {MarketDemandInfo} from './MarketDemandInfo';
 import {messages} from '../../locales/index.ts';
 import './info-pages.css';
@@ -77,7 +77,7 @@ export function SupportPage() {
                     {messages.support.report}
                 </a>
             </p>
-            {visitsCounted && <VisitorsLine />}
+            {visitsCounted && <CloudUsageInfo />}
         </InfoPage>
     );
 }

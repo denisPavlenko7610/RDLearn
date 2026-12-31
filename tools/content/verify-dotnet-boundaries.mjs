@@ -31,7 +31,7 @@ async function runDotnet() {
 
 try {
   await mkdir(projectDirectory, { recursive: true });
-  await writeFile(projectFile, '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>disable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup></Project>', 'utf8');
+  await writeFile(projectFile, '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework><ImplicitUsings>disable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup></Project>', 'utf8');
   const source = [
     'using System;',
     'public static class Solution { public static int Add(int left, int right) => left + right; }',
@@ -55,7 +55,7 @@ try {
   const report = [
     '# CF-205 — .NET границы int',
     '',
-    `Проверено: ${new Date().toISOString()}. Исполнена настоящая программа на .NET 10.`,
+    `Проверено: ${new Date().toISOString()}. Исполнена настоящая программа на .NET 11.`,
     '',
     '| Сценарий | Вход | Ожидаемый результат | Итог |',
     '|---|---:|---:|---|',

@@ -34,6 +34,17 @@ const lastCells = (name, texts, title) => {
     return [...row.items].sort((a, b) => a.at - b.at).map(item => item.text);
 };
 
+test('sensor loops show the last failed condition and include the final sensor only with <=', () => {
+    for (const n of [1, 4, 10]) {
+        const frames = getFrames('sensor-loops', {size: String(n)});
+        const counts = frames.at(-1).rows.map(row => row.items.filter(item => item.tone === 'done').length);
+        assert.deepEqual(counts, [n - 1, n]);
+        assert.equal(frames.filter(frame => frame.line === 'first').length, n - 1);
+        assert.equal(frames.filter(frame => frame.line === 'second').length, n);
+        assert.equal(Object.fromEntries(frames.at(-1).values).i, n + 1);
+    }
+});
+
 for (const name of Object.keys(algorithms)) {
     test(`${name}: every frame is complete`, () => {
         const {lines, text} = readCode(algorithms[name].code);

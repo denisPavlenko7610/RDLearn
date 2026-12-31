@@ -31,7 +31,6 @@ SyntaxTree consoleEncoding = CSharpSyntaxTree.ParseText("""
             global::System.Console.OutputEncoding = new global::System.Text.UTF8Encoding(false);
     }
     """, parseOptions);
-SyntaxTree languageTypes = CSharpSyntaxTree.ParseText(LanguageSupport.Source, parseOptions);
 Output[] results = new Output[programs.Length];
 
 Parallel.For(0, programs.Length, index =>
@@ -39,7 +38,7 @@ Parallel.For(0, programs.Length, index =>
 		Input program = programs[index];
 		CSharpCompilation compilation = CSharpCompilation.Create(
 			"Program",
-			[CSharpSyntaxTree.ParseText(program.Source, parseOptions), languageTypes, consoleEncoding],
+			[CSharpSyntaxTree.ParseText(program.Source, parseOptions), consoleEncoding],
 			program.Web ? webReferences : references,
 			new CSharpCompilationOptions(
 				OutputKind.ConsoleApplication,
@@ -60,8 +59,8 @@ Parallel.For(0, programs.Length, index =>
 				{
 					runtimeOptions = new
 					{
-						tfm = "net10.0",
-						framework = new { name = program.Web ? "Microsoft.AspNetCore.App" : "Microsoft.NETCore.App", version = "10.0.0" },
+						tfm = "net11.0",
+						framework = new { name = program.Web ? "Microsoft.AspNetCore.App" : "Microsoft.NETCore.App", version = "11.0.0" },
 						configProperties = new Dictionary<string, bool> { ["System.Globalization.Invariant"] = true }
 					}
 				}

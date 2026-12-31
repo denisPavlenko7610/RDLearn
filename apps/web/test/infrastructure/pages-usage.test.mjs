@@ -28,5 +28,5 @@ test('rejects invalid release usage data', () => {
 });
 
 test('formats build sizes in the Russian locale dictionary', () => {
-    assert.match(messages.support.pagesUsageProject('Сайт', 10, 20_000, 19_990, 1024 * 1024 * 1.5), /1,5 МиБ/);
+    assert.match(messages.progress.siteUsageProject('Сайт', 10, 20_000, 19_990, 1024 * 1024 * 1.5), /1,5 МиБ/);
 });
