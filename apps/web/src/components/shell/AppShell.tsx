@@ -53,6 +53,7 @@ function getLearningItems(coursePath: string): NavItem[] {
                 (coursePagePath.test(path) && path !== coursePath),
         },
         {href: '/playground', label: messages.shell.playground, icon: 'terminal'},
+        {href: '/projects', label: messages.footer.links.projects, icon: 'code', desktopOnly: true},
     ];
 }
 
