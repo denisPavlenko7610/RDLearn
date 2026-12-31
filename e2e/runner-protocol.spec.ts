@@ -71,3 +71,18 @@ for (const {language, id, lesson, solution, output, loop} of exercises) {
         await expect(stdout).toContainText(output);
     });
 }
+
+test("C# WASM runs direct volatile barriers and keeps the runtime online", async ({page}) => {
+    await page.goto("/playground");
+    await replaceSource(page, [
+        "System.Threading.Volatile.ReadBarrier();",
+        "System.Threading.Volatile.WriteBarrier();",
+        'Console.WriteLine("BARRIERS_OK");',
+    ].join("\n"));
+
+    const run = page.getByRole("button", {name: /Запустить/});
+    await expect(run).toBeEnabled({timeout: 360_000});
+    await run.click();
+    await expect(page.locator("#practice-output .stdout")).toHaveText("BARRIERS_OK", {timeout: 360_000});
+    await expect(page.locator(".runtime-status.online")).toBeVisible();
+});

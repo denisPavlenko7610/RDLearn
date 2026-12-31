@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-async function seedJournalProgress(page: import("@playwright/test").Page) {
+async function seedJournalProgress(page: Page) {
   await page.evaluate(
     () =>
       new Promise<void>((resolve, reject) => {
@@ -35,11 +35,61 @@ async function seedJournalProgress(page: import("@playwright/test").Page) {
   );
 }
 
+async function readJournalScenes(page: Page) {
+  return page.evaluate(async () => {
+    const manifestResponse = await fetch("/api/v1/courses");
+    if (!manifestResponse.ok) throw new Error("Course catalog request failed.");
+    const manifest = (await manifestResponse.json()) as {
+      courses: { id: string; availability: string }[];
+    };
+    const courses = await Promise.all(
+      manifest.courses
+        .filter((course) => course.availability !== "in-preparation")
+        .map(async (course) => {
+          const response = await fetch(
+            "/api/v1/courses/" + encodeURIComponent(course.id),
+          );
+          if (!response.ok) throw new Error("Course package request failed.");
+          return (await response.json()) as {
+            modules: {
+              id: string;
+              completion?: { scene?: unknown[] };
+            }[];
+          };
+        }),
+    );
+
+    return courses.flatMap((course) =>
+      course.modules.flatMap((module) =>
+        module.completion?.scene?.length
+          ? [{ moduleId: module.id, entries: module.completion.scene }]
+          : [],
+      ),
+    );
+  });
+}
+
 test("progress journal reveals completed stories but not future scene details", async ({
   page,
 }) => {
   await page.goto("/progress");
   await expect(page.getByRole("heading", { name: "Статистика" })).toBeVisible();
+  const scenes = await readJournalScenes(page);
+  const completedScene = scenes.find(
+    (scene) => scene.moduleId === "awakening",
+  );
+  expect(completedScene).toBeDefined();
+  const upcomingScenes = scenes.filter(
+    (scene) => scene.moduleId !== "awakening",
+  );
+  expect(upcomingScenes.length).toBeGreaterThan(0);
+  const hiddenText = "Шум в динамике складывается в слова.";
+  expect(
+    upcomingScenes.some((scene) =>
+      JSON.stringify(scene.entries).includes(hiddenText),
+    ),
+  ).toBe(true);
+
   await seedJournalProgress(page);
   await page.reload();
 
@@ -51,10 +101,10 @@ test("progress journal reveals completed stories but not future scene details", 
   await expect(journal).toContainText(
     "Есть ответ! Зажёгся первый фонарь первого перрона.",
   );
-  await expect(journal.locator(".progress-journal-upcoming")).toHaveCount(4);
-  await expect(journal).not.toContainText(
-    "Шум в динамике складывается в слова.",
+  await expect(journal.locator(".progress-journal-upcoming")).toHaveCount(
+    upcomingScenes.length,
   );
+  await expect(journal).not.toContainText(hiddenText);
 });
 
 test("progress journal is absent when story mode is disabled", async ({

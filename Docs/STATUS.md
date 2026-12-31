@@ -1,5 +1,23 @@
 # Статус RDLearn
 
+## C# WASM: исправление Mono barrier StackOverflow
+
+2026-12-31, **done**. Обе публикации используют `Microsoft.NETCore.App 10.0.16`; SDK `10.0.303` сохранён, версия runtime закреплена в `RDLearn.Runner.Wasm.csproj`. `npm run build --workspace apps/runner` прошёл; asset URLs: `dotnet/e01e9beb4a11` и `dotnet-web/f027a76676fa`.
+- Прямой вызов `Volatile.ReadBarrier`/`WriteBarrier`: `runner-protocol.spec.ts` — 9/9; `module-completion.spec.ts` — 6/6 во всех трёх браузерах.
+- Diagnostics: нет StackOverflow, page errors, failed requests или HTTP errors; worker закрывался только после явного `page.reload()` в конце тестов. Остались отдельные React duplicate-key console errors.
+
+## API-backed E2E журнала прогресса
+
+2026-12-31, **partial**. Предыдущая попытка `npm run test:e2e -- --project=edge e2e/shift-journal.spec.ts` остановилась до тестов: тогда был закреплён SDK `11.0.101`, и публикация runner для .NET 10 конфликтовала с ASP.NET Core 11. Ошибка публикации исправлена выше; этот отдельный API-backed сценарий не перезапускался.
+- SDK `10.0.303` уже был установлен; дополнительное ПО не устанавливалось.
+
+## CI run #52945903341: журнал прогресса
+
+2026-12-31, **done**. Во всех четырёх упавших E2E jobs ожидание ровно 4 будущих сцен устарело: каталог содержит 8 сцен, и после открытия первой журнал показывает 7 заглушек. Тест читает доступные сцены через тот же API, явно требует будущую сцену и проверяемую фразу в её содержимом, затем проверяет отсутствие фразы в журнале.
+- Повторный static Edge `e2e/shift-journal.spec.ts` после усиления предусловий: 2/2; в каталоге подтверждены `awakening` и будущая сцена `control` с фразой «Шум в динамике складывается в слова.».
+- Ранее static E2E: Firefox и WebKit для `e2e/shift-journal.spec.ts` — по 2/2; Firefox для `e2e/cpp.spec.ts` — 3/3; unit-тесты модели — 3/3.
+- В CI `ca-ex-913` был flaky на первой попытке, retry прошёл. API-backed E2E и CI rerun не запускались: пользовательский API занимает `5180`; чужие процессы не трогались, ПО не устанавливалось.
+
 ## Первое резюме для начинающих
 
 2026-12-31, **done**. В `intro-lesson-034` добавлен вводный разбор резюме, портфолио, отклика, сопроводительного письма и первого собеседования с образцом учебного проекта и правилами защиты личных данных.
