@@ -34,6 +34,7 @@ const filters = {
 
 const entries = Object.entries(filters);
 const today = new Date().toISOString().slice(0, 10);
+const interval = 14 * 86_400_000;
 const validSnapshot = snapshot =>
     /^\d{4}-\d{2}-\d{2}$/.test(snapshot?.date) && snapshot.date <= today &&
     Object.keys(snapshot.directions ?? {}).length === entries.length &&
@@ -51,6 +52,54 @@ async function json(url, retry = false) {
     }
     if (!response.ok) throw new Error(`${response.status} from ${url}`);
     return response.json();
+}
+
+function httpsUrl(value) {
+    try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && !url.username && !url.password ? url.href : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+function competitionSample(payload) {
+    const sourceUrl = httpsUrl(payload?.sourceUrl);
+    const {source, coverage, start, end} = payload ?? {};
+    const date = /^\d{4}-\d{2}-\d{2}$/;
+    const endAge = Date.parse(today) - Date.parse(end);
+    if (payload?.unit !== 'submitted-applications' || payload?.observationDays !== 14 || !sourceUrl ||
+        typeof source !== 'string' || !source.trim() || source.length > 120 ||
+        typeof coverage !== 'string' || !coverage.trim() || coverage.length > 240 ||
+        !date.test(start) || !date.test(end) || Date.parse(end) - Date.parse(start) !== interval ||
+        !(endAge >= interval && endAge < 3 * interval)) {
+        throw new Error('Invalid or stale competition cohort');
+    }
+
+    const directions = {};
+    for (const [id, row] of Object.entries(payload.directions ?? {})) {
+        if (!Object.hasOwn(filters, id) || !Number.isSafeInteger(row?.vacancies) || row.vacancies <= 0 ||
+            !Number.isSafeInteger(row.applications) || row.applications < 0) {
+            throw new Error('Invalid per-direction applications aggregate');
+        }
+        directions[id] = {vacancies: row.vacancies, applications: row.applications};
+    }
+    if (!Object.keys(directions).length) throw new Error('Empty competition cohort');
+    return {source, sourceUrl, coverage, start, end, directions};
+}
+
+async function loadCompetition(previous) {
+    const endpoint = process.env.JOB_APPLICATIONS_FEED_URL;
+    if (!endpoint) return undefined;
+    try {
+        const url = httpsUrl(endpoint);
+        if (!url) throw new Error('The applications feed must use HTTPS');
+        return competitionSample(await json(url));
+    } catch {
+        console.warn('Could not refresh the submitted applications cohort.');
+        if (previous && Date.parse(today) - Date.parse(previous.end) < 3 * interval) return previous;
+        return undefined;
+    }
 }
 
 async function save(snapshot) {
@@ -75,7 +124,13 @@ if (process.argv.includes('--production')) {
         if (!error.message.startsWith('404 from')) throw error;
     }
     previous = JSON.parse(await readFile(file, 'utf8'));
-    if (Date.parse(today) - Date.parse(previous.date) < 14 * 86_400_000) process.exit(0);
+    if (Date.parse(today) - Date.parse(previous.date) < interval) {
+        if (!previous.competition && process.env.JOB_APPLICATIONS_FEED_URL) {
+            previous.competition = await loadCompetition();
+            if (previous.competition) await save(previous);
+        }
+        process.exit(0);
+    }
 }
 
 const directions = {};
@@ -116,4 +171,5 @@ if (!validSnapshot(snapshot) || available(snapshot) === 0 || available(snapshot)
     }
     throw new Error(message);
 }
+snapshot.competition = await loadCompetition(previous?.competition);
 await save(snapshot);

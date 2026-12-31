@@ -78,7 +78,9 @@ jobs:
       - run: npm run content:verify-lessons
       - run: dotnet build RDLearn.sln --configuration Release
       - run: dotnet test RDLearn.sln --configuration Release
-      - name: Prepare the Alion vacancy snapshot
+      - name: Prepare the vacancy and applications snapshot
+        env:
+          JOB_APPLICATIONS_FEED_URL: ${{ vars.JOB_APPLICATIONS_FEED_URL }}
         if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && vars.PAGES_RELEASE_ENABLED == 'true'
         run: node tools/market/update-job-demand.mjs --production
       # The static site must answer every public address like ASP.NET (ADR-012).

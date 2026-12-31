@@ -1,6 +1,16 @@
 import {useEffect, useState} from 'react';
 
+export interface CompetitionSample {
+    source: string;
+    sourceUrl: string;
+    coverage: string;
+    start: string;
+    end: string;
+    directions: Record<string, {vacancies: number; applications: number}>;
+}
+
 export interface DemandSnapshot {
+    competition?: CompetitionSample;
     date: string;
     directions: Record<string, {count: number; url: string} | null>;
 }

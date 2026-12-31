@@ -4,7 +4,8 @@ import type {CoursePreview, TrackPreview} from '../content/preview-content';
 import {directionPlaces} from '../courses/places.ts';
 import {coursesOfBranches, lessonsOfCourses, readBranches} from './branches';
 import {JobDemand} from './JobDemand';
-import {useJobDemand, type DemandSnapshot} from './useJobDemand';
+import {useJobDemand} from './useJobDemand';
+import {demandScores} from './demand-scores';
 import {LessonProgress} from './LessonProgress';
 import './direction-card.css';
 
@@ -16,7 +17,7 @@ interface CardsProps {
     completed?: ReadonlySet<string>;
 }
 
-function DirectionCards({tracks, courses, completed, demand}: CardsProps & {demand?: DemandSnapshot}) {
+function DirectionCards({tracks, courses, completed, scores}: CardsProps & {scores: ReadonlyMap<string, number>}) {
     return (
         <ul className="direction-grid">
             {tracks.map(track => {
@@ -29,7 +30,7 @@ function DirectionCards({tracks, courses, completed, demand}: CardsProps & {dema
                             <a href={'/directions/' + track.id}>{track.title}</a>
                         </h3>
                         {track.description && <p>{track.description}</p>}
-                        <JobDemand id={track.id} snapshot={demand} />
+                        {!track.start && <JobDemand score={scores.get(track.id)} />}
                         <div className="direction-foot">
                             <p className="direction-facts">
                                 {text.ready(nodes.filter(({hasPackage}) => hasPackage).length, nodes.length)}
@@ -45,7 +46,7 @@ function DirectionCards({tracks, courses, completed, demand}: CardsProps & {dema
 
 /** Directions by the field of work. The road map of each opens on its own page. */
 export function CourseTracks({tracks, ...rest}: CardsProps) {
-    const demand = useJobDemand();
+    const scores = demandScores(useJobDemand()?.competition);
     const groups = [
         {id: 'start', title: text.categories.start, tracks: tracks.filter(({start}) => start)},
         ...(['web', 'games', 'mobile', 'data', 'systems', 'operations', 'career'] as const).map(id => ({
@@ -59,7 +60,7 @@ export function CourseTracks({tracks, ...rest}: CardsProps) {
             tracks.length > 0 && (
                 <section key={id} className="catalog-tracks" aria-labelledby={'directions-' + id}>
                     <h2 id={'directions-' + id}>{title}</h2>
-                    <DirectionCards tracks={tracks} {...rest} demand={demand} />
+                    <DirectionCards tracks={tracks} {...rest} scores={scores} />
                 </section>
             ),
     );

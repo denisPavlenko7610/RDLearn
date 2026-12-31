@@ -6,6 +6,7 @@ import {InfoSections, type InfoSection} from '../../components/InfoSections.ts';
 import {Page, PageHeader} from '../../components/Page';
 import {visitsCounted} from '../../infrastructure/analytics/visits';
 import {VisitorsLine} from './VisitorsLine';
+import {MarketDemandInfo} from './MarketDemandInfo';
 import {messages} from '../../locales/index.ts';
 import './info-pages.css';
 
@@ -30,7 +31,11 @@ function InfoPage({title, description, sections, lead, children}: InfoPageProps)
 }
 
 export function AboutPage() {
-    return <InfoPage {...messages.about} />;
+    return (
+        <InfoPage {...messages.about}>
+            <MarketDemandInfo />
+        </InfoPage>
+    );
 }
 
 export function PrivacyPage() {
