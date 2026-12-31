@@ -1,6 +1,6 @@
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
-import {build, type Plugin} from 'vite';
+import {build, normalizePath, type Plugin} from 'vite';
 
 /** The packages of npm that a program can import; the kit itself is `core`. */
 export const nodePackages = ['express'] as const;
@@ -38,7 +38,8 @@ function nodeModules(isCore: boolean): Plugin {
             if (isCore) {
                 if (module === 'buffer') return require.resolve('buffer/');
                 if (module === 'path-browserify') return require.resolve('path-browserify');
-                if (module.startsWith('readable-stream')) return require.resolve(module);
+                // Use the same ID as relative imports inside readable-stream on Windows.
+                if (module.startsWith('readable-stream')) return normalizePath(require.resolve(module));
                 if (module === 'process' || name === '../shims/process') return '\0core:process';
                 return ['events', 'abort-controller'].includes(module) ? `\0core:${module}` : null;
             }

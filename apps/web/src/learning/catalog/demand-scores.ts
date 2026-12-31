@@ -13,12 +13,14 @@ export function marketMetrics(snapshot?: DemandSnapshot) {
     const rows = Object.entries(snapshot?.directions ?? {}).flatMap(([id, row]) => (row ? [{id, ...row}] : []));
     return new Map(
         rows.map(row => {
+            const filter = snapshot?.filters?.[row.id];
             const rank = 1 + rows.filter(other => other.count > row.count).length;
             return [
                 row.id,
                 {
                     ...row,
                     date: snapshot?.date,
+                    technology: !filter?.role && !filter?.query ? filter?.technology : undefined,
                     stars: values.get(row.id) ?? 0,
                     rank,
                     total: rows.length,

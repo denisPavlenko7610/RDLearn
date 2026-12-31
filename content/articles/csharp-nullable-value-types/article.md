@@ -50,7 +50,7 @@ void PrintReading(string label, int? reading)
 
 ## Версия
 
-`int?` доступен в C# и представляет `Nullable<int>`; пример рассчитан на .NET 10.
+`int?` доступен в C# и представляет `Nullable<int>`; пример рассчитан на .NET 11.
 
 ## Источники
 

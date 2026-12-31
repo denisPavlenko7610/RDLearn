@@ -4,7 +4,7 @@
 
 ## Решение
 
-- Уроки `asp-data` выполняют настоящий Entity Framework Core 10 с провайдером SQLite: связи, миграции, транзакции, `ExecuteUpdate`.
+- Уроки `asp-data` выполняют настоящий Entity Framework Core 11 с провайдером SQLite: связи, миграции, транзакции, `ExecuteUpdate`.
 - Библиотеку `Microsoft.Data.Sqlite` в браузере заменяет наша сборка с тем же именем и ключом: `src/RDLearn.Runner.Sqlite`.
   Настоящей нужна нативная SQLite, а её подключение требует workload `wasm-tools`, от которого проект отказался в
   [ADR-024](ADR-024-own-dotnet-runner.md). Наша передаёт запросы в sql.js, который уже работает в курсе SQL

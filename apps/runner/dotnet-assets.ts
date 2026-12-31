@@ -7,7 +7,7 @@ import type {Plugin} from 'vite';
 const publishedTo = (name: string) => fileURLToPath(new URL(`../../obj/${name}/wwwroot/_framework/`, import.meta.url));
 
 /** `npm run build:dotnet` publishes both editions of src/RDLearn.Runner.Wasm here. */
-export const dotnetEditions = {dotnet: publishedTo('runner-dotnet11'), 'dotnet-web': publishedTo('runner-dotnet11-web')};
+export const dotnetEditions = {dotnet: publishedTo('runner-dotnet11'), 'dotnet-web': publishedTo('runner-dotnet11-aspnet')};
 
 const contentTypes: Record<string, string> = {'.js': 'text/javascript', '.wasm': 'application/wasm'};
 

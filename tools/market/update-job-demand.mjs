@@ -1,42 +1,14 @@
 import {readFile, writeFile} from 'node:fs/promises';
 import {setTimeout as delay} from 'node:timers/promises';
+import {filters, matchesFilters, acceptsSlice} from './job-filters.mjs';
 
 const file = new URL('../../apps/web/public/job-demand.json', import.meta.url);
-const filters = {
-    'backend-dotnet': {role: 'Backend', technology: '.NET'},
-    'frontend-developer': {role: 'Frontend'},
-    'fullstack-javascript': {role: 'Full Stack', technology: 'JavaScript'},
-    'java-developer': {role: 'Backend', technology: 'Java'},
-    'python-developer': {role: 'Backend', technology: 'Python'},
-    'php-developer': {role: 'Backend', technology: 'PHP'},
-    'go-developer': {role: 'Backend', technology: 'Go'},
-    'unity-developer': {role: 'Games', technology: 'Unity'},
-    'unreal-developer': {role: 'Games', technology: 'Unreal Engine'},
-    'godot-developer': {role: 'Games', technology: 'Godot'},
-    'roblox-developer': {role: 'Games', technology: 'Roblox'},
-    'android-developer': {role: 'Mobile', technology: 'Android'},
-    'ios-developer': {role: 'Mobile', technology: 'iOS'},
-    'flutter-developer': {role: 'Mobile', technology: 'Flutter'},
-    'react-native-developer': {role: 'Mobile', technology: 'React Native'},
-    'maui-developer': {role: 'Mobile', query: '.NET MAUI'},
-    'ml-engineer': {query: 'Machine Learning Engineer'},
-    'ai-engineer': {query: 'AI Engineer'},
-    'data-engineer': {query: 'Data Engineer'},
-    'data-analyst': {query: 'Data Analyst'},
-    'embedded-developer': {query: 'embedded software engineer'},
-    'cpp-developer': {technology: 'C++'},
-    'rust-developer': {technology: 'Rust'},
-    'devops-engineer': {role: 'DevOps'},
-    'qa-automation': {query: 'QA Automation Engineer'},
-    'security-engineer': {query: 'Security Engineer'},
-    'software-architect': {query: 'Software Architect'},
-};
-
 const entries = Object.entries(filters);
 const today = new Date().toISOString().slice(0, 10);
 const interval = 14 * 86_400_000;
 const validSnapshot = snapshot =>
     /^\d{4}-\d{2}-\d{2}$/.test(snapshot?.date) && snapshot.date <= today &&
+    matchesFilters(snapshot.filters) &&
     Object.keys(snapshot.directions ?? {}).length === entries.length &&
     entries.every(([id]) => {
         const row = snapshot.directions[id];
@@ -127,7 +99,7 @@ if (process.argv.includes('--production')) {
         if (!error.message.startsWith('404 from')) throw error;
     }
     previous = JSON.parse(await readFile(file, 'utf8'));
-    if (previous.timingChecked && Date.parse(today) - Date.parse(previous.date) < interval) {
+    if (validSnapshot(previous) && previous.timingChecked && Date.parse(today) - Date.parse(previous.date) < interval) {
         if (!previous.competition && process.env.JOB_APPLICATIONS_FEED_URL) {
             previous.competition = await loadCompetition();
             if (previous.competition) await save(previous);
@@ -152,8 +124,8 @@ for (let offset = 0; offset < entries.length; offset += 5) {
             const count = result.demand?.open_jobs;
             const url = result.cite?.url;
             if (result.cite?.as_of !== today ||
-                Object.keys(filter).some(key => !result.filters_applied?.[key]) ||
-                !Number.isSafeInteger(count) || count < 0 || !url?.startsWith('https://alion.io/jobs')) {
+                !acceptsSlice(filter, result) ||
+                !Number.isSafeInteger(count) || count < 0) {
                 throw new Error(JSON.stringify({filters: result.filters_applied, warnings: result.warnings, count, url}));
             }
             const {n, p50} = result.time_to_fill_days ?? {};
@@ -173,9 +145,10 @@ for (let offset = 0; offset < entries.length; offset += 5) {
     }));
     Object.assign(directions, Object.fromEntries(results));
 }
-const snapshot = {date: today, directions, timingChecked: Object.values(directions).some(row => row?.medianDays != null)};
-const available = snapshot => Object.values(snapshot?.directions ?? {}).filter(Boolean).length;
-if (!snapshot.timingChecked || !validSnapshot(snapshot) || available(snapshot) === 0 || available(snapshot) < available(previous)) {
+const snapshot = {date: today, filters, directions, timingChecked: Object.values(directions).some(row => row?.medianDays != null)};
+// Retain every previously verified slice. New filters may still be awaiting their first result.
+const lostCoverage = entries.some(([id]) => previous.directions[id] && !directions[id]);
+if (!snapshot.timingChecked || !validSnapshot(snapshot) || lostCoverage) {
     const message = 'Incomplete Alion vacancy or closing time snapshot';
     if (validSnapshot(previous) && process.env.GITHUB_EVENT_NAME === 'push') {
         console.warn(message + '. Keeping the previous snapshot.');
@@ -183,5 +156,6 @@ if (!snapshot.timingChecked || !validSnapshot(snapshot) || available(snapshot) =
     }
     throw new Error(message);
 }
+if (Object.values(directions).includes(null)) snapshot.timingChecked = false;
 snapshot.competition = await loadCompetition(previous?.competition);
 await save(snapshot);

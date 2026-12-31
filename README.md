@@ -9,7 +9,9 @@ RDLearn — образовательная платформа для практ�
 
 - .NET SDK `11.0.101`, закреплён в `global.json`. Нужен и для сборки runner.
 - Node.js 24.x и npm; зависимости закреплены в `package-lock.json`.
-- Рекомендуемая версия Node закреплена в `.nvmrc` (`24.15.0`).
+- Рекомендуемая версия Node закреплена в `.nvmrc` (`24.22.1`).
+- Для `npm run test:runner` нужна команда `python` версии 3.14, как в CI. Проверки потоков C++ используют
+  `WebAssembly.Suspending`, доступный в указанной версии Node.
 - Браузер с WebAssembly, Web Worker, iframe и CSP.
 
 В Windows PowerShell с запретом запуска `npm.ps1` используй `npm.cmd`.

@@ -9,6 +9,16 @@ const date = new Intl.DateTimeFormat('ru-RU', {dateStyle: 'medium', timeZone: 'U
 const text = messages.about.marketDemand;
 const figureText = text.figures;
 
+function filterDescription(snapshot: DemandSnapshot, id: string) {
+    const filter = snapshot.filters?.[id];
+    if (!filter) return null;
+    const labels = figureText.filter;
+    return (Object.keys(labels) as (keyof typeof labels)[])
+        .filter(key => filter[key])
+        .map(key => labels[key] + ' · ' + filter[key])
+        .join(' / ');
+}
+
 function MarketFigures({snapshot}: {snapshot: DemandSnapshot}) {
     const content = use(loadContent<CourseManifest>('/api/v1/courses'));
     if (content.status !== 'ready') return null;
@@ -26,6 +36,7 @@ function MarketFigures({snapshot}: {snapshot: DemandSnapshot}) {
                         return (
                             <li key={id}>
                                 <strong>{title}</strong>
+                                <small>{filterDescription(snapshot, id)}</small>
                                 <span>
                                     {row ? (
                                         <a href={row.url}>{figureText.openVacancies(number.format(row.count))}</a>

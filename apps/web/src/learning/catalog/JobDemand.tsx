@@ -6,8 +6,14 @@ const date = new Intl.DateTimeFormat('ru-RU', {timeZone: 'UTC'});
 const text = messages.courseCatalog.direction.demand;
 
 export function JobDemand({metric}: {metric?: MarketMetric}) {
-    if (!metric) return null;
-    const {count, stars, rank, total} = metric;
+    if (!metric) {
+        return (
+            <div className="direction-demand">
+                <a href="/about#job-demand">{text.unavailable}</a>
+            </div>
+        );
+    }
+    const {count, stars} = metric;
     return (
         <div className="direction-demand">
             <a href="/about#job-demand">
@@ -27,12 +33,8 @@ export function JobDemand({metric}: {metric?: MarketMetric}) {
                     </span>
                 </span>
                 <span className="market-scale">
-                    {text.vacancies}
+                    {metric.technology ? text.technologyVacancies(metric.technology) : text.vacancies}
                     <strong>{number.format(count)}</strong>
-                </span>
-                <span className="market-scale">
-                    {text.popularity}
-                    <strong>{text.rank(rank, total)}</strong>
                 </span>
             </a>
             <a href={metric.url}>Alion · {metric.date && date.format(new Date(metric.date))}</a>

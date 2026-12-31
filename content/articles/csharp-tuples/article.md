@@ -67,7 +67,7 @@ static (int Min, int Max) FindMinMax(int[] values)
 
 ## Версия
 
-Кортежи C# используют типы `System.ValueTuple`. Пример рассчитан на .NET 10.
+Кортежи C# используют типы `System.ValueTuple`. Пример рассчитан на .NET 11.
 
 ## Источники
 

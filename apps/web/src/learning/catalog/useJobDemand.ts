@@ -10,6 +10,7 @@ export interface CompetitionSample {
 }
 
 export interface DemandSnapshot {
+    filters?: Record<string, {role?: string; technology?: string; query?: string}>;
     competition?: CompetitionSample;
     date: string;
     directions: Record<string, {count: number; url: string; medianDays?: number; closed?: number} | null>;
