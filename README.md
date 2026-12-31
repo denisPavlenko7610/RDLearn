@@ -69,16 +69,13 @@ ASP.NET Core обязателен для работы web-клиента — в�
 
 ## Структура
 
-- `apps/web/src/app` — маршруты и сборка оболочки. В `appearance`, `styles` и `components` лежат темы, общие стили и компоненты.
-- `apps/web/src/learning` — функции обучения по разделам: каталог, курсы, уроки, повторение, прогресс и настройки.
-- `apps/web/src/practice` — страницы практики, редактор и адаптер runner. В `infrastructure` — IndexedDB, Firebase и аналитика.
-- `apps/web/src/assets` — фоны в `backgrounds`, персонажи по именам в `characters`, шрифты в `fonts` и звуки в `sounds`.
-- `apps/web/test` — модульные проверки по функциям. `e2e` — сквозные сценарии.
-- `apps/runner/src` — точка входа iframe, стили и ограничения рамки в `frame`, C# и Python Workers в `workers`.
-- `packages/runner-protocol` — общий TypeScript-контракт сообщений web и runner.
-- `src/RDLearn.Api` — ASP.NET Core Minimal API на .NET 10; единственный источник учебного контента.
-- `content` — исходный учебный контент; статус черновиков отражён в документации.
-- `content/schemas` и `tools/content/validate.mjs` — JSON Schema v1 и проверка связей пакета C#.
-- `Docs` — требования, ADR, задачи и результаты проверок.
+- `apps/web` — React и TypeScript. В `src/app` находятся маршруты и оболочка сайта, в `src/learning` — каталог, уроки и прогресс, в `src/practice` — редактор и запуск заданий, в `src/infrastructure` — хранилища и интеграции.
+- `apps/runner` — приложение на отдельном origin, где выполняется код ученика. В `src/workers` находятся среды C#, Python, JavaScript, TypeScript, Lua, SQL и других языков, в `src/live` — интерактивные предпросмотры.
+- `packages` — общие контракты и инструменты. `runner-protocol` описывает сообщения между web и runner, `live-page` — контракт и проверки интерактивных страниц, `test-kit` — инструменты проверки заданий.
+- `src/RDLearn.Api` — ASP.NET Core Minimal API на .NET 10 и единый источник учебного контента для web. `src/RDLearn.Api.Tests` содержит тесты API, а `src/RDLearn.Runner.Wasm` — .NET WebAssembly-часть runner.
+- `content` — исходники курсов и статей, каталог направлений и уровней, JSON Schema. `tools/content` содержит валидатор структуры и связей, а также команды проверки учебных примеров.
+- `tools/deployment` — сборка и проверка публикации. Локально web обращается к API, а на Cloudflare Pages получает статические копии его ответов. Runner публикуется отдельно.
+- `apps/web/test` и `apps/runner/test` — тесты приложений, `e2e` — сквозные сценарии Playwright.
+- `Docs` — требования, архитектурные решения, план работ и результаты проверок.
 
 [Задачи](Docs/Tasks.md) · [Оглавление документации](Docs/README.md) · [Текущий статус](Docs/STATUS.md) · [Правила проекта](AGENTS.md)

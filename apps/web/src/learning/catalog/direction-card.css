@@ -74,12 +74,12 @@
 }
 
 /* The link covers the card, so the whole card is the target. */
-.direction-card a {
+.direction-card > h3 a {
     color: var(--color-text-title);
     text-decoration: none;
 }
 
-.direction-card a::after {
+.direction-card > h3 a::after {
     content: '';
     position: absolute;
     z-index: 1;
@@ -156,8 +156,23 @@
 }
 
 @media (max-width: 480px) {
+    .direction-route {
+        padding: var(--space-3) 0 0;
+    }
+
+    .direction-route > li {
+        grid-template-columns: 2.25rem minmax(0, 1fr);
+        gap: var(--space-2);
+        overflow-wrap: anywhere;
+    }
+
+    .direction-fork fieldset {
+        min-inline-size: 0;
+    }
+
     .direction-route .place-art {
-        width: 4rem;
+        width: 3.25rem;
+        grid-column: 2;
     }
 }
 
@@ -335,4 +350,42 @@
     border-inline-start: 4px solid var(--color-accent-violet);
     border-radius: 0.5rem;
     background: var(--color-surface);
+}
+
+.direction-demand {
+    display: grid;
+    width: 100%;
+    gap: 0.25rem;
+    padding: 0.55rem 0.7rem;
+    border-inline-start: 2px solid currentColor;
+    background: color-mix(in srgb, currentColor 7%, transparent);
+    font-size: 0.875rem;
+}
+
+.direction-demand-count {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+}
+
+.direction-demand-count strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.direction-demand meter {
+    width: 100%;
+}
+
+.direction-demand a {
+    position: relative;
+    z-index: 2;
+}
+
+.direction-demand meter::-webkit-meter-optimum-value {
+    background: var(--color-accent-cyan);
+}
+
+.direction-demand meter::-moz-meter-bar {
+    background: var(--color-accent-cyan);
 }

@@ -55,7 +55,7 @@ jobs:
   dotnet:
     name: .NET build and integration tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       VITE_SITE_URL: https://rdlearn.pages.dev
       VITE_APP_ORIGIN: https://rdlearn.pages.dev
@@ -78,6 +78,9 @@ jobs:
       - run: npm run content:verify-lessons
       - run: dotnet build RDLearn.sln --configuration Release
       - run: dotnet test RDLearn.sln --configuration Release
+      - name: Prepare the Alion vacancy snapshot
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && vars.PAGES_RELEASE_ENABLED == 'true'
+        run: node tools/market/update-job-demand.mjs --production
       # The static site must answer every public address like ASP.NET (ADR-012).
       - run: npm run build:static && npm run verify:static-site
       - run: npm run build --workspace apps/runner

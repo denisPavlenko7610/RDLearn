@@ -1,0 +1,28 @@
+name: Check vacancy snapshot age
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+
+permissions:
+  actions: write
+
+jobs:
+  refresh-if-due:
+    if: vars.PAGES_RELEASE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Request a checked release when the snapshot is due
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          snapshot=$(curl -fsS --max-time 15 "https://rdlearn.pages.dev/job-demand.json?check=$GITHUB_RUN_ID" | jq -r '.date // empty') || exit 1
+          if [[ ! "$snapshot" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+            echo 'The deployed vacancy snapshot has no valid date.'
+            exit 1
+          fi
+          cutoff=$(date -u -d '14 days ago' +%F)
+          if [[ "$snapshot" < "$cutoff" || "$snapshot" == "$cutoff" ]]; then
+            gh workflow run web-tests.yml --repo "$GITHUB_REPOSITORY" --ref master
+          fi

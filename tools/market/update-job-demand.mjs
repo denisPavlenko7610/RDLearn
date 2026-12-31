@@ -1,0 +1,119 @@
+import {readFile, writeFile} from 'node:fs/promises';
+import {setTimeout as delay} from 'node:timers/promises';
+
+const file = new URL('../../apps/web/public/job-demand.json', import.meta.url);
+const filters = {
+    'backend-dotnet': {role: 'Backend', technology: '.NET'},
+    'frontend-developer': {role: 'Frontend'},
+    'fullstack-javascript': {role: 'Full Stack', technology: 'JavaScript'},
+    'java-developer': {role: 'Backend', technology: 'Java'},
+    'python-developer': {role: 'Backend', technology: 'Python'},
+    'php-developer': {role: 'Backend', technology: 'PHP'},
+    'go-developer': {role: 'Backend', technology: 'Go'},
+    'unity-developer': {role: 'Games', technology: 'Unity'},
+    'unreal-developer': {role: 'Games', technology: 'Unreal Engine'},
+    'godot-developer': {role: 'Games', technology: 'Godot'},
+    'roblox-developer': {role: 'Games', technology: 'Roblox'},
+    'android-developer': {role: 'Mobile', technology: 'Android'},
+    'ios-developer': {role: 'Mobile', technology: 'iOS'},
+    'flutter-developer': {role: 'Mobile', technology: 'Flutter'},
+    'react-native-developer': {role: 'Mobile', technology: 'React Native'},
+    'maui-developer': {role: 'Mobile', query: '.NET MAUI'},
+    'ml-engineer': {role: 'Machine Learning Engineer'},
+    'ai-engineer': {role: 'AI Engineer'},
+    'data-engineer': {role: 'Data Engineer'},
+    'data-analyst': {role: 'Data Analyst'},
+    'embedded-developer': {query: 'embedded software engineer'},
+    'cpp-developer': {technology: 'C++'},
+    'rust-developer': {technology: 'Rust'},
+    'devops-engineer': {role: 'DevOps'},
+    'qa-automation': {role: 'QA Automation Engineer'},
+    'security-engineer': {role: 'Security Engineer'},
+    'software-architect': {role: 'Software Architect'},
+};
+
+const entries = Object.entries(filters);
+const today = new Date().toISOString().slice(0, 10);
+const validSnapshot = snapshot =>
+    /^\d{4}-\d{2}-\d{2}$/.test(snapshot?.date) && snapshot.date <= today &&
+    Object.keys(snapshot.directions ?? {}).length === entries.length &&
+    entries.every(([id]) => {
+        const row = snapshot.directions[id];
+        return row === null || Number.isSafeInteger(row?.count) && row.count >= 0 &&
+            typeof row.url === 'string' && row.url.startsWith('https://alion.io/jobs');
+    });
+
+async function json(url, retry = false) {
+    const response = await fetch(url, {signal: AbortSignal.timeout(60_000)});
+    if (retry && response.status === 429) {
+        await delay(65_000);
+        return json(url);
+    }
+    if (!response.ok) throw new Error(`${response.status} from ${url}`);
+    return response.json();
+}
+
+async function save(snapshot) {
+    await writeFile(file, JSON.stringify(snapshot, null, 2) + '\n');
+}
+
+let previous;
+if (process.argv.includes('--production')) {
+    if (process.env.GITHUB_ACTIONS !== 'true') {
+        const bundled = JSON.parse(await readFile(file, 'utf8'));
+        if (!validSnapshot(bundled)) throw new Error('Invalid bundled vacancy snapshot');
+        process.exit(0);
+    }
+    try {
+        const published = await json('https://rdlearn.pages.dev/job-demand.json?check=' + Date.now());
+        if (validSnapshot(published)) {
+            const local = JSON.parse(await readFile(file, 'utf8'));
+            if (published.date >= local.date) await save(published);
+        }
+    } catch (error) {
+        console.warn('Could not load published demand snapshot:', error.message);
+        if (!error.message.startsWith('404 from')) throw error;
+    }
+    previous = JSON.parse(await readFile(file, 'utf8'));
+    if (Date.parse(today) - Date.parse(previous.date) < 14 * 86_400_000) process.exit(0);
+}
+
+const directions = {};
+for (let offset = 0; offset < entries.length; offset += 5) {
+    // The anonymous limit is 30 units per minute. Each statistics call uses two.
+    if (offset > 0 && offset % 10 === 0) await delay(65_000);
+    const batch = entries.slice(offset, offset + 5);
+    const results = await Promise.all(batch.map(async ([id, filter]) => {
+        try {
+            const endpoint = 'https://alion.io/mcp/rest/market_stats?' + new URLSearchParams(filter);
+            let result = await json(endpoint, true);
+            if (result.demand?.open_jobs == null && result.partial) {
+                await delay(65_000);
+                result = await json(endpoint, true);
+            }
+            const count = result.demand?.open_jobs;
+            const url = result.cite?.url;
+            if (result.cite?.as_of !== today ||
+                Object.keys(filter).some(key => !result.filters_applied?.[key]) ||
+                !Number.isSafeInteger(count) || count < 0 || !url?.startsWith('https://alion.io/jobs')) {
+                throw new Error(JSON.stringify({filters: result.filters_applied, warnings: result.warnings, count, url}));
+            }
+            return [id, {count, url}];
+        } catch (error) {
+            console.error(id, error.message);
+            return [id, null];
+        }
+    }));
+    Object.assign(directions, Object.fromEntries(results));
+}
+const snapshot = {date: today, directions};
+const available = snapshot => Object.values(snapshot?.directions ?? {}).filter(Boolean).length;
+if (!validSnapshot(snapshot) || available(snapshot) === 0 || available(snapshot) < available(previous)) {
+    const message = 'Alion snapshot has fewer usable counts than the previous snapshot';
+    if (validSnapshot(previous) && process.env.GITHUB_EVENT_NAME === 'push') {
+        console.warn(message + '. Keeping the previous snapshot.');
+        process.exit(0);
+    }
+    throw new Error(message);
+}
+await save(snapshot);

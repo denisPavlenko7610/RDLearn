@@ -78,6 +78,10 @@
 
     /* The next step stays first, the map follows it, the rest of the aside goes last. */
     .course-aside {
+        grid-column: 1;
+    }
+
+    .course-aside:not(.card) {
         display: contents;
     }
 
@@ -232,16 +236,39 @@ details[open] > summary.district-head::after {
 }
 
 @media (max-width: 600px) {
+    .course-modules {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .district {
+        padding: var(--space-3);
+    }
+
     .district-head {
-        gap: var(--space-3);
+        gap: var(--space-2);
+    }
+
+    .district-copy,
+    .map-lesson {
+        overflow-wrap: anywhere;
     }
 
     .district .place-art {
-        width: 4.5rem;
+        width: 3.25rem;
         align-self: start;
     }
 
+    .course-modules .row-list li {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: start;
+        gap: var(--space-1) var(--space-2);
+        padding-inline: var(--space-2);
+    }
+
     .map-here {
+        grid-column: 2;
+        justify-self: start;
         padding-inline: var(--space-2);
     }
 
