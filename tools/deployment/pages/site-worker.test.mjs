@@ -134,3 +134,22 @@ test("the day of the quota starts at midnight in California, in winter and in su
   assert.equal(start("2026-12-30T07:59:59Z"), "2026-12-29T08:00:00.000Z");
   assert.equal(start("2027-07-01T12:00:00Z"), "2027-07-01T07:00:00.000Z");
 });
+
+test("D1 exhaustion returns an uncached 503 for reads and writes without retrying", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const database = d1();
+  let calls = 0;
+  const exhausted = async () => {
+    calls++;
+    throw new Error("D1 daily quota exhausted");
+  };
+  const env = { VISITS: { ...database, prepare: sql => ({ ...database.prepare(sql), run: exhausted }), batch: exhausted } };
+  const get = await worker.fetch(new Request(origin + "/api/v1/visits"), env);
+  const post = await send(env, "new");
+  for (const response of [get, post]) {
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get("Cache-Control"), "no-store");
+    assert.equal(await response.text(), "");
+  }
+  assert.equal(calls, 2);
+});

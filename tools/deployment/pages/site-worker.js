@@ -196,7 +196,14 @@ async function answerQuota(request, env, context) {
 export default {
   async fetch(request, env, context) {
     const { pathname, origin } = new URL(request.url);
-    if (pathname === visitsAddress) return answerVisits(request, env, origin);
+    if (pathname === visitsAddress) {
+      try {
+        return await answerVisits(request, env, origin);
+      } catch (error) {
+        console.error("Visit counter unavailable", error.name);
+        return reply(503);
+      }
+    }
     if (pathname === quotaAddress) return answerQuota(request, env, context);
     return env.ASSETS.fetch(request);
   },

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import 'fake-indexeddb/auto';
+import {calculateCourseProgress} from '../../src/learning/courses/course-progress.ts';
 import {dismissSignInOffer, hasProgressToKeep, shouldOfferSignIn} from '../../src/infrastructure/cloud/cloud-prompt.ts';
 import {CloudAccount} from '../../src/infrastructure/cloud/cloud-account.ts';
 import {CloudError, cloudSchemaVersion} from '../../src/infrastructure/cloud/progress-cloud.ts';
@@ -320,4 +321,56 @@ test('unchanged sync only loads, changed sync saves once', async context => {
     await database.lessonProgress.put(lesson('one'));
     await account.sync();
     assert.deepEqual([server.reads, server.writes], [3, 2]);
+});
+
+test('offline city lights merge with independent progress and survive a fresh sign-in', async context => {
+    const copies = new Map();
+    const laptop = setup(context, {copies, delays: {save: 10, interval: 100, quotaRetry: 60000}});
+    const phone = setup(context, {copies});
+    const exercises = ['cs-ex-001', 'cs-ex-002', 'cs-ex-045'].map(id => ({id, revision: 2}));
+    const course = {modules: [{lessons: [{exercises}]}]};
+    async function lights(device) {
+        const records = await device.database.exerciseProgress.toArray();
+        return [...calculateCourseProgress(course, records).completedExerciseIds];
+    }
+    async function solve(device, exerciseId, revision = 2) {
+        await device.database.exerciseProgress.put({
+            exerciseId,
+            contentRevision: revision,
+            completedRevision: revision,
+            attempts: 1,
+            solutionViewed: false,
+            completedAt: 100,
+            completionSource: 'checked',
+        });
+        await device.database.achievementEvents.put({
+            type: 'exercise-completed',
+            objectId: exerciseId,
+            occurredAt: 100,
+            xp: 10,
+        });
+    }
+
+    await laptop.account.signIn();
+    await phone.account.signIn();
+    laptop.server.failure = 'offline';
+    await solve(laptop, 'cs-ex-001');
+    await solve(laptop, 'cs-ex-002', 1);
+    await until(() => laptop.state().error === 'offline');
+    assert.equal(laptop.state().dirty, true);
+    assert.deepEqual(await lights(laptop), ['cs-ex-001']);
+
+    await solve(phone, 'cs-ex-045');
+    await phone.account.sync();
+    assert.deepEqual(await lights(phone), ['cs-ex-045']);
+    laptop.server.failure = null;
+    await until(() => !laptop.state().dirty && laptop.state().status === 'idle');
+    await phone.account.sync();
+    const fresh = setup(context, {copies});
+    await fresh.account.signIn();
+    for (const device of [laptop, phone, fresh]) {
+        assert.deepEqual(await lights(device), ['cs-ex-001', 'cs-ex-045']);
+        assert.equal(await device.database.achievementEvents.count(), 3);
+        assert.equal(device.state().error, null);
+    }
 });

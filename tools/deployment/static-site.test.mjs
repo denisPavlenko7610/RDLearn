@@ -46,6 +46,11 @@ test("exercises share a fixed number of files that the pages know how to find", 
 
   buildStaticSite(source, target);
 
+  // Lessons and their assets must remain static even when the daily Worker quota is exhausted.
+  assert.deepEqual(JSON.parse(readFileSync(path.join(target, "_routes.json"), "utf8")).include.sort(), [
+    "/api/v1/cloud-usage",
+    "/api/v1/visits",
+  ]);
   const packs = path.join(target, "content", "exercises");
   const shell = readFileSync(path.join(target, "playground.html"), "utf8");
   const count = Number(shell.match(/name="exercise-packs" content="(\d+)"/)[1]);
