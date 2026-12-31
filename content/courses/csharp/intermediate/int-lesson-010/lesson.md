@@ -95,6 +95,36 @@ record Tag(string Letter, int Number);
 > `with` всегда создаёт новый объект, даже если данные совпали.
 ```
 
+## Закрытая иерархия записей
+
+У поезда на табло два возможных состояния. Когда поезд идёт по расписанию, достаточно названия станции. При задержке нужны ещё и минуты. Как заставить табло учесть оба случая?
+
+С C# 15 можно объявить общую запись с модификатором `closed`. Получится **закрытая иерархия**. Прямых наследников можно объявить только в той же сборке, то есть в том же скомпилированном файле программы или библиотеки. Компилятор видит весь их список и проверяет, все ли варианты разобраны в выражении `switch`.
+
+```csharp run
+Console.WriteLine(Describe(new OnTime("North")));
+Console.WriteLine(Describe(new Delayed("West", 7)));
+
+static string Describe(Arrival arrival) => arrival switch
+{
+    OnTime train => train.Station,
+    Delayed train => $"{train.Station} +{train.Minutes}"
+};
+
+closed record class Arrival;
+sealed record class OnTime(string Station) : Arrival;
+sealed record class Delayed(string Station, int Minutes) : Arrival;
+```
+
+```text output
+North
+West +7
+```
+
+Что изменится, если добавить ещё и отмену рейса? Допиши в конце `sealed record class Cancelled : Arrival;`. Теперь для `Cancelled` нет ветки. Компилятор предупредит о неполном разборе. Общая ветка `_` скрыла бы этот сигнал.
+
+У `closed` и `sealed` разные задачи. Создать саму `Arrival` нельзя, зато внутри сборки можно добавить новый вариант. От записи с `sealed` наследоваться нельзя вообще.
+
 ```work
 Записи на границе
 Ответ сервера, строка отчёта, событие: всё это записи. Они короткие, сравниваются в тестах одной проверкой и сами печатаются в журнал. С последним аккуратнее: `ToString` записи выведет и пароль, если он там лежит.

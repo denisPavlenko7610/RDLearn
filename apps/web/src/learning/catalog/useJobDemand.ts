@@ -12,7 +12,7 @@ export interface CompetitionSample {
 export interface DemandSnapshot {
     competition?: CompetitionSample;
     date: string;
-    directions: Record<string, {count: number; url: string} | null>;
+    directions: Record<string, {count: number; url: string; medianDays?: number; closed?: number} | null>;
 }
 
 export function useJobDemand() {
@@ -20,7 +20,7 @@ export function useJobDemand() {
     useEffect(() => {
         const controller = new AbortController();
         fetch('/job-demand.json', {signal: controller.signal})
-            .then(response => response.ok ? response.json() : undefined)
+            .then(response => (response.ok ? response.json() : undefined))
             .then(data => {
                 if (data?.date && data.directions) setSnapshot(data);
             })
@@ -29,4 +29,3 @@ export function useJobDemand() {
     }, []);
     return snapshot;
 }
-

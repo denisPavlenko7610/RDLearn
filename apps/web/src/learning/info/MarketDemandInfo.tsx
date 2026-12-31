@@ -2,11 +2,9 @@ import {Suspense, use, useEffect, useState} from 'react';
 import {loadContent} from '../../components/content-cache';
 import {messages} from '../../locales/index.ts';
 import type {CourseManifest} from '../content/preview-content';
-import {demandScores} from '../catalog/demand-scores';
 import {useJobDemand, type DemandSnapshot} from '../catalog/useJobDemand';
 
 const number = new Intl.NumberFormat('ru-RU');
-const score = new Intl.NumberFormat('ru-RU', {minimumFractionDigits: 1, maximumFractionDigits: 1});
 const date = new Intl.DateTimeFormat('ru-RU', {dateStyle: 'medium', timeZone: 'UTC'});
 const text = messages.about.marketDemand;
 const figureText = text.figures;
@@ -15,7 +13,6 @@ function MarketFigures({snapshot}: {snapshot: DemandSnapshot}) {
     const content = use(loadContent<CourseManifest>('/api/v1/courses'));
     if (content.status !== 'ready') return null;
     const sample = snapshot.competition;
-    const scores = demandScores(sample);
 
     return (
         <>
@@ -31,32 +28,32 @@ function MarketFigures({snapshot}: {snapshot: DemandSnapshot}) {
                 </p>
             )}
             <ul className="market-figures">
-                {content.content.tracks?.filter(track => !track.start).map(({id, title}) => {
-                    const row = snapshot.directions[id];
-                    const cohort = sample?.directions[id];
-                    const value = scores.get(id);
-                    return (
-                        <li key={id}>
-                            <strong>{title}</strong>
-                            <span>
-                                {row ? (
-                                    <a href={row.url}>{figureText.openVacancies(number.format(row.count))}</a>
-                                ) : (
-                                    figureText.noOpenVacancies
-                                )}
-                            </span>
-                            {cohort && (
+                {content.content.tracks
+                    ?.filter(track => !track.start)
+                    .map(({id, title}) => {
+                        const row = snapshot.directions[id];
+                        const cohort = sample?.directions[id];
+                        return (
+                            <li key={id}>
+                                <strong>{title}</strong>
                                 <span>
-                                    {figureText.applications(
-                                        number.format(cohort.applications),
-                                        number.format(cohort.vacancies),
+                                    {row ? (
+                                        <a href={row.url}>{figureText.openVacancies(number.format(row.count))}</a>
+                                    ) : (
+                                        figureText.noOpenVacancies
                                     )}
-                                    {value !== undefined && ' · ' + score.format(value) + ' / 10'}
                                 </span>
-                            )}
-                        </li>
-                    );
-                })}
+                                {cohort && (
+                                    <span>
+                                        {figureText.applications(
+                                            number.format(cohort.applications),
+                                            number.format(cohort.vacancies),
+                                        )}
+                                    </span>
+                                )}
+                            </li>
+                        );
+                    })}
             </ul>
         </>
     );
@@ -78,9 +75,7 @@ export function MarketDemandInfo() {
             {snapshot && (
                 <details onToggle={event => setShowFigures(event.currentTarget.open)}>
                     <summary>{text.detailsTitle}</summary>
-                    <Suspense fallback={null}>
-                        {showFigures && <MarketFigures snapshot={snapshot} />}
-                    </Suspense>
+                    <Suspense fallback={null}>{showFigures && <MarketFigures snapshot={snapshot} />}</Suspense>
                 </details>
             )}
         </section>

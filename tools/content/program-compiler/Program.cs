@@ -22,6 +22,15 @@ MetadataReference[] webReferences =
 		.Select(file => MetadataReference.CreateFromFile(file))
 ];
 CSharpParseOptions parseOptions = new(LanguageVersion.Latest);
+// Node reads the redirected streams as UTF-8 even when Windows defaults to an OEM code page.
+SyntaxTree consoleEncoding = CSharpSyntaxTree.ParseText("""
+    internal static class LessonConsoleEncoding
+    {
+        [global::System.Runtime.CompilerServices.ModuleInitializer]
+        internal static void Initialize() =>
+            global::System.Console.OutputEncoding = new global::System.Text.UTF8Encoding(false);
+    }
+    """, parseOptions);
 SyntaxTree languageTypes = CSharpSyntaxTree.ParseText(LanguageSupport.Source, parseOptions);
 Output[] results = new Output[programs.Length];
 
@@ -30,7 +39,7 @@ Parallel.For(0, programs.Length, index =>
 		Input program = programs[index];
 		CSharpCompilation compilation = CSharpCompilation.Create(
 			"Program",
-			[CSharpSyntaxTree.ParseText(program.Source, parseOptions), languageTypes],
+			[CSharpSyntaxTree.ParseText(program.Source, parseOptions), languageTypes, consoleEncoding],
 			program.Web ? webReferences : references,
 			new CSharpCompilationOptions(
 				OutputKind.ConsoleApplication,

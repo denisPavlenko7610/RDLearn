@@ -77,6 +77,40 @@ error: out of range
 > Нарушенный договор — ошибка в коде. Опечатка и пустой поиск — обычные случаи.
 ```
 
+## Объединение типов результата
+
+У предыдущего результата есть и `Value`, и `Error`. Легко забыть про `Ok` и принять нулевое значение за успешно прочитанное число. С C# 15 можно перечислить варианты в **объединении** (`union`). Каждый вариант хранит только свои данные.
+
+```csharp run
+Console.WriteLine(Describe(Read("0")));
+Console.WriteLine(Describe(Read("?")));
+
+static Reading Read(string text)
+{
+    if (int.TryParse(text, out int number)) return new Measured(number);
+    return new InvalidInput(text);
+}
+
+static string Describe(Reading result) => result switch
+{
+    Measured value => $"reading: {value.Number}",
+    InvalidInput error => $"invalid: {error.Text}"
+};
+
+record Measured(int Number);
+record InvalidInput(string Text);
+union Reading(Measured, InvalidInput);
+```
+
+```text output
+reading: 0
+invalid: ?
+```
+
+Метод обещает вернуть `Reading`, но в обеих ветках создаёт другие объекты. C# сам преобразует каждый перечисленный тип в объединение. Внутри ветки `Measured` доступно число, а внутри `InvalidInput` — исходный текст. Проверка диапазона здесь не нужна, ноль допустим.
+
+Когда выбрать `union` вместо `closed`? Если типы уже существуют и у них нет общего базового класса, их можно объединить без правок в самих типах. Закрытая иерархия удобна, когда варианты с самого начала разделяют общие свойства или методы.
+
 ## Проверка, закреплённая в типе
 
 Если строку проверили, но передали дальше строкой, следующему методу придётся проверять снова. Вместо этого создают тип, который нельзя получить без проверки.

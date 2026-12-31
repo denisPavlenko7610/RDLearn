@@ -19,17 +19,17 @@ const filters = {
     'flutter-developer': {role: 'Mobile', technology: 'Flutter'},
     'react-native-developer': {role: 'Mobile', technology: 'React Native'},
     'maui-developer': {role: 'Mobile', query: '.NET MAUI'},
-    'ml-engineer': {role: 'Machine Learning Engineer'},
-    'ai-engineer': {role: 'AI Engineer'},
-    'data-engineer': {role: 'Data Engineer'},
-    'data-analyst': {role: 'Data Analyst'},
+    'ml-engineer': {query: 'Machine Learning Engineer'},
+    'ai-engineer': {query: 'AI Engineer'},
+    'data-engineer': {query: 'Data Engineer'},
+    'data-analyst': {query: 'Data Analyst'},
     'embedded-developer': {query: 'embedded software engineer'},
     'cpp-developer': {technology: 'C++'},
     'rust-developer': {technology: 'Rust'},
     'devops-engineer': {role: 'DevOps'},
-    'qa-automation': {role: 'QA Automation Engineer'},
-    'security-engineer': {role: 'Security Engineer'},
-    'software-architect': {role: 'Software Architect'},
+    'qa-automation': {query: 'QA Automation Engineer'},
+    'security-engineer': {query: 'Security Engineer'},
+    'software-architect': {query: 'Software Architect'},
 };
 
 const entries = Object.entries(filters);
@@ -46,6 +46,9 @@ const validSnapshot = snapshot =>
 
 async function json(url, retry = false) {
     const response = await fetch(url, {signal: AbortSignal.timeout(60_000)});
+    if (response.status === 429 && (await response.clone().json().catch(() => null))?.meta?.remaining_today === 0) {
+        throw new Error('Daily Alion quota exhausted');
+    }
     if (retry && response.status === 429) {
         await delay(65_000);
         return json(url);
@@ -106,7 +109,7 @@ async function save(snapshot) {
     await writeFile(file, JSON.stringify(snapshot, null, 2) + '\n');
 }
 
-let previous;
+let previous = JSON.parse(await readFile(file, 'utf8'));
 if (process.argv.includes('--production')) {
     if (process.env.GITHUB_ACTIONS !== 'true') {
         const bundled = JSON.parse(await readFile(file, 'utf8'));
@@ -117,14 +120,14 @@ if (process.argv.includes('--production')) {
         const published = await json('https://rdlearn.pages.dev/job-demand.json?check=' + Date.now());
         if (validSnapshot(published)) {
             const local = JSON.parse(await readFile(file, 'utf8'));
-            if (published.date >= local.date) await save(published);
+            if (published.date > local.date || (published.date === local.date && published.timingChecked)) await save(published);
         }
     } catch (error) {
         console.warn('Could not load published demand snapshot:', error.message);
         if (!error.message.startsWith('404 from')) throw error;
     }
     previous = JSON.parse(await readFile(file, 'utf8'));
-    if (Date.parse(today) - Date.parse(previous.date) < interval) {
+    if (previous.timingChecked && Date.parse(today) - Date.parse(previous.date) < interval) {
         if (!previous.competition && process.env.JOB_APPLICATIONS_FEED_URL) {
             previous.competition = await loadCompetition();
             if (previous.competition) await save(previous);
@@ -153,18 +156,27 @@ for (let offset = 0; offset < entries.length; offset += 5) {
                 !Number.isSafeInteger(count) || count < 0 || !url?.startsWith('https://alion.io/jobs')) {
                 throw new Error(JSON.stringify({filters: result.filters_applied, warnings: result.warnings, count, url}));
             }
-            return [id, {count, url}];
+            const {n, p50} = result.time_to_fill_days ?? {};
+            const measured = Number.isSafeInteger(n) && n >= 30 && Number.isSafeInteger(p50) && p50 >= 0;
+            return [id, measured ? {count, url, medianDays: p50, closed: n} : {count, url}];
         } catch (error) {
+            if (error.message === 'Daily Alion quota exhausted') {
+                if (process.env.GITHUB_EVENT_NAME === 'push' && validSnapshot(previous)) {
+                    console.warn('Daily Alion quota exhausted. Keeping the previous snapshot.');
+                    process.exit(0);
+                }
+                throw error;
+            }
             console.error(id, error.message);
             return [id, null];
         }
     }));
     Object.assign(directions, Object.fromEntries(results));
 }
-const snapshot = {date: today, directions};
+const snapshot = {date: today, directions, timingChecked: Object.values(directions).some(row => row?.medianDays != null)};
 const available = snapshot => Object.values(snapshot?.directions ?? {}).filter(Boolean).length;
-if (!validSnapshot(snapshot) || available(snapshot) === 0 || available(snapshot) < available(previous)) {
-    const message = 'Alion snapshot has fewer usable counts than the previous snapshot';
+if (!snapshot.timingChecked || !validSnapshot(snapshot) || available(snapshot) === 0 || available(snapshot) < available(previous)) {
+    const message = 'Incomplete Alion vacancy or closing time snapshot';
     if (validSnapshot(previous) && process.env.GITHUB_EVENT_NAME === 'push') {
         console.warn(message + '. Keeping the previous snapshot.');
         process.exit(0);
