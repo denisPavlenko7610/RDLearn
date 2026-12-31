@@ -25,12 +25,23 @@ test('all career tracks have multiple searches and Fullstack tracks include thei
     assert.deepEqual(filters['python-developer'].map(filter => filter.query), [
         'Python Developer', 'Python Web Developer', 'Python Django Developer', 'Python FastAPI Developer',
     ]);
-    assert.deepEqual(filters['roblox-developer'][0], {query: 'Roblox'});
     assert.deepEqual(filters['data-engineer'][0], {query: 'Data Engineer'});
     assert.deepEqual(filters['fullstack-javascript'].map(filter => filter.query).filter(Boolean), [
         'Full Stack JavaScript Developer', 'React Developer', 'Vue Developer', 'Angular Developer',
-        'Next.js Developer', 'Node.js Developer', 'NestJS Developer',
+        'Next.js Developer', 'Node.js Developer', 'NestJS Developer', 'TypeScript Developer',
+        'Express.js Developer', 'Fastify Developer',
     ]);
+    assert.ok(filters['java-developer'].some(filter => filter.query === 'Spring Boot Developer'));
+    assert.ok(filters['php-developer'].some(filter => filter.query === 'Laravel Developer'));
+    assert.deepEqual(filters['roblox-developer'], [
+        {query: 'Roblox Developer'}, {query: 'Roblox Studio Developer'},
+    ]);
+    assert.deepEqual(filters['maui-developer'][0], {query: '.NET MAUI Developer'});
+    assert.ok(filters['go-developer'].some(filter => filter.query === 'Go Backend Developer'));
+    assert.ok(!filters['go-developer'].some(filter => filter.query === 'Go Developer'));
+    assert.ok(filters['data-engineer'].some(filter => filter.query === 'Data Platform Engineer'));
+    assert.ok(filters['software-architect'].some(filter => filter.query === 'Application Architect'));
+    assert.ok(!filters['software-architect'].some(filter => filter.query === 'Solutions Architect'));
 });
 
 test('the snapshot identifies each search set and stores each result independently', () => {
