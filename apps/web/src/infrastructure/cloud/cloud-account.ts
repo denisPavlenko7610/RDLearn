@@ -36,6 +36,7 @@ export interface AccountState {
 
 /** Remembered between pages, so signed-out visitors never download Firebase. */
 interface SavedAccount {
+    retryAfter?: number;
     uid: string;
     name: string;
     savedAt: number | null;
@@ -214,6 +215,11 @@ export class CloudAccount {
 
     sync = async (discardLocal = false): Promise<void> => {
         if (!this.saved || this.running || this.state.status !== 'idle') return;
+        if ((this.saved.retryAfter ?? 0) > Date.now()) {
+            this.update({error: 'quota'});
+            this.schedule();
+            return;
+        }
         this.running = true;
         clearTimeout(this.timer);
         this.timer = undefined;
@@ -247,6 +253,9 @@ export class CloudAccount {
             });
         } catch (error) {
             this.urgent = false;
+            if (error instanceof CloudError && error.kind === 'quota' && this.saved) {
+                this.remember({...this.saved, retryAfter: Date.now() + this.delays.quotaRetry});
+            }
             this.setDirty(true);
             this.update({status: 'idle', error: error instanceof CloudError ? error.kind : 'unknown'});
         } finally {
@@ -314,10 +323,13 @@ export class CloudAccount {
 
     private schedule() {
         if (this.timer !== undefined || !this.saved) return;
-        const interval = this.state.error === 'quota' ? this.delays.quotaRetry : this.delays.interval;
-        const wait = this.urgent
-            ? this.delays.save
-            : Math.max(this.delays.save, this.lastAttemptAt + interval - Date.now());
+        const retryIn = (this.saved.retryAfter ?? 0) - Date.now();
+        const wait =
+            retryIn > 0
+                ? retryIn
+                : this.urgent
+                  ? this.delays.save
+                  : Math.max(this.delays.save, this.lastAttemptAt + this.delays.interval - Date.now());
         this.timer = setTimeout(() => {
             this.timer = undefined;
             if (this.state.dirty) void this.sync();

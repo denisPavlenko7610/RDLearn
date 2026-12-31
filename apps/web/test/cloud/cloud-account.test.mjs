@@ -24,7 +24,7 @@ function createStorage(entries = {}) {
 function setup(context, {user = null, next = alice, storage = createStorage(), delays, name, copies = new Map()} = {}) {
     const database = new ProgressDatabase(name ?? `account-${(databaseNumber += 1)}`);
     const calls = [];
-    const server = {user, next, failure: null, signInError: null, loads: 0};
+    const server = {user, next, failure: null, signInError: null, reads: 0, writes: 0, loads: 0};
     const client = {
         currentUser: async () => server.user,
         async signIn() {
@@ -41,10 +41,12 @@ function setup(context, {user = null, next = alice, storage = createStorage(), d
         },
         progress: uid => ({
             async load() {
+                server.reads++;
                 if (server.failure) throw new CloudError(server.failure);
                 return copies.get(uid) ?? null;
             },
             async save(baseRevision, snapshot) {
+                server.writes++;
                 if ((copies.get(uid)?.revision ?? 0) !== baseRevision) throw new CloudError('conflict');
                 copies.set(uid, {
                     schemaVersion: cloudSchemaVersion,
@@ -291,4 +293,31 @@ test('the sign-in offer waits for the first finished lesson or task', async cont
     assert.equal(await hasProgressToKeep(database), false);
     await database.lessonProgress.put({lessonId: 'one', contentRevision: 1, lastOpenedAt: 1, completedAt: 2});
     assert.equal(await hasProgressToKeep(database), true);
+});
+
+test('quota blocks urgent, direct and restored sync until retry; changes stay local', async context => {
+    const delays = {save: 5, interval: 10, quotaRetry: 60000};
+    const {account, database, server, storage, state} = setup(context, {delays});
+    server.failure = 'quota';
+    await account.signIn();
+    assert.equal(state().error, 'quota');
+    server.failure = null;
+    await database.achievementEvents.put({type: 'exercise-completed', objectId: 'a', occurredAt: 1, xp: 10});
+    await account.sync();
+    const restored = setup(context, {storage, delays, user: alice});
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.equal(restored.server.loads, 0);
+    assert.equal(server.reads, 1);
+    assert.equal(state().dirty, true);
+    assert.equal(await database.achievementEvents.count(), 1);
+});
+
+test('unchanged sync only loads, changed sync saves once', async context => {
+    const {account, database, server} = setup(context);
+    await account.signIn();
+    await account.sync();
+    assert.deepEqual([server.reads, server.writes], [2, 1]);
+    await database.lessonProgress.put(lesson('one'));
+    await account.sync();
+    assert.deepEqual([server.reads, server.writes], [3, 2]);
 });
