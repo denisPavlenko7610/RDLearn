@@ -12,27 +12,17 @@ const figureText = text.figures;
 function MarketFigures({snapshot}: {snapshot: DemandSnapshot}) {
     const content = use(loadContent<CourseManifest>('/api/v1/courses'));
     if (content.status !== 'ready') return null;
-    const sample = snapshot.competition;
-
     return (
         <>
             <p>
                 {figureText.openVacanciesAt}{' '}
                 <time dateTime={snapshot.date}>{date.format(new Date(snapshot.date))}</time>.
             </p>
-            {sample && (
-                <p>
-                    {figureText.responsesFrom} <a href={sample.sourceUrl}>{sample.source}</a>.{' '}
-                    {figureText.coverage(sample.coverage)}{' '}
-                    {figureText.vacancyPeriod(date.format(new Date(sample.start)), date.format(new Date(sample.end)))}
-                </p>
-            )}
             <ul className="market-figures">
                 {content.content.tracks
                     ?.filter(track => !track.start)
                     .map(({id, title}) => {
                         const row = snapshot.directions[id];
-                        const cohort = sample?.directions[id];
                         return (
                             <li key={id}>
                                 <strong>{title}</strong>
@@ -43,14 +33,6 @@ function MarketFigures({snapshot}: {snapshot: DemandSnapshot}) {
                                         figureText.noOpenVacancies
                                     )}
                                 </span>
-                                {cohort && (
-                                    <span>
-                                        {figureText.applications(
-                                            number.format(cohort.applications),
-                                            number.format(cohort.vacancies),
-                                        )}
-                                    </span>
-                                )}
                             </li>
                         );
                     })}
@@ -70,8 +52,6 @@ export function MarketDemandInfo() {
             <h2>{text.title}</h2>
             <p>{text.scoringBasis}</p>
             <p>{text.scoringMethod}</p>
-            <p>{text.sourceDetails}</p>
-            {(!snapshot || !snapshot.competition) && <p>{text.noConfirmedApplications}</p>}
             {snapshot && (
                 <details onToggle={event => setShowFigures(event.currentTarget.open)}>
                     <summary>{text.detailsTitle}</summary>
