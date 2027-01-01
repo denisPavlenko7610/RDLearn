@@ -137,6 +137,37 @@ Result<int> Reserve(int seats)
 > Исключение само поднимается до места, где его умеют обработать. Для обрыва сети посреди глубокого вызова это удобнее.
 ```
 
+## Ошибка проверки превращается в ответ
+
+Сначала передай код 1234, затем строку 12. Успешный ответ содержит число, а короткий код даёт статус 400. Проверь, в какой ветви разрешено читать значение.
+
+```compare aspnet
+var result = CheckCode("1234");
+return result.IsOk ? Results.Ok(result.Value) : Results.BadRequest(result.Error);
+=== express
+const result = checkCode("1234");
+if (!result.isOk) return res.status(400).json(result.error);
+return res.json(result.value);
+> Ранний выход не даёт обработчику продолжить работу с ошибочным результатом.
+=== fastapi
+result = check_code("1234")
+if not result.is_ok:
+    raise HTTPException(status_code=400, detail=result.error)
+return result.value
+> Функция check_code возвращает значение ошибки. Исключение HTTPException появляется только при формировании ответа.
+=== django
+result = check_code("1234")
+if not result.is_ok:
+    return JsonResponse({"error": result.error}, status=400)
+return JsonResponse({"value": result.value})
+> Клиент получает поле error при отказе. В тесте проверь статус и отсутствие поля value.
+=== spring
+var result = checkCode("1234");
+if (!result.isOk()) return ResponseEntity.badRequest().body(result.error());
+return ResponseEntity.ok(result.value());
+> Успех и отказ несут данные разных типов. Обработчик может объявить возвращаемый тип ResponseEntity<?>.
+```
+
 ```work
 Договор на всю команду
 Хуже всего проект, где половина методов бросает исключения, а половина возвращает `Result`. Договариваются просто: ожидаемый отказ, вроде «мест нет», это значение, а поломка базы это исключение. На границе, в контроллере, `Result` один раз превращают в код ответа.

@@ -94,6 +94,35 @@ MemoryOrders => IOrders
 
 И ещё одно предостережение: хранилище в памяти не ловит ошибок настоящей базы — уникальных ключей, регистра букв, транзакций. Для них нужна отдельная проверка на настоящей базе.
 
+## Заказа с таким номером нет
+
+В хранилище есть заказ 1 с названием «фильтр». Сначала запроси его, затем замени номер на 7. Проверь, что пропавший заказ даёт статус 404, а сбой хранилища не маскируется под отсутствие заказа.
+
+```compare aspnet
+var order = orders.Find(1);
+return order is null ? Results.NotFound() : Results.Ok(order.Title);
+=== express
+const order = orders.find(1);
+if (order == null) return res.status(404).end();
+return res.json(order.title);
+> Репозиторий возвращает объект или пустое значение. Метод status вызывается только на границе HTTP.
+=== fastapi
+order = orders.find(1)
+if order is None:
+    raise HTTPException(status_code=404)
+return order.title
+> Вместо настоящего хранилища подставь репозиторий в памяти. Подними HTTPException только для результата None.
+=== django
+order = orders.find(1)
+if order is None:
+    raise Http404
+return JsonResponse({"value": order.title})
+> Исключение Http404 переводит отсутствие заказа в ответ веб-приложения. В репозитории достаточно вернуть None.
+=== spring
+return ResponseEntity.of(orders.find(1).map(Order::title));
+> Здесь find возвращает Optional<Order>. Метод of выбирает 200 для значения и 404 для пустого Optional.
+```
+
 ```work
 Репозиторий поверх репозитория
 `DbContext` уже умеет искать, добавлять и сохранять. Общий `IRepository<T>` поверх него часто отнимает возможности и ничего не даёт. Полезен другой репозиторий: с методами на языке задачи, вроде `FindUnpaidOlderThan(days)`. Там запрос виден целиком, и его можно ускорить.

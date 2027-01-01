@@ -158,6 +158,41 @@ class CostVisitor : IVisitor
 > Здесь лучше обычный интерфейс с двумя методами, который реализует каждый предмет.
 ```
 
+## Как посетитель накапливает стоимость
+
+Маршрут обходит трубу длиной 3 и один клапан. Стоимость должна составить 530. Выполни запрос дважды. Откуда во втором ответе могло бы появиться 1060?
+
+```compare aspnet
+var cost = new CostVisitor();
+pipe.Accept(cost);
+valve.Accept(cost);
+return Results.Ok(cost.Total);
+=== express
+const cost = new CostVisitor();
+pipe.accept(cost);
+valve.accept(cost);
+return res.json(cost.total);
+> Оба элемента получают один экземпляр cost. Если создать нового посетителя перед клапаном, потеряется стоимость трубы.
+=== fastapi
+cost = CostVisitor()
+pipe.accept(cost)
+valve.accept(cost)
+return cost.total
+> В Python для разных типов часто используют методы visit_pipe и visit_valve. Выбор делает сам элемент внутри accept.
+=== django
+cost = CostVisitor()
+pipe.accept(cost)
+valve.accept(cost)
+return JsonResponse({"value": cost.total})
+> Создавай накопитель внутри представления. Общий экземпляр в модуле мог бы сохранить сумму от прошлого запроса.
+=== spring
+var cost = new CostVisitor();
+pipe.accept(cost);
+valve.accept(cost);
+return ResponseEntity.ok(cost.total());
+> Внутри accept конкретный элемент вызывает подходящую перегрузку visit. Сам контроллер типы элементов не проверяет.
+```
+
 ```work
 Живёт там, где есть дерево кода
 Анализаторы C# написаны на Visitor: Roslyn даёт `CSharpSyntaxWalker`, а ты отвечаешь только за интересные узлы. В обычных проектах вместо него пишут `switch` по типам. Он короче, а для закрытых иерархий и `union` из C# 15 компилятор сам напомнит о забытом варианте.
