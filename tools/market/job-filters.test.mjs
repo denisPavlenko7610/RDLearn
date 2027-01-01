@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
 import {test} from 'node:test';
-import {acceptsSlice, filters, matchesFilters, headlineSearch, isCurrentMeasure} from './job-filters.mjs';
+import {acceptsSlice, filters, matchesFilters, lostTechnologyCoverage, headlineSearch, isCurrentMeasure} from './job-filters.mjs';
 import snapshot from '../../apps/web/public/job-demand.json' with {type: 'json'};
 
 test('all career tracks have multiple searches and Fullstack tracks include their technologies', async () => {
@@ -123,4 +123,27 @@ test('Alion role specialisations take priority over text and warming results are
     assert.ok(!acceptsSlice(filter, {
         filters_applied: filter, warnings: ['text search is warming up'], cite: {url: 'https://alion.io/jobs'},
     }));
+});
+
+test('every technology total covers all roles even if a text result is larger', () => {
+    for (const [id, [filter]] of Object.entries(filters)) {
+        if (!filter.technology) continue;
+        const primary = {filter, count: 1};
+        const text = {filter: {query: 'Developer'}, count: 10};
+        assert.equal(headlineSearch(id, [text, primary]), primary);
+        assert.equal(headlineSearch(id, [text]), undefined);
+        assert.ok(!acceptsSlice(filter, {filters_applied: filter, cite: {url: 'https://alion.io/jobs?role_ids_1=44'}}));
+    }
+});
+
+test('framework counts require an exact match and a missing result cannot erase a verified count', () => {
+    const filter = {technology: 'React.js'};
+    assert.ok(!acceptsSlice(filter, {
+        filters_applied: {technology: {input: filter.technology, technologies_matched: 15}},
+        cite: {url: 'https://alion.io/jobs/react-js'},
+    }));
+    const rows = count => ({'frontend-developer': {searches: [{filter, count}]}});
+    assert.ok(lostTechnologyCoverage(rows(42), rows(null)));
+    assert.ok(!lostTechnologyCoverage(rows(42), rows(0)));
+    assert.ok(!lostTechnologyCoverage(rows(null), rows(42)));
 });

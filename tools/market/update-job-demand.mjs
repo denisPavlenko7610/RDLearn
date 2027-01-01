@@ -1,7 +1,7 @@
 import {readFile, writeFile} from 'node:fs/promises';
 import {setTimeout as delay} from 'node:timers/promises';
 import {isDeepStrictEqual} from 'node:util';
-import {filters, matchesFilters, acceptsSlice, headlineSearch, isCurrentMeasure, warmingUp} from './job-filters.mjs';
+import {filters, matchesFilters, lostTechnologyCoverage, acceptsSlice, headlineSearch, isCurrentMeasure, warmingUp} from './job-filters.mjs';
 
 const file = new URL('../../apps/web/public/job-demand.json', import.meta.url);
 const entries = Object.entries(filters).flatMap(([id, candidates]) =>
@@ -173,7 +173,8 @@ const directions = Object.fromEntries(Object.entries(filters).map(([id]) => {
 const timingChecked = Object.values(directions).some(row => row?.searches.some(search => search.medianDays != null));
 const snapshot = {date: today, filters, directions, timingChecked};
 // Retain every previously verified slice. New filters may still be awaiting their first result.
-const lostCoverage = Object.keys(filters).some(id => previous.directions[id] && !directions[id]);
+const lostCoverage = Object.keys(filters).some(id => previous.directions[id] && !directions[id]) ||
+    lostTechnologyCoverage(previous.directions, directions);
 if (!snapshot.timingChecked || !validSnapshot(snapshot) || lostCoverage) {
     const message = 'Incomplete Alion vacancy or closing time snapshot';
     if (validSnapshot(previous) && process.env.GITHUB_EVENT_NAME === 'push') {

@@ -15,26 +15,26 @@ export function acceptsSlice(filter, result) {
     const link = URL.parse(result.cite?.url);
     if (link?.origin !== 'https://alion.io' || !/^\/jobs(?:\/|$)/.test(link.pathname)) return false;
     const applied = result.filters_applied ?? {};
+    if (['React.js', 'Angular', 'Vue.js'].includes(filter.technology) &&
+        applied.technology?.technologies_matched != null && applied.technology.technologies_matched !== 1) return false;
     const input = value => typeof value === 'string' ? value : value?.input;
     if (Object.entries(filter).some(([key, value]) => input(applied[key]) !== value)) return false;
     if (['role', 'technology', 'query'].some(key => !Object.hasOwn(filter, key) && applied[key])) return false;
 
     // Searches without a requested role must not be narrowed to one.
     if (!filter.role &&
-        (applied.role || link.searchParams.has('role_ids') || link.searchParams.has('role_leaf_ids'))) {
+        (applied.role || [...link.searchParams.keys()].some(key => /^role(?:_leaf)?_ids(?:_|$)/.test(key)))) {
         return false;
     }
     return true;
 }
 
-// The technology slice already includes every role. Never substitute an overlapping text search.
-const fullstack = new Set([
-    'backend-dotnet', 'fullstack-javascript', 'java-developer', 'python-developer', 'php-developer', 'go-developer',
-]);
-
+// A role or technology is the declared scope. Other searches may overlap or be broader.
 export function headlineSearch(id, searches) {
-    if (fullstack.has(id)) return searches.find(search => search.filter.technology && search.count !== null);
-    if (searches[0].filter.role) return searches[0].count === null ? undefined : searches[0];
+    const primary = filters[id][0];
+    if (primary.technology || primary.role) {
+        return searches.find(search => isDeepStrictEqual(search.filter, primary) && search.count !== null);
+    }
     return searches.filter(search => search.count !== null)
         .reduce((current, search) => !current || search.count > current.count ? search : current, undefined);
 }
@@ -44,4 +44,13 @@ export function isCurrentMeasure(date, collected) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
     const age = Date.parse(collected) - Date.parse(date);
     return age === 0 || age === 86_400_000;
+}
+
+export function lostTechnologyCoverage(previous, next) {
+    return Object.entries(filters).some(([id, candidates]) => candidates.some(({technology}) => {
+        if (!technology) return false;
+        const measured = rows => rows[id]?.searches?.some(search =>
+            search.filter.technology === technology && search.count != null);
+        return measured(previous) && !measured(next);
+    }));
 }

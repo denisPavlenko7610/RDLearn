@@ -10,6 +10,11 @@ export function vacancyScores(snapshot?: DemandSnapshot): ReadonlyMap<string, nu
 
 export function marketMetrics(snapshot?: DemandSnapshot) {
     const values = vacancyScores(snapshot);
+    const frameworks = (snapshot?.directions['frontend-developer']?.searches ?? []).flatMap(search => {
+        const {technology, role, query} = search.filter;
+        if (!technology || role || query || search.count == null || !search.url) return [];
+        return [{name: technology, count: search.count, url: search.url, date: search.date}];
+    });
     const rows = Object.entries(snapshot?.directions ?? {}).flatMap(([id, row]) => (row ? [{id, ...row}] : []));
     return new Map(
         rows.map(row => {
@@ -21,6 +26,7 @@ export function marketMetrics(snapshot?: DemandSnapshot) {
                     ...row,
                     date: row.date ?? snapshot?.date,
                     technology: !filter?.role && !filter?.query ? filter?.technology : undefined,
+                    frameworks: row.id === 'frontend-developer' || row.id === 'fullstack-javascript' ? frameworks : [],
                     stars: values.get(row.id) ?? 0,
                     rank,
                     total: rows.length,

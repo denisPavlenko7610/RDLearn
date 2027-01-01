@@ -38,3 +38,30 @@ test('a technology total keeps its own Alion date on the catalog card', () => {
     assert.equal(metric.technology, 'Java');
     assert.equal(metric.count, 42);
 });
+
+test('frontend and JavaScript share all-role technology figures without adding them to either total', () => {
+    const searches = [
+        {filter: {role: 'Frontend'}, count: 50},
+        {filter: {query: 'React Developer'}, count: 12},
+        {filter: {technology: 'React.js'}, count: 120, url: 'https://alion.io/jobs/react-js'},
+        {filter: {technology: 'Angular'}, count: 0, url: 'https://alion.io/jobs/angular'},
+        {filter: {technology: 'Vue.js'}, count: null},
+    ];
+    const metrics = marketMetrics({
+        directions: {
+            'frontend-developer': {...searches[0], searches},
+            'fullstack-javascript': {filter: {technology: 'JavaScript'}, count: 100},
+            'java-developer': {filter: {technology: 'Java'}, count: 30},
+        },
+    });
+    const front = metrics.get('frontend-developer');
+    assert.equal(front.count, 50);
+    assert.equal(front.stars, 3);
+    assert.deepEqual(
+        front.frameworks.map(item => item.count),
+        [120, 0],
+    );
+    assert.deepEqual(metrics.get('fullstack-javascript').frameworks, front.frameworks);
+    assert.equal(metrics.get('fullstack-javascript').count, 100);
+    assert.deepEqual(metrics.get('java-developer').frameworks, []);
+});

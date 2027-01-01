@@ -44,3 +44,28 @@ test("market demand lists JavaScript searches separately", async ({ page }) => {
   }
   await expect(page.getByText("Fullstack C#/.NET-разработчик")).toBeVisible();
 });
+
+test("catalog distinguishes Alion category counts from all-role technology counts", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/learn");
+  for (const [id, scope] of [
+    ["frontend-developer", "Категория · Frontend"],
+    ["fullstack-javascript", "JavaScript · все роли"],
+    ["java-developer", "Java · все роли"],
+  ]) {
+    const demand = page.locator(`.direction-card:has(a[href="/directions/${id}"]) .direction-demand`);
+    await expect(demand).toContainText("Вакансии в мире на Alion");
+    await expect(demand.locator(".market-source")).toContainText(scope);
+    await expect(demand.locator(".market-source")).toHaveAttribute("href", /^https:\/\/alion\.io\/jobs/);
+    await expect(demand.locator(".market-stars svg")).toHaveCount(6);
+    const details = demand.locator(".market-frameworks");
+    if (id === "java-developer") {
+      await expect(details).toHaveCount(0);
+    } else {
+      for (const name of ["React.js", "Angular", "Vue.js"]) {
+        await expect(details.getByRole("link").filter({ hasText: name })).toContainText(/≈\s*\d/);
+      }
+    }
+    expect(await demand.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+});
