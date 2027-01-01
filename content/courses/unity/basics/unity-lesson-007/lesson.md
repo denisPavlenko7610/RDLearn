@@ -32,10 +32,29 @@ OnDisable -> OnDestroy
 > Своё готовят в Awake, к другим обращаются в Start.
 ```
 
+Для опыта создай пульт с компонентом `AlarmPanel.cs`. На другой объект добавь Light и `Beacon.cs`, затем перетащи пульт в поле Console у маяка. В режиме Play вызови «Подать сигнал» из меню компонента AlarmPanel. Яркость маяка вырастет до 8.
+
 ```csharp
+using UnityEngine;
+
+public class AlarmPanel : MonoBehaviour
+{
+    public event System.Action AlarmRaised;
+    public bool IsOnline { get; private set; }
+
+    private void Awake() => IsOnline = true;
+
+    [ContextMenu("Подать сигнал")]
+    private void Raise() => AlarmRaised?.Invoke();
+}
+```
+
+```csharp
+using UnityEngine;
+
 public class Beacon : MonoBehaviour
 {
-    [SerializeField] private Console console;
+    [SerializeField] private AlarmPanel console;
     private Light lamp;
 
     private void Awake() => lamp = GetComponent<Light>();
@@ -70,6 +89,9 @@ public class Beacon : MonoBehaviour
 В новом проекте Unity 7 при нажатии Play перезагружается только сцена, а сам код остаётся в памяти. Запуск почти мгновенный, но статические поля сохраняют значения с прошлого раза:
 
 ```csharp
+using UnityEngine;
+
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public class Score : MonoBehaviour
 {
     public static int Total;
@@ -79,7 +101,7 @@ public class Score : MonoBehaviour
 }
 ```
 
-Метод с этим атрибутом Unity вызывает перед каждым запуском игры. Без него второй Play начнётся со счётом от первого. В готовой игре такого не случается, поэтому ошибку легко не понять.
+`NoAutoStaticsCleanup` указывает, что за сброс отвечает наш код. Благодаря `RuntimeInitializeOnLoadMethod` Unity вызывает `Clear` перед каждым запуском игры. Без сброса второй Play может начаться со счётом от первого.
 
 ```compare unity
 private void Awake() { }

@@ -8,17 +8,30 @@
 
 ## Запуск из префаба
 
+На сферу добавь `SignalFlare.cs`, сохрани её как префаб и убери исходную сферу со сцены. Добавь `FlareLauncher.cs` на пустой объект, назначь префаб в Flare Prefab и перетащи Transform точки запуска в Muzzle. В режиме Play выбери «Запустить» в меню компонента FlareLauncher.
+
+```csharp
+using UnityEngine;
+
+[RequireComponent(typeof(Light))]
+public class SignalFlare : MonoBehaviour
+{
+    public void Ignite(Color color) => GetComponent<Light>().color = color;
+}
+```
+
 ```csharp
 using UnityEngine;
 
 public class FlareLauncher : MonoBehaviour
 {
-    [SerializeField] private Flare flarePrefab;
+    [SerializeField] private SignalFlare flarePrefab;
     [SerializeField] private Transform muzzle;
 
+    [ContextMenu("Запустить")]
     public void Launch()
     {
-        Flare flare = Instantiate(flarePrefab, muzzle.position, muzzle.rotation);
+        SignalFlare flare = Instantiate(flarePrefab, muzzle.position, muzzle.rotation);
         flare.Ignite(Color.red);
         Destroy(flare.gameObject, 3f);
     }
@@ -26,7 +39,7 @@ public class FlareLauncher : MonoBehaviour
 ```
 
 - `Instantiate` создаёт копию префаба в нужном месте и сразу возвращает её компонент.
-- Поле имеет тип `Flare`, а не `GameObject`: искать компонент после создания не нужно.
+- Поле имеет тип `SignalFlare`, а не `GameObject`: искать компонент после создания не нужно.
 - `Destroy(объект, 3f)` удалит ракету через три секунды.
 
 ```quiz un-q-101
@@ -40,10 +53,10 @@ public class FlareLauncher : MonoBehaviour
 ```bug
 Ракета долетела, но на её месте висит невидимый объект и звук. Какая строка виновата?
 ---
-Flare flare = Instantiate(flarePrefab);
+SignalFlare flare = Instantiate(flarePrefab);
 flare.Ignite(Color.red);
 Destroy(flare); <-
-> Удалился только компонент `Flare`. Чтобы убрать всё, удаляют `flare.gameObject`.
+> Удалился только компонент `SignalFlare`. Чтобы убрать всё, удаляют `flare.gameObject`.
 ```
 
 ## Удаление не мгновенное
@@ -60,7 +73,7 @@ Destroy(flare); <-
 ```
 
 ```compare unity
-Flare flare = Instantiate(flarePrefab, muzzle.position, muzzle.rotation);
+SignalFlare flare = Instantiate(flarePrefab, muzzle.position, muzzle.rotation);
 Destroy(flare.gameObject, 3f);
 === unreal
 AFlare* Flare = GetWorld()->SpawnActor<AFlare>(FlareClass, Muzzle->GetComponentTransform());
@@ -84,7 +97,7 @@ Debris:AddItem(flare, 3)
 + нет рывков при плотной стрельбе
 - вернувшийся объект помнит прошлую жизнь: скорость, цвет и подписки сбрасывают вручную
 --- csharp
-Flare flare = pool.Get();
+SignalFlare flare = pool.Get();
 pool.Release(flare);
 ```
 

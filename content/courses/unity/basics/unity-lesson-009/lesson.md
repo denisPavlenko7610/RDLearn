@@ -8,6 +8,8 @@
 
 ## Два способа
 
+Сначала создай компонент `Door.cs` из задания в конце урока. Кнопке нужен его публичный метод `void Open()`. Для проверки в режиме Play выбери «Нажать» в меню компонента DoorButton.
+
 **Чужой объект** перетаскивают в поле. **Соседний компонент** на этом же объекте находят сами:
 
 ```csharp
@@ -24,6 +26,7 @@ public class DoorButton : MonoBehaviour
         click = GetComponent<AudioSource>();
     }
 
+    [ContextMenu("Нажать")]
     public void Press()
     {
         click.Play();
