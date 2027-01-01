@@ -90,6 +90,60 @@ handlers.alarm()
 > Со скобками функция сработает сразу, а в таблицу попадёт её результат, то есть `nil`. Строка вообще не вызывается.
 ```
 
+```compare lua
+local alarm = print
+alarm(7)
+=== python
+alarm = print
+alarm(7)
+> В Lua имя alarm хранит саму функцию print. Скобки нужны только при передаче сигнала 7.
+=== javascript
+const alarm = console.log;
+alarm(7);
+> В Lua имя alarm хранит саму функцию print. Скобки нужны только при передаче сигнала 7.
+=== typescript
+const alarm = console.log;
+alarm(7);
+> В Lua имя alarm хранит саму функцию print. Скобки нужны только при передаче сигнала 7.
+=== java
+java.util.function.IntConsumer alarm = System.out::println;
+alarm.accept(7);
+> В Lua имя alarm хранит саму функцию print. Скобки нужны только при передаче сигнала 7.
+=== csharp
+Action<int> alarm = Console.WriteLine;
+alarm(7);
+> В Lua имя alarm хранит саму функцию print. Скобки нужны только при передаче сигнала 7.
+=== cpp
+auto alarm = [](int n) { std::cout << n << "\n"; };
+alarm(7);
+> В Lua имя alarm хранит саму функцию print. Скобки нужны только при передаче сигнала 7.
+=== c
+int (*alarm)(int) = putchar;
+alarm('7');
+putchar('\n');
+> В Lua имя alarm хранит саму функцию print. Скобки нужны только при передаче сигнала 7.
+=== php
+$alarm = function ($n) { echo $n, PHP_EOL; };
+$alarm(7);
+> В Lua имя alarm хранит саму функцию print. Скобки нужны только при передаче сигнала 7.
+=== go
+alarm := func(n int) { fmt.Println(n) }
+alarm(7)
+> В Lua имя alarm хранит саму функцию print. Скобки нужны только при передаче сигнала 7.
+=== kotlin
+val alarm = { n: Int -> println(n) }
+alarm(7)
+> В Lua имя alarm хранит саму функцию print. Скобки нужны только при передаче сигнала 7.
+=== swift
+let alarm = { (n: Int) in print(n) }
+alarm(7)
+> В Lua имя alarm хранит саму функцию print. Скобки нужны только при передаче сигнала 7.
+=== rust
+let alarm = |n: i32| println!("{}", n);
+alarm(7);
+> В Lua имя alarm хранит саму функцию print. Скобки нужны только при передаче сигнала 7.
+```
+
 ```work
 Сердце любой игры
 Нажали, столкнулись, купили: игра состоит из событий. В Roblox пишут `part.Touched:Connect(...)`, в LÖVE заполняют `love.keypressed`. И забывают одно: отписаться, когда предмет исчез.

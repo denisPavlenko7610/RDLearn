@@ -14,7 +14,9 @@ const hasCpp = ({ folder }) => existsSync(new URL(`${folder}cpp.txt`, import.met
 
 function verify(lessons) {
   return new Promise((resolve, reject) => {
-    const verifier = fork(new URL('cpp-verifier.mjs', import.meta.url), { execArgv: [] });
+    const verifier = fork(new URL('cpp-verifier.mjs', import.meta.url), {
+      execArgv: ['--experimental-wasm-stack-switching'],
+    });
     verifier.on('message', resolve).on('error', reject);
     verifier.on('exit', (code, signal) => reject(new Error(`The verifier stopped without an answer: ${signal ?? code}`)));
     verifier.send(lessons);

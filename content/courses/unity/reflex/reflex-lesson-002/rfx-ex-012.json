@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "rfx-ex-012",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Запись архива через контракт",
+  "purpose": "Браузерная задача отделяет способ хранения записи от потребителя, не вызывает Unity API.",
+  "request": {
+    "programId": "archive-scope-log",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "В журнале меняется способ хранения записей. Не хочу потерять отметку о восстановленной связи во время переноса архива.",
+    "after": {
+      "mood": "happy",
+      "text": "Карточка получила строку через контракт. Хранилище можно менять отдельно."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Добавила новую архивную запись. Читатель по-прежнему обращается к одному методу."
+    }
+  },
+  "statement": "Создай `IArchiveEntry`, получи запись через `Read` и выведи её.",
+  "starterCode": "IArchiveEntry entry = new ArchiveEntry(\"Перрон Б: связь восстановлена\");\n// Выведи запись через контракт\n\ninterface IArchiveEntry\n{\n    string Read();\n}\n\nsealed class ArchiveEntry : IArchiveEntry\n{\n    private readonly string _text;\n\n    public ArchiveEntry(string text)\n    {\n        _text = text;\n    }\n\n    public string Read() => _text;\n}\n",
+  "tests": [
+    {
+      "id": "platform-b-entry",
+      "expectedStdout": "Перрон Б: связь восстановлена\n"
+    },
+    {
+      "id": "platform-a-entry",
+      "replace": [
+        {
+          "from": "new ArchiveEntry(\"Перрон Б: связь восстановлена\")",
+          "to": "new ArchiveEntry(\"Перрон А: состав прибыл\")"
+        }
+      ],
+      "expectedStdout": "Перрон А: состав прибыл\n"
+    }
+  ],
+  "hints": [
+    "Переменная `entry` объявлена через интерфейс `IArchiveEntry`.",
+    "Вызови `Read` у переменной `entry` и выведи результат."
+  ],
+  "solution": "IArchiveEntry entry = new ArchiveEntry(\"Перрон Б: связь восстановлена\");\nConsole.WriteLine(entry.Read());\n\ninterface IArchiveEntry\n{\n    string Read();\n}\n\nsealed class ArchiveEntry : IArchiveEntry\n{\n    private readonly string _text;\n\n    public ArchiveEntry(string text)\n    {\n        _text = text;\n    }\n\n    public string Read() => _text;\n}\n",
+  "explanation": "Карточке достаточно контракта чтения; конкретная служба может хранить записи по-разному.",
+  "difficulty": "easy"
+}

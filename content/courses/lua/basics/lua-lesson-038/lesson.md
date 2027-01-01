@@ -83,6 +83,79 @@ end
 > Функцию передают без скобок. `pcall(read("T1"))` вызвал бы её до защиты.
 ```
 
+```compare lua
+local ok, msg = pcall(error, "offline", 0)
+if not ok then print(msg) end
+print("next")
+=== python
+try:
+    raise RuntimeError("offline")
+except RuntimeError as e:
+    print(e)
+print("next")
+> В Lua pcall сообщает об ошибке через первый результат. Ноль в конце передаётся функции error и убирает из сообщения место вызова.
+=== javascript
+try { throw new Error("offline"); }
+catch (e) {
+    if (!(e instanceof Error)) throw e;
+    console.log(e.message); }
+console.log("next");
+> В Lua pcall сообщает об ошибке через первый результат. Ноль в конце передаётся функции error и убирает из сообщения место вызова.
+=== typescript
+try { throw new Error("offline"); }
+catch (e) {
+    if (!(e instanceof Error)) throw e;
+    console.log(e.message); }
+console.log("next");
+> В Lua pcall сообщает об ошибке через первый результат. Ноль в конце передаётся функции error и убирает из сообщения место вызова.
+=== java
+try { throw new IllegalStateException("offline"); }
+catch (IllegalStateException e) { System.out.println(e.getMessage()); }
+System.out.println("next");
+> В Lua pcall сообщает об ошибке через первый результат. Ноль в конце передаётся функции error и убирает из сообщения место вызова.
+=== csharp
+try { throw new InvalidOperationException("offline"); }
+catch (InvalidOperationException e) { Console.WriteLine(e.Message); }
+Console.WriteLine("next");
+> В Lua pcall сообщает об ошибке через первый результат. Ноль в конце передаётся функции error и убирает из сообщения место вызова.
+=== cpp
+try { throw std::runtime_error("offline"); }
+catch (const std::runtime_error& e) { std::cout << e.what() << "\n"; }
+std::cout << "next\n";
+> В Lua pcall сообщает об ошибке через первый результат. Ноль в конце передаётся функции error и убирает из сообщения место вызова.
+=== c
+const char *error = "offline";
+if (error != NULL) puts(error);
+puts("next");
+> Здесь ошибка представлена значением. В Lua pcall превращает сбой вызванной функции в пару из признака неудачи и сообщения.
+=== php
+try { throw new RuntimeException("offline"); }
+catch (RuntimeException $e) { echo $e->getMessage(), PHP_EOL; }
+echo "next", PHP_EOL;
+> В Lua pcall сообщает об ошибке через первый результат. Ноль в конце передаётся функции error и убирает из сообщения место вызова.
+=== go
+err := errors.New("offline")
+if err != nil { fmt.Println(err) }
+fmt.Println("next")
+> Здесь ошибка представлена значением. В Lua pcall превращает сбой вызванной функции в пару из признака неудачи и сообщения.
+=== kotlin
+try { error("offline") }
+catch (e: IllegalStateException) { println(e.message) }
+println("next")
+> В Lua pcall сообщает об ошибке через первый результат. Ноль в конце передаётся функции error и убирает из сообщения место вызова.
+=== swift
+enum Sensor: Error { case offline }
+do { throw Sensor.offline }
+catch { print(error) }
+print("next")
+> В Lua pcall сообщает об ошибке через первый результат. Ноль в конце передаётся функции error и убирает из сообщения место вызова.
+=== rust
+let result: Result<(), &str> = Err("offline");
+if let Err(msg) = result { println!("{}", msg); }
+println!("next");
+> Здесь ошибка представлена значением. В Lua pcall превращает сбой вызванной функции в пару из признака неудачи и сообщения.
+```
+
 ```work
 Где без него нельзя
 Сеть и хранилище в Roblox иногда отвечают ошибкой, и это нормально. Каждый вызов `GetAsync` оборачивают в `pcall`. А весь код подряд не оборачивают: он спрячет опечатки, и искать их будет игрок.

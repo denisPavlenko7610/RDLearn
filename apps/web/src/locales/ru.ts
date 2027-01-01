@@ -1123,6 +1123,7 @@ export const ru = {
         experience: 'Опыт',
         completedLessons: 'Завершено уроков',
         successfulExercises: 'Успешные задания',
+        heroPrograms: 'Кому помогла твоя программа',
         achievements: 'Достижения',
         shiftJournal: 'Журнал смены',
         shiftJournalScenes: 'Сцены модулей',

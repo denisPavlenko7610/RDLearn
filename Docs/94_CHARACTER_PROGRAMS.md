@@ -184,6 +184,16 @@
 | Рен | `notice-contract` | `rfx-ex-004` |
 | Иона | `platform-pair` | `rfx-ex-006` |
 | Кай | `binding-audit` | `rfx-ex-008` |
+| Сэм | `cafe-menu` | `rfx-ex-009` |
+| Аравинд | `sim-resident` | `rfx-ex-010` |
+| Зоя | `emergency-channels` | `rfx-ex-011` |
+| Вера | `archive-scope-log` | `rfx-ex-012` |
+| Марк | `model-accuracy` | `rfx-ex-013` |
+| Тимур | `parcel-scene-tags` | `rfx-ex-014` |
+| Лада | `heat-legend` | `rfx-ex-015` |
+| Арсен | `transient-resolution-note` | `rfx-ex-016` |
+| Даша | `screen-check` | `rfx-ex-017` |
+| Дельта | `self-check` | `rfx-ex-018` |
 
 ### Вторые модули Python и AI
 

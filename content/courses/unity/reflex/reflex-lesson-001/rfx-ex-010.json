@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "rfx-ex-010",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Профиль жителя симулятора",
+  "purpose": "Браузерная задача показывает одну готовую модель для разных представлений, без Unity API.",
+  "request": {
+    "programId": "sim-resident",
+    "speaker": "aravind",
+    "mood": "happy",
+    "text": "В симуляторе имя жителя на карте не совпало с карточкой. Хочу собрать данные одного жителя в целостную запись.",
+    "after": {
+      "mood": "happy",
+      "text": "Карта и карточка прочитали один профиль. Теперь маршрут и имя не расходятся."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Обновил сектор в профиле. Обе части симулятора видят новое значение."
+    }
+  },
+  "statement": "Создай объект `Resident` и выведи его имя и сектор в формате `Лея — Сектор 4`.",
+  "starterCode": "Resident resident = new Resident(\"Лея\", \"Сектор 4\");\n\n// Выведи имя и сектор\n\nsealed class Resident\n{\n    public string Name { get; }\n    public string Sector { get; }\n\n    public Resident(string name, string sector)\n    {\n        Name = name;\n        Sector = sector;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "sector-four",
+      "expectedStdout": "Лея — Сектор 4\n"
+    },
+    {
+      "id": "sector-seven",
+      "replace": [
+        {
+          "from": "new Resident(\"Лея\", \"Сектор 4\")",
+          "to": "new Resident(\"Лея\", \"Сектор 7\")"
+        }
+      ],
+      "expectedStdout": "Лея — Сектор 7\n"
+    }
+  ],
+  "hints": [
+    "У объекта уже есть свойства `Name` и `Sector`.",
+    "Подставь оба свойства в строку и выведи её."
+  ],
+  "solution": "Resident resident = new Resident(\"Лея\", \"Сектор 4\");\nConsole.WriteLine($\"{resident.Name} — {resident.Sector}\");\n\nsealed class Resident\n{\n    public string Name { get; }\n    public string Sector { get; }\n\n    public Resident(string name, string sector)\n    {\n        Name = name;\n        Sector = sector;\n    }\n}\n",
+  "explanation": "Один объект хранит целостный профиль, который могут читать разные части симулятора; в Unity его область регистрации проверяется отдельно.",
+  "difficulty": "easy"
+}

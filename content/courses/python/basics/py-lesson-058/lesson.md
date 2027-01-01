@@ -39,7 +39,6 @@ asyncio.run(main())
 
 ```python run
 import asyncio
-import time
 
 active = peak = 0
 
@@ -53,21 +52,20 @@ async def poll(n, limit):
 
 async def main():
     limit = asyncio.Semaphore(5)
-    start = time.perf_counter()
     await asyncio.gather(*(poll(n, limit) for n in range(40)))
     print("одновременно:", peak)
-    print("прошло", round(time.perf_counter() - start, 1))
+    print("примерно секунд:", ((40 + 5 - 1) // 5) * 0.1)
 
 asyncio.run(main())
 ```
 
 ```text output
 одновременно: 5
-прошло 0.8
+примерно секунд: 0.8
 ```
 
 ```quiz py-q-814
-Почему вышло 0,8 секунды?
+Почему расчёт показывает около 0,8 секунды?
 - [ ] Случайно
 - [x] 40 вопросов по 5 — это 8 заходов по 0,1
 - [ ] 40 · 0,1

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "rfx-ex-018",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отчёт о зависимости для Дельты",
+  "purpose": "Браузерная задача проверяет диагностический результат, не запускает Reflex или Unity.",
+  "request": {
+    "programId": "self-check",
+    "speaker": "delta",
+    "mood": "thinking",
+    "text": "ПОВТОРНЫЙ ЗАПУСК ОСТАНОВЛЕН. ЗАПИШИ КОРОТКИЙ ИТОГ ПРОВЕРКИ, ЧТОБЫ Я НЕ ПОВТОРЯЛ ЕГО ВСЛЕПУЮ.",
+    "after": {
+      "mood": "happy",
+      "text": "СЛУЖБА НАЙДЕНА. МОЖНО ПРОВЕРЯТЬ СЦЕНУ."
+    },
+    "again": {
+      "mood": "worried",
+      "text": "СЛУЖБА НЕ НАЙДЕНА. ОСТАНОВИЛА ПОВТОРНЫЙ ЗАПУСК."
+    }
+  },
+  "statement": "Если `serviceFound` равно `true`, выведи `СЛУЖБА НАЙДЕНА`, иначе — `СЛУЖБА НЕ НАЙДЕНА`.",
+  "starterCode": "bool serviceFound = true;\n\n// Выведи результат проверки\n",
+  "tests": [
+    {
+      "id": "service-found",
+      "expectedStdout": "СЛУЖБА НАЙДЕНА\n"
+    },
+    {
+      "id": "service-missing",
+      "replace": [
+        {
+          "from": "bool serviceFound = true;",
+          "to": "bool serviceFound = false;"
+        }
+      ],
+      "expectedStdout": "СЛУЖБА НЕ НАЙДЕНА\n"
+    }
+  ],
+  "hints": [
+    "Проверь `serviceFound` с помощью `if`.",
+    "Выведи короткое сообщение в обеих ветках."
+  ],
+  "solution": "bool serviceFound = true;\nif (serviceFound)\n{\n    Console.WriteLine(\"СЛУЖБА НАЙДЕНА\");\n}\nelse\n{\n    Console.WriteLine(\"СЛУЖБА НЕ НАЙДЕНА\");\n}\n",
+  "explanation": "Условие проверяет две ветки сообщения в обычном C#; наличие зависимости в контейнере подтверждают Reflex Debugger и PlayMode.",
+  "difficulty": "easy"
+}

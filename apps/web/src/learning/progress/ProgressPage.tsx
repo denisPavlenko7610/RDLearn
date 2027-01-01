@@ -4,21 +4,39 @@ import {useProgressRevision} from '../../infrastructure/cloud/cloud-provider';
 import {useProgressDatabase} from '../../infrastructure/progress/progress-provider';
 import {Icon} from '../../components/Icon';
 import {LoadingState, Page, PageHeader, StateCard} from '../../components/Page';
+import {CharacterArt} from '../../components/companions/CharacterArt';
 import {Button} from '../../components/ui';
 import {messages} from '../../locales/index.ts';
 import type {ProgressDatabase} from '../../infrastructure/progress/database';
-import type {CourseManifest, CoursePackage} from '../content/preview-content';
+import type {CourseManifest, CoursePackage, ExerciseLanguage} from '../content/preview-content';
+import {runnerLanguages, type RunnerLanguage} from '../../../../../packages/runner-protocol/languages.ts';
 import {LevelLadder} from '../courses/LevelLadder';
 import {useLadders} from '../courses/useLadders';
 import {readStoryEnabled} from '../story/story-mode';
 import {summarizeProgress, type ProgressSummary} from './progress-summary';
+import {buildHeroPrograms, type HeroProgramsBySpeaker} from './hero-programs';
 import {buildShiftJournal, type ShiftJournal} from './shift-journal';
 import {SkillList} from './SkillList';
 import {VisitorsLine} from '../info/VisitorsLine';
 import './progress-page.css';
 
 type ProgressState =
-    {status: 'loading'} | {status: 'error'} | {status: 'ready'; summary: ProgressSummary; journal: ShiftJournal};
+    | {status: 'loading'}
+    | {status: 'error'}
+    | {status: 'ready'; summary: ProgressSummary; journal: ShiftJournal; heroPrograms: HeroProgramsBySpeaker[]};
+
+const runnerNames = Object.fromEntries(
+    Object.entries(runnerLanguages).map(([language, {name}]) => [language, name]),
+) as Record<RunnerLanguage, string>;
+const languageNames: Record<ExerciseLanguage, string> = {
+    ...runnerNames,
+    shell: messages.practice.terminal.name,
+    html: messages.practiceCatalog.pages,
+    react: messages.practiceCatalog.react,
+    vue: messages.practiceCatalog.vue,
+    angular: messages.practiceCatalog.angular,
+    playwright: messages.practiceCatalog.playwright,
+};
 
 async function loadCourses(): Promise<CoursePackage[]> {
     const manifestResponse = await fetch('/api/v1/courses');
@@ -37,21 +55,23 @@ async function loadCourses(): Promise<CoursePackage[]> {
 async function loadProgress(
     database: ProgressDatabase,
     storyEnabled: boolean,
-): Promise<{summary: ProgressSummary; journal: ShiftJournal}> {
-    const [lessons, attempts, events] = await database.transaction(
+): Promise<{summary: ProgressSummary; journal: ShiftJournal; heroPrograms: HeroProgramsBySpeaker[]}> {
+    const [lessons, attempts, events, exerciseProgress] = await database.transaction(
         'r',
-        [database.lessonProgress, database.exerciseAttempts, database.achievementEvents],
+        [database.lessonProgress, database.exerciseAttempts, database.achievementEvents, database.exerciseProgress],
         () =>
             Promise.all([
                 database.lessonProgress.toArray(),
                 database.exerciseAttempts.toArray(),
                 database.achievementEvents.toArray(),
+                database.exerciseProgress.toArray(),
             ]),
     );
     const courses = storyEnabled ? await loadCourses() : [];
     return {
         summary: summarizeProgress(lessons, attempts, events),
         journal: buildShiftJournal(courses, lessons, events, storyEnabled),
+        heroPrograms: buildHeroPrograms(courses, exerciseProgress, storyEnabled),
     };
 }
 
@@ -114,6 +134,34 @@ export function ProgressPage() {
                             </div>
                         </dl>
                     </section>
+
+                    {storyEnabled && state.heroPrograms.length > 0 && (
+                        <section aria-labelledby="progress-hero-programs-title" className="progress-hero-programs">
+                            <h2 id="progress-hero-programs-title">{messages.progress.heroPrograms}</h2>
+                            <ul className="progress-hero-list">
+                                {state.heroPrograms.map(({speaker, programs}) => (
+                                    <li className="card progress-hero-card" key={speaker}>
+                                        <CharacterArt name={speaker} mood="happy" />
+                                        <div>
+                                            <h3>{messages.companions.crew[speaker].name}</h3>
+                                            <ul className="progress-hero-program-list">
+                                                {programs.map(program => (
+                                                    <li key={program.id}>
+                                                        <span>{program.title}</span>
+                                                        <small>
+                                                            {program.languages
+                                                                .map(language => languageNames[language])
+                                                                .join(', ')}
+                                                        </small>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
 
                     <section aria-labelledby="progress-achievements-title">
                         <h2 id="progress-achievements-title">{messages.progress.achievements}</h2>

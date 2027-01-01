@@ -113,6 +113,102 @@ print(done, #queue)
 > По такой схеме устроены игровые циклы, браузеры и серверы.
 ```
 
+```compare lua
+local q = {7, 9}
+local handle = print
+while #q > 0 do
+    handle(table.remove(q, 1))
+end
+=== python
+from collections import deque
+q = deque([7, 9])
+handle = print
+while q:
+    handle(q.popleft())
+> В Lua проверяем длину очереди перед извлечением. Обработчик получит сначала 7, затем 9.
+=== javascript
+const q = [7, 9];
+const handle = console.log;
+while (q.length > 0) {
+    handle(q.shift());
+}
+> В Lua проверяем длину очереди перед извлечением. Обработчик получит сначала 7, затем 9.
+=== typescript
+const q = [7, 9];
+const handle = console.log;
+while (q.length > 0) {
+    handle(q.shift());
+}
+> В Lua проверяем длину очереди перед извлечением. Обработчик получит сначала 7, затем 9.
+=== java
+var q = new java.util.ArrayDeque<>(java.util.List.of(7, 9));
+java.util.function.IntConsumer handle = System.out::println;
+while (!q.isEmpty()) {
+    handle.accept(q.removeFirst());
+}
+> В Lua проверяем длину очереди перед извлечением. Обработчик получит сначала 7, затем 9.
+=== csharp
+var q = new Queue<int>(new[] {7, 9});
+Action<int> handle = Console.WriteLine;
+while (q.Count > 0) {
+    handle(q.Dequeue());
+}
+> В Lua проверяем длину очереди перед извлечением. Обработчик получит сначала 7, затем 9.
+=== cpp
+std::deque<int> q{7, 9};
+auto handle = [](int n) { std::cout << n << "\n"; };
+while (!q.empty()) {
+    handle(q.front());
+    q.pop_front();
+}
+> В Lua проверяем длину очереди перед извлечением. Обработчик получит сначала 7, затем 9.
+=== c
+int q[] = {'7', '9'};
+int head = 0;
+int (*handle)(int) = putchar;
+while (head < 2) {
+    handle(q[head++]);
+    putchar('\n');
+}
+> В Lua проверяем длину очереди перед извлечением. Обработчик получит сначала 7, затем 9.
+=== php
+$q = [7, 9];
+$handle = function ($n) { echo $n, PHP_EOL; };
+while ($q) {
+    $handle(array_shift($q));
+}
+> В Lua проверяем длину очереди перед извлечением. Обработчик получит сначала 7, затем 9.
+=== go
+q := []int{7, 9}
+handle := func(n int) { fmt.Println(n) }
+for len(q) > 0 {
+    handle(q[0])
+    q = q[1:]
+}
+> В Lua проверяем длину очереди перед извлечением. Обработчик получит сначала 7, затем 9.
+=== kotlin
+val q = ArrayDeque(listOf(7, 9))
+val handle = { n: Int -> println(n) }
+while (q.isNotEmpty()) {
+    handle(q.removeFirst())
+}
+> В Lua проверяем длину очереди перед извлечением. Обработчик получит сначала 7, затем 9.
+=== swift
+var q = [7, 9]
+let handle = { (n: Int) in print(n) }
+while !q.isEmpty {
+    handle(q.removeFirst())
+}
+> В Lua проверяем длину очереди перед извлечением. Обработчик получит сначала 7, затем 9.
+=== rust
+let mut q = std::collections::VecDeque::from([7, 9]);
+let handle = |n: i32| println!("{}", n);
+while let Some(n) = q.pop_front() {
+    handle(n);
+}
+> В Lua проверяем длину очереди перед извлечением. Обработчик получит сначала 7, затем 9.
+```
+
 ```work
 Ты уже внутри него
 В движках этот цикл написан за тебя: `love.update(dt)` или `Heartbeat` вызывают твой код каждый кадр. Скорость умножают на `dt`, время кадра. Забыл, и на быстром компьютере герой летает.

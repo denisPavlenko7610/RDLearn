@@ -120,6 +120,7 @@ test("publishes small course and exercise indexes separately from route content"
             exercise.optional === true,
         );
         assert.equal(content.request?.speaker, exercise.requestedBy);
+        assert.equal(content.request?.programId, exercise.programId);
         const module = parseAsset(
             assets,
             `content/courses/${content.courseId}.json`,

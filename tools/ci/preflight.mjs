@@ -30,16 +30,29 @@ function readJobs(workflow) {
 
 const succeeds = (command) => spawnSync(command, {shell: true, stdio: 'ignore'}).status === 0;
 
+const python314 = (() => {
+    const command = process.platform === 'win32' ? 'py' : 'python';
+    const args = process.platform === 'win32'
+        ? ['-3.14', '-c', 'import sys; print(sys.executable)']
+        : ['-c', 'import sys; print(sys.executable if sys.version_info[:2] == (3, 14) else "")'];
+    const result = spawnSync(command, args, {encoding: 'utf8'});
+    const executable = result.stdout?.trim();
+    return result.status === 0 && executable ? executable : undefined;
+})();
+
 /** Returns why a CI command cannot run on this machine, or nothing. */
 function skipReason(command) {
     if (command.startsWith('tar ')) return 'packs the release';
     if (command.startsWith('npx playwright install-deps')) return 'installs Linux packages';
     if (command === 'npm run test:firestore' && !succeeds('java -version')) return 'no Java';
+    if (command === 'npm run content:verify-python' && !python314) return 'CPython 3.14 is unavailable';
 }
 
 function run(directory, command, env) {
     console.log(`\n> ${command}`);
-    return spawnSync(command, {cwd: directory, shell: true, stdio: 'inherit', env: {...process.env, CI: 'true', GITHUB_SHA: sha, ...env}}).status === 0;
+    const runEnv = {...process.env, CI: 'true', GITHUB_SHA: sha, ...env};
+    if (command === 'npm run content:verify-python') runEnv.RDLEARN_PYTHON = python314;
+    return spawnSync(command, {cwd: directory, shell: true, stdio: 'inherit', env: runEnv}).status === 0;
 }
 
 const git = (...gitArgs) => execFileSync('git', gitArgs, {encoding: 'utf8'}).trim();

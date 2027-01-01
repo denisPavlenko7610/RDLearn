@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "rfx-ex-015",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Температура каждого перрона",
+  "purpose": "Браузерная задача моделирует раздельные настройки сцен без запуска Unity.",
+  "request": {
+    "programId": "heat-legend",
+    "speaker": "lada",
+    "mood": "thinking",
+    "text": "На карте двух перронов один выглядит холодным, другой — горячим, но я ещё не нанесла подписи. Нужны понятные категории для обоих показаний.",
+    "after": {
+      "mood": "happy",
+      "text": "На карте у каждого перрона свой показатель. Общая схема больше не скрывает разницу."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "На втором перроне появилась умеренная зона. Первый остался холодным."
+    }
+  },
+  "statement": "Для каждого перрона выведи `Холодно`, если температура ниже 5, `Жарко`, если она не меньше 25, иначе — `Умеренно`.",
+  "starterCode": "int temperatureA = 3;\nint temperatureB = 25;\n\n// Определи подпись для каждого перрона\n",
+  "tests": [
+    {
+      "id": "current-readings",
+      "expectedStdout": "Перрон А: Холодно\nПеррон Б: Жарко\n"
+    },
+    {
+      "id": "changed-platform-b",
+      "replace": [
+        {
+          "from": "int temperatureB = 25;",
+          "to": "int temperatureB = 18;"
+        }
+      ],
+      "expectedStdout": "Перрон А: Холодно\nПеррон Б: Умеренно\n"
+    },
+    {
+      "id": "boundary-readings",
+      "replace": [
+        {
+          "from": "int temperatureA = 3;",
+          "to": "int temperatureA = 5;"
+        }
+      ],
+      "expectedStdout": "Перрон А: Умеренно\nПеррон Б: Жарко\n"
+    }
+  ],
+  "hints": [
+    "Проверь температуру каждого перрона по отдельности.",
+    "Используй `if`, `else if` и `else`, чтобы выбрать одну из трёх подписей."
+  ],
+  "solution": "int temperatureA = 3;\nint temperatureB = 25;\nif (temperatureA < 5)\n{\n    Console.WriteLine(\"Перрон А: Холодно\");\n}\nelse if (temperatureA >= 25)\n{\n    Console.WriteLine(\"Перрон А: Жарко\");\n}\nelse\n{\n    Console.WriteLine(\"Перрон А: Умеренно\");\n}\nif (temperatureB < 5)\n{\n    Console.WriteLine(\"Перрон Б: Холодно\");\n}\nelse if (temperatureB >= 25)\n{\n    Console.WriteLine(\"Перрон Б: Жарко\");\n}\nelse\n{\n    Console.WriteLine(\"Перрон Б: Умеренно\");\n}\n",
+  "explanation": "Температура каждой сцены превращается в одну из понятных категорий; реальные области и владельцев настроек проверяют в Play Mode.",
+  "difficulty": "easy"
+}

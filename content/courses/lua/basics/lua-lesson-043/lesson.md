@@ -84,6 +84,63 @@ c
 > Новое событие ждёт своей очереди, даже если его породило самое первое.
 ```
 
+```compare lua
+local q = {7, 9}
+print(table.remove(q, 1))
+=== python
+from collections import deque
+q = deque([7, 9])
+print(q.popleft())
+> В Lua индекс 1 указывает на начало очереди. table.remove возвращает 7 и сдвигает 9 на первое место.
+=== javascript
+const q = [7, 9];
+console.log(q.shift());
+> В Lua индекс 1 указывает на начало очереди. table.remove возвращает 7 и сдвигает 9 на первое место.
+=== typescript
+const q = [7, 9];
+console.log(q.shift());
+> В Lua индекс 1 указывает на начало очереди. table.remove возвращает 7 и сдвигает 9 на первое место.
+=== java
+var q = new java.util.ArrayDeque<>(java.util.List.of(7, 9));
+System.out.println(q.removeFirst());
+> В Lua индекс 1 указывает на начало очереди. table.remove возвращает 7 и сдвигает 9 на первое место.
+=== csharp
+var q = new Queue<int>(new[] {7, 9});
+Console.WriteLine(q.Dequeue());
+> В Lua индекс 1 указывает на начало очереди. table.remove возвращает 7 и сдвигает 9 на первое место.
+=== cpp
+std::deque<int> q{7, 9};
+std::cout << q.front() << "\n";
+q.pop_front();
+> В Lua индекс 1 указывает на начало очереди. table.remove возвращает 7 и сдвигает 9 на первое место.
+=== c
+int q[] = {7, 9};
+int head = 0;
+printf("%d\n", q[head++]);
+> В Lua индекс 1 указывает на начало очереди. table.remove возвращает 7 и сдвигает 9 на первое место.
+=== php
+$q = [7, 9];
+echo array_shift($q), PHP_EOL;
+> В Lua индекс 1 указывает на начало очереди. table.remove возвращает 7 и сдвигает 9 на первое место.
+=== go
+q := []int{7, 9}
+fmt.Println(q[0])
+q = q[1:]
+> В Lua индекс 1 указывает на начало очереди. table.remove возвращает 7 и сдвигает 9 на первое место.
+=== kotlin
+val q = ArrayDeque(listOf(7, 9))
+println(q.removeFirst())
+> В Lua индекс 1 указывает на начало очереди. table.remove возвращает 7 и сдвигает 9 на первое место.
+=== swift
+var q = [7, 9]
+print(q.removeFirst())
+> В Lua индекс 1 указывает на начало очереди. table.remove возвращает 7 и сдвигает 9 на первое место.
+=== rust
+let mut q = std::collections::VecDeque::from([7, 9]);
+println!("{}", q.pop_front().unwrap());
+> В Lua индекс 1 указывает на начало очереди. table.remove возвращает 7 и сдвигает 9 на первое место.
+```
+
 ```work
 Не всё в одном кадре
 Взорвалось сто бочек, каждая породила десять событий, и кадр завис. Очередь помогает: за кадр обрабатывают, сколько успели, остальное в следующем. Игрок не заметит, а рывок заметил бы точно.

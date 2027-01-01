@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "rfx-ex-014",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Посылки двух перронов",
+  "purpose": "Браузерная задача разделяет сценовые данные и не обращается к Unity API.",
+  "request": {
+    "programId": "parcel-scene-tags",
+    "speaker": "timur",
+    "mood": "thinking",
+    "text": "У двух перронов свои посылки. Подпиши каждую отдельно, чтобы при переходе я не унес не ту.",
+    "after": {
+      "mood": "happy",
+      "text": "У каждой сцены своя отметка. Посылки больше не пересекаются."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Обновил номер на втором перроне. Первая отметка осталась на месте."
+    }
+  },
+  "statement": "Выведи код посылки для каждого перрона отдельной строкой.",
+  "starterCode": "string platformA = \"T-41\";\nstring platformB = \"T-52\";\n\n// Подпиши обе посылки\n",
+  "tests": [
+    {
+      "id": "two-platforms",
+      "expectedStdout": "Перрон А: T-41\nПеррон Б: T-52\n"
+    },
+    {
+      "id": "updated-second-platform",
+      "replace": [
+        {
+          "from": "string platformB = \"T-52\";",
+          "to": "string platformB = \"T-58\";"
+        }
+      ],
+      "expectedStdout": "Перрон А: T-41\nПеррон Б: T-58\n"
+    }
+  ],
+  "hints": [
+    "У каждого перрона есть отдельная переменная.",
+    "Выведи каждую с подписью её перрона."
+  ],
+  "solution": "string platformA = \"T-41\";\nstring platformB = \"T-52\";\nConsole.WriteLine($\"Перрон А: {platformA}\");\nConsole.WriteLine($\"Перрон Б: {platformB}\");\n",
+  "explanation": "Сценовые значения должны принадлежать своей области; за пределами браузерной модели это проверяют в отдельных Unity-сценах.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "rfx-ex-016",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Два разрешения службы",
+  "purpose": "Браузерная задача иллюстрирует разные результаты повторного создания, не запускает контейнер.",
+  "request": {
+    "programId": "transient-resolution-note",
+    "speaker": "arsen",
+    "mood": "thinking",
+    "text": "Для проверки вагона каждый новый проход должен получать свежую отметку. Покажи результаты двух разрешений отдельно.",
+    "after": {
+      "mood": "happy",
+      "text": "Две отметки различаются. Для этой проверки свежий экземпляр оказался важен."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Поставил новые номера проходов. Теперь их проще сопоставить с журналом."
+    }
+  },
+  "statement": "Выведи номера двух разрешений отдельными строками в формате `Первое: 41` и `Второе: 42`.",
+  "starterCode": "int firstResolution = 41;\nint secondResolution = 42;\n\n// Выведи оба результата\n",
+  "tests": [
+    {
+      "id": "two-resolutions",
+      "expectedStdout": "Первое: 41\nВторое: 42\n"
+    },
+    {
+      "id": "updated-second-resolution",
+      "replace": [
+        {
+          "from": "int secondResolution = 42;",
+          "to": "int secondResolution = 57;"
+        }
+      ],
+      "expectedStdout": "Первое: 41\nВторое: 57\n"
+    }
+  ],
+  "hints": [
+    "Данные двух разрешений уже хранятся отдельно.",
+    "Выведи каждое число с подписью прохода."
+  ],
+  "solution": "int firstResolution = 41;\nint secondResolution = 42;\nConsole.WriteLine($\"Первое: {firstResolution}\");\nConsole.WriteLine($\"Второе: {secondResolution}\");\n",
+  "explanation": "Разные значения только показывают идею Transient; фактическое создание экземпляров проверяют с Reflex в Unity.",
+  "difficulty": "easy"
+}

@@ -154,7 +154,7 @@ function readArticles(): ArticleManifest[] {
 
 function exerciseLink(exercise: Record<string, unknown>) {
     const {id, title, revision, language, difficulty} = exercise;
-    const request = exercise.request as { speaker: string } | undefined;
+    const request = exercise.request as { speaker: string; programId: string } | undefined;
     return {
         id,
         title,
@@ -163,6 +163,7 @@ function exerciseLink(exercise: Record<string, unknown>) {
         difficulty,
         // A program for a character is extra: it never holds back the lesson or the course.
         optional: request ? true : undefined,
+        programId: request?.programId,
         requestedBy: request?.speaker,
     };
 }

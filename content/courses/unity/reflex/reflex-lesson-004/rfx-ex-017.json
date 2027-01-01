@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "rfx-ex-017",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Логика табло без Unity",
+  "purpose": "Браузерная задача проверяет неожиданное показание экрана, но не подключение Unity-сцены.",
+  "request": {
+    "programId": "screen-check",
+    "speaker": "dasha",
+    "mood": "thinking",
+    "text": "Старый экран иногда присылает яркость буквами, и журнал не может прочитать ответ. Хочу знать, когда показание действительно можно использовать.",
+    "after": {
+      "mood": "happy",
+      "text": "Экран прислал буквы, а журнал остался цел. Неисправное показание теперь заметно."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Проверила числовой ответ экрана. Журнал записал яркость без потери данных."
+    }
+  },
+  "statement": "Через контракт `IScreenReadout` прочитай ответ экрана. Если это целое число, увеличь яркость на 10; иначе выведи `проверить`.",
+  "starterCode": "IScreenReadout readout = new TestScreenReadout();\n// Обработай числовой ответ или выведи сообщение проверки\n\ninterface IScreenReadout\n{\n    string Read();\n}\n\nsealed class TestScreenReadout : IScreenReadout\n{\n    public string Read() => \"E7\";\n}\n",
+  "tests": [
+    {
+      "id": "arrival-message",
+      "expectedStdout": "проверить\n"
+    },
+    {
+      "id": "revised-message",
+      "replace": [
+        {
+          "from": "public string Read() => \"E7\";",
+          "to": "public string Read() => \"60\";"
+        }
+      ],
+      "expectedStdout": "70\n"
+    }
+  ],
+  "hints": [
+    "Прочитай значение через `readout.Read()`.",
+    "Попробуй преобразовать строку через `int.TryParse`; для букв выведи сообщение проверки."
+  ],
+  "solution": "IScreenReadout readout = new TestScreenReadout();\nif (int.TryParse(readout.Read(), out int brightness))\n{\n    Console.WriteLine(brightness + 10);\n}\nelse\n{\n    Console.WriteLine(\"проверить\");\n}\n\ninterface IScreenReadout\n{\n    string Read();\n}\n\nsealed class TestScreenReadout : IScreenReadout\n{\n    public string Read() => \"E7\";\n}\n",
+  "explanation": "Контракт задаёт источник показания, а безопасное преобразование отделяет проверку логики от подключения экрана в Unity.",
+  "difficulty": "easy"
+}

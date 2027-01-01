@@ -252,9 +252,9 @@ station.py
 from pathlib import Path
 
 here = Path("/home/vera/station/src/station/report.py")
-print(here.parent)
-print(here.parent / "defaults.toml")
-print(here.parents[2])
+print(here.parent.as_posix())
+print((here.parent / "defaults.toml").as_posix())
+print(here.parents[2].as_posix())
 ```
 
 ```text output

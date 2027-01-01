@@ -101,6 +101,91 @@ end
 > Просто `count` скопировал бы ноль и больше не менялся. Функция каждый раз читает свежее значение.
 ```
 
+```compare lua
+local function make()
+    local n = 8
+    return {read = function() return n end}
+end
+print(make().read())
+=== python
+def make():
+    n = 8
+    return {"read": lambda: n}
+print(make()["read"]())
+> В Lua функция read помнит локальную n после завершения make. Снаружи доступ к значению даёт вызов read().
+=== javascript
+function make() {
+    const n = 8;
+    return {read: () => n};
+}
+console.log(make().read());
+> В Lua функция read помнит локальную n после завершения make. Снаружи доступ к значению даёт вызов read().
+=== typescript
+function make() {
+    const n = 8;
+    return {read: () => n};
+}
+console.log(make().read());
+> В Lua функция read помнит локальную n после завершения make. Снаружи доступ к значению даёт вызов read().
+=== java
+static class Meter {
+    private final int n = 8;
+    int read() { return n; }
+}
+System.out.println(new Meter().read());
+> Java ограничивает доступ к полю через private. В Lua функция read помнит локальную n после выхода из make.
+=== csharp
+static Func<int> Make() {
+    int n = 8;
+    return () => n;
+}
+Console.WriteLine(Make()());
+> В Lua функция read помнит локальную n после завершения make. Снаружи доступ к значению даёт вызов read().
+=== cpp
+auto make() { int n = 8; return [n] { return n; }; }
+std::cout << make()() << "\n";
+> В Lua функция read помнит локальную n после завершения make. Снаружи доступ к значению даёт вызов read().
+=== c
+int read_value(void) { static int n = 8; return n; }
+printf("%d\n", read_value());
+> В C статическая переменная общая для всех вызовов. В Lua каждый вызов make создаёт отдельную локальную n.
+=== php
+function make() {
+    $n = 8;
+    return ["read" => fn() => $n];
+}
+echo make()["read"](), PHP_EOL;
+> В Lua функция read помнит локальную n после завершения make. Снаружи доступ к значению даёт вызов read().
+=== go
+makeReader := func() func() int {
+    n := 8
+    return func() int { return n }
+}
+fmt.Println(makeReader()())
+> В Lua функция read помнит локальную n после завершения make. Снаружи доступ к значению даёт вызов read().
+=== kotlin
+fun make(): () -> Int {
+    val n = 8
+    return { n }
+}
+println(make()())
+> В Lua функция read помнит локальную n после завершения make. Снаружи доступ к значению даёт вызов read().
+=== swift
+func make() -> () -> Int {
+    let n = 8
+    return { n }
+}
+print(make()())
+> В Lua функция read помнит локальную n после завершения make. Снаружи доступ к значению даёт вызов read().
+=== rust
+fn make() -> impl Fn() -> i32 {
+    let n = 8;
+    move || n
+}
+println!("{}", make()());
+> В Lua функция read помнит локальную n после завершения make. Снаружи доступ к значению даёт вызов read().
+```
+
 ```work
 Чем меньше видно, тем проще менять
 Что лежит в `M`, тем кто-нибудь воспользуется. Поэтому внутренние функции оставляют `local`. Тогда их можно переписать за вечер и никого не предупреждать. В общей библиотеке это бережёт месяцы.

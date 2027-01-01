@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "rfx-ex-013",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Точность модели через контракт",
+  "purpose": "Браузерная задача читает результат проверки через контракт и не запускает Unity или Reflex.",
+  "request": {
+    "programId": "model-accuracy",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "В журнале экспериментов появились ответы новой модели. Команда снова спрашивает, сколько из них верны и на каком объёме была проверка.",
+    "after": {
+      "mood": "happy",
+      "text": "Отчёт читается через контракт. Теперь результат не смешивается с тем, как модель его получила."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Подставил второй отчёт. Экран сохранил формат и показал новые данные."
+    }
+  },
+  "statement": "Выведи число верных ответов и общий размер выборки через контракт `IModelReport` в формате `3 of 5`.",
+  "starterCode": "IModelReport report = new ModelReport();\n// Выведи число верных ответов и общий размер выборки\n\ninterface IModelReport\n{\n    int Correct { get; }\n    int Total { get; }\n}\n\nsealed class ModelReport : IModelReport\n{\n    public int Correct => 3;\n    public int Total => 5;\n}\n",
+  "tests": [
+    {
+      "id": "three-of-five",
+      "expectedStdout": "3 of 5\n"
+    },
+    {
+      "id": "route-v3-report",
+      "replace": [
+        {
+          "from": "public int Correct => 3;",
+          "to": "public int Correct => 2;"
+        },
+        {
+          "from": "public int Total => 5;",
+          "to": "public int Total => 4;"
+        }
+      ],
+      "expectedStdout": "2 of 4\n"
+    }
+  ],
+  "hints": [
+    "В `IModelReport` уже есть свойства с числом верных ответов и размером выборки.",
+    "Выведи оба числа в требуемом формате."
+  ],
+  "solution": "IModelReport report = new ModelReport();\nConsole.WriteLine($\"{report.Correct} of {report.Total}\");\n\ninterface IModelReport\n{\n    int Correct { get; }\n    int Total { get; }\n}\n\nsealed class ModelReport : IModelReport\n{\n    public int Correct => 3;\n    public int Total => 5;\n}\n",
+  "explanation": "Отчёт показывает количество верных ответов и размер выборки; потребитель читает оба значения через контракт.",
+  "difficulty": "easy"
+}

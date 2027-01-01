@@ -1,11 +1,12 @@
 import type {messages} from '../locales/index.ts';
-import support from '../../public/support.json' with {type: 'json'};
+
+declare const __SUPPORT_URL__: string | undefined;
 
 /**
- * The Donatello page. The address lives in public/support.json: ASP.NET and the static build read the same file.
+ * The Donatello page. Vite reads the address from public/support.json, which ASP.NET also serves.
  * While it is empty there is no /support page, footer link or sitemap entry.
  */
-export const supportUrl: string = support.url;
+export const supportUrl: string = typeof __SUPPORT_URL__ === 'string' ? __SUPPORT_URL__ : '';
 
 /** Where a learner reports a mistake: the public issue tracker, which needs a GitHub account. */
 export const issuesUrl = 'https://github.com/denisPavlenko7610/RDLearn/issues';

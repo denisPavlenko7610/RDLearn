@@ -15,6 +15,8 @@ export interface PreviewExerciseLink {
     difficulty: ExerciseDifficulty;
     /** Extra exercises never hold the learner back. */
     optional?: boolean;
+    /** Stable idea shared by language and level variants. */
+    programId?: string;
     /** The character who asked for this program. */
     requestedBy?: StorySpeaker;
 }

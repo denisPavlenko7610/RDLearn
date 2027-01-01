@@ -14,9 +14,9 @@
 from pathlib import Path
 
 report = Path("archive") / "2032" / "report.txt"
-print(report)
+print(report.as_posix())
 print(report.name, report.stem, report.suffix)
-print(report.parent)
+print(report.parent.as_posix())
 print(report.exists())
 ```
 
@@ -52,8 +52,8 @@ parent = archive/2032
 from pathlib import Path
 
 p = Path("logs/day.txt")
-print(p.with_suffix(".bak"), p.with_name("night.txt"))
-print(p.is_absolute(), Path("/tmp/a.txt").is_absolute())
+print(p.with_suffix(".bak").as_posix(), p.with_name("night.txt").as_posix())
+print(p.is_absolute(), Path.home().is_absolute())
 = logs/day.bak logs/night.txt
 = False True
 > Путь без черты в начале — **относительный**: его отсчитывают от папки, из которой запустили программу.
@@ -272,7 +272,7 @@ archive = Path("archive")
 (archive / "readme.md").write_text("об архиве", encoding="utf-8")
 
 for path in sorted(archive.rglob("*.txt")):
-    print(path, path.stat().st_size)
+    print(path.as_posix(), path.stat().st_size)
 ```
 
 ```text output
@@ -324,8 +324,8 @@ def save_report(folder, text):
     return path
 
 archive = Path("archive")
-print(save_report(archive, "утро: тихо"))
-print(save_report(archive, "вечер: ветер"))
+print(save_report(archive, "утро: тихо").as_posix())
+print(save_report(archive, "вечер: ветер").as_posix())
 for path in sorted(archive.iterdir()):
     print(path.name, "→", path.read_text(encoding="utf-8"))
 ```

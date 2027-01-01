@@ -100,7 +100,7 @@ for (const course of courseDirectories) {
 async function execute(source, directory) {
   await mkdir(directory);
   await writeFile(path.join(directory, 'main.py'), source);
-  return run('python', ['-I', 'main.py'], { cwd: directory });
+  return run(process.env.RDLEARN_PYTHON ?? 'python', ['-I', 'main.py'], { cwd: directory });
 }
 
 async function verify(program, index) {

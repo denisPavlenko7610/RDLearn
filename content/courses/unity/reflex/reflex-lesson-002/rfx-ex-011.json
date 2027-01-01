@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "rfx-ex-011",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Аварийный канал через контракт",
+  "purpose": "Браузерная задача показывает работу с каналом через интерфейс, не запускает Reflex.",
+  "request": {
+    "programId": "emergency-channels",
+    "speaker": "zoya",
+    "mood": "thinking",
+    "text": "Сменили передатчик аварийного канала, и табло перестало показывать сообщения. Нужно вернуть сигнал и проверить его отдельно от оборудования.",
+    "after": {
+      "mood": "happy",
+      "text": "Канал ответил через контракт. Можно подключить другой передатчик, не меняя приёмник."
+    },
+    "again": {
+      "mood": "neutral",
+      "text": "Проверила тестовую службу. Контракт сохранился, а текст сообщения изменился."
+    }
+  },
+  "statement": "Вызови сообщение через переменную типа `IStationChannel` и выведи его.",
+  "starterCode": "IStationChannel channel = new EmergencyChannel();\n// Прочитай сообщение через контракт\n\ninterface IStationChannel\n{\n    string Read();\n}\n\nsealed class EmergencyChannel : IStationChannel\n{\n    public string Read() => \"Сигнал принят\";\n}\n",
+  "tests": [
+    {
+      "id": "signal-received",
+      "expectedStdout": "Сигнал принят\n"
+    },
+    {
+      "id": "route-checked",
+      "replace": [
+        {
+          "from": "public string Read() => \"Сигнал принят\";",
+          "to": "public string Read() => \"Маршрут проверен\";"
+        }
+      ],
+      "expectedStdout": "Маршрут проверен\n"
+    }
+  ],
+  "hints": [
+    "У `channel` есть метод `Read`, объявленный в интерфейсе.",
+    "Вызови `channel.Read()` и передай результат в `Console.WriteLine`."
+  ],
+  "solution": "IStationChannel channel = new EmergencyChannel();\nConsole.WriteLine(channel.Read());\n\ninterface IStationChannel\n{\n    string Read();\n}\n\nsealed class EmergencyChannel : IStationChannel\n{\n    public string Read() => \"Сигнал принят\";\n}\n",
+  "explanation": "Потребитель зависит от контракта, а передатчик можно заменить реализацией для другого канала или теста.",
+  "difficulty": "easy"
+}

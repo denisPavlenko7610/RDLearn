@@ -88,6 +88,60 @@ print(report.make({}, 4))
 > Всё, что функция берёт сама, в проверке не подменить. Всё, что ей дали, — можно.
 ```
 
+```compare lua
+local function next_id(read) return read() + 1 end
+print(next_id(function() return 4 end))
+=== python
+def next_id(read): return read() + 1
+print(next_id(lambda: 4))
+> В Lua функцию передают как обычное значение. Скобки в read() запускают её только внутри расчёта.
+=== javascript
+function nextId(read) { return read() + 1; }
+console.log(nextId(() => 4));
+> В Lua функцию передают как обычное значение. Скобки в read() запускают её только внутри расчёта.
+=== typescript
+function nextId(read: () => number) { return read() + 1; }
+console.log(nextId(() => 4));
+> В Lua функцию передают как обычное значение. Скобки в read() запускают её только внутри расчёта.
+=== java
+static int nextId(java.util.function.IntSupplier read) { return read.getAsInt() + 1; }
+System.out.println(nextId(() -> 4));
+> В Lua функцию передают как обычное значение. Скобки в read() запускают её только внутри расчёта.
+=== csharp
+static int NextId(Func<int> read) => read() + 1;
+Console.WriteLine(NextId(() => 4));
+> В Lua функцию передают как обычное значение. Скобки в read() запускают её только внутри расчёта.
+=== cpp
+int nextId(int (*read)()) { return read() + 1; }
+std::cout << nextId([] { return 4; }) << "\n";
+> В Lua функцию передают как обычное значение. Скобки в read() запускают её только внутри расчёта.
+=== c
+int sample(void) { return 4; }
+int next_id(int (*read)(void)) { return read() + 1; }
+printf("%d\n", next_id(sample));
+> В C передаётся указатель на sample. В Lua можно передать безымянную функцию прямо в месте вызова.
+=== php
+function nextId(callable $read) { return $read() + 1; }
+echo nextId(fn() => 4), PHP_EOL;
+> В Lua функцию передают как обычное значение. Скобки в read() запускают её только внутри расчёта.
+=== go
+nextID := func(read func() int) int { return read() + 1 }
+fmt.Println(nextID(func() int { return 4 }))
+> В Lua функцию передают как обычное значение. Скобки в read() запускают её только внутри расчёта.
+=== kotlin
+fun nextId(read: () -> Int) = read() + 1
+println(nextId { 4 })
+> В Lua функцию передают как обычное значение. Скобки в read() запускают её только внутри расчёта.
+=== swift
+func nextID(_ read: () -> Int) -> Int { read() + 1 }
+print(nextID { 4 })
+> В Lua функцию передают как обычное значение. Скобки в read() запускают её только внутри расчёта.
+=== rust
+fn next_id(read: fn() -> i32) -> i32 { read() + 1 }
+println!("{}", next_id(|| 4));
+> В Lua функцию передают как обычное значение. Скобки в read() запускают её только внутри расчёта.
+```
+
 ```work
 Часы и случай передают снаружи
 Сундук с наградой раз в сутки проверяют не сутки, а секунду: функции дают своё время. То же с кубиком: в тесте он всегда выдаёт шесть. Один лишний параметр, и проверить можно что угодно.

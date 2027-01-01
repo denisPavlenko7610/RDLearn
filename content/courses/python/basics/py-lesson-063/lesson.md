@@ -346,7 +346,7 @@ for name in ["gate.PNG", "gate.jpg", "crane.jpg", "note.txt"]:
 PICTURES = {".png", ".jpg"}
 
 def make_plan(folder, prefix):
-    files = sorted(p for p in folder.iterdir() if p.suffix.lower() in PICTURES)
+    files = sorted((p for p in folder.iterdir() if p.suffix.lower() in PICTURES), key=lambda p: p.name)
     return {p: p.with_name(f"{prefix}_{n:03}{p.suffix.lower()}") for n, p in enumerate(files, start=1)}
 
 def check(plan):

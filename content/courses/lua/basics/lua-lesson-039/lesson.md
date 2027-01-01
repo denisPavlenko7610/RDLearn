@@ -4,7 +4,7 @@
 
 ## Архив Горизонта
 
-Вера поправила округление и проверила один пример. Сломался соседний.
+Иона поправила округление и проверила один пример. Сломался соседний.
 
 ```lua run
 local function price(weight)
@@ -89,6 +89,85 @@ print("тест прошёл")
 0 = пустая покупка
 -5 = невозможный вход
 > Четырёх случаев достаточно. Ещё десять чисел между 1000 и 5000 ничего нового не проверят.
+```
+
+```compare lua
+local function twice(n) return n * 2 end
+assert(twice(0) == 0, "zero")
+assert(twice(3) == 6, "three")
+print("pass")
+=== python
+def twice(n): return n * 2
+assert twice(0) == 0, "zero"
+assert twice(3) == 6, "three"
+print("pass")
+> В Python с ключом -O проверки assert пропускаются. В Lua assert остаётся вызовом функции.
+=== javascript
+const twice = n => n * 2;
+if (twice(0) !== 0) throw new Error("zero");
+if (twice(3) !== 6) throw new Error("three");
+console.log("pass");
+> В Lua assert получает условие и подпись случая. При сбое подпись подскажет, какой вход проверялся.
+=== typescript
+const twice = (n: number) => n * 2;
+if (twice(0) !== 0) throw new Error("zero");
+if (twice(3) !== 6) throw new Error("three");
+console.log("pass");
+> В Lua assert получает условие и подпись случая. При сбое подпись подскажет, какой вход проверялся.
+=== java
+java.util.function.IntUnaryOperator twice = n -> n * 2;
+if (twice.applyAsInt(0) != 0) throw new AssertionError("zero");
+if (twice.applyAsInt(3) != 6) throw new AssertionError("three");
+System.out.println("pass");
+> В Lua assert получает условие и подпись случая. При сбое подпись подскажет, какой вход проверялся.
+=== csharp
+static int Twice(int n) => n * 2;
+if (Twice(0) != 0) throw new Exception("zero");
+if (Twice(3) != 6) throw new Exception("three");
+Console.WriteLine("pass");
+> В Lua assert получает условие и подпись случая. При сбое подпись подскажет, какой вход проверялся.
+=== cpp
+auto twice = [](int n) { return n * 2; };
+assert(twice(0) == 0 && "zero");
+assert(twice(3) == 6 && "three");
+std::cout << "pass\n";
+> При определённом NDEBUG проверки assert исчезнут. В Lua assert остаётся обычным вызовом функции.
+=== c
+int twice(int n) { return n * 2; }
+assert(twice(0) == 0 && "zero");
+assert(twice(3) == 6 && "three");
+puts("pass");
+> При определённом NDEBUG проверки assert исчезнут. В Lua assert остаётся обычным вызовом функции.
+=== php
+$twice = fn($n) => $n * 2;
+if ($twice(0) !== 0) throw new Exception("zero");
+if ($twice(3) !== 6) throw new Exception("three");
+echo "pass", PHP_EOL;
+> В Lua assert получает условие и подпись случая. При сбое подпись подскажет, какой вход проверялся.
+=== go
+twice := func(n int) int { return n * 2 }
+if twice(0) != 0 { panic("zero") }
+if twice(3) != 6 { panic("three") }
+fmt.Println("pass")
+> В Lua assert получает условие и подпись случая. При сбое подпись подскажет, какой вход проверялся.
+=== kotlin
+fun twice(n: Int) = n * 2
+check(twice(0) == 0) { "zero" }
+check(twice(3) == 6) { "three" }
+println("pass")
+> В Lua assert получает условие и подпись случая. При сбое подпись подскажет, какой вход проверялся.
+=== swift
+func twice(_ n: Int) -> Int { n * 2 }
+precondition(twice(0) == 0, "zero")
+precondition(twice(3) == 6, "three")
+print("pass")
+> В Lua assert получает условие и подпись случая. При сбое подпись подскажет, какой вход проверялся.
+=== rust
+fn twice(n: i32) -> i32 { n * 2 }
+assert_eq!(twice(0), 0, "zero");
+assert_eq!(twice(3), 6, "three");
+println!("pass");
+> В Lua assert получает условие и подпись случая. При сбое подпись подскажет, какой вход проверялся.
 ```
 
 ```work
