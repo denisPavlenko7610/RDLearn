@@ -128,6 +128,34 @@ test("accepts a lesson without a story and rejects an unknown character", async 
   });
 });
 
+test("accepts legacy lesson story data and rejects an unknown story-line speaker", async () => {
+  await withCourseFixture(async (fixtureRoot) => {
+    const lessonPath = path.join(
+      fixtureRoot,
+      "content",
+      "courses",
+      "csharp",
+      "basic",
+      "cs-lesson-001",
+      "lesson.json",
+    );
+    const lesson = JSON.parse(await readFile(lessonPath, "utf8"));
+    const { lines, ...legacyStory } = lesson.story;
+    lesson.story = legacyStory;
+    await writeFile(lessonPath, JSON.stringify(lesson), "utf8");
+
+    const legacy = runValidator(fixtureRoot);
+    assert.equal(legacy.status, 0, legacy.error?.message ?? legacy.stderr);
+
+    lesson.story.lines = lines;
+    lesson.story.lines[0].speaker = "nora";
+    await writeFile(lessonPath, JSON.stringify(lesson), "utf8");
+    const unknown = runValidator(fixtureRoot);
+    assert.equal(unknown.status, 1, unknown.stdout);
+    assert.match(unknown.stderr, /story\/lines\/0\/speaker/);
+  });
+});
+
 test("returns a failing exit code for malformed content JSON", async () => {
   await withCourseFixture(async (fixtureRoot) => {
     const exercisePath = path.join(

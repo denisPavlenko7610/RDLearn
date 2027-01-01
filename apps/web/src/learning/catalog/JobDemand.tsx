@@ -3,6 +3,7 @@ import type {MarketMetric} from './demand-scores';
 
 const number = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 1});
 const date = new Intl.DateTimeFormat('ru-RU', {timeZone: 'UTC'});
+const starPath = 'M13 2 15 9 23 9 16 14 17 22 11 17 3 22 7 14 2 9 9 9Z';
 const text = messages.courseCatalog.direction.demand;
 
 export function JobDemand({metric}: {metric?: MarketMetric}) {
@@ -25,9 +26,12 @@ export function JobDemand({metric}: {metric?: MarketMetric}) {
                                 key={i}
                                 viewBox="0 0 24 24"
                                 aria-hidden="true"
-                                fill={i < stars ? 'currentColor' : 'none'}
+                                fill={i >= stars ? 'none' : i + 1 <= stars ? 'currentColor' : 'transparent'}
                             >
-                                <path d="M13 2 15 9 23 9 16 14 17 22 11 17 3 22 7 14 2 9 9 9Z" />
+                                <path d={starPath} />
+                                {stars === i + 0.5 && (
+                                    <path d={starPath} fill="currentColor" clipPath="inset(0 50% 0 0)" />
+                                )}
                             </svg>
                         ))}
                     </span>

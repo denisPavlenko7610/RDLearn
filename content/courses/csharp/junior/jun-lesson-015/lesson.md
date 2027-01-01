@@ -97,9 +97,43 @@ class StreetLamp : Lamp
 > Объект — `StreetLamp`, поэтому работает его метод, а он берёт 10 у базового.
 ```
 
+## `new` скрывает метод
+
+Модификатор `new` в объявлении метода скрывает одноимённый метод предка, но не переопределяет его. Сравни оба варианта на ссылках к одному объекту:
+
+```predict csj-q-045
+Что выведет программа?
+---
+MaintenanceDrone drone = new MaintenanceDrone();
+Drone baseView = drone;
+MaintenanceDrone specificView = drone;
+
+Console.WriteLine(baseView.ChargeReport());
+Console.WriteLine(specificView.ChargeReport());
+Console.WriteLine(baseView.RouteReport());
+Console.WriteLine(specificView.RouteReport());
+
+class Drone
+{
+    public virtual string ChargeReport() => "base charge";
+    public virtual string RouteReport() => "base route";
+}
+
+class MaintenanceDrone : Drone
+{
+    public override string ChargeReport() => "maintenance charge";
+    public new string RouteReport() => "maintenance route";
+}
+= maintenance charge
+= maintenance charge
+= base route
+= maintenance route
+> Обе переменные ссылаются на один объект. `override` выбирает метод по типу объекта, а `new` — по статическому типу, то есть типу переменной, указанному при объявлении.
+```
+
 ## Когда наследование не нужно
 
-Наследник должен быть разновидностью базового класса. Робот *имеет* батарею, но не *является* батареей: в этом случае батарею хранят в поле.
+Наследник должен быть разновидностью базового класса. Робот _имеет_ батарею, но не _является_ батареей: в этом случае батарею хранят в поле.
 
 ```compare csharp
 Device device = new Sensor();

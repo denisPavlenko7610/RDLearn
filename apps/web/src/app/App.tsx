@@ -50,6 +50,7 @@ const KnowledgeArticlePage = lazy(() =>
 const MissingKnowledgeArticle = lazy(() =>
     import('../learning/knowledge/KnowledgeArticlePage').then(m => ({default: m.MissingKnowledgeArticle})),
 );
+const SearchPage = lazy(() => import('../learning/search/SearchPage').then(m => ({default: m.SearchPage})));
 
 /** Lessons once had their ids in the address; saved links still open them. */
 function OldLessonAddress({courseId, lessonId}: {courseId: string; lessonId: string}) {
@@ -96,6 +97,7 @@ export default function resolveRoute(path: string) {
     }
     if (path === '/settings') return <SettingsPage />;
     if (path === '/projects') return <ProjectsPage />;
+    if (path === '/search') return <SearchPage />;
     if (path === '/knowledge') {
         return (
             <ContentRoute<ArticleCatalog>

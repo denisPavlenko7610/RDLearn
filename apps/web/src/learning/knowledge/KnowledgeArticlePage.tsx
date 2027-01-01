@@ -1,40 +1,41 @@
 import {Page, PageHeader, StateCard} from '../../components/Page';
 import {BookmarkToggle} from '../bookmarks/BookmarkToggle';
 import {LessonArticle} from '../lessons/LessonArticle';
-import {messages} from '../../locales/index.ts';
+import {ArticleComparisons} from '../lessons/activities/LessonCompare';
+import {knowledgeMessages} from '../../locales/ru-knowledge.ts';
 import {articleBodyMarkdown, articleOutline, type ArticleOutlineItem} from './knowledge-article-model.ts';
 import type {ArticleDetail} from './knowledge-catalog.ts';
 import '../lessons/lesson-page.css';
 import './knowledge-article.css';
 
-const text = messages.knowledge;
+const text = knowledgeMessages;
 
-function OutlineItems({items}: {items: ArticleOutlineItem[]}) {
+function OutlineItems({items}: { items: ArticleOutlineItem[] }) {
     return (
         <ul>
             {items.map(item => (
                 <li key={item.id}>
                     <a href={'#' + item.id}>{item.text}</a>
-                    {item.children.length > 0 && <OutlineItems items={item.children} />}
+                    {item.children.length > 0 && <OutlineItems items={item.children}/>}
                 </li>
             ))}
         </ul>
     );
 }
 
-function ArticleContents({markdown}: {markdown: string}) {
+function ArticleContents({markdown}: { markdown: string }) {
     const items = articleOutline(markdown);
     if (items.length === 0) return null;
 
     return (
         <nav className="lesson-toc knowledge-article-toc" aria-label={text.contents}>
             <h2>{text.contents}</h2>
-            <OutlineItems items={items} />
+            <OutlineItems items={items}/>
         </nav>
     );
 }
 
-export function KnowledgeArticlePage({article}: {article: ArticleDetail}) {
+export function KnowledgeArticlePage({article}: { article: ArticleDetail }) {
     const bodyMarkdown = articleBodyMarkdown(article.markdown, article.title);
     const relatedExercises = article.relatedLessons.flatMap(lesson => lesson.exercises ?? []);
 
@@ -44,16 +45,18 @@ export function KnowledgeArticlePage({article}: {article: ArticleDetail}) {
             documentTitle={`${article.title} — ${text.title} | RDLearn`}
             crumbs={[{label: text.title, href: '/knowledge'}, {label: article.title}]}
         >
-            <PageHeader title={article.title} description={article.description} />
+            <PageHeader title={article.title} description={article.description}/>
             <div className="knowledge-article-toolbar">
-                <BookmarkToggle targetType="article" targetId={article.id} />
+                <BookmarkToggle targetType="article" targetId={article.id}/>
                 <p>{text.verifiedVersion(article.verifiedVersion)}</p>
             </div>
             <aside className="knowledge-article-aside">
-                <ArticleContents markdown={bodyMarkdown} />
+                <ArticleContents markdown={bodyMarkdown}/>
             </aside>
             <article className="knowledge-article-body">
-                <LessonArticle markdown={bodyMarkdown} />
+                <ArticleComparisons key={article.id}>
+                    <LessonArticle markdown={bodyMarkdown}/>
+                </ArticleComparisons>
             </article>
             {article.relatedLessons.length > 0 && (
                 <section className="knowledge-article-section">

@@ -107,6 +107,34 @@ test('stories continue on the next page', () => {
     assert.notEqual(getCompanionLine(nextVisit).text, getCompanionLine(talk).text);
 });
 
+test('authored lesson stories play in order, then return to chatter', () => {
+    const storyLines = [
+        {speaker: 'aravind', text: 'Первая история этой темы.'},
+        {speaker: 'mira', text: 'Вторая история этой темы.'},
+    ];
+    const initial = startTalk('/learn/csharp-basic/cs-lesson-001');
+    const talk = continueTalk(initial, {type: 'lesson', lessonId: 'cs-lesson-001', storyLines});
+
+    assert.equal(talk.speaker, 'aravind');
+    assert.equal(getCompanionLine(talk).text, storyLines[0].text);
+
+    const second = continueTalk(talk, {type: 'next'});
+    assert.equal(second.speaker, 'mira');
+    assert.equal(getCompanionLine(second).text, storyLines[1].text);
+
+    const ordinary = continueTalk(second, {type: 'next'});
+    assert.equal(getCompanionLine(ordinary).text, crew.mira.chatter[0].text);
+});
+
+test('a lesson without authored story lines keeps its lesson-number character', () => {
+    const initial = startTalk('/learn/csharp-basic/cs-lesson-002');
+    const legacy = continueTalk(initial, {type: 'lesson', lessonId: 'cs-lesson-002'});
+
+    assert.equal(initial.speaker, 'ren');
+    assert.equal(legacy.speaker, 'ren');
+    assert.equal(getCompanionLine(legacy).text, getCompanionLine(initial).text);
+});
+
 test('damaged or unavailable storage starts the stories from the beginning', () => {
     for (const value of ['{', 'null', '[]', '{"mira":-1,"ren":"2","fox":3}']) {
         assert.deepEqual(readTalkPositions(createStorage(value)), {});

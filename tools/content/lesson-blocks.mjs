@@ -53,6 +53,19 @@ const isChart = ({ language, source }) => language === 'pandas' && source.includ
 
 const serviceHeadings = /^## (?:Цель|Перед началом|Ограничения проверки|Практика.*|Начальный код)$/m;
 
+export function findCompareProblems(blocks) {
+  const problems = [];
+  for (const block of blocks.filter(({ language }) => language === 'compare')) {
+    const comparison = parseCompare(block.flags[0], block.source);
+    if (!comparison) {
+      problems.push('has a compare block without a known language or framework, code or "=== language" parts with code and a ">" note');
+    } else if (findMissingVersions(comparison).length > 0) {
+      problems.push(`has a compare block without ${findMissingVersions(comparison).join(', ')}`);
+    }
+  }
+  return problems;
+}
+
 /**
  * Checks the lesson standard; reviewed lessons must also be interactive and have a story.
  * Courses practised in a local editor or in the terminal simulator have no code that the runner can execute.
@@ -127,14 +140,7 @@ export function findLessonProblems(markdown, status, { runnable = true } = {}) {
   if (blocks.some((block) => block.language === 'work' && !parseWork(block.source))) {
     problems.push('has a work block without a title and text up to 600 characters, or with an empty "--- language" code');
   }
-  for (const block of blocks.filter(({ language }) => language === 'compare')) {
-    const comparison = parseCompare(block.flags[0], block.source);
-    if (!comparison) {
-      problems.push('has a compare block without a known language or framework, code or "=== language" parts with code and a ">" note');
-    } else if (findMissingVersions(comparison).length > 0) {
-      problems.push(`has a compare block without ${findMissingVersions(comparison).join(', ')}`);
-    }
-  }
+  problems.push(...findCompareProblems(blocks));
   if (readQuestionBlocks(text).some((block) => block.id === undefined)) {
     problems.push('has a quiz, predict, fill or ask block without a permanent ID such as "cs-q-001" after its name');
   }

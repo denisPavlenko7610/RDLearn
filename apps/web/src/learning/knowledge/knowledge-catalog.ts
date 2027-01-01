@@ -34,39 +34,23 @@ export interface ArticleDetail extends ArticleSummary {
     markdown: string;
 }
 
-const categoryLabels: Record<string, string> = {
-    arrays: 'Массивы',
-    async: 'Асинхронность',
-    await: 'Асинхронность',
-    branching: 'Ветвление',
-    classes: 'Классы',
-    collections: 'Коллекции',
-    comparison: 'Сравнения',
-    conditions: 'Условия',
-    csharp: 'C#',
-    generics: 'Обобщения',
-    oop: 'Объектно-ориентированное программирование',
-    operators: 'Операторы',
-    objects: 'Объекты',
-    syntax: 'Синтаксис',
-    tasks: 'Задачи',
-    unity: 'Unity',
-};
-
-function categoryLabel(id: string): string {
-    return categoryLabels[id] ?? id.replaceAll('-', ' ');
+function categoryLabel(id: string, labels: Readonly<Record<string, string>>): string {
+    return labels[id] ?? id.replaceAll('-', ' ');
 }
 
 function normalize(value: string): string {
     return value.trim().toLocaleLowerCase('ru');
 }
 
-export function articleCategories(articles: readonly ArticleSummary[]): ArticleCategory[] {
-    return [...new Set(articles.flatMap(({tags}) => tags))].sort().map(id => ({id, label: categoryLabel(id)}));
+export function articleCategories(
+    articles: readonly ArticleSummary[],
+    labels: Readonly<Record<string, string>>,
+): ArticleCategory[] {
+    return [...new Set(articles.flatMap(({tags}) => tags))].sort().map(id => ({id, label: categoryLabel(id, labels)}));
 }
 
-export function articleCategoryLabel(id: string): string {
-    return categoryLabel(id);
+export function articleCategoryLabel(id: string, labels: Readonly<Record<string, string>>): string {
+    return categoryLabel(id, labels);
 }
 
 export function filterArticleSummaries(

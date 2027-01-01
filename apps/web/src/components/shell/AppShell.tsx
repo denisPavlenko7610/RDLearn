@@ -1,5 +1,5 @@
 import {lazy, Suspense, useEffect, useReducer, useState, type ReactNode} from 'react';
-import {supportUrl} from '../../app/site-links.ts';
+import {knowledgeUrl, supportUrl} from '../../app/site-links.ts';
 import {trackActivity} from '../../learning/journey/study-pause';
 import {
     continueTalk,
@@ -14,61 +14,15 @@ import {messages} from '../../locales/index.ts';
 import {useCharactersVisible} from '../companions/CharacterArt';
 import {CompanionContext} from '../companions/companion-context';
 import {Footer} from './Footer';
-import {Icon, type IconName} from '../Icon';
+import {Icon} from '../Icon';
+import {getLearningItems, isCurrent, personalItems, type NavItem} from './navigation';
 import '../../styles/shell.css';
 
 /** The lines of the whole crew are large, so they do not hold back the first screen. */
 const Companion = lazy(() => import('../companions/Companion').then(m => ({default: m.Companion})));
 
-interface NavItem {
-    href: string;
-    label: string;
-    icon: IconName;
-    desktopOnly?: boolean;
-    /** When the item is current; without it only its own page counts. */
-    matches?: (path: string) => boolean;
-}
-
-/** A lesson, a task or a check: the learner is studying, not choosing a course. */
-const studyPath = /^\/(practice|check)\/|^\/learn\/[^/]+\//;
-const coursePagePath = /^\/learn\/[^/]+$/;
-
-function getLearningItems(coursePath: string): NavItem[] {
-    return [
-        {href: '/', label: messages.shell.overview, icon: 'home'},
-        {
-            href: coursePath,
-            label: messages.shell.learning,
-            icon: 'book',
-            // Until the course is known the address is the catalog, which has its own item.
-            matches: path => studyPath.test(path) || (path === coursePath && coursePagePath.test(path)),
-        },
-        {
-            href: '/learn',
-            label: messages.shell.map,
-            icon: 'map',
-            matches: path =>
-                path === '/learn' ||
-                path.startsWith('/directions/') || path.startsWith('/courses/') ||
-                (coursePagePath.test(path) && path !== coursePath),
-        },
-        {href: '/playground', label: messages.shell.playground, icon: 'terminal'},
-        {href: '/projects', label: messages.footer.links.projects, icon: 'code', desktopOnly: true},
-    ];
-}
-
-const personalItems: NavItem[] = [
-    {href: '/progress', label: messages.shell.progress, icon: 'chart'},
-    {href: '/bookmarks', label: messages.shell.bookmarks, icon: 'bookmark', desktopOnly: true},
-    {href: '/settings', label: messages.shell.settings, icon: 'settings', desktopOnly: true},
-];
-
 /** Kept off the study screens; on phones the footer link is enough. */
 const supportItem: NavItem = {href: '/support', label: messages.shell.support, icon: 'heart', desktopOnly: true};
-
-function isCurrent({href, matches}: NavItem, path: string): boolean {
-    return matches ? matches(path) : path === href;
-}
 
 function NavGroup({title, items, path}: {title: string; items: NavItem[]; path: string}) {
     return (
@@ -128,7 +82,11 @@ export function AppShell({path, moving, children}: AppShellProps) {
                     </span>
                 </a>
                 <nav className="shell-nav" aria-label={messages.shell.mainNavigation}>
-                    <NavGroup title={messages.shell.learningGroup} items={getLearningItems(coursePath)} path={path} />
+                    <NavGroup
+                        title={messages.shell.learningGroup}
+                        items={getLearningItems(coursePath, knowledgeUrl)}
+                        path={path}
+                    />
                     <NavGroup
                         title={messages.shell.personalGroup}
                         items={supportUrl && !hasCompanion(path) ? [...personalItems, supportItem] : personalItems}

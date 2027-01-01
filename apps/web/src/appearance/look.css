@@ -594,6 +594,7 @@
 
 :root:is([data-look='anime'], [data-look='manga'], [data-look='neon']) {
     /* Scene behind the whole page. Every text block below has its own solid surface. */
+
     & .shell {
         isolation: isolate;
         background: none;
@@ -608,6 +609,7 @@
     }
 
     /* Reading and coding stay calm: the scene is almost hidden there. */
+
     & .shell:has(.lesson-preview, .practice-page)::before {
         opacity: 0.16;
     }
@@ -668,10 +670,9 @@
     & .card-link,
     & .button-primary,
     & .button-secondary {
-        transition:
-            transform 0.15s,
-            border-color 0.15s,
-            background-color 0.15s;
+        transition: transform 0.15s,
+        border-color 0.15s,
+        background-color 0.15s;
     }
 
     & .card-link:hover {
@@ -699,6 +700,7 @@
     }
 
     /* Text that normally lies on the page background gets a surface of its own. */
+
     & .catalog-filters,
     & .info-section,
     & .info-page > p,
@@ -763,6 +765,7 @@
     }
 
     /* Page banner: scene, livery stripes and a character beside the title. */
+
     & .page-header,
     & .home-hero {
         position: relative;
@@ -788,10 +791,9 @@
         position: absolute;
         z-index: -2;
         inset: 0 0 0 40%;
-        background:
-            linear-gradient(118deg, transparent 58%, var(--look-livery) 58% 60%, transparent 60% 62%),
-            linear-gradient(118deg, transparent 66%, var(--look-accent) 66% 70%, transparent 70%),
-            radial-gradient(circle, var(--look-text) 1px, transparent 1.5px) 0 0 / 9px 9px;
+        background: linear-gradient(118deg, transparent 58%, var(--look-livery) 58% 60%, transparent 60% 62%),
+        linear-gradient(118deg, transparent 66%, var(--look-accent) 66% 70%, transparent 70%),
+        radial-gradient(circle, var(--look-text) 1px, transparent 1.5px) 0 0 / 9px 9px;
         opacity: 0.45;
         mask-image: linear-gradient(90deg, transparent, #000 60%);
     }
@@ -828,6 +830,31 @@
         --art-height: 16.7rem;
     }
 
+    & .course-catalog {
+        container-type: inline-size;
+    }
+
+    @container (min-width: 54rem) {
+        & .course-catalog > .page-header:has(.character-mira) {
+            --portrait-rise: 3rem;
+            margin-top: var(--portrait-rise);
+            overflow: visible;
+
+            &::after {
+                border-radius: inherit;
+            }
+
+            & .character-mira {
+                top: calc(-1 * var(--portrait-rise));
+                right: 4%;
+                width: 14rem;
+                height: calc(100% + var(--portrait-rise));
+                object-fit: cover;
+                object-position: center top;
+            }
+        }
+    }
+
     & .home-hero {
         grid-template-rows: minmax(12rem, 1fr) auto;
         gap: 0 var(--space-6);
@@ -858,6 +885,7 @@
 
 :root[data-look='manga'] {
     /* Plain paper: a dot screen over the whole page distracts from the content. */
+
     & .shell::before,
     & .shell:has(.lesson-preview, .practice-page)::before {
         opacity: 1;
@@ -912,15 +940,16 @@
     }
 
     /* Speed lines converge behind the character. */
+
     & .page-header::after,
     & .home-hero::after {
         inset: 0;
         background: repeating-conic-gradient(
-            from 0deg at 82% 50%,
-            var(--look-text) 0 0.5deg,
-            transparent 0.6deg 2.6deg,
-            var(--look-text) 2.6deg 3.6deg,
-            transparent 3.7deg 7deg
+                from 0deg at 82% 50%,
+                var(--look-text) 0 0.5deg,
+                transparent 0.6deg 2.6deg,
+                var(--look-text) 2.6deg 3.6deg,
+                transparent 3.7deg 7deg
         );
         opacity: 0.9;
         mask-image: radial-gradient(circle at 82% 50%, transparent 7rem, #000 22rem);
@@ -960,6 +989,7 @@
     }
 
     /* Tektur is wider than the other display faces. */
+
     & .home-hero h1 {
         font-size: clamp(1.75rem, 3.4vw, 2.75rem);
         line-height: 1.15;
@@ -993,6 +1023,7 @@
         }
 
         /* A small portrait keeps the button on the first screen of a phone. */
+
         & .home-hero .character-art {
             grid-area: auto;
             width: 6rem;
@@ -1043,6 +1074,7 @@
         }
 
         /* A code name such as Console.WriteLine has to fit in one line. */
+
         & .home-hero h1 {
             font-size: clamp(1.25rem, 7vw, 1.75rem);
             overflow-wrap: anywhere;

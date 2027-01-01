@@ -34,6 +34,15 @@ import {useNextStep} from '../../learning/journey/useNextStep';
 import {useOpenSnippets} from '../editor/useOpenSnippets';
 import {usePanel} from '../hooks/usePanel';
 import {confirmSourceReset} from '../editor/source-reset';
+import {
+    isPlaygroundLanguage,
+    playgroundDraftId,
+    playgroundLanguages,
+    playgroundStarterCode,
+    readPlaygroundLanguage,
+    savePlaygroundLanguage,
+    type PlaygroundLanguage,
+} from '../playground-language';
 import {ExercisePanel, PracticeHeading} from '../components/ExercisePanel';
 import {EditorPanel} from '../components/EditorPanel';
 import {ResultPanel} from '../components/ResultPanel';
@@ -52,9 +61,6 @@ import '../../styles/App.css';
 
 /** The pretend computer with Git and Docker is large: only the exercises about commands load it. */
 const TerminalPanel = lazy(() => import('../terminal/TerminalPanel').then(module => ({default: module.TerminalPanel})));
-
-const playgroundStarterCode = `string name = "RDLearn";
-Console.WriteLine($"Hello, {name}!");`;
 
 // The former demo starter has no entry point; replace it when it was autosaved unchanged.
 const formerPlaygroundStarterCode = `public static class Solution
@@ -85,25 +91,65 @@ export default function Practice({exercise: ownExercise, lessonHref}: PracticePr
         const id = new URLSearchParams(window.location.search).get('lessonExample');
         return id ? {id, example: readPlaygroundExample(id)} : undefined;
     });
+    const [playgroundLanguage, choosePlaygroundLanguage] = useState<PlaygroundLanguage>(() =>
+        isPlaygroundLanguage(transferredExample?.example?.language)
+            ? transferredExample.example.language
+            : readPlaygroundLanguage(),
+    );
     useEffect(() => {
         if (transferredExample) clearPlaygroundExample(transferredExample.id);
     }, [transferredExample]);
+    useEffect(() => {
+        const transferredLanguage = transferredExample?.example?.language;
+        if (!ownExercise && (!transferredLanguage || isPlaygroundLanguage(transferredLanguage)))
+            savePlaygroundLanguage(playgroundLanguage);
+    }, [ownExercise, playgroundLanguage, transferredExample]);
     const exercise = useMemo(
         () => ownExercise && exerciseInLanguage(ownExercise, chosenLanguage),
         [ownExercise, chosenLanguage],
     );
-    if (!exercise || !ownExercise?.languages)
+    if (!ownExercise) {
+        const transferred = transferredExample?.example;
+        if (transferred && !isPlaygroundLanguage(transferred.language))
+            return (
+                <PracticePage
+                    exercise={undefined}
+                    lessonHref={lessonHref}
+                    initialCode={transferred.source}
+                    initialLanguage={transferred.language}
+                    draftExerciseId={'lesson-example-' + transferredExample.id}
+                />
+            );
+
+        const initialCode =
+            transferred?.language === playgroundLanguage
+                ? transferred.source
+                : playgroundStarterCode(playgroundLanguage);
         return (
             <PracticePage
-                exercise={exercise}
+                key={playgroundLanguage}
+                exercise={undefined}
                 lessonHref={lessonHref}
-                initialCode={transferredExample?.example?.source}
-                initialLanguage={transferredExample?.example?.language}
+                initialCode={initialCode}
+                initialLanguage={playgroundLanguage}
                 draftExerciseId={
-                    transferredExample?.example ? 'lesson-example-' + transferredExample.id : undefined
+                    transferred
+                        ? playgroundDraftId(playgroundLanguage, transferredExample.id, transferred.language)
+                        : playgroundDraftId(playgroundLanguage)
+                }
+                languageChoice={
+                    <LanguageChoice
+                        languages={playgroundLanguages}
+                        value={playgroundLanguage}
+                        onChange={language => {
+                            if (isPlaygroundLanguage(language)) choosePlaygroundLanguage(language);
+                        }}
+                    />
                 }
             />
         );
+    }
+    if (!exercise || !ownExercise.languages) return <PracticePage exercise={exercise} lessonHref={lessonHref} />;
     return (
         <PracticePage
             key={exercise.language}
@@ -138,11 +184,14 @@ function PracticePage({
 }: PracticePageProps) {
     const revision = exercise?.revision ?? 1;
     const language = initialLanguage ?? (isRunnerLanguage(exercise?.language) ? exercise.language : 'csharp');
-    const initialCode = transferredCode ?? exercise?.starterCode ?? playgroundStarterCode;
+    const initialCode =
+        transferredCode ??
+        exercise?.starterCode ??
+        playgroundStarterCode(isPlaygroundLanguage(language) ? language : 'csharp');
 
     const progressDatabase = useProgressDatabase();
     const tellCompanion = useCompanion();
-    useCompanionLesson(exercise?.lesson.id, exercise?.courseId);
+    useCompanionLesson(exercise?.lesson.id, exercise?.courseId, exercise?.lesson.storyLines);
     const storyEnabled = readStoryEnabled();
     const [theme] = useTheme();
     const [stdin, setStdin] = useState('');
@@ -413,7 +462,7 @@ function PracticePage({
                     )
                 }
             >
-                <PracticeHeading exercise={exercise} lessonHref={lessonHref} />
+                <PracticeHeading exercise={exercise} lessonHref={lessonHref} language={language} />
                 {languageChoice}
                 {!exercise && draft.progressError && <p role="alert">{draft.progressError}</p>}
 

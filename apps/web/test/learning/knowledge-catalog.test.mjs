@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {articleCategories, filterArticleSummaries} from '../../src/learning/knowledge/knowledge-catalog.ts';
+import {knowledgeMessages} from '../../src/locales/ru-knowledge.ts';
+import {articleCategories, articleCategoryLabel, filterArticleSummaries} from '../../src/learning/knowledge/knowledge-catalog.ts';
 
 const articles = [
     {
@@ -22,11 +23,12 @@ const articles = [
 ];
 
 test('article categories come from public tags and have readable labels', () => {
-    assert.deepEqual(articleCategories(articles), [
+    assert.deepEqual(articleCategories(articles, knowledgeMessages.tagLabels), [
         {id: 'collections', label: 'Коллекции'},
         {id: 'csharp', label: 'C#'},
         {id: 'syntax', label: 'Синтаксис'},
     ]);
+    assert.equal(articleCategoryLabel('future-tag', knowledgeMessages.tagLabels), 'future tag');
 });
 
 test('article catalog filters by category, title, and aliases without case sensitivity', () => {
@@ -37,6 +39,6 @@ test('article catalog filters by category, title, and aliases without case sensi
 
 test('clearing the query and category restores every article, and an empty catalog stays empty', () => {
     assert.deepEqual(filterArticleSummaries(articles, '', ''), articles);
-    assert.deepEqual(articleCategories([]), []);
+    assert.deepEqual(articleCategories([], knowledgeMessages.tagLabels), []);
     assert.deepEqual(filterArticleSummaries([], '', ''), []);
 });

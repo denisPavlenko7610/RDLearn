@@ -62,6 +62,7 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'unity-scene': 'theatre',
     'unity-scripts': 'workshop',
     'unity-movement': 'station',
+    'unity-2d': 'arena',
     'unity-reflex-core': 'controlDesk',
     // lua-basics
     'lua-first-steps': 'terminal',

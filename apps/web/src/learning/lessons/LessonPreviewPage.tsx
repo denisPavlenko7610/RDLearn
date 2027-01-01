@@ -55,7 +55,7 @@ export function LessonPreviewPage({content: ownContent}: {content: LessonPreview
         </a>
     );
     const tellCompanion = useCompanion();
-    useCompanionLesson(content.id, content.course.id);
+    useCompanionLesson(content.id, content.course.id, content.story?.lines);
     useEffect(() => trackEvent({name: 'lesson_open', id: content.id}), [content.id]);
     useEffect(() => {
         let active = true;

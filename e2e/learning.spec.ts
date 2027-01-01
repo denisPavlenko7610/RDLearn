@@ -1,5 +1,5 @@
 import {expect, test, type Locator, type Page} from "@playwright/test";
-import {isMacEditor, selectSource} from "./editor-helper";
+import {isMacEditor, readSource, selectSource} from "./editor-helper";
 import {finishLesson, openHomeAfterIntroduction} from "./introduction";
 
 // The longest file: its tests do not depend on each other and are shared by several machines in CI.
@@ -729,6 +729,17 @@ test("a character stays beside the learner and reacts to the code", async ({page
     await expect(companion).toHaveCount(0);
 });
 
+test("lesson story uses its authored speaker and text", async ({page}) => {
+    await page.goto("/learn/csharp-basic/variables");
+
+    const companion = page.locator(".companion");
+    const line = companion.locator(".companion-text");
+    await expect(companion).toHaveAttribute("data-speaker", "sam");
+    await expect(line).toHaveText(
+        "На дверце холодильника держится табличка «Порций пирога». За вечер я стираю на ней только цифру. Слово «пирог» написано рукой прежней хозяйки.",
+    );
+});
+
 test("learned blocks open after their lesson and are inserted as one undo step", async ({page}) => {
     await page.goto("/practice/cs-ex-002");
     const blocks = page.getByRole("group", {name: "Мои блоки"});
@@ -773,10 +784,7 @@ test("learned blocks open after their lesson and are inserted as one undo step",
 
     await page.goto("/playground");
     await expect(blocks.getByRole("button")).toHaveText(["Вывод", "for"]);
-    const lines = () =>
-        page.locator(".cm-line").evaluateAll((elements) =>
-            elements.map((element) => (element.textContent ?? "").replaceAll("\u00a0", " ")),
-        );
+    const lines = async () => (await readSource(page))?.split("\n") ?? [];
     await page.locator(".cm-content").click();
     await selectSource(page);
     await page.keyboard.insertText("int total = 0;");

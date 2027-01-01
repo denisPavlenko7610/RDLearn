@@ -142,7 +142,7 @@ articles.MapGet(
 
 // These pages have no generated HTML of their own.
 foreach (string clientRoute in new[]
-	{ "/start", "/practice", "/playground", "/progress", "/bookmarks", "/review", "/settings", "/projects", "/knowledge", "/knowledge/{slug}", "/about", "/privacy", "/licenses", "/whats-new" })
+	{ "/start", "/practice", "/playground", "/progress", "/bookmarks", "/review", "/settings", "/projects", "/search", "/knowledge", "/knowledge/{slug}", "/about", "/privacy", "/licenses", "/whats-new" })
 {
 	app.MapFallbackToFile(clientRoute, "index.html");
 }

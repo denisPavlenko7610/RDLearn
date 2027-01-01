@@ -1,7 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import {startAnalytics} from './infrastructure/analytics/analytics';
-import {countVisit} from './infrastructure/analytics/visits';
 import resolveRoute from './app/App';
 import {AppRouter} from './app/AppRouter';
 import {applyByteSkin, readByteSkin} from './appearance/byte-skin';
@@ -56,4 +55,8 @@ ReactDOM.createRoot(root).render(
 
 // After the first render, so the counter never delays the page.
 setTimeout(startAnalytics);
-setTimeout(countVisit);
+setTimeout(() => {
+    void import('./infrastructure/analytics/visits')
+        .then(({countVisit}) => countVisit())
+        .catch(() => {});
+});

@@ -3,7 +3,7 @@ import type {LivePageKind} from '../../../../../packages/live-page/kinds.ts';
 import type {ConsoleOutputTest, RunnerLanguage} from '../../../../../packages/runner-protocol/protocol.ts';
 import type {AchievementModule} from '../../infrastructure/progress/achievement-repository';
 import type {TerminalSetup} from '../../practice/terminal/shell';
-import type {CompanionMood, CompanionName} from '../story/companion-talk';
+import type {CompanionMood, CompanionName, CompanionStoryLine} from '../story/companion-talk';
 
 export type ExerciseLanguage = RunnerLanguage | 'shell' | LivePageKind;
 
@@ -43,6 +43,8 @@ export interface ProgramRequest extends StoryLine {
 export interface LessonStory {
     speaker: StorySpeaker;
     mood: CompanionMood;
+    /** Two optional stories that give the companion a topic for this lesson. */
+    lines?: CompanionStoryLine[];
     /** Said once, when the lesson is completed. */
     after?: StoryLine;
 }
@@ -92,6 +94,7 @@ export interface PreviewExercise extends PreviewExerciseLink {
         /** Only the required ones: programs for characters do not hold back the lesson. */
         exercises: AchievementModule['exercises'];
         requests?: {id: string; title: string; speaker: StorySpeaker}[];
+        storyLines?: CompanionStoryLine[];
         after?: StoryLine;
     };
     next?: ContentLink & {kind: 'exercise' | 'lesson' | 'course'};

@@ -352,7 +352,7 @@ test("accepts the C# classes article manifest and its Markdown body", async () =
     "utf8",
   );
   assert.match(body, /^# Классы и экземпляры в C#/);
-  assert.ok(body.includes("поля"));
+  assert.ok(body.includes("Поле `Charge` хранит состояние конкретного экземпляра"));
   assert.ok(body.includes("Ожидаемый вывод:"));
 });
 
@@ -402,7 +402,7 @@ test("accepts the C# async/await article manifest and its Markdown body", async 
   );
   assert.match(body, /^# Асинхронность async\/await в C#/);
   assert.ok(body.includes("Task<T>"));
-  assert.ok(body.includes("Ограничения браузерной лаборатории"));
+  assert.ok(body.includes("не запускается в браузерной лаборатории RDLearn"));
   assert.ok(body.includes("Ожидаемый вывод:"));
 });
 

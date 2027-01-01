@@ -7,7 +7,7 @@ import {courseDirectories} from './courses.ts';
 import {findExerciseProblems} from './exercise-tests.mjs';
 import {createIdRegistry} from './id-registry.mjs';
 import {readQuestionIds} from '../../apps/web/src/learning/lessons/activities/question-blocks.ts';
-import {findLessonProblems} from './lesson-blocks.mjs';
+import {findCompareProblems, findLessonProblems, readBlocks} from './lesson-blocks.mjs';
 import {assembleProject, readCourseLessons} from './project-files.mjs';
 import {applyToExercise, applyToLesson, findLanguageProblems, readLessonLanguages} from './lesson-languages.ts';
 import {findSnippetProblems} from './snippets.ts';
@@ -121,6 +121,9 @@ for (const entry of articleDirectories) {
         errors.push(`${value.id} article body escapes its directory`);
     } else if (!(await stat(bodyPath).catch(() => null))?.isFile()) {
         errors.push(`${value.id} article body file is missing: ${value.body}`);
+    } else {
+        const blocks = readBlocks(await readFile(bodyPath, 'utf8'));
+        for (const problem of findCompareProblems(blocks)) errors.push(`${value.id} ${problem}`);
     }
 }
 

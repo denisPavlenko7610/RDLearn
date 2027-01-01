@@ -1,5 +1,5 @@
 import {createContext, useContext, useEffect} from 'react';
-import type {CompanionAction} from '../../learning/story/companion-talk';
+import type {CompanionAction, CompanionStoryLine} from '../../learning/story/companion-talk';
 
 export const CompanionContext = createContext<(action: CompanionAction) => void>(() => {});
 
@@ -9,9 +9,13 @@ export function useCompanion() {
 }
 
 /** Resolve story availability from the lesson behind this page, including exercise routes. */
-export function useCompanionLesson(lessonId?: string, courseId?: string): void {
+export function useCompanionLesson(
+    lessonId?: string,
+    courseId?: string,
+    storyLines?: readonly CompanionStoryLine[],
+): void {
     const tellCompanion = useCompanion();
     useEffect(() => {
-        tellCompanion({type: 'lesson', lessonId, courseId});
-    }, [tellCompanion, lessonId, courseId]);
+        tellCompanion({type: 'lesson', lessonId, courseId, storyLines});
+    }, [tellCompanion, lessonId, courseId, storyLines]);
 }

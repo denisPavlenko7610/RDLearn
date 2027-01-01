@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {Page, PageHeader, StateCard} from '../../components/Page';
-import {messages} from '../../locales/index.ts';
+import {knowledgeMessages} from '../../locales/ru-knowledge.ts';
 import {
     articleCategories,
     articleCategoryLabel,
@@ -9,12 +9,12 @@ import {
 } from './knowledge-catalog';
 import './knowledge-catalog.css';
 
-const text = messages.knowledge;
+const text = knowledgeMessages;
 
 export function KnowledgeCatalog({articles}: {articles: ArticleSummary[]}) {
     const [category, setCategory] = useState('');
     const [query, setQuery] = useState('');
-    const categories = articleCategories(articles);
+    const categories = articleCategories(articles, text.tagLabels);
     const filtered = filterArticleSummaries(articles, category, query);
     const filtersActive = category !== '' || query.trim() !== '';
 
@@ -73,7 +73,7 @@ export function KnowledgeCatalog({articles}: {articles: ArticleSummary[]}) {
                                         {article.tags.map(tag => (
                                             <li key={tag}>
                                                 {categories.find(item => item.id === tag)?.label ??
-                                                    articleCategoryLabel(tag)}
+                                                    articleCategoryLabel(tag, text.tagLabels)}
                                             </li>
                                         ))}
                                     </ul>

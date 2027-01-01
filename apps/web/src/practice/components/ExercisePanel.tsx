@@ -1,4 +1,4 @@
-import {isRunnerLanguage} from '../../../../../packages/runner-protocol/languages.ts';
+import {isRunnerLanguage, type RunnerLanguage} from '../../../../../packages/runner-protocol/languages.ts';
 import {alignOutput} from '../database/align-output';
 import {DatabaseTables} from '../database/DatabaseTables';
 import {SafeMarkdown} from '../../learning/content/SafeMarkdown';
@@ -10,13 +10,21 @@ import {messages} from '../../locales/index.ts';
 import type {PreviewExercise} from '../../learning/content/preview-content';
 import type {SavedCheck} from '../hooks/useExerciseProgress';
 
-export function PracticeHeading({exercise, lessonHref}: {exercise?: PreviewExercise; lessonHref?: string}) {
+export function PracticeHeading({
+    exercise,
+    lessonHref,
+    language = 'csharp',
+}: {
+    exercise?: PreviewExercise;
+    lessonHref?: string;
+    language?: RunnerLanguage;
+}) {
     return (
         <section className="page-heading">
             <div>
                 {exercise && <a href={lessonHref}>{messages.practice.backToLesson}</a>}
-                <h1>{exercise?.title ?? messages.practice.playgroundTitle}</h1>
-                {!exercise && <p>{messages.practice.playgroundDescription}</p>}
+                <h1>{exercise?.title ?? messages.practice.playgroundTitle(language)}</h1>
+                {!exercise && <p>{messages.practice.playgroundDescription(language)}</p>}
             </div>
         </section>
     );

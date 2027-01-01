@@ -5,6 +5,8 @@ import {fileURLToPath} from 'node:url';
 import {test} from 'node:test';
 import {runnerLanguages} from '../../../../packages/runner-protocol/languages.ts';
 import {currentLocale, messages} from '../../src/locales/index.ts';
+import {knowledgeMessages} from '../../src/locales/ru-knowledge.ts';
+import {searchMessages} from '../../src/locales/ru-search.ts';
 
 // A real runner language key so dictionary functions can look up its metadata.
 const sampleArgument = Object.keys(runnerLanguages)[0];
@@ -45,6 +47,8 @@ function assertDictionaryValues(value, keyPath = 'messages') {
 test('exposes a populated dictionary for the active locale', () => {
     assert.equal(currentLocale, 'ru-RU');
     assertDictionaryValues(messages);
+    assertDictionaryValues(knowledgeMessages, 'knowledgeMessages');
+    assertDictionaryValues(searchMessages, 'searchMessages');
 });
 
 test('links the progress data note to settings with complete informal copy', () => {
@@ -63,7 +67,9 @@ test('links the progress data note to settings with complete informal copy', () 
 test('keeps Russian UI copy in locale dictionaries rather than application source', () => {
     const sourceFiles = collectSourceFiles(sourceDirectory).filter(
         // Notes of an algorithm are lesson text and stay next to the step that they explain.
+        // The Russian stemmer's endings are language data, not UI copy.
         path =>
+            relative(sourceDirectory, path) !== join('learning', 'search', 'search-model.ts') &&
             ![`locales${sep}`, join('learning', 'visual', 'algorithms', sep)].some(folder =>
                 relative(sourceDirectory, path).startsWith(folder),
             ),

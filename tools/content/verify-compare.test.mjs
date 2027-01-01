@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
-import {join} from 'node:path';
+import {dirname, join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {languageIds, languages} from '../../apps/web/src/learning/languages.ts';
 import {changedSnippets, snippets, verify, wrap} from './verify-compare.mjs';
@@ -28,6 +30,20 @@ test('only changed code is compiled in a pull request', () => {
     assert.deepEqual(changedSnippets(old.replace('note', 'updated'), old), []);
     assert.deepEqual(changedSnippets(comparison('console.log(2)'), old).map(s => s.id), ['javascript', 'typescript']);
     assert.equal(changedSnippets(old, '').length, 2);
+});
+
+test('the workflow CLI accepts a clean diff and rejects invalid bases', t => {
+    const script = fileURLToPath(new URL('./verify-compare.mjs', import.meta.url));
+    const cwd = dirname(lesson(t, ''));
+    const git = (...args) => execFileSync('git', args, {cwd, encoding: 'utf8'}).trim();
+    git('init', '--quiet');
+    git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '--allow-empty', '-m', 'Baseline');
+    const check = base => execFileSync(process.execPath, [script, '--strict', '--since=' + base], {
+        cwd, encoding: 'utf8', stdio: 'pipe',
+    });
+    const base = git('rev-parse', 'HEAD');
+    assert.match(check(base), /0 passed, 0 failed, 0 skipped/);
+    assert.throws(() => check('invalid'), /Expected --since/);
 });
 
 test('all language commands receive the wrapped source', t => {

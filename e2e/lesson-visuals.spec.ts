@@ -33,7 +33,9 @@ test("a class diagram shows the calls and fits a phone", async ({ page }) => {
   await diagram.getByRole("button", { name: "Шаг вперёд" }).click();
   await expect(diagram.locator('.diagram-box[data-state="active"]')).not.toHaveCount(0);
   await expect(diagram.locator(".visual-note")).not.toBeEmpty();
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
@@ -105,7 +107,9 @@ test("a picture of game math counts again while a point moves", async ({ page })
   await page.mouse.move(from.x - 60, from.y + 20, { steps: 4 });
   await page.mouse.up();
   await expect(distance).not.toHaveText("5");
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
@@ -121,7 +125,9 @@ test("a compose file is taken apart line by line and its containers come up one 
   await terminal.getByRole("button", { name: "Шаг вперёд" }).click();
   await expect(terminal).toContainText("Сеть station_default");
   await expect(terminal).toContainText("localhost:8080 → 80");
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
@@ -154,6 +160,8 @@ test("a spring swings, settles with more damping and fits a phone", async ({ pag
   await expect(swing).not.toHaveText("3");
   await spring.getByRole("slider", { name: /затухание/ }).fill("16");
   await expect(spring).not.toContainText("сейчас качается");
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
   expect(overflow).toBeLessThanOrEqual(0);
 });

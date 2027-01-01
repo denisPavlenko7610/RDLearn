@@ -19,7 +19,7 @@ export function articleBodyMarkdown(markdown: string, title: string): string {
         if (heading) {
             const text = heading[2].trim();
             if (depth === 1 && text === title.trim()) continue;
-            if (/^(?:version|версия|sources|источники)$/i.test(text)) {
+            if (/^(?:version|\u0432\u0435\u0440\u0441\u0438\u044f|sources|\u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a\u0438)$/i.test(text)) {
                 omittedSectionDepth = depth;
                 continue;
             }

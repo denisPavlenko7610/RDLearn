@@ -93,6 +93,25 @@ B2 (90), C3 (75)
 
 Обе записи превращаются в одни и те же вызовы. Короткие запросы обычно пишут методами, а с `let` и несколькими `from` удобнее запрос.
 
+## Метод экземпляра или расширение
+
+Методы LINQ, например `SelectMany`, — методы расширения. Если у типа есть подходящий метод экземпляра с тем же именем, C# выбирает его. `string` уже содержит `Contains(char)`, а `IEnumerable<char>` получает LINQ-расширение `Contains`:
+
+```csharp run
+using System.Linq;
+
+string callSign = "A-17";
+Console.WriteLine(callSign.Contains('1'));
+Console.WriteLine(callSign.AsEnumerable().Contains('1'));
+```
+
+```text output
+True
+True
+```
+
+Первый вызов использует метод `string`, второй — метод расширения LINQ после преобразования строки к `IEnumerable<char>`. Подробнее — в статье «Методы расширения в C#».
+
 ```predict csi-q-052
 Что выведет программа?
 ---

@@ -101,11 +101,27 @@ test("lessons compare the code with the known language, which can be changed in 
     await page.goto("/settings");
     const radio = page.getByRole("radio", { name: option, exact: true });
     await radio.check();
-    // The answer reaches IndexedDB after the click.
-    await expect(async () => {
-      await page.reload();
-      await expect(radio).toBeChecked({ timeout: 2_000 });
-    }).toPass();
+    // Wait for the IndexedDB write before reloading; WebKit may cancel a pending transaction on navigation.
+    await expect
+      .poll(() =>
+        page.evaluate(async () => {
+          const database = await new Promise<IDBDatabase>((resolve, reject) => {
+            const opening = indexedDB.open("rdlearn-progress");
+            opening.onsuccess = () => resolve(opening.result);
+            opening.onerror = () => reject(opening.error);
+          });
+          const language = await new Promise<string | undefined>((resolve, reject) => {
+            const reading = database.transaction("settings", "readonly").objectStore("settings").get("start");
+            reading.onsuccess = () => resolve(reading.result?.value?.language);
+            reading.onerror = () => reject(reading.error);
+          });
+          database.close();
+          return language;
+        }),
+      )
+      .toBe(await radio.getAttribute("value"));
+    await page.reload();
+    await expect(radio).toBeChecked();
     await page.goto(lesson);
     await expect(page.getByRole("heading", { name: "Переменные", level: 1 })).toBeAttached();
     await expect(page.getByRole("heading", { name: "Знак = не значит «равно»" })).toBeAttached();

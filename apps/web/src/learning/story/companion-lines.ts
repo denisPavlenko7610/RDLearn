@@ -19,13 +19,16 @@ const reactionMoods: Record<CompanionEvent, CompanionMood> = {
     returned: 'happy',
 };
 
-export function getCompanionLine({speaker, positions, reaction, reactionCounts}: CompanionTalk): CompanionLine {
+export function getCompanionLine(talk: CompanionTalk): CompanionLine {
+    const {speaker, positions, reaction, reactionCounts} = talk;
     if (reaction) {
         const lines = crewLines[speaker].reactions[reaction];
         // The stories already heard shift the start, so a new page does not open with the same reaction.
         const index = (positions[speaker] ?? 0) + (reactionCounts[reaction] ?? 1) - 1;
         return {mood: reactionMoods[reaction], text: lines[index % lines.length]};
     }
+    const storyLine = talk.storyLines?.[talk.storyLineIndex ?? 0];
+    if (storyLine) return {mood: 'neutral', text: storyLine.text};
     const {chatter} = crewLines[speaker];
     return chatter[(positions[speaker] ?? 0) % chatter.length];
 }

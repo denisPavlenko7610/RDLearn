@@ -1,4 +1,4 @@
-import {spawnSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
 import {globSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -23,6 +23,13 @@ export function* snippets(markdown) {
             if (isLanguageId(id)) yield {index, id, code};
         }
     }
+}
+
+export function changedSnippets(markdown, previous) {
+    const previousByKey = new Map(
+        [...snippets(previous)].map(({index, id, code}) => [`${index}:${id}`, code]),
+    );
+    return [...snippets(markdown)].filter(({index, id, code}) => previousByKey.get(`${index}:${id}`) !== code);
 }
 
 export function wrap(id, code) {
@@ -99,11 +106,26 @@ function command(id, dir) {
     }
 }
 
-export function verify(files, selected, strict, run = spawnSync) {
+function* changedLessons(base) {
+    if (!/^[0-9a-f]{7,40}$/i.test(base)) throw new Error('Expected --since=<commit SHA>');
+    const git = (...args) => execFileSync('git', args, {encoding: 'utf8', maxBuffer: 16 * 1024 * 1024});
+    const changes = git('diff', '--no-renames', '--diff-filter=AMT', '--name-status', '-z',
+        base, 'HEAD', '--', ':(glob)content/courses/**/lesson.md').split('\0');
+    for (let i = 0; i + 1 < changes.length; i += 2) {
+        const file = changes[i + 1];
+        const previous = changes[i] === 'A' ? '' : git('show', base + ':' + file);
+        yield [file, changedSnippets(git('show', 'HEAD:' + file), previous)];
+    }
+}
+
+export function verify(files, selected, strict, run = spawnSync, base) {
     let checked = 0, failed = 0, skipped = 0;
     const missing = new Set();
-    for (const file of files) {
-        for (const {index, id, code} of snippets(readFileSync(file, 'utf8'))) {
+    const lessons = base === undefined
+        ? Iterator.from(files).map(file => [file, snippets(readFileSync(file, 'utf8'))])
+        : changedLessons(base);
+    for (const [file, examples] of lessons) {
+        for (const {index, id, code} of examples) {
             if (!selected.includes(id)) continue;
             if (missing.has(id)) {
                 skipped++;
@@ -129,19 +151,24 @@ export function verify(files, selected, strict, run = spawnSync) {
         }
     }
     console.log('compare: ' + checked + ' passed, ' + failed + ' failed, ' + skipped + ' skipped');
-    return checked > 0 && failed === 0 && (!strict || skipped === 0);
+    return (checked > 0 || base !== undefined) && failed === 0 && (!strict || skipped === 0);
 }
 
 if (import.meta.main) {
     const args = process.argv.slice(2);
     const selected = args.find(arg => arg.startsWith('--languages='))?.slice(12).split(',') ?? languageIds;
     if (!selected.every(isLanguageId)) throw new Error('Expected languages from ' + languageIds.join(','));
+    const bases = args.filter(arg => arg.startsWith('--since='));
+    const base = bases[0]?.slice(8);
+    if (bases.length > 1) throw new Error('Pass only one --since=<commit SHA>');
     const files = new Set();
     for (const pattern of args.filter(arg => arg !== '--strict' && !arg.startsWith('--languages='))) {
+        if (pattern.startsWith('--since=')) continue;
+        if (base !== undefined) throw new Error('Use --since instead of paths');
         const matches = globSync(pattern.replaceAll('\\', '/'));
         if (!matches.length) throw new Error('No lessons match ' + pattern);
         for (const file of matches) files.add(file);
     }
-    if (!files.size) throw new Error('Pass lesson.md paths or a glob such as "content/courses/**/lesson.md"');
-    if (!verify(files, selected, args.includes('--strict'))) process.exitCode = 1;
+    if (base === undefined && !files.size) throw new Error('Pass lesson.md paths or a glob such as "content/courses/**/lesson.md"');
+    if (!verify(files, selected, args.includes('--strict'), spawnSync, base)) process.exitCode = 1;
 }

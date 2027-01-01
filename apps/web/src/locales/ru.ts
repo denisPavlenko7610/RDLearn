@@ -5,13 +5,7 @@ function fileCountText(count: number): string {
     const lastTwo = count % 100;
     const last = count % 10;
     const word =
-        lastTwo >= 11 && lastTwo <= 14
-            ? 'файлов'
-            : last === 1
-              ? 'файл'
-              : last >= 2 && last <= 4
-                ? 'файла'
-                : 'файлов';
+        lastTwo >= 11 && lastTwo <= 14 ? 'файлов' : last === 1 ? 'файл' : last >= 2 && last <= 4 ? 'файла' : 'файлов';
     return `${count.toLocaleString('ru-RU')} ${word}`;
 }
 
@@ -38,6 +32,7 @@ export const ru = {
         overview: 'Главная',
         learning: 'Мой курс',
         map: 'Все курсы',
+        search: 'Поиск по сайту',
         playground: 'Песочница',
         progress: 'Прогресс',
         bookmarks: 'Закладки',
@@ -138,7 +133,7 @@ export const ru = {
             scoringBasis:
                 'Популярность определяем по открытым вакансиям Alion без ограничений по стране и опыту. Для каждого направления отдельно проверяем несколько распространённых названий и технологий; другие площадки в подсчёт не входят.',
             scoringMethod:
-                'Числа на карточках — ориентир по данным Alion. Для технологий учитываем все должности, где требуется этот навык. Для Frontend и AI Engineer берём категорию Alion. У Frontend и Fullstack JavaScript отдельно показаны React, Angular и Vue.js по всем ролям, включая Fullstack. Эти числа могут превышать размер категории и не влияют на звёзды. Если доступен только текстовый поиск, показываем наибольший результат одного запроса и сам запрос. Результаты не складываем, поскольку одна вакансия может встретиться несколько раз. У лидера шесть звёзд. Доли звезды округляем вверх, при нуле вакансий все звёзды пустые.',
+                'Числа на карточках — ориентир по данным Alion. Для технологий учитываем все должности, где требуется этот навык. Для Frontend и AI Engineer берём категорию Alion. У Frontend и Fullstack JavaScript отдельно показаны React, Angular и Vue.js по всем ролям, включая Fullstack. Эти числа могут превышать размер категории и не влияют на звёзды. Если доступен только текстовый поиск, показываем наибольший результат одного запроса и сам запрос. Результаты не складываем, поскольку одна вакансия может встретиться несколько раз. У лидера шесть звёзд. Чтобы лучше различать направления с небольшим спросом, берём квадратный корень из доли вакансий относительно лидера, умножаем на шесть и округляем до ближайшей половины звезды. Например, четверть от максимума даёт три звезды. Если есть хотя бы одна вакансия, показываем минимум ползвезды. При нуле вакансий все звёзды пустые.',
             detailsTitle: 'Данные по направлениям',
             figures: {
                 filter: {role: 'Роль', technology: 'Технология', query: 'Текст'},
@@ -272,27 +267,6 @@ export const ru = {
     },
     knowledge: {
         title: 'Справочник',
-        description: 'Короткие разборы понятий и приёмов программирования.',
-        filtersLabel: 'Поиск и категории статей',
-        searchLabel: 'Название или поисковый запрос',
-        searchPlaceholder: 'Например, HashSet или множество',
-        categoryLabel: 'Категория',
-        allCategories: 'Все категории',
-        categoriesLabel: 'Категории статьи',
-        clearFilters: 'Сбросить фильтры',
-        emptyTitle: 'Пока нет опубликованных статей',
-        emptyDescription: 'Статьи появятся здесь после редакторской проверки.',
-        noResultsTitle: 'Ничего не найдено',
-        noResultsDescription: 'Попробуй изменить запрос или выбрать другую категорию.',
-        contents: 'Содержание статьи',
-        verifiedVersion: (version: string) => `Проверено для ${version}`,
-        relatedLessons: 'Связанные уроки',
-        relatedExercises: 'Связанные задания',
-        relatedArticles: 'Читайте также',
-        sources: 'Источники',
-        missingTitle: 'Статья недоступна',
-        missingDescription: 'Возможно, её сняли с публикации или адрес изменился.',
-        backToCatalog: 'Вернуться в справочник',
     },
     introduction: {
         eyebrow: 'Для начинающих',
@@ -323,7 +297,7 @@ export const ru = {
                 technologyVacancies: (name: string) => `${name} · все роли`,
                 unavailable: 'Востребованность · нет данных Alion',
                 title: 'Востребованность',
-                rank: (position: number, total: number) => position + ' из ' + total,
+                rank: (position: number, total: number) => position.toLocaleString('ru-RU') + ' из ' + total,
             },
             categories: {
                 start: 'С чего начать',
@@ -1128,9 +1102,7 @@ export const ru = {
         siteUsageForecast: (name: string, files: number, limit: number, includesCourseFiles: boolean) => {
             const remaining = limit - files;
             const margin =
-                remaining >= 0
-                    ? `запас — ${fileCountText(remaining)}`
-                    : `превышение — ${fileCountText(-remaining)}`;
+                remaining >= 0 ? `запас — ${fileCountText(remaining)}` : `превышение — ${fileCountText(-remaining)}`;
             const assumption = includesCourseFiles
                 ? 'при том же среднем наполнении'
                 : 'курсовые файлы здесь не размещаются';
@@ -1418,8 +1390,9 @@ export const ru = {
         isolatedRuntime: (language: RunnerLanguage) => `Origin изолирован · ${runnerLanguages[language].runtime}`,
         standardRuntime: (language: RunnerLanguage) => runnerLanguages[language].runtime,
         backToLesson: 'К уроку',
-        playgroundTitle: 'Песочница C#',
-        playgroundDescription: 'Напиши программу на C# и запусти её прямо в браузере.',
+        playgroundTitle: (language: RunnerLanguage) => `Песочница ${runnerLanguages[language].name}`,
+        playgroundDescription: (language: RunnerLanguage) =>
+            `Напиши программу на ${runnerLanguages[language].name} и запусти её прямо в браузере.`,
         panels: 'Панели практики',
         task: 'Задание',
         code: 'Код',

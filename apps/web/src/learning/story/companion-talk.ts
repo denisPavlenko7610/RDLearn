@@ -8,6 +8,11 @@ export type CompanionMood = 'neutral' | 'happy' | 'laugh' | 'thinking' | 'surpri
 export type CompanionEvent =
     'ran' | 'passed' | 'failed' | 'broken' | 'crashed' | 'stuck' | 'struggle' | 'fixed' | 'returned';
 
+export interface CompanionStoryLine {
+    speaker: CompanionName;
+    text: string;
+}
+
 export interface CompanionTalk {
     speaker: CompanionName;
     /** Lines the current speaker has said in a row. */
@@ -18,6 +23,8 @@ export interface CompanionTalk {
     positions: Partial<Record<CompanionName, number>>;
     deltaAvailable?: boolean;
     lessonResolved?: boolean;
+    storyLines?: readonly CompanionStoryLine[];
+    storyLineIndex?: number;
     guide?: CompanionName;
     /** The same line as on the previous page: nothing new was told. */
     kept?: boolean;
@@ -25,7 +32,12 @@ export interface CompanionTalk {
     reactionCounts: Partial<Record<CompanionEvent, number>>;
 }
 
-export type CompanionAction = {type: 'next'} | {type: 'step'} | {type: 'react'; event: CompanionEvent} | {type: 'lesson'; lessonId?: string; courseId?: string} | {type: 'move'; path: string};
+export type CompanionAction =
+    | {type: 'next'}
+    | {type: 'step'}
+    | {type: 'react'; event: CompanionEvent}
+    | {type: 'lesson'; lessonId?: string; courseId?: string; storyLines?: readonly CompanionStoryLine[]}
+    | {type: 'move'; path: string};
 
 export interface CompanionLine {
     mood: CompanionMood;
@@ -159,7 +171,14 @@ export function continueTalk(talk: CompanionTalk, action: CompanionAction): Comp
 
     if (action.type === 'lesson') {
         const guide = courseGuide(action.courseId);
-        const entered = {...talk, guide, lessonResolved: true};
+        const storyLines = action.storyLines?.length ? action.storyLines : undefined;
+        const entered = {
+            ...talk,
+            guide,
+            lessonResolved: true,
+            storyLines,
+            storyLineIndex: storyLines ? 0 : undefined,
+        };
         if (guide) {
             return talk.speaker === guide
                 ? entered
@@ -167,6 +186,9 @@ export function continueTalk(talk: CompanionTalk, action: CompanionAction): Comp
         }
         const lessonNumber = /^cs-lesson-(\d+)$/.exec(action.lessonId ?? '')?.[1];
         const deltaAvailable = Number(lessonNumber) > 11;
+        if (storyLines) {
+            return {...entered, speaker: storyLines[0].speaker, said: 1, deltaAvailable, reaction: undefined};
+        }
         if (talk.guide) return {...entered, deltaAvailable, speaker: earlyCompanions[0], said: 1, reaction: undefined};
         if (deltaAvailable === Boolean(talk.deltaAvailable)) return entered;
         if (deltaAvailable && talk.positions.delta === undefined) {
@@ -191,6 +213,20 @@ export function continueTalk(talk: CompanionTalk, action: CompanionAction): Comp
         const steps = (talk.steps ?? 0) + 1;
         const quiet: CompanionTalk = {...talk, steps, reaction: undefined};
         return steps % stepsPerLine === 0 ? continueTalk(quiet, {type: 'next'}) : quiet;
+    }
+
+    if (talk.storyLines && talk.storyLineIndex !== undefined) {
+        const nextIndex = talk.storyLineIndex + 1;
+        if (nextIndex < talk.storyLines.length) {
+            return {
+                ...talk,
+                speaker: talk.storyLines[nextIndex].speaker,
+                storyLineIndex: nextIndex,
+                said: 1,
+                reaction: undefined,
+            };
+        }
+        return {...talk, storyLines: undefined, storyLineIndex: undefined, said: 1, reaction: undefined};
     }
 
     const {speaker} = talk;

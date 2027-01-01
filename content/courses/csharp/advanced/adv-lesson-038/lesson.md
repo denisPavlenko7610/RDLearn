@@ -94,7 +94,35 @@ async Task Run()
 
 ## Ограничения
 
-`ValueTask` из `DisposeAsync` нельзя ждать дважды. Если тип поддерживает оба интерфейса, в асинхронном коде выбирай `await using`.
+Если тип поддерживает оба интерфейса, в асинхронном коде выбирай `await using`.
+
+## Task или ValueTask
+
+`Task<T>` — обычный выбор для асинхронного результата: его можно ожидать повторно. `ValueTask<T>` может хранить готовое значение без отдельного объекта `Task<T>`, но это более сложный тип. Он уместен, когда операция часто завершается синхронно и профилирование показало, что выделения памяти для задач заметны.
+
+`ValueTask<T>` может быть основан на результате, `Task<T>` или источнике `IValueTaskSource<T>`. Некоторые такие источники разрешают получить результат только один раз и могут повторно использоваться после этого. Поэтому считай любой `ValueTask<T>` одноразовым. Если результат нужно разделить или ожидать повторно, один раз вызови `AsTask()` и используй полученный `Task<T>`:
+
+```csharp run
+using System;
+using System.Threading.Tasks;
+
+var task = ReadTask();
+Console.WriteLine($"{await task}, {await task}");
+
+var valueTask = ReadValueTask();
+var reusableTask = valueTask.AsTask();
+Console.WriteLine($"{await reusableTask}, {await reusableTask}");
+
+static Task<int> ReadTask() => Task.FromResult(42);
+static ValueTask<int> ReadValueTask() => ValueTask.FromResult(42);
+```
+
+```text output
+42, 42
+42, 42
+```
+
+Не преобразуй `ValueTask<T>` в `Task<T>` без необходимости: для частого настоящего ожидания дополнительный объект может свести на нет выигрыш.
 
 ```work
 Последние строки, которых нет

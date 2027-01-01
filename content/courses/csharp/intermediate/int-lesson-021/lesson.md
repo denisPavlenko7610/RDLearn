@@ -57,6 +57,31 @@ unknown: sing
 
 Чтобы добавить команду, достаточно строки в словаре.
 
+## Предикат для Find и Where
+
+`List<T>.Find` ожидает делегат `Predicate<T>`, а `Where` — `Func<T, bool>`. Лямбда подходит обоим методам: ожидаемый тип задаёт место вызова. Уже созданный делегат имеет фиксированный тип, поэтому `Predicate<T>` нельзя напрямую передать в `Where`, даже если сигнатуры совпадают.
+
+```csharp run
+using System.Collections.Generic;
+using System.Linq;
+
+var readings = new List<int> { 12, 19, 24, 31 };
+Predicate<int> findPredicate = value => value >= 20;
+Func<int, bool> wherePredicate = value => value >= 20;
+
+Console.WriteLine(readings.Find(value => value >= 20));
+Console.WriteLine(readings.Find(findPredicate));
+Console.WriteLine(string.Join(", ", readings.Where(value => value >= 20)));
+Console.WriteLine(string.Join(", ", readings.Where(wherePredicate)));
+```
+
+```text output
+24
+24
+24, 31
+24, 31
+```
+
 ```quiz csi-q-041
 В чём разница между `Run(Check)` и `Run(Check())`?
 - [ ] Её нет

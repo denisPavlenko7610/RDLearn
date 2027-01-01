@@ -103,6 +103,64 @@ sound sound
 
 Если наследник — действительно частный случай и подходит везде, где ждут родителя, наследование проще. Если его берут только ради нескольких готовых методов, лучше взять часть.
 
+## Проверка подстановки
+
+Общий договор `IRectangle` обещает, что ширину и высоту можно менять независимо, а площадь равна их произведению. Один тест проверит этот договор для обеих реализаций:
+
+```csharp run
+using System;
+
+var shapes = new IRectangle[] { new Rectangle(), new Square() };
+foreach (var shape in shapes)
+    CheckResize(shape);
+
+static void CheckResize(IRectangle shape)
+{
+    shape.Width = 3;
+    shape.Height = 4;
+    var passed = shape.Area == 12;
+    Console.WriteLine(passed
+        ? shape.GetType().Name + ": проверка пройдена"
+        : shape.GetType().Name + ": договор нарушен, ожидалось 12, получилось " + shape.Area);
+}
+
+interface IRectangle
+{
+    int Width { get; set; }
+    int Height { get; set; }
+    int Area { get; }
+}
+
+class Rectangle : IRectangle
+{
+    public virtual int Width { get; set; } = 2;
+    public virtual int Height { get; set; } = 2;
+    public int Area => Width * Height;
+}
+
+class Square : Rectangle
+{
+    public override int Width
+    {
+        get => base.Width;
+        set => base.Width = base.Height = value;
+    }
+
+    public override int Height
+    {
+        get => base.Height;
+        set => base.Width = base.Height = value;
+    }
+}
+```
+
+```text output
+Rectangle: проверка пройдена
+Square: договор нарушен, ожидалось 12, получилось 16
+```
+
+`Square` поддерживает равные стороны, но этим нарушает обещание независимого изменения размеров. Поэтому его нельзя безоговорочно подставить вместо изменяемого `Rectangle`; это и есть нарушение принципа подстановки.
+
 ```predict csi-q-096
 Что выведет программа?
 ---
@@ -136,4 +194,4 @@ class Plus : INumber
 
 - Части складываются, наследники перемножаются.
 - Стратегия — заменяемая часть, декоратор — обёртка с тем же договором.
-- Наследуй, когда это правда разновидность.
+- Наследуй, когда это правда разновидность и она сохраняет договор базового типа.

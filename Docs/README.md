@@ -22,6 +22,9 @@
 | Факты и принятые решения  | [STATUS](STATUS.md) · [Архив статусов](STATUS_ARCHIVE.md) · [Аудит](AUDIT.md) · ADR-001–010, [011](ADR-011-visual-simulation.md), [012](ADR-012-static-hosting.md), [013](ADR-013-audience-and-income.md), [014](ADR-014-python-runner.md), [015](ADR-015-paid-senior-level.md), [016](ADR-016-interactive-replay.md), [017](ADR-017-direction-progress.md), [018](ADR-018-course-levels.md), [019](ADR-019-visit-counter.md), [020](ADR-020-familiar-language.md), [021](ADR-021-terminal-simulator.md), [022](ADR-022-godot-local-practice.md), [023](ADR-023-lua-runner.md), [024](ADR-024-own-dotnet-runner.md), [025](ADR-025-javascript-sql-runners.md), [026](ADR-026-web-page-preview.md), [027](ADR-027-live-page.md), [028](ADR-028-aspnet-runner.md), [029](ADR-029-entity-framework.md), [030](ADR-030-postgresql-runner.md), [031](ADR-031-node-runner.md), [032](ADR-032-cpp-runner.md), [033](ADR-033-unreal-model.md), [034](ADR-034-fastapi-runner.md), [035](ADR-035-pandas-runner.md), [036](ADR-036-playwright-runner.md), [037](ADR-037-firestore-quota.md), [038](ADR-038-job-demand-with-applications.md), [039](ADR-039-intergalactic-station-canon.md) |
 
 [Карта вопросов собеседований по C#](CF-3512-csharp-interviews.md) охватывает четыре уровня курса.
+[Карта вопросов по Python](CF-3517-python-interviews.md) включает основной курс, Web и анализ данных.
+[Карта вопросов по AI и ML](CF-3518-ai-ml-interviews.md) связывает темы с уроками, проектом и подготовкой к собеседованию.
+[Вопросы по введению, командной строке и Computer Science](CF-3519-foundations-interviews.md) связаны с уроками и плановыми темами.
 
 Тематические планы отдельных курсов: [C#](08_CSHARP_COURSE.md) и [Unity](09_UNITY_COURSE.md). Учебные материалы хранятся в [content](../content), состав курсов — в их манифестах. Опубликованность определяется данными и проверками; история работы — в [STATUS](STATUS.md). [Пример урока](20_SAMPLE_LESSON.md) служит материалом для чтения.
 

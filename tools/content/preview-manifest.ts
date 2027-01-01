@@ -2,6 +2,7 @@ import {applyToExercise, applyToLesson, lessonLanguages, readLessonLanguages} fr
 import {isRunnerLanguage} from '../../packages/runner-protocol/languages.ts';
 import {isLivePageKind} from '../../packages/live-page/kinds.ts';
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import type {Plugin} from 'vite';
 import {readQuestionIds} from '../../apps/web/src/learning/lessons/activities/question-blocks.ts';
 import {courseDirectories} from './courses.ts';
@@ -23,7 +24,7 @@ interface CourseModule {
     completion?: {
         story: string;
         skills: string[];
-        scene?: ({speaker: string; mood: string; text: string} | {action: string})[];
+        scene?: ({ speaker: string; mood: string; text: string } | { action: string })[];
     };
     lessonIds: string[];
 }
@@ -62,7 +63,7 @@ function findCourseLanguages(entries: ReturnType<typeof readLesson>[]): string[]
 }
 
 /** The language of the code in the lesson as it is written. */
-function ownLanguage(exercises: {language: string}[]): string {
+function ownLanguage(exercises: { language: string }[]): string {
     return exercises[0]?.language ?? 'csharp';
 }
 
@@ -77,7 +78,7 @@ interface TrackManifest {
     /** For a person who has never written code. */
     start?: boolean;
     category?: string;
-    choices?: {id: string; title: string; description: string; options: {id: string; title: string}[]}[];
+    choices?: { id: string; title: string; description: string; options: { id: string; title: string }[] }[];
     courseIds?: string[];
     courses?: {
         courseId: string;
@@ -89,7 +90,7 @@ interface TrackManifest {
     }[];
 }
 
-const plannedCourses: Record<string, {title: string; description?: string; category?: string}> = JSON.parse(
+const plannedCourses: Record<string, { title: string; description?: string; category?: string }> = JSON.parse(
     readFileSync(new URL('../../content/planned-courses.json', import.meta.url), 'utf8'),
 );
 
@@ -102,7 +103,7 @@ export interface LevelLadder {
     title: string;
     category: string;
     description: string;
-    levels: {title: string; description: string; courseId?: string; modules?: string[]}[];
+    levels: { title: string; description: string; courseId?: string; modules?: string[] }[];
 }
 
 const levelLadders: LevelLadder[] = JSON.parse(
@@ -132,7 +133,7 @@ interface ArticleManifest {
     relatedIds: string[];
     prerequisites?: string[];
     verifiedVersion: string;
-    sourceLinks: {label: string; url: string}[];
+    sourceLinks: { label: string; url: string }[];
     folder?: string;
 }
 
@@ -158,7 +159,7 @@ export function createArticleAssets(
     readMarkdown: (article: ArticleManifest) => string,
     visibleLessons: ReadonlyMap<
         string,
-        {title: string; href: string; exercises?: {id: string; title: string; href: string}[]}
+        { title: string; href: string; exercises?: { id: string; title: string; href: string }[] }
     >,
     includeDrafts = false,
 ): Map<string, string> {
@@ -225,7 +226,7 @@ export function createArticleAssets(
 
 function exerciseLink(exercise: Record<string, unknown>) {
     const {id, title, revision, language, difficulty} = exercise;
-    const request = exercise.request as {speaker: string; programId: string} | undefined;
+    const request = exercise.request as { speaker: string; programId: string } | undefined;
     return {
         id,
         title,
@@ -239,7 +240,7 @@ function exerciseLink(exercise: Record<string, unknown>) {
     };
 }
 
-function requiredExercises<T extends {request?: unknown}>(exercises: T[]): T[] {
+function requiredExercises<T extends { request?: unknown }>(exercises: T[]): T[] {
     return exercises.filter(({request}) => !request);
 }
 
@@ -251,7 +252,7 @@ export function generateAssets({includeDrafts = false}: GenerateOptions = {}): M
     const assets = new Map<string, string>();
     const courseSummaries: Record<string, unknown>[] = [];
     const visibleLessonsByCourse = new Map<string, string[]>();
-    const searchItems: Record<string, unknown>[] = [];
+    const searchItems: Array<Record<string, unknown> & { type: string; id: string; text: string }> = [];
     const exerciseLinks: ReturnType<typeof exerciseLink>[] = [];
 
     const packages = courseDirectories.map(directory => {
@@ -264,7 +265,7 @@ export function generateAssets({includeDrafts = false}: GenerateOptions = {}): M
 
         return {courseRoot, course, courseModules, entries};
     });
-    const lessonLinks = new Map<string, {title: string; href: string}>(
+    const lessonLinks = new Map<string, { title: string; href: string }>(
         packages.flatMap(({course, entries}) =>
             entries.map(({lesson}) => [lesson.id, {title: lesson.title, href: `/learn/${course.id}/${lesson.slug}`}]),
         ),
@@ -275,7 +276,7 @@ export function generateAssets({includeDrafts = false}: GenerateOptions = {}): M
         entries.map(({lesson}) => ({courseId: course.id as string, lesson})),
     );
 
-    function findDeeper(lesson: {id: string; deeperLessonId?: string}) {
+    function findDeeper(lesson: { id: string; deeperLessonId?: string }) {
         const topic = allEntries.find(entry => entry.lesson.id === lesson.deeperLessonId);
         return (
             topic && {
@@ -323,10 +324,10 @@ export function generateAssets({includeDrafts = false}: GenerateOptions = {}): M
         const first = next?.courseId && visibleCourses.get(next.courseId)?.entries[0];
         return first
             ? {
-                  title: next.title,
-                  lessonTitle: first.lesson.title,
-                  href: `/learn/${next.courseId}/${first.lesson.slug}`,
-              }
+                title: next.title,
+                lessonTitle: first.lesson.title,
+                href: `/learn/${next.courseId}/${first.lesson.slug}`,
+            }
             : undefined;
     }
 
@@ -352,6 +353,7 @@ export function generateAssets({includeDrafts = false}: GenerateOptions = {}): M
             id: course.id,
             locale: course.locale,
             title: course.title,
+            languages: [...new Set(entries.flatMap(({exercises}) => exercises.map(({language}) => language)))],
             text: `${course.title}\n${courseSummary.description}`,
             tags: [],
             url: `/learn/${course.id}`,
@@ -380,11 +382,11 @@ export function generateAssets({includeDrafts = false}: GenerateOptions = {}): M
                 languages:
                     languages.size > 0
                         ? Object.fromEntries(
-                              [...languages].map(([language, parts]) => [
-                                  language,
-                                  applyToLesson(markdown, ownLanguage(exercises), language, parts),
-                              ]),
-                          )
+                            [...languages].map(([language, parts]) => [
+                                language,
+                                applyToLesson(markdown, ownLanguage(exercises), language, parts),
+                            ]),
+                        )
                         : undefined,
                 minutes: estimateLessonMinutes(markdown, exercises.map(exerciseLink)),
                 exercises: exercises.map(exerciseLink),
@@ -404,6 +406,7 @@ export function generateAssets({includeDrafts = false}: GenerateOptions = {}): M
                 locale: lesson.locale,
                 revision: lesson.revision,
                 title: lesson.title,
+                language: ownLanguage(exercises),
                 text: `${course.title}\n${module.title}\n${lesson.title}\n${withoutAnswers(markdown)}`,
                 tags: lesson.tags,
                 url: `/learn/${course.id}/${lesson.slug}`,
@@ -424,15 +427,15 @@ export function generateAssets({includeDrafts = false}: GenerateOptions = {}): M
                 .find(entry => entry !== undefined);
             const nextModule = nextModuleEntry
                 ? {
-                      kind: 'module',
-                      title: nextModuleEntry.module.title,
-                      href: `/learn/${course.id}/${nextModuleEntry.lesson.slug}`,
-                  }
+                    kind: 'module',
+                    title: nextModuleEntry.module.title,
+                    href: `/learn/${course.id}/${nextModuleEntry.lesson.slug}`,
+                }
                 : {
-                      kind: 'course',
-                      title: course.title,
-                      href: `/learn/${course.id}`,
-                  };
+                    kind: 'course',
+                    title: course.title,
+                    href: `/learn/${course.id}`,
+                };
             exercises.forEach((exercise, exerciseIndex) => {
                 const {
                     kind,
@@ -451,13 +454,13 @@ export function generateAssets({includeDrafts = false}: GenerateOptions = {}): M
                 const following = exercises[exerciseIndex + 1];
                 const next = following
                     ? {
-                          kind: 'exercise',
-                          title: following.title,
-                          href: '/practice/' + following.id,
-                      }
+                        kind: 'exercise',
+                        title: following.title,
+                        href: '/practice/' + following.id,
+                    }
                     : nextLesson
-                      ? {kind: 'lesson', ...nextLesson}
-                      : {
+                        ? {kind: 'lesson', ...nextLesson}
+                        : {
                             kind: 'course',
                             title: course.title,
                             href: '/learn/' + course.id,
@@ -482,15 +485,15 @@ export function generateAssets({includeDrafts = false}: GenerateOptions = {}): M
                         languages:
                             languages.size > 0
                                 ? Object.fromEntries(
-                                      [...languages].map(([language, parts]) => {
-                                          const {statement, starterCode, tests, hints, explanation} = applyToExercise(
-                                              exercise,
-                                              language,
-                                              parts,
-                                          );
-                                          return [language, {statement, starterCode, tests, hints, explanation}];
-                                      }),
-                                  )
+                                    [...languages].map(([language, parts]) => {
+                                        const {statement, starterCode, tests, hints, explanation} = applyToExercise(
+                                            exercise,
+                                            language,
+                                            parts,
+                                        );
+                                        return [language, {statement, starterCode, tests, hints, explanation}];
+                                    }),
+                                )
                                 : undefined,
                         courseId: course.id,
                         lessonSlug: lesson.slug,
@@ -513,6 +516,7 @@ export function generateAssets({includeDrafts = false}: GenerateOptions = {}): M
                                     title,
                                     speaker,
                                 })),
+                            storyLines: lesson.story?.lines,
                             after: lesson.story?.after,
                         },
                     }),
@@ -520,6 +524,7 @@ export function generateAssets({includeDrafts = false}: GenerateOptions = {}): M
                 searchItems.push({
                     type: 'exercise',
                     ...exerciseLink(exercise),
+                    id: String(exercise.id),
                     locale: exercise.locale,
                     text: `${course.title}\n${module.title}\n${lesson.title}\n${exercise.title}\n${statement}`,
                     tags: lesson.tags,
@@ -656,21 +661,58 @@ export function generateAssets({includeDrafts = false}: GenerateOptions = {}): M
     for (const article of articleCatalog) {
         const detail = JSON.parse(articleAssets.get(`content/articles/${article.slug}.json`)!) as Pick<
             ArticleManifest,
-            'locale' | 'revision'
-        > & {markdown: string};
+            'locale' | 'revision' | 'verifiedVersion'
+        > & { markdown: string };
         searchItems.push({
             type: 'article',
             id: article.id,
             locale: detail.locale,
             revision: detail.revision,
             title: article.title,
+            aliases: article.aliases,
+            language: article.tags.find(isRunnerLanguage),
+            version: detail.verifiedVersion,
             text: `${article.title}\n${article.description}\n${article.aliases.join('\n')}\n${markdownText(detail.markdown)}`,
             tags: article.tags,
             url: `/knowledge/${article.slug}`,
         });
     }
-    assets.set('content/search-index.json', JSON.stringify({schemaVersion: 1, items: searchItems}));
+    writeSearchIndex(assets, searchItems);
     return assets;
+}
+
+/** Keep catalog order for tie-breaking. Group the larger bodies by type so filters skip unrelated downloads. */
+function writeSearchIndex(assets: Map<string, string>, items: Array<{ type: string; id: string; text: string }>) {
+    const parts = new Map<string, string>();
+    for (const kind of new Set(items.map(item => item.type))) {
+        const entries: [string, string][] = [];
+        let bytes = 2;
+
+        function flush() {
+            if (!entries.length) return;
+            const body = JSON.stringify(Object.fromEntries(entries));
+            const hash = createHash('sha256').update(body).digest('hex').slice(0, 20);
+            assets.set(`content/search/${hash}.json`, body);
+            for (const [key] of entries) parts.set(key, hash);
+            entries.length = 0;
+            bytes = 2;
+        }
+
+        for (const {type, id, text} of items) {
+            if (type !== kind) continue;
+            const key = type + ':' + id;
+            const size = Buffer.byteLength(JSON.stringify(key)) + Buffer.byteLength(JSON.stringify(text)) + 2;
+            if (bytes + size > 512 * 1024) flush();
+            entries.push([key, text]);
+            bytes += size;
+        }
+        flush();
+    }
+    const headers = items.map(({text: _text, ...item}) => ({
+        ...item,
+        part: parts.get(item.type + ':' + item.id),
+    }));
+    assets.set('content/search-index.json', JSON.stringify({schemaVersion: 2, items: headers}));
 }
 
 /** Answers of lesson steps must not leak into search results or pre-rendered text; comparisons repeat one code in 12 languages.
@@ -729,8 +771,8 @@ function coursePrerequisites(prerequisites: string[] | undefined): string {
         prerequisites === undefined
             ? '<p>Предварительные требования не указаны.</p>'
             : prerequisites.length === 0
-              ? '<p>Предварительные знания не требуются.</p>'
-              : `<ul>${prerequisites.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
+                ? '<p>Предварительные знания не требуются.</p>'
+                : `<ul>${prerequisites.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
     return `<section aria-labelledby="course-prerequisites-title"><h2 id="course-prerequisites-title">Перед началом курса</h2>${content}</section>`;
 }
 
@@ -783,18 +825,18 @@ export function generateStaticPages(
     assets: Map<string, string> = generateAssets(),
 ): Map<string, string> {
     const courseIndex = readJsonAsset<{
-        courses: {id: string; title: string; description: string}[];
+        courses: { id: string; title: string; description: string }[];
         ladders: LevelLadder[];
         tracks: {
             id: string;
             title: string;
             description?: string;
             notice?: string;
-            courses?: {courseId: string; title: string; hasPackage: boolean}[];
+            courses?: { courseId: string; title: string; hasPackage: boolean }[];
         }[];
     }>(assets, 'content/courses.json');
     const articleCatalog = readJsonAsset<{
-        articles: {id: string; slug: string; title: string; description: string; tags: string[]}[];
+        articles: { id: string; slug: string; title: string; description: string; tags: string[] }[];
     }>(assets, 'content/articles.json');
     const pages = new Map<string, string>();
 
@@ -806,11 +848,11 @@ export function generateStaticPages(
             'Короткие разборы понятий и приёмов программирования.',
             articleCatalog.articles.length
                 ? articleCatalog.articles
-                      .map(
-                          ({slug, title, description, tags}) =>
-                              `<article><h2><a href="/knowledge/${escapeHtml(slug)}">${escapeHtml(title)}</a></h2>${paragraphs(description)}<p>Категории: ${escapeHtml(tags.join(', '))}</p></article>`,
-                      )
-                      .join('')
+                    .map(
+                        ({slug, title, description, tags}) =>
+                            `<article><h2><a href="/knowledge/${escapeHtml(slug)}">${escapeHtml(title)}</a></h2>${paragraphs(description)}<p>Категории: ${escapeHtml(tags.join(', '))}</p></article>`,
+                    )
+                    .join('')
                 : '<p>Пока нет опубликованных статей. Статьи появятся здесь после редакторской проверки.</p>',
         ),
     );
@@ -821,13 +863,13 @@ export function generateStaticPages(
             description: string;
             verifiedVersion: string;
             markdown: string;
-            sourceLinks: {label: string; url: string}[];
+            sourceLinks: { label: string; url: string }[];
             relatedLessons: {
                 title: string;
                 href: string;
-                exercises?: {title: string; href: string}[];
+                exercises?: { title: string; href: string }[];
             }[];
-            relatedArticles: {title: string; href: string}[];
+            relatedArticles: { title: string; href: string }[];
         }>(assets, `content/articles/${slug}.json`);
         const relatedLessons = article.relatedLessons
             .map(
@@ -918,7 +960,7 @@ export function generateStaticPages(
                 title: string;
                 description?: string;
                 comingSoon?: boolean;
-                lessons: {id: string; slug: string; title: string}[];
+                lessons: { id: string; slug: string; title: string }[];
             }[];
         }>(assets, `content/courses/${summary.id}.json`);
         const courseContent = [
@@ -952,32 +994,32 @@ export function generateStaticPages(
                     slug: string;
                     title: string;
                     markdown: string;
-                    exercises: {id: string; title: string}[];
-                    relatedLessons: {title: string; href: string}[];
-                    articles: {title: string; href: string}[];
+                    exercises: { id: string; title: string }[];
+                    relatedLessons: { title: string; href: string }[];
+                    articles: { title: string; href: string }[];
                 }>(assets, `content/lessons/${course.id}/${lessonLink.slug}.json`);
                 const lessonContent = [
                     paragraphs(markdownText(lesson.markdown)),
                     lesson.exercises.length
                         ? `<h2>Практика</h2><ul>${lesson.exercises
-                              .map(
-                                  exercise =>
-                                      `<li><a href="/practice/${escapeHtml(exercise.id)}">${escapeHtml(exercise.title)}</a></li>`,
-                              )
-                              .join('')}</ul>`
+                            .map(
+                                exercise =>
+                                    `<li><a href="/practice/${escapeHtml(exercise.id)}">${escapeHtml(exercise.title)}</a></li>`,
+                            )
+                            .join('')}</ul>`
                         : '',
                     lesson.relatedLessons.length
                         ? `<h2>Связанные уроки</h2><ul>${lesson.relatedLessons
-                              .map(({href, title}) => `<li><a href="${escapeHtml(href)}">${escapeHtml(title)}</a></li>`)
-                              .join('')}</ul>`
+                            .map(({href, title}) => `<li><a href="${escapeHtml(href)}">${escapeHtml(title)}</a></li>`)
+                            .join('')}</ul>`
                         : '',
                     lesson.articles.length
                         ? `<h2>Статьи по теме</h2><ul>${lesson.articles
-                              .map(
-                                  article =>
-                                      `<li><a href="${escapeHtml(article.href)}">${escapeHtml(article.title)}</a></li>`,
-                              )
-                              .join('')}</ul>`
+                            .map(
+                                article =>
+                                    `<li><a href="${escapeHtml(article.href)}">${escapeHtml(article.title)}</a></li>`,
+                            )
+                            .join('')}</ul>`
                         : '',
                 ].join('');
                 pages.set(
@@ -1061,9 +1103,19 @@ export function lessonPreviewManifest(siteOrigin = 'https://rdlearn.pages.dev'):
     return {
         name: 'rdlearn-lesson-preview',
         configureServer(server) {
+            // One generation per search, not one full catalog rebuild per part.
+            const searchParts = new Map<string, string>();
             server.middlewares.use('/content', (request, response, next) => {
                 const path = 'content' + request.url?.split('?')[0];
-                const asset = generateAssets({includeDrafts: true}).get(path);
+                let asset = searchParts.get(path);
+                if (asset === undefined) {
+                    const assets = generateAssets({includeDrafts: true});
+                    asset = assets.get(path);
+                    if (path === 'content/search-index.json' || path.startsWith('content/search/')) {
+                        searchParts.clear();
+                        for (const [name, body] of assets) if (name.startsWith('content/search/')) searchParts.set(name, body);
+                    }
+                }
                 if (asset === undefined) return next();
                 response.setHeader('Content-Type', 'application/json; charset=utf-8');
                 response.end(asset);
@@ -1088,7 +1140,7 @@ export function lessonPreviewManifest(siteOrigin = 'https://rdlearn.pages.dev'):
                     this.emitFile({type: 'asset', fileName, source});
                 }
                 const articleSlugs = JSON.parse(assets.get('content/articles.json')!).articles.map(
-                    ({slug}: {slug: string}) => slug,
+                    ({slug}: { slug: string }) => slug,
                 );
                 for (const [fileName, source] of generateSeoFiles(pages, siteOrigin, undefined, articleSlugs)) {
                     this.emitFile({type: 'asset', fileName, source});

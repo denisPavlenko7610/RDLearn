@@ -8,7 +8,7 @@ test('vacancy ratings compare counts within a snapshot and distinguish zero from
         [...vacancyScores({directions})],
         [
             ['a', 6],
-            ['b', 2],
+            ['b', 3],
             ['c', 0],
         ],
     );
@@ -16,13 +16,18 @@ test('vacancy ratings compare counts within a snapshot and distinguish zero from
     assert.equal(vacancyScores().size, 0);
 });
 
-test('six stars for leaders, rounded up for any openings, zero for none', () => {
+test('vacancy scores round to the nearest half star with ties rounded up', () => {
+    const directions = {leader: {count: 576}, below: {count: 80}, tie: {count: 81}, above: {count: 82}};
+    assert.deepEqual([...vacancyScores({directions}).values()], [6, 2, 2.5, 2.5]);
+});
+
+test('six stars for leaders, half a star for a single opening among a hundred, zero for none', () => {
     const metrics = marketMetrics({
         directions: {a: {count: 100}, b: {count: 100}, c: {count: 50}, d: {count: 1}, e: {count: 0}, f: null},
     });
     assert.deepEqual(
         [...metrics.values()].map(m => m.stars),
-        [6, 6, 3, 1, 0],
+        [6, 6, 4, 0.5, 0],
     );
     assert.deepEqual(
         [...metrics.values()].map(m => m.rank),
@@ -56,7 +61,7 @@ test('frontend and JavaScript share all-role technology figures without adding t
     });
     const front = metrics.get('frontend-developer');
     assert.equal(front.count, 50);
-    assert.equal(front.stars, 3);
+    assert.equal(front.stars, 4);
     assert.deepEqual(
         front.frameworks.map(item => item.count),
         [120, 0],

@@ -73,6 +73,14 @@ export function Page({crumbs = [], status, documentTitle, className, scene, load
                     </a>
                     <a
                         className="shell-icon-button mobile-only"
+                        href="/search"
+                        aria-label={messages.shell.search}
+                        title={messages.shell.search}
+                    >
+                        <Icon name="search" size={18} />
+                    </a>
+                    <a
+                        className="shell-icon-button mobile-only"
                         href="/settings"
                         aria-label={messages.shell.settings}
                         title={messages.shell.settings}

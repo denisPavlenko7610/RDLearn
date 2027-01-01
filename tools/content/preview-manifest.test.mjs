@@ -25,6 +25,25 @@ function parseAsset(assets, path) {
     return JSON.parse(content);
 }
 
+function fullSearchIndex(assets) {
+    const catalog = parseAsset(assets, 'content/search-index.json');
+    const parts = new Map();
+    const items = catalog.items.map(item => {
+        assert.equal('text' in item, false);
+        const path = `content/search/${item.part}.json`;
+        if (!parts.has(path)) {
+            assert.ok(Buffer.byteLength(assets.get(path)) <= 512 * 1024);
+            parts.set(path, parseAsset(assets, path));
+        }
+        const text = parts.get(path)[item.type + ':' + item.id];
+        assert.equal(typeof text, 'string');
+        return {...item, text};
+    });
+    assert.ok(parts.size > 1);
+    assert.equal(parts.size, [...assets.keys()].filter(path => path.startsWith('content/search/')).length);
+    return {...catalog, items};
+}
+
 function findLesson(assets, courseId, id) {
     const lessons = parseAsset(assets, `content/courses/${courseId}.json`).modules.flatMap(module => module.lessons);
     const slug = lessons.find(lesson => lesson.id === id)?.slug;
@@ -44,6 +63,21 @@ test('lesson routes use readable slugs while progress keeps stable IDs', () => {
     // One file per lesson: Cloudflare Pages takes 20 000 files in all.
     assert.equal(assets.has(`content/lessons/csharp-basic/${firstLesson.id}.json`), false);
     assert.equal(parseAsset(assets, 'content/exercises/cs-ex-001.json').lessonSlug, 'first-output');
+});
+
+test('publishes authored companion lines to lesson and exercise routes', () => {
+    const assets = generateAssets({includeDrafts: true});
+    const source = readCourseFile('cs-lesson-002/lesson.json');
+    const lesson = findLesson(assets, 'csharp-basic', 'cs-lesson-002');
+    const exercise = parseAsset(assets, 'content/exercises/cs-ex-003.json');
+    const stories = authoredLessonIds.slice(0, 20).map(id => readCourseFile(`${id}/lesson.json`).story.lines);
+
+    assert.equal(lesson.story.speaker, 'ren');
+    assert.equal(lesson.story.lines[0].speaker, 'sam');
+    assert.deepEqual(lesson.story.lines, source.story.lines);
+    assert.deepEqual(exercise.lesson.storyLines, source.story.lines);
+    assert.ok(stories.every(lines => lines?.length === 2));
+    assert.equal(stories.flat().length, 40);
 });
 
 test('publishes small course and exercise indexes separately from route content', () => {
@@ -152,7 +186,7 @@ test('publishes exercise explanations outside of the searchable index', () => {
     const explanations = ['cs-ex-002', 'cs-ex-004', 'cs-ex-008', 'cs-ex-012', 'cs-ex-016', 'cs-ex-018'].map(
         id => parseAsset(assets, `content/exercises/${id}.json`).explanation,
     );
-    const searchIndex = parseAsset(assets, 'content/search-index.json');
+    const searchIndex = fullSearchIndex(assets);
     const serializedIndex = JSON.stringify(searchIndex);
 
     assert.ok(explanations.every(explanation => typeof explanation === 'string' && explanation.length > 0));
@@ -164,10 +198,10 @@ test('publishes exercise explanations outside of the searchable index', () => {
 
 test('publishes a searchable text-and-tags index without embedding exercise code', () => {
     const assets = generateAssets();
-    const searchIndex = parseAsset(assets, 'content/search-index.json');
+    const searchIndex = fullSearchIndex(assets);
     const items = new Map(searchIndex.items.map(item => [`${item.type}:${item.id}`, item]));
 
-    assert.equal(searchIndex.schemaVersion, 1);
+    assert.equal(searchIndex.schemaVersion, 2);
     assert.equal(items.size, searchIndex.items.length);
     assert.equal(items.get('course:csharp-basic').title, 'C#: основы');
     assert.equal(items.get('course:csharp-basic').url, '/learn/csharp-basic');
@@ -218,21 +252,27 @@ test('publishes drafts for authors only', () => {
     const preview = generateAssets({includeDrafts: true});
     assert.deepEqual(lessonIds(preview), authoredLessonIds);
     assert.deepEqual(parseAsset(published, 'content/articles.json').articles, []);
-    assert.equal(parseAsset(preview, 'content/articles.json').articles.length, 65);
+    assert.equal(parseAsset(preview, 'content/articles.json').articles.length, 67);
     assert.equal(
         parseAsset(published, 'content/search-index.json').items.filter(({type}) => type === 'article').length,
         0,
     );
     assert.equal(
         parseAsset(preview, 'content/search-index.json').items.filter(({type}) => type === 'article').length,
-        65,
+        67,
     );
     const firstArticle = parseAsset(preview, 'content/articles.json').articles[0];
-    const articleSearchItem = parseAsset(preview, 'content/search-index.json').items.find(
+    const articleSearchItem = fullSearchIndex(preview).items.find(
         ({type, id}) => type === 'article' && id === firstArticle.id,
     );
     assert.equal(articleSearchItem.url, `/knowledge/${firstArticle.slug}`);
     assert.deepEqual(articleSearchItem.tags, firstArticle.tags);
+    assert.deepEqual(articleSearchItem.aliases, firstArticle.aliases);
+    assert.equal(articleSearchItem.language, 'csharp');
+    assert.equal(
+        articleSearchItem.version,
+        parseAsset(preview, `content/articles/${firstArticle.slug}.json`).verifiedVersion,
+    );
     assert.ok(articleSearchItem.text.includes(firstArticle.description));
     assert.ok(articleSearchItem.text.includes(firstArticle.aliases[0]));
     const basicExercises = parseAsset(preview, 'content/exercises.json').exercises.filter(({id}) =>
@@ -303,6 +343,16 @@ test('links lessons to visible published articles in all builds', () => {
     assert.deepEqual([...preview].sort(), expected(['draft', 'review', 'published'], authoredLessonIds));
     const visibleLessonIds = authoredLessonIds.filter(id => readCourseFile(`${id}/lesson.json`).status !== 'draft');
     assert.deepEqual(lessonArticles().sort(), expected(['published'], visibleLessonIds));
+});
+
+test('links the LINQ lesson to its extension article in preview', () => {
+    const lesson = findLesson(
+        generateAssets({includeDrafts: true}),
+        'csharp-intermediate',
+        'int-lesson-026',
+    );
+
+    assert.ok(lesson.articles.some(({href}) => href === '/knowledge/csharp-extension-methods'));
 });
 
 test('links lesson 8 to its related C# article in the author preview', () => {

@@ -8,7 +8,7 @@ declare const __KNOWLEDGE_URL__: string | undefined;
  * While it is empty there is no /support page, footer link or sitemap entry.
  */
 export const supportUrl: string = typeof __SUPPORT_URL__ === 'string' ? __SUPPORT_URL__ : '';
-const knowledgeUrl: string = typeof __KNOWLEDGE_URL__ === 'string' ? __KNOWLEDGE_URL__ : '';
+export const knowledgeUrl: string = typeof __KNOWLEDGE_URL__ === 'string' ? __KNOWLEDGE_URL__ : '';
 
 /** Where a learner reports a mistake: the public issue tracker, which needs a GitHub account. */
 export const issuesUrl = 'https://github.com/denisPavlenko7610/RDLearn/issues';

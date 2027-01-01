@@ -13,7 +13,9 @@ function run(...programs) {
 import json
 max_length, max_lines = 1000, 20
 print(json.dumps([run_in_new_folder(source, stdin) for source, stdin in json.loads(sys.stdin.read())]))`;
-    const child = spawnSync('python', ['-I', '-X', 'utf8', '-c', script], {
+    const interpreter = process.env.RDLEARN_PYTHON ?? (process.platform === 'win32' ? 'py' : 'python');
+    const launcherArgs = process.platform === 'win32' && !process.env.RDLEARN_PYTHON ? ['-3.14'] : [];
+    const child = spawnSync(interpreter, [...launcherArgs, '-I', '-X', 'utf8', '-c', script], {
         input: JSON.stringify(programs.map((program) => [program.source ?? program, program.stdin ?? ''])),
         encoding: 'utf8',
     });

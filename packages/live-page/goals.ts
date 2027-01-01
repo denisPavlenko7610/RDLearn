@@ -59,6 +59,17 @@ function readStyles(element: HTMLElement, property: string, expected: string): {
     return {actual, expected: wanted};
 }
 
+function stylesMatch(actual: string, expected: string): boolean {
+    if (actual === expected) return true;
+    const actualPixels = actual.match(/^(-?\d+(?:\.\d+)?)px$/);
+    const expectedPixels = expected.match(/^(-?\d+(?:\.\d+)?)px$/);
+    return (
+        actualPixels !== null &&
+        expectedPixels !== null &&
+        Math.abs(Number(actualPixels[1]) - Number(expectedPixels[1])) <= 0.25
+    );
+}
+
 function hasLayout(elements: readonly HTMLElement[], layout: NonNullable<PageGoal['layout']>): boolean {
     const boxes = elements.map(element => element.getBoundingClientRect());
     if (layout === 'fits') {
@@ -89,7 +100,7 @@ export function findPageProblem(goal: PageGoal, page: Document): PageProblem | n
     for (const [property, value] of Object.entries(goal.styles ?? {})) {
         for (const element of found) {
             const {actual, expected} = readStyles(element, property, value);
-            if (actual !== expected) return {kind: 'style', property, actual};
+            if (!stylesMatch(actual, expected)) return {kind: 'style', property, actual};
         }
     }
     return goal.layout && !hasLayout(found, goal.layout) ? {kind: 'layout'} : null;

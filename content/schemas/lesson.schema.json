@@ -31,6 +31,12 @@
       "properties": {
         "speaker": { "$ref": "#/$defs/speaker" },
         "mood": { "$ref": "#/$defs/mood" },
+        "lines": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/companionLine" }
+        },
         "after": {
           "type": "object",
           "additionalProperties": false,
@@ -45,6 +51,15 @@
     }
   },
   "$defs": {
+    "companionLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["speaker", "text"],
+      "properties": {
+        "speaker": { "$ref": "#/$defs/speaker" },
+        "text": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
     "speaker": { "enum": ["mira", "ren", "iona", "kai", "sam", "delta", "aravind", "vera", "mark", "zoya", "timur", "lada", "dasha", "arsen"] },
     "mood": { "enum": ["neutral", "happy", "laugh", "thinking", "surprised", "worried", "proud", "shy"] },
     "nonEmpty": { "type": "string", "minLength": 1 },

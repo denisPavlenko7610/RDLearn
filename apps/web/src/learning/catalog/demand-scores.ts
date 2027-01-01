@@ -5,7 +5,13 @@ export function vacancyScores(snapshot?: DemandSnapshot): ReadonlyMap<string, nu
         row ? [[id, row.count] as const] : [],
     );
     const highest = Math.max(0, ...rows.map(([, count]) => count));
-    return new Map(rows.map(([id, count]) => [id, highest ? Math.ceil((6 * count) / highest) : 0]));
+    // A linear scale puts most directions in the lowest band when one count dominates.
+    return new Map(
+        rows.map(([id, count]) => {
+            const halfStars = count > 0 ? Math.max(1, Math.round(12 * Math.sqrt(count / highest))) : 0;
+            return [id, halfStars / 2] as const;
+        }),
+    );
 }
 
 export function marketMetrics(snapshot?: DemandSnapshot) {

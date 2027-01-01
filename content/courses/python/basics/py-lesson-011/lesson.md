@@ -114,6 +114,34 @@ print(last, tools)
 фонарь ['отвёртка', 'ключ']
 ```
 
+`append` добавляет переданный объект одним элементом, а `extend` — каждый элемент из него отдельно. С пустым кортежем `extend` не меняет список, а `append` добавляет сам кортеж.
+
+```python run
+pair = ("ключ", "фонарь")
+
+by_append = []
+by_append.append(pair)
+by_extend = []
+by_extend.extend(pair)
+print(by_append, len(by_append))
+print(by_extend, len(by_extend))
+
+empty = ()
+empty_append = []
+empty_append.append(empty)
+empty_extend = []
+empty_extend.extend(empty)
+print(empty_append, len(empty_append))
+print(empty_extend, len(empty_extend))
+```
+
+```text output
+[('ключ', 'фонарь')] 1
+['ключ', 'фонарь'] 2
+[()] 1
+[] 0
+```
+
 ```predict py-q-419
 Что выведет программа?
 ---
@@ -413,17 +441,23 @@ print(y[0], z[0])
 > Все три способа создают новый список с теми же элементами.
 ```
 
-Но копия неглубокая: вложенные списки внутри остаются общими.
+Неглубокая копия создаёт новый внешний список, но вложенные списки остаются общими. `copy.deepcopy` копирует и их. Измени ячейку и сравни исходник с обеими копиями.
 
 ```predict py-q-429
 Что выведет программа?
 ---
-a = [[1], [2]]
-b = a.copy()
-b[0].append(9)
-print(a)
-= [[1, 9], [2]]
-> Внешний список новый, а внутренние те же самые.
+import copy
+original = [[1, 2], [3, 4]]
+shallow = copy.copy(original)
+deep = copy.deepcopy(original)
+shallow[0][1] = 9
+print(original)
+print(shallow)
+print(deep)
+= [[1, 9], [3, 4]]
+= [[1, 9], [3, 4]]
+= [[1, 2], [3, 4]]
+> Неглубокая копия разделяет вложенный список с оригиналом, глубокая — нет.
 ```
 
 ## Лоток и ведомость
