@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { openDirection } from "./direction-card";
+import { dotnetTitle, openDirection } from "./direction-card";
 import { replaceSource } from "./editor-helper";
 import { readSolution } from "./solutions";
 
 test("one completed lesson counts in both pilot directions and is stored once", async ({ page }) => {
-  const directions = ["Fullstack .NET-разработчик", "Unity-разработчик"];
+  const directions = [dotnetTitle, "Unity-разработчик"];
   const progress = page.getByRole("region", { name: "Прогресс направления" });
   for (const title of directions) {
     const route = await openDirection(page, title);

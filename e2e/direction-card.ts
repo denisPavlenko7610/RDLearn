@@ -1,4 +1,7 @@
 import {expect, type Page} from "@playwright/test";
+import dotnetTrack from "../content/tracks/backend-dotnet.json" with {type: "json"};
+
+export const dotnetTitle = dotnetTrack.title;
 
 /** Opens the road map of a direction from the catalog and returns the list of its courses. */
 export async function openDirection(page: Page, title: string) {
