@@ -86,6 +86,73 @@ print((pair()))
 > В конце списка вызов отдаёт все значения, в середине — только первое. Скобки вокруг вызова тоже оставляют одно.
 ```
 
+```compare lua
+local function edges(n) return n - 1, n + 1 end
+local a, b = edges(5)
+print(a + b)
+=== python
+def edges(n): return n - 1, n + 1
+a, b = edges(5)
+print(a + b)
+> Здесь результатом служит кортеж. В Lua два числа передаются напрямую и получают имена в порядке возврата.
+=== javascript
+function edges(n) { return [n - 1, n + 1]; }
+const [a, b] = edges(5);
+console.log(a + b);
+> Здесь результатом служит массив. В Lua два числа передаются напрямую и получают имена в порядке возврата.
+=== typescript
+function edges(n: number): [number, number] { return [n - 1, n + 1]; }
+const [a, b] = edges(5);
+console.log(a + b);
+> Здесь результатом служит кортеж. В Lua два числа передаются напрямую и получают имена в порядке возврата.
+=== java
+static int[] edges(int n) { return new int[]{n - 1, n + 1}; }
+int[] p = edges(5);
+System.out.println(p[0] + p[1]);
+> Здесь результатом служит массив. В Lua два числа передаются напрямую и получают имена в порядке возврата.
+=== csharp
+static (int, int) edges(int n) => (n - 1, n + 1);
+var (a, b) = edges(5);
+Console.WriteLine(a + b);
+> Здесь результатом служит кортеж. В Lua два числа передаются напрямую и получают имена в порядке возврата.
+=== cpp
+std::pair<int, int> edges(int n) { return {n - 1, n + 1}; }
+auto [a, b] = edges(5);
+std::cout << a + b << "\n";
+> Здесь результатом служит объект std::pair. В Lua два числа передаются напрямую и получают имена в порядке возврата.
+=== c
+struct Pair { int a, b; };
+struct Pair edges(int n) { struct Pair p = {n - 1, n + 1}; return p; }
+struct Pair p = edges(5);
+printf("%d\n", p.a + p.b);
+> Здесь результатом служит структура. В Lua два числа передаются напрямую и получают имена в порядке возврата.
+=== php
+function edges($n) { return [$n - 1, $n + 1]; }
+[$a, $b] = edges(5);
+echo $a + $b, PHP_EOL;
+> Здесь результатом служит массив. В Lua два числа передаются напрямую и получают имена в порядке возврата.
+=== go
+func edges(n int) (int, int) { return n - 1, n + 1 }
+a, b := edges(5)
+fmt.Println(a + b)
+> Оба языка возвращают несколько значений напрямую. В Go типы результатов перечислены в заголовке.
+=== kotlin
+fun edges(n: Int) = Pair(n - 1, n + 1)
+val (a, b) = edges(5)
+println(a + b)
+> Здесь результатом служит объект Pair. В Lua два числа передаются напрямую и получают имена в порядке возврата.
+=== swift
+func edges(_ n: Int) -> (Int, Int) { return (n - 1, n + 1) }
+let (a, b) = edges(5)
+print(a + b)
+> Здесь результатом служит кортеж. В Lua два числа передаются напрямую и получают имена в порядке возврата.
+=== rust
+fn edges(n: i32) -> (i32, i32) { (n - 1, n + 1) }
+let (a, b) = edges(5);
+println!("{}", a + b);
+> Здесь результатом служит кортеж. В Lua два числа передаются напрямую и получают имена в порядке возврата.
+```
+
 ```work
 Двойной ответ это обычай Lua
 Стандартные функции возвращают `nil` и причину: `local file, err = io.open(path)`. Второе значение легко не заметить. Привыкают проверять сразу, следующей строкой, а не когда-нибудь потом.

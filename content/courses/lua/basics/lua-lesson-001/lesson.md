@@ -25,6 +25,43 @@ print("Архив на связи")
 > Кавычки задают границы строки и в вывод не попадают.
 ```
 
+```compare lua
+print("Dock")
+=== python
+print("Dock")
+> Одинаковый вызов print добавляет перевод строки.
+=== javascript typescript
+console.log("Dock");
+> В Lua print доступна без объекта console.
+=== java
+System.out.println("Dock");
+> В Lua для вывода строки достаточно print без System.out.
+=== csharp
+Console.WriteLine("Dock");
+> В Lua print завершает строку так же, как WriteLine.
+=== cpp
+std::cout << "Dock" << "\n";
+> В Lua print сама добавляет перевод строки.
+=== c
+puts("Dock");
+> Как и puts из stdio.h, print переводит строку после текста.
+=== php
+echo "Dock", PHP_EOL;
+> В Lua print уже добавляет перевод строки.
+=== go
+fmt.Println("Dock")
+> В Lua print доступна сразу, импортировать пакет не нужно.
+=== kotlin
+println("Dock")
+> Для вывода с переводом строки в Lua используют print.
+=== swift
+print("Dock")
+> Простой вызов print записывается одинаково.
+=== rust
+println!("Dock");
+> В Rust println! — макрос. В Lua print вызывается как обычная функция.
+```
+
 ```work
 print остаётся навсегда
 В Roblox, в играх на Defold и в настройках Neovim проверяют догадку одинаково: `print` и взгляд в консоль. Перед выпуском такие строки убирают, иначе игрок с открытой консолью узнает о твоей игре лишнее.

@@ -37,12 +37,20 @@ interface StoredCopy {
     snapshot: Bytes;
 }
 
-export function createFirestoreCloud(firestore: Firestore, uid: string): ProgressCloud {
+export type FirestoreCloudOperation =
+    'adapter.load' | 'adapter.save' | 'adapter.markSeen' | 'adapter.remove' | 'transaction.get' | 'transaction.set';
+
+export function createFirestoreCloud(
+    firestore: Firestore,
+    uid: string,
+    onOperation?: (operation: FirestoreCloudOperation) => void,
+): ProgressCloud {
     const reference = doc(firestore, 'users', uid, 'progress', 'main');
 
     return {
-        load: () =>
-            translateErrors(async () => {
+        load: () => {
+            onOperation?.('adapter.load');
+            return translateErrors(async () => {
                 const stored = (await getDoc(reference)).data() as StoredCopy | undefined;
                 if (!stored) return null;
                 return {
@@ -51,12 +59,16 @@ export function createFirestoreCloud(firestore: Firestore, uid: string): Progres
                     lastSeenAt: stored.lastSeenAt.toMillis(),
                     snapshot: stored.snapshot.toUint8Array(),
                 };
-            }),
-        save: (baseRevision, snapshot) =>
-            translateErrors(() =>
+            });
+        },
+        save: (baseRevision, snapshot) => {
+            onOperation?.('adapter.save');
+            return translateErrors(() =>
                 runTransaction(firestore, async transaction => {
+                    onOperation?.('transaction.get');
                     const stored = (await transaction.get(reference)).data() as StoredCopy | undefined;
                     if ((stored?.revision ?? 0) !== baseRevision) throw new CloudError('conflict');
+                    onOperation?.('transaction.set');
                     transaction.set(reference, {
                         schemaVersion: cloudSchemaVersion,
                         revision: baseRevision + 1,
@@ -65,8 +77,15 @@ export function createFirestoreCloud(firestore: Firestore, uid: string): Progres
                         snapshot: Bytes.fromUint8Array(snapshot),
                     });
                 }),
-            ),
-        markSeen: () => translateErrors(() => updateDoc(reference, {lastSeenAt: serverTimestamp()})),
-        remove: () => translateErrors(() => deleteDoc(reference)),
+            );
+        },
+        markSeen: () => {
+            onOperation?.('adapter.markSeen');
+            return translateErrors(() => updateDoc(reference, {lastSeenAt: serverTimestamp()}));
+        },
+        remove: () => {
+            onOperation?.('adapter.remove');
+            return translateErrors(() => deleteDoc(reference));
+        },
     };
 }

@@ -590,8 +590,16 @@ test("publishes every course of the author preview", () => {
         .filter((path) => path.endsWith("course.json"))
         .map((path) => JSON.parse(readFileSync(new URL(path.replaceAll("\\", "/"), courses), "utf8")).id);
 
-    assert.deepEqual(ids(generateAssets({includeDrafts: true})).toSorted(), written.toSorted());
-    assert.deepEqual(ids(generateAssets()), ids(generateAssets({includeDrafts: true})));
+    const authorPreviewIds = ids(generateAssets({includeDrafts: true}));
+    const productionIds = ids(generateAssets());
+
+    assert.deepEqual(authorPreviewIds.toSorted(), written.toSorted());
+    assert.ok(authorPreviewIds.includes("unity-reflex"));
+    assert.ok(!productionIds.includes("unity-reflex"));
+    assert.deepEqual(
+        productionIds.toSorted(),
+        authorPreviewIds.filter((id) => id !== "unity-reflex").toSorted(),
+    );
 });
 
 test("leads from a lesson to a published topic and back", () => {

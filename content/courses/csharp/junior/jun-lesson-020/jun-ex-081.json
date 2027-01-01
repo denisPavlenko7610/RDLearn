@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-081",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Собрать отчёт по заявкам",
+  "purpose": "LINQ-группы показывают количество заявок каждого типа.",
+  "request": {
+    "programId": "script-report",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "Сводку раньше писала вручную и к концу путала начало.",
+    "after": {
+      "mood": "happy",
+      "text": "Сводка готова раньше кофе."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пришла новая заявка. Группа обновилась, весь отчёт переписывать не пришлось."
+    }
+  },
+  "statement": "Сгруппируй строки по статусу и выведи число заявок каждого статуса.",
+  "starterCode": "using System.Linq;\n\nstring[] states = { \"new\", \"done\", \"new\" };\nConsole.WriteLine(0);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "new: 2\ndone: 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string[] states = { \"new\", \"done\", \"new\" };",
+          "to": "string[] states = { \"done\", \"done\", \"new\" };"
+        }
+      ],
+      "expectedStdout": "done: 2\nnew: 1\n"
+    }
+  ],
+  "hints": [
+    "Сгруппируй элементы по самому статусу.",
+    "Перебери группы по порядку появления.",
+    "Для строки отчёта используй `group.Key` и `group.Count()`."
+  ],
+  "solution": "using System.Linq;\n\nstring[] states = { \"new\", \"done\", \"new\" };\nforeach (var group in states.GroupBy(state => state))\n{\n    Console.WriteLine($\"{group.Key}: {group.Count()}\");\n}\n",
+  "explanation": "`GroupBy` собирает одинаковые статусы вместе, а `Count` считает элементы каждой группы.",
+  "difficulty": "medium"
+}

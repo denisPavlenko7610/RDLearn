@@ -74,6 +74,70 @@ print(t[1], t["1"], t.name)
 > Число и строка — разные ключи. Запись `nil` удаляет ключ, и поле снова отсутствует.
 ```
 
+```compare lua
+local dock = {slots = 6}
+dock.slots = 8
+print(dock["slots"])
+=== python
+dock = {"slots": 6}
+dock["slots"] = 8
+print(dock["slots"])
+> В Lua список и словарь создают фигурными скобками. Для ключа "slots" запись dock.slots равносильна dock["slots"].
+=== javascript typescript
+const dock = {slots: 6};
+dock.slots = 8;
+console.log(dock["slots"]);
+> Обе записи доступа совпадают. При создании таблицы Lua между именем поля и значением ставят знак равенства.
+=== java
+var dock = new java.util.HashMap<String, Integer>();
+dock.put("slots", 6);
+dock.put("slots", 8);
+System.out.println(dock.get("slots"));
+> В Lua список и словарь создают фигурными скобками. Для ключа "slots" запись dock.slots равносильна dock["slots"].
+=== csharp
+var dock = new System.Collections.Generic.Dictionary<string, int>();
+dock["slots"] = 6;
+dock["slots"] = 8;
+Console.WriteLine(dock["slots"]);
+> В Lua список и словарь создают фигурными скобками. Для ключа "slots" запись dock.slots равносильна dock["slots"].
+=== cpp
+std::map<std::string, int> dock{{"slots", 6}};
+dock["slots"] = 8;
+std::cout << dock["slots"] << "\n";
+> В Lua список и словарь создают фигурными скобками. Для ключа "slots" запись dock.slots равносильна dock["slots"].
+=== c
+struct Dock { int slots; };
+struct Dock dock = {6};
+dock.slots = 8;
+printf("%d\n", dock.slots);
+> В C поле задают при объявлении структуры. В Lua ключ slots можно добавить в таблицу в любой момент.
+=== php
+$dock = ["slots" => 6];
+$dock["slots"] = 8;
+echo $dock["slots"], PHP_EOL;
+> В Lua список и словарь создают фигурными скобками. Для ключа "slots" запись dock.slots равносильна dock["slots"].
+=== go
+dock := map[string]int{"slots": 6}
+dock["slots"] = 8
+fmt.Println(dock["slots"])
+> В Lua список и словарь создают фигурными скобками. Для ключа "slots" запись dock.slots равносильна dock["slots"].
+=== kotlin
+val dock = mutableMapOf("slots" to 6)
+dock["slots"] = 8
+println(dock["slots"])
+> В Lua список и словарь создают фигурными скобками. Для ключа "slots" запись dock.slots равносильна dock["slots"].
+=== swift
+var dock = ["slots": 6]
+dock["slots"] = 8
+if let slots = dock["slots"] { print(slots) }
+> Swift возвращает Optional. В Lua обе записи dock.slots и dock["slots"] читают один ключ.
+=== rust
+let mut dock = std::collections::HashMap::from([("slots", 6)]);
+dock.insert("slots", 8);
+println!("{}", dock["slots"]);
+> В Lua список и словарь создают фигурными скобками. Для ключа "slots" запись dock.slots равносильна dock["slots"].
+```
+
 ```work
 Одна таблица на всё
 Другие языки дают списки, словари и объекты, Lua одну таблицу. Поэтому договариваются: либо номера, либо имена, но не вместе в одной. Смешал, и половина данных не попала в сохранение: JSON так не умеет.

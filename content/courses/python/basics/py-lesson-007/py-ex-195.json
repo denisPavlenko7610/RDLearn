@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-195",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Подготовить стойку к смене",
+  "purpose": "Логическое условие проверяет запас и чистоту одновременно.",
+  "request": {
+    "programId": "kitchen-check",
+    "speaker": "sam",
+    "mood": "thinking",
+    "text": "Молоко уже на месте, но смена начнётся после проверки чистоты стойки. Покажи, всё ли готово.",
+    "after": { "mood": "happy", "text": "Перед открытием я увидел, что ещё нужно подготовить." },
+    "again": { "mood": "proud", "text": "И следующая стойка прошла проверку до первого заказа." }
+  },
+  "statement": "Выведи `READY`, если запаса не меньше 3 и стойка чистая. Иначе выведи `RESET`.",
+  "starterCode": "stock = 4\nclean = True\nprint(\"CHECK\")\n",
+  "tests": [
+    { "id": "output", "expectedStdout": "READY\n" },
+    { "id": "needs-cleaning", "replace": [{ "from": "clean = True", "to": "clean = False" }], "expectedStdout": "RESET\n" }
+  ],
+  "hints": ["Проверь количество и значение `clean`.", "Для совместной проверки подойдёт `and`."],
+  "solution": "stock = 4\nclean = True\nif stock >= 3 and clean:\n    print(\"READY\")\nelse:\n    print(\"RESET\")\n",
+  "explanation": "Стойка готова, только если запас достаточен и уборка подтверждена.",
+  "difficulty": "medium"
+}

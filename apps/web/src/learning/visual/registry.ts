@@ -1,11 +1,12 @@
 import {messages} from '../../locales/index.ts';
+import {arithmetic} from './algorithms/arithmetic.ts';
 import {arrays} from './algorithms/arrays.ts';
 import {collections} from './algorithms/collections.ts';
 import {sorting} from './algorithms/sorting.ts';
 import {emptyInput, type Algorithm, type Field, type VisualInput} from './frames.ts';
 
 /** Pictures that a lesson can show with a ```` ```steps name ```` block. */
-export const algorithms: Readonly<Record<string, Algorithm>> = {...arrays, ...collections, ...sorting};
+export const algorithms: Readonly<Record<string, Algorithm>> = {...arithmetic, ...arrays, ...collections, ...sorting};
 
 export type InputTexts = Partial<Record<keyof VisualInput, string>>;
 

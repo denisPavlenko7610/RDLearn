@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-123",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Собрать показания резервного генератора",
+  "purpose": "Task.WhenAll дожидается всех независимых замеров и возвращает их результаты.",
+  "request": {
+    "programId": "generator-reserve",
+    "speaker": "kai",
+    "mood": "thinking",
+    "text": "Запроси заряд двух генераторов и сложи результаты после завершения обоих замеров.",
+    "after": { "mood": "happy", "text": "Резерв посчитан по обоим генераторам, панель показывает общий заряд." },
+    "again": { "mood": "proud", "text": "Показания обновились вместе, в сумме нет старого значения." }
+  },
+  "statement": "Запусти два `ReadAsync`, дождись их через `Task.WhenAll` и выведи сумму зарядов.",
+  "starterCode": "using System;\nusing System.Linq;\nusing System.Threading.Tasks;\n\nTask<int>[] readings = { ReadAsync(20), ReadAsync(35) };\nConsole.WriteLine(0);\n\nstatic async Task<int> ReadAsync(int value) => await Task.FromResult(value);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "55\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "ReadAsync(35)", "to": "ReadAsync(50)" }
+      ],
+      "expectedStdout": "70\n"
+    }
+  ],
+  "hints": [
+    "Массив уже содержит две задачи, запущенные независимо.",
+    "`Task.WhenAll` вернёт массив значений после завершения обеих задач.",
+    "Сложи значения массива через `Sum`."
+  ],
+  "solution": "using System;\nusing System.Linq;\nusing System.Threading.Tasks;\n\nTask<int>[] readings = { ReadAsync(20), ReadAsync(35) };\nint[] values = await Task.WhenAll(readings);\nConsole.WriteLine(values.Sum());\n\nstatic async Task<int> ReadAsync(int value) => await Task.FromResult(value);\n",
+  "explanation": "`WhenAll` ожидает завершения всех переданных задач и возвращает результаты в том же порядке.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-108",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Найти короткий путь к архиву",
+  "purpose": "Обход в ширину находит минимальное число переходов между станциями.",
+  "request": {
+    "programId": "archive-route",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "В архиве лежит журнал с прошлой смены. Найди число переходов до него, не возвращаясь по уже пройденным коридорам.",
+    "after": { "mood": "happy", "text": "Нашёлся кратчайший маршрут, журнал успеет к разбору." },
+    "again": { "mood": "proud", "text": "После перестановки переходов программа снова выбрала кратчайший путь." }
+  },
+  "statement": "Обойди карту от `Gate` очередью и выведи кратчайшее расстояние до `Archive`. Храни первое расстояние каждой точки в словаре.",
+  "starterCode": "using System;\nusing System.Collections.Generic;\n\nvar roads = new Dictionary<string, string[]>\n{\n    [\"Gate\"] = new[] { \"North\", \"Archive\" },\n    [\"North\"] = new[] { \"Archive\" },\n    [\"Archive\"] = Array.Empty<string>()\n};\nConsole.WriteLine(0);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "[\"Gate\"] = new[] { \"North\", \"Archive\" }", "to": "[\"Gate\"] = new[] { \"North\" }" }
+      ],
+      "expectedStdout": "2\n"
+    }
+  ],
+  "hints": [
+    "Начни с расстояния 0 и положи `Gate` в `Queue<string>`.",
+    "Добавляй соседа в очередь только если `TryAdd` впервые записал его расстояние.",
+    "Для недостижимого архива выведи `-1`."
+  ],
+  "solution": "using System;\nusing System.Collections.Generic;\n\nvar roads = new Dictionary<string, string[]>\n{\n    [\"Gate\"] = new[] { \"North\", \"Archive\" },\n    [\"North\"] = new[] { \"Archive\" },\n    [\"Archive\"] = Array.Empty<string>()\n};\nvar distance = new Dictionary<string, int> { [\"Gate\"] = 0 };\nvar queue = new Queue<string>();\nqueue.Enqueue(\"Gate\");\nwhile (queue.Count > 0) { string place = queue.Dequeue(); foreach (string next in roads[place]) if (distance.TryAdd(next, distance[place] + 1)) queue.Enqueue(next); }\nConsole.WriteLine(distance.TryGetValue(\"Archive\", out int steps) ? steps : -1);\n",
+  "explanation": "Очередь обрабатывает станции слоями, поэтому первое записанное расстояние до каждой станции кратчайшее.",
+  "difficulty": "medium"
+}

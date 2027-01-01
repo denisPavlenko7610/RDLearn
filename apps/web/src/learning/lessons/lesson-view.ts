@@ -1,3 +1,7 @@
+import type {ExerciseProgress} from '../../infrastructure/progress/database';
+import type {PreviewExerciseLink} from '../content/preview-content';
+import {exerciseState} from '../courses/course-progress.ts';
+
 type LessonViewStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 const storageKey = 'rdlearn.lesson-view';
@@ -25,4 +29,16 @@ export function saveWholeLesson(whole: boolean, storage: LessonViewStorage | und
     } catch {
         // Keep the in-memory preference usable when browser storage is unavailable.
     }
+}
+
+export type LessonExerciseState = 'solved' | 'updated' | 'started' | 'ahead';
+
+export function lessonExerciseState(
+    exercise: Pick<PreviewExerciseLink, 'revision'>,
+    record: ExerciseProgress | undefined,
+    hasDraft = false,
+): LessonExerciseState {
+    const state = exerciseState(exercise, record);
+    if (state !== 'unsolved') return state;
+    return record?.attempts || hasDraft ? 'started' : 'ahead';
 }

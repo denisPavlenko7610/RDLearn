@@ -13,10 +13,10 @@ export interface Comparison {
     /** The language, framework or platform the lesson teaches and its code. */
     subject: LessonSubjectId;
     code: string;
-    versions: Partial<Record<SubjectId, {code: string; note: string}>>;
+    versions: Partial<Record<SubjectId, { code: string; note: string }>>;
 }
 
-/** Languages are compared with languages, a framework with the frameworks of its group, SQL and terminal commands with every language. */
+/** Technologies use their group. Other lesson subjects use all familiar languages except themselves. */
 export function comparableWith(subject: LessonSubjectId): SubjectId[] {
     const all: SubjectId[] = isTechnologyId(subject) ? technologiesOf(technologies[subject].group) : languageIds;
     return all.filter(id => id !== subject);

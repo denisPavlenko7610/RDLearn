@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-067",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Загрузить сумку без перегруза",
+  "purpose": "Цикл пропускает пустую запись и останавливается перед превышением лимита.",
+  "request": {
+    "programId": "load-bag",
+    "speaker": "timur",
+    "mood": "thinking",
+    "text": "В списке есть пустые места и тяжёлые посылки. Посчитай, что войдёт в сумку до первого перегруза.",
+    "after": {
+      "mood": "happy",
+      "text": "Пустую запись пропустили, сумка выдержала, ремень не порвался."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Перед тяжёлой посылкой добавили ещё одну лёгкую. Ходка стала выгоднее."
+    }
+  },
+  "statement": "Пропусти нулевой вес. Останови обход, если следующая посылка превысит `capacity`, и выведи количество и общий вес загруженных.",
+  "starterCode": "int[] weights = { 7, 0, 6, 9 };\nint capacity = 15;\nint total = 0;\nint packages = 0;\nConsole.WriteLine(0);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Packages: 2\nWeight: 13\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] weights = { 7, 0, 6, 9 };",
+          "to": "int[] weights = { 7, 4, 4, 9 };"
+        }
+      ],
+      "expectedStdout": "Packages: 3\nWeight: 15\n"
+    }
+  ],
+  "hints": [
+    "Для нулевого веса начни следующий проход через `continue`.",
+    "Проверь перегруз до изменения `total`.",
+    "Если места не хватит, выйди через `break`."
+  ],
+  "solution": "int[] weights = { 7, 0, 6, 9 };\nint capacity = 15;\nint total = 0;\nint packages = 0;\nforeach (int weight in weights)\n{\n    if (weight == 0) continue;\n    if (total + weight > capacity) break;\n    total += weight;\n    packages++;\n}\nConsole.WriteLine($\"Packages: {packages}\");\nConsole.WriteLine($\"Weight: {total}\");\n",
+  "explanation": "`continue` пропускает пустую запись, а `break` не даёт включить первую посылку, которая превышает лимит.",
+  "difficulty": "medium"
+}

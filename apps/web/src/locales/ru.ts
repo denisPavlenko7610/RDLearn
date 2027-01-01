@@ -1,6 +1,20 @@
 import {runnerLanguages, type RunnerLanguage} from '../../../../packages/runner-protocol/languages.ts';
 import {companions} from './ru-companions.ts';
 
+function fileCountText(count: number): string {
+    const lastTwo = count % 100;
+    const last = count % 10;
+    const word =
+        lastTwo >= 11 && lastTwo <= 14
+            ? 'файлов'
+            : last === 1
+              ? 'файл'
+              : last >= 2 && last <= 4
+                ? 'файла'
+                : 'файлов';
+    return `${count.toLocaleString('ru-RU')} ${word}`;
+}
+
 export const ru = {
     companions,
     app: {
@@ -83,6 +97,7 @@ export const ru = {
             support: 'Поддержать',
             privacy: 'Приватность',
             licenses: 'Лицензии',
+            whatsNew: 'Что нового',
             youtube: 'YouTube',
             discord: 'Discord',
         },
@@ -152,6 +167,8 @@ export const ru = {
         report: 'Сообщить об ошибке на GitHub (нужен аккаунт)',
         cloudUsageTitle: 'Бесплатный лимит Firebase',
         cloudUsageLoading: 'Проверяем, сколько места осталось в Firestore…',
+        cloudUsageAsOf: (date: string) => `Данные собраны ${date}.`,
+        cloudUsageStale: (date: string) => `Источник временно недоступен. Показаны сохранённые данные на ${date}.`,
         cloudUsageUnavailable: (limit: number) =>
             `Бесплатный объём Firestore — ${limit / 1024 ** 3} ГиБ. Данные о свободном месте пока недоступны.`,
         cloudUsageKinds: {reads: 'Чтений', writes: 'Записей', deletes: 'Удалений'},
@@ -248,6 +265,10 @@ export const ru = {
         ],
         thirdParty: 'Сторонние компоненты',
         fullTexts: 'Полные тексты лицензий (один файл)',
+    },
+    whatsNew: {
+        title: 'Что нового',
+        description: 'Последние 10 обновлений сайта RDLearn: новые курсы и задания, функции и исправления.',
     },
     introduction: {
         eyebrow: 'Для начинающих',
@@ -577,6 +598,8 @@ export const ru = {
         progress: (completed: number, total: number) => `Выполнено ${completed} из ${total} обязательных заданий`,
         loadingProgress: 'Загрузка прогресса…',
         progressLabel: 'Прогресс курса',
+        revisionProgressNotice:
+            'Процент пересчитан: часть обязательных заданий обновилась и не засчитывается до повторного прохождения.',
         exercisesUpdated: 'обновилось',
         exerciseCount: (completed: number, total: number) => `${completed} из ${total} заданий`,
         duration: (minutes: number) => {
@@ -656,6 +679,15 @@ export const ru = {
         courseContents: 'Темы курса',
         lessonNavigation: 'Соседние уроки',
         projectFile: {added: 'Новый файл', changed: 'Изменение', copy: 'Копировать', copied: 'Скопировано'},
+        copyExampleError: 'Не удалось скопировать код примера.',
+        openExampleInPlayground: 'Открыть в песочнице',
+        openExampleError: 'Не удалось передать пример в песочницу.',
+        exerciseStates: {
+            solved: 'Пройдено',
+            updated: 'Обновлено: нужно пройти повторно',
+            started: 'Начато',
+            ahead: 'Не начато',
+        },
         runnableExample: 'Живой пример: меняй и запускай',
         brokenExample: 'Сломанный пример: запусти и почини',
         exampleCode: 'Код примера',
@@ -1061,12 +1093,27 @@ export const ru = {
         statistics: 'Статистика',
         siteStatistics: 'Статистика сайта',
         visitors: (month: string, total: number) => `Посетителей за ${month} — ${total}.`,
+        siteStatisticsStale: (date: string) => `Источник статистики временно недоступен. Показаны данные на ${date}.`,
         limitsTitle: 'Лимиты',
         siteUsageWeb: 'Сайт',
         siteUsageRunner: 'Runner',
         siteUsageProject: (name: string, files: number, limit: number, remaining: number, bytes: number) => {
             const size = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 1}).format(bytes / (1024 * 1024));
             return `${name}: ${files.toLocaleString('ru-RU')} из ${limit.toLocaleString('ru-RU')} файлов, осталось ${remaining.toLocaleString('ru-RU')}; размер сборки — ${size} МиБ.`;
+        },
+        siteUsageForecast: (name: string, files: number, limit: number, includesCourseFiles: boolean) => {
+            const remaining = limit - files;
+            const margin =
+                remaining >= 0
+                    ? `запас — ${fileCountText(remaining)}`
+                    : `превышение — ${fileCountText(-remaining)}`;
+            const assumption = includesCourseFiles
+                ? 'при том же среднем наполнении'
+                : 'курсовые файлы здесь не размещаются';
+            return [
+                `${name}: прогноз при удвоении числа курсов ${assumption} —`,
+                `около ${fileCountText(files)} из ${fileCountText(limit)}, ${margin}.`,
+            ].join(' ');
         },
         skills: 'Теперь ты умеешь',
         skillsLoading: 'Собираем список навыков…',
@@ -1434,6 +1481,9 @@ export const ru = {
         outputExtraSpaceHint: 'В полученной строке есть лишний пробел.',
         outputMissingSpaceHint: 'В полученной строке не хватает пробела.',
         outputSpacingHint: 'Проверь расположение пробелов.',
+        showOutputWhitespace: 'Показать пробелы',
+        hideOutputWhitespace: 'Скрыть пробелы',
+        outputWhitespaceLegend: '· — пробел, → — табуляция.',
         noOutput: '(пусто)',
         taskPassed: 'Все тесты пройдены. Задание завершено!',
         programOutput: 'Твоя программа вывела',

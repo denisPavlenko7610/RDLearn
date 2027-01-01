@@ -62,6 +62,7 @@ export const modulePlaces: Readonly<Record<string, PlaceId>> = {
     'unity-scene': 'theatre',
     'unity-scripts': 'workshop',
     'unity-movement': 'station',
+    'unity-reflex-core': 'controlDesk',
     // lua-basics
     'lua-first-steps': 'terminal',
     'lua-numbers': 'scales',
@@ -525,7 +526,7 @@ export const coursePlaces: Readonly<Record<string, DrawingId>> = {
     'unity-addressables': 'containers',
     'unity-editor-tools': 'toolkit',
     'unity-vcontainer': 'puzzle',
-    'unity-zenject': 'puzzle',
+    'unity-reflex': 'puzzle',
     'unity-netcode': 'twoPads',
     'unity-photon': 'twoPads',
     'unity-mirror': 'twoPads',

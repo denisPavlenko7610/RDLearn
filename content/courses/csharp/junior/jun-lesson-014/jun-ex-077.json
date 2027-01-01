@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-077",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Найти самого частого гостя",
+  "purpose": "Статический метод вычисляет регулярного гостя по общему словарю.",
+  "request": {
+    "programId": "regulars",
+    "speaker": "sam",
+    "mood": "thinking",
+    "text": "Хочу угостить того, кто приходит каждую ночь.",
+    "after": {
+      "mood": "happy",
+      "text": "Это медсестра. Она удивилась, что кто-то считал."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "К счётчику добавили ещё одну ночь. Ответ изменился честно."
+    }
+  },
+  "statement": "Реализуй статический метод `MostFrequent`, который возвращает имя с наибольшим числом посещений.",
+  "starterCode": "using System.Collections.Generic;\n\nDictionary<string, int> visits = new Dictionary<string, int>\n{\n    [\"Mira\"] = 2,\n    [\"Noor\"] = 4,\n    [\"Kai\"] = 3\n};\nConsole.WriteLine(Cafe.MostFrequent(visits));\n\nstatic class Cafe\n{\n    public static string MostFrequent(Dictionary<string, int> visits) => \"Mira\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Noor\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"Mira\"] = 2,",
+          "to": "[\"Mira\"] = 5,"
+        }
+      ],
+      "expectedStdout": "Mira\n"
+    }
+  ],
+  "hints": [
+    "Статический метод вызывается по имени `Cafe`.",
+    "Перебери пары имя-число из `visits`.",
+    "Сохраняй имя, когда встретилось значение больше текущего максимума."
+  ],
+  "solution": "using System.Collections.Generic;\n\nDictionary<string, int> visits = new Dictionary<string, int>\n{\n    [\"Mira\"] = 2,\n    [\"Noor\"] = 4,\n    [\"Kai\"] = 3\n};\nConsole.WriteLine(Cafe.MostFrequent(visits));\n\nstatic class Cafe\n{\n    public static string MostFrequent(Dictionary<string, int> visits)\n    {\n        string name = string.Empty;\n        int highest = -1;\n        foreach (KeyValuePair<string, int> visit in visits)\n        {\n            if (visit.Value > highest)\n            {\n                highest = visit.Value;\n                name = visit.Key;\n            }\n        }\n        return name;\n    }\n}\n",
+  "explanation": "Один статический метод применяет правило поиска максимума к переданному словарю посещений.",
+  "difficulty": "medium"
+}

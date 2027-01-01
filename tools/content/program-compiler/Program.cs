@@ -33,7 +33,8 @@ SyntaxTree consoleEncoding = CSharpSyntaxTree.ParseText("""
     """, parseOptions);
 Output[] results = new Output[programs.Length];
 
-Parallel.For(0, programs.Length, index =>
+ParallelOptions options = new() { MaxDegreeOfParallelism = args.Length > 3 ? int.Parse(args[3]) : -1 };
+Parallel.For(0, programs.Length, options, index =>
 	{
 		Input program = programs[index];
 		CSharpCompilation compilation = CSharpCompilation.Create(

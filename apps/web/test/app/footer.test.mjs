@@ -26,11 +26,25 @@ test('Footer is omitted when no link is filled', () => {
 test('configured links point only to existing routes or HTTPS addresses', () => {
     for (const {label, href} of siteLinks) {
         assert.ok(
-            ['', '/learn', '/playground', '/projects', '/about', '/support', '/privacy', '/licenses'].includes(href) ||
-                href.startsWith('https://'),
+            [
+                '',
+                '/learn',
+                '/playground',
+                '/projects',
+                '/about',
+                '/support',
+                '/privacy',
+                '/licenses',
+                '/whats-new',
+            ].includes(href) || href.startsWith('https://'),
             `${label}: ${href}`,
         );
     }
+});
+
+test('default footer links to the «Что нового» page', () => {
+    const markup = renderToStaticMarkup(createElement(Footer));
+    assert.match(markup, /href="\/whats-new">Что нового<\/a>/);
 });
 
 test('support is linked only with a Donatello page address', () => {

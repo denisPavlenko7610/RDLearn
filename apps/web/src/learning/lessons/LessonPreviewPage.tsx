@@ -11,13 +11,14 @@ import {LessonProgressRepository} from '../../infrastructure/progress/lesson-pro
 import {getProgressStorageErrorMessage} from '../../infrastructure/progress/storage-error';
 import {BookmarkToggle} from '../bookmarks/BookmarkToggle';
 import {CourseOutline} from './CourseOutline';
+import {LessonExerciseList} from './LessonExerciseList';
 import {RenRepair} from './activities/RenRepair';
 import {LessonArticle} from './LessonArticle';
 import {LessonTableOfContents} from './LessonTableOfContents';
 import {readReturnLesson} from './lesson-return';
-import {exercisesStepId, findHidden, getLessonPlan} from './lesson-steps';
+import {findHidden, getLessonPlan} from './lesson-steps';
 import {IntroductionOffer} from '../journey/IntroductionOffer';
-import {exercisePath, type LessonPreview} from '../content/preview-content';
+import {type LessonPreview} from '../content/preview-content';
 import {lessonInLanguage, listLessonLanguages, useCourseLanguage} from '../content/course-language.ts';
 import {LanguageChoice} from '../content/LanguageChoice';
 import {runnerLanguages} from '../../../../../packages/runner-protocol/languages.ts';
@@ -188,35 +189,7 @@ export function LessonPreviewPage({content: ownContent}: {content: LessonPreview
             )}
             <div className="lesson-finish" hidden={!whole && !finished}>
                 {content.exercises.length > 0 && (
-                    <section className="lesson-exercises" aria-labelledby={exercisesStepId}>
-                        <h2 id={exercisesStepId} tabIndex={-1}>
-                            {messages.lesson.exercises}
-                        </h2>
-                        <p>{messages.lesson.exercisesHint}</p>
-                        <ol className="row-list">
-                            {content.exercises.map((exercise, index) => (
-                                <li key={exercise.id}>
-                                    <span className="row-marker" aria-hidden="true">
-                                        {index + 1}
-                                    </span>
-                                    <a href={exercisePath(exercise)}>
-                                        {exercise.title}
-                                        {exercise.requestedBy && (
-                                            <small className="row-note">
-                                                {messages.lesson.requestedBy(
-                                                    messages.companions.crew[exercise.requestedBy].name,
-                                                )}
-                                            </small>
-                                        )}
-                                    </a>
-                                    <span className="row-meta">
-                                        {messages.practiceCatalog.difficultyLabels[exercise.difficulty]}
-                                    </span>
-                                    <Icon name="arrow" size={18} />
-                                </li>
-                            ))}
-                        </ol>
-                    </section>
+                    <LessonExerciseList exercises={content.exercises}/>
                 )}
                 {content.articles && content.articles.length > 0 && (
                     <section className="lesson-exercises" aria-labelledby="lesson-articles-title">

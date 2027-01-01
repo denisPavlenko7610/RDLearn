@@ -1,5 +1,5 @@
 // Course packages under content/courses, in the order the site lists them. The first one is the default course.
-const localPracticeCourseDirectories = ["godot/basics", "unity/basics"];
+const localPracticeCourseDirectories = ["godot/basics", "unity/basics", "unity/reflex"];
 /** Languages that the checks of .NET run; the other programs of a course have their own checks. */
 export const dotnetLanguages = ["csharp", "aspnet"];
 export const luaCourseDirectories = ["lua/basics"];

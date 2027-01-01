@@ -150,6 +150,60 @@ test('the adapter works within the rules and reports a conflict', async () => {
     assert.equal(await phone.load(), null);
 });
 
+test('sync operation counts separate adapter calls from transaction reads and writes', async context => {
+    const operations = [];
+    const observe = operation => operations.push(operation);
+    const operationCounts = () => Object.fromEntries(
+        ['adapter.load', 'adapter.save', 'transaction.get', 'transaction.set']
+            .map(operation => [operation, operations.filter(entry => entry === operation).length]),
+    );
+    const database = new ProgressDatabase('operation-counts');
+    const cloud = createFirestoreCloud(alice, 'alice', observe);
+    context.after(() => database.delete());
+
+    await syncProgress(database, cloud, 'alice');
+    operations.length = 0;
+    await syncProgress(database, cloud, 'alice');
+    assert.deepEqual(operationCounts(), {
+        'adapter.load': 1,
+        'adapter.save': 0,
+        'transaction.get': 0,
+        'transaction.set': 0,
+    });
+
+    operations.length = 0;
+    await database.lessonProgress.put({lessonId: 'one', contentRevision: 1, lastOpenedAt: 1, completedAt: 2});
+    await syncProgress(database, cloud, 'alice');
+    assert.deepEqual(operationCounts(), {
+        'adapter.load': 1,
+        'adapter.save': 1,
+        'transaction.get': 1,
+        'transaction.set': 1,
+    });
+
+    const current = await cloud.load();
+    operations.length = 0;
+    const competingCloud = createFirestoreCloud(alice, 'alice', observe);
+    const save = cloud.save.bind(cloud);
+    let raced = false;
+    cloud.save = async (baseRevision, snapshot) => {
+        if (!raced) {
+            raced = true;
+            await competingCloud.save(baseRevision, current.snapshot);
+        }
+        return save(baseRevision, snapshot);
+    };
+    await database.bookmarks.put({targetType: 'lesson', targetId: 'lesson-two', createdAt: 3});
+    await syncProgress(database, cloud, 'alice');
+    assert.equal(raced, true);
+    assert.deepEqual(operationCounts(), {
+        'adapter.load': 2,
+        'adapter.save': 3,
+        'transaction.get': 3,
+        'transaction.set': 2,
+    });
+});
+
 test('two devices saving at once share their progress within the rules', async context => {
     // Separate connections, as on two real devices.
     const devices = [alice, connect({sub: 'alice'})].map((firestore, index) => {

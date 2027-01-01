@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-088",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Найти детали ниже минимума",
+  "purpose": "Складской словарь показывает, какие детали пора заказать.",
+  "request": {
+    "programId": "spare-parts",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Кончаются всегда именно те болты, за которыми ехать дальше всего.",
+    "after": {
+      "mood": "happy",
+      "text": "Заказал заранее. Впервые открыл ящик, и он полный."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "На этот раз в списке закончилась только прокладка. Закажу её вместе с болтами."
+    }
+  },
+  "statement": "В словаре `stock` выведи названия деталей, количество которых меньше `minimum`.",
+  "starterCode": "using System.Collections.Generic;\n\nDictionary<string, int> stock = new Dictionary<string, int>\n{\n    [\"bolts\"] = 2,\n    [\"gaskets\"] = 7\n};\nint minimum = 3;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "bolts\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"bolts\"] = 2,",
+          "to": "[\"bolts\"] = 5,"
+        },
+        {
+          "from": "[\"gaskets\"] = 7",
+          "to": "[\"gaskets\"] = 2"
+        }
+      ],
+      "expectedStdout": "gaskets\n"
+    }
+  ],
+  "hints": [
+    "Перебери пары ключ-значение из `stock`.",
+    "Сравни количество с `minimum`.",
+    "Выведи ключ только при меньшем количестве."
+  ],
+  "solution": "using System.Collections.Generic;\n\nDictionary<string, int> stock = new Dictionary<string, int>\n{\n    [\"bolts\"] = 2,\n    [\"gaskets\"] = 7\n};\nint minimum = 3;\nforeach (KeyValuePair<string, int> part in stock)\n{\n    if (part.Value < minimum) Console.WriteLine(part.Key);\n}\n",
+  "explanation": "Ключ хранит название детали, а связанное с ним значение — остаток на складе.",
+  "difficulty": "medium"
+}

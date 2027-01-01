@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {countVisit, nextVisit} from '../../src/infrastructure/analytics/visits.ts';
+import {countVisit, loadVisits, nextVisit} from '../../src/infrastructure/analytics/visits.ts';
 
 function host(values = {}, extra = {}) {
     const sent = [];
@@ -47,4 +47,16 @@ test('Do Not Track, the settings switch and a build without the counter send not
     countVisit(true, switchedOff);
     countVisit(false, disabled);
     assert.deepEqual([...tracked.sent, ...switchedOff.sent, ...disabled.sent], []);
+});
+
+test('shows the observation date from a stale cached response', async t => {
+    const snapshot = {
+        months: [{month: '2026-12', once: 4, few: 3, many: 2, returned: 1}],
+        asOf: Date.parse('2027-01-01T10:00:00Z'),
+    };
+    t.mock.method(globalThis, 'fetch', async () =>
+        Response.json(snapshot, {headers: {'X-Statistics-Stale': 'true'}}),
+    );
+
+    assert.deepEqual(await loadVisits(), {...snapshot, stale: true});
 });

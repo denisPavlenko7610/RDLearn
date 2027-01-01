@@ -2,6 +2,7 @@ import {useState, type ReactNode} from 'react';
 import type {LivePageKind} from '../../../../../../packages/live-page/kinds.ts';
 import {Button} from '../../../components/ui';
 import {messages} from '../../../locales/index.ts';
+import {ExampleCodeActions} from '../ExampleCodeActions';
 import {LivePage} from '../../../practice/live-page/LivePage';
 import './page-example.css';
 
@@ -31,6 +32,7 @@ export function LiveExample({source, kind, children}: {source: string; kind: Liv
             )}
             <LivePage source={shown} kind={kind} title={text.frame} />
             <div className="lesson-example-actions">
+                <ExampleCodeActions source={draft ?? shown}/>
                 {draft === undefined ? (
                     <Button onClick={() => setDraft(source)}>{messages.lesson.editExample}</Button>
                 ) : (

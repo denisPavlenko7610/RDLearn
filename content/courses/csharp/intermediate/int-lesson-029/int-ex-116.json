@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-116",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Найти просроченные книги",
+  "purpose": "Join связывает записи выдачи с карточками книг по общему идентификатору.",
+  "request": {
+    "programId": "overdue-books",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Сверь карточки книг с журналом выдачи. Мне нужны названия тех, что задержались.",
+    "after": { "mood": "happy", "text": "Список просроченных книг совпал с журналом выдачи." },
+    "again": { "mood": "thinking", "text": "Ещё одна запись изменилась, и список сразу обновился." }
+  },
+  "statement": "Соедини `books` и `loans` по ID, выбери выдачи с `DaysLate > 0` и выведи названия книг по алфавиту.",
+  "starterCode": "using System;\nusing System.Linq;\n\nvar books = new[] { new Book(1, \"Night Maps\"), new Book(2, \"River Lights\"), new Book(3, \"Old Bridges\") };\nvar loans = new[] { new Loan(1, 3), new Loan(2, 0), new Loan(3, 5) };\nConsole.WriteLine(\"CHECK\");\nrecord Book(int Id, string Title);\nrecord Loan(int BookId, int DaysLate);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Night Maps\nOld Bridges\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "new Loan(2, 0)", "to": "new Loan(2, 4)" }
+      ],
+      "expectedStdout": "Night Maps\nOld Bridges\nRiver Lights\n"
+    }
+  ],
+  "hints": [
+    "В `join` сопоставь `book.Id` с `loan.BookId`.",
+    "Просроченная выдача имеет положительное число дней.",
+    "Отсортируй названия до вывода."
+  ],
+  "solution": "using System;\nusing System.Linq;\n\nvar books = new[] { new Book(1, \"Night Maps\"), new Book(2, \"River Lights\"), new Book(3, \"Old Bridges\") };\nvar loans = new[] { new Loan(1, 3), new Loan(2, 0), new Loan(3, 5) };\nvar overdue = from book in books join loan in loans on book.Id equals loan.BookId where loan.DaysLate > 0 orderby book.Title select book.Title;\nforeach (string title in overdue) Console.WriteLine(title);\nrecord Book(int Id, string Title);\nrecord Loan(int BookId, int DaysLate);\n",
+  "explanation": "`Join` связывает две последовательности по ключу, после чего условие выбирает только просроченные выдачи.",
+  "difficulty": "medium"
+}

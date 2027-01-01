@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-194",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Напомнить о просроченной книге",
+  "purpose": "Оператор `and` требует одновременно просрочку и отправленное уведомление.",
+  "request": {
+    "programId": "overdue-books",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "Срок выдачи прошёл, но уведомление иногда ещё не отправили. Отметь записи, которым уже пора напомнить.",
+    "after": { "mood": "happy", "text": "Напоминание ушло только по записям с обоими подтверждениями." },
+    "again": { "mood": "proud", "text": "Новая карточка тоже попала в нужную очередь." }
+  },
+  "statement": "Выведи `REMIND`, если прошло хотя бы 1 день и уведомление отправлено. Иначе выведи `WAIT`.",
+  "starterCode": "days_late = 3\nhas_notice = True\nprint(\"CHECK\")\n",
+  "tests": [
+    { "id": "output", "expectedStdout": "REMIND\n" },
+    { "id": "no-notice", "replace": [{ "from": "has_notice = True", "to": "has_notice = False" }], "expectedStdout": "WAIT\n" }
+  ],
+  "hints": ["Соедини две проверки через `and`.", "Если одно условие ложно, напоминание пока не готово."],
+  "solution": "days_late = 3\nhas_notice = True\nif days_late >= 1 and has_notice:\n    print(\"REMIND\")\nelse:\n    print(\"WAIT\")\n",
+  "explanation": "`and` разрешает напоминание только при выполнении обеих проверок.",
+  "difficulty": "medium"
+}

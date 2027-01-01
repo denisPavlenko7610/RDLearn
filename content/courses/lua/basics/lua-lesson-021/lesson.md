@@ -84,6 +84,84 @@ print(ping)
 > `again` хранит саму функцию, и стирание имени `ping` ей не мешает. Имя и функция живут отдельно.
 ```
 
+```compare lua
+local function ping()
+    print(8)
+end
+ping()
+=== python
+def ping():
+    print(8)
+ping()
+> В Lua вместо def пишут local function. Конец функции отмечает end.
+=== javascript
+function ping() {
+    console.log(8);
+}
+ping();
+> В Lua local function задаёт имя в текущем блоке. Тело закрывается словом end.
+=== typescript
+function ping(): void {
+    console.log(8);
+}
+ping();
+> В Lua local function задаёт имя в текущем блоке. Тип void указывать не нужно.
+=== java
+static void ping() {
+    System.out.println(8);
+}
+ping();
+> В Lua local function задаёт имя в текущем блоке. Тип void указывать не нужно.
+=== csharp
+static void ping() {
+    Console.WriteLine(8);
+}
+ping();
+> В Lua local function задаёт имя в текущем блоке. Тип void указывать не нужно.
+=== cpp
+void ping() {
+    std::cout << 8 << "\n";
+}
+ping();
+> В Lua local function задаёт имя в текущем блоке. Тип void указывать не нужно.
+=== c
+void ping(void) {
+    printf("%d\n", 8);
+}
+ping();
+> В Lua local function задаёт имя в текущем блоке. Тип void указывать не нужно.
+=== php
+function ping() {
+    echo 8, PHP_EOL;
+}
+ping();
+> В Lua local function задаёт имя в текущем блоке. Тело закрывается словом end.
+=== go
+func ping() {
+    fmt.Println(8)
+}
+ping()
+> В Lua local function задаёт имя в текущем блоке. Тело закрывается словом end.
+=== kotlin
+fun ping() {
+    println(8)
+}
+ping()
+> В Lua local function задаёт имя в текущем блоке. Тело закрывается словом end.
+=== swift
+func ping() {
+    print(8)
+}
+ping()
+> В Lua local function задаёт имя в текущем блоке. Тело закрывается словом end.
+=== rust
+fn ping() {
+    println!("{}", 8);
+}
+ping();
+> В Lua local function задаёт имя в текущем блоке. Тело закрывается словом end.
+```
+
 ```work
 Третья копия это знак
 Два похожих куска терпят, на третьем делают функцию. Имя начинают с действия: `spawnEnemy`, `savePlayer`. Если в имени просится «и», внутри уже две функции.

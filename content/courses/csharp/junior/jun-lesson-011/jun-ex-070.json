@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-070",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Проверить изменение температуры",
+  "purpose": "Метод с params сравнивает начало и конец ряда замеров.",
+  "request": {
+    "programId": "warmth-trend",
+    "speaker": "lada",
+    "mood": "thinking",
+    "text": "В базовом отчёте сравнили два замера. Теперь у меня целый ряд температуры за ночь.",
+    "after": {
+      "mood": "happy",
+      "text": "Тренд стал теплее. Можно выключить один обогреватель."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пришли дополнительные замеры. Метод принял их без нового параметра."
+    }
+  },
+  "statement": "Напиши `Trend`, которая принимает любое число замеров через `params` и возвращает `Warmer`, если последний выше первого; иначе `Cooling`.",
+  "starterCode": "int[] readings = { 12, 14, 17 };\nConsole.WriteLine(\"Warmer\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Warmer\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] readings = { 12, 14, 17 };",
+          "to": "int[] readings = { 17, 14, 12 };"
+        }
+      ],
+      "expectedStdout": "Cooling\n"
+    }
+  ],
+  "hints": [
+    "Объяви метод со `params int[] readings`.",
+    "Сравни `readings[0]` и последний элемент.",
+    "Верни одну из двух строк по результату сравнения."
+  ],
+  "solution": "int[] readings = { 12, 14, 17 };\nConsole.WriteLine(Trend(readings));\n\nstatic string Trend(params int[] readings)\n{\n    if (readings[readings.Length - 1] > readings[0]) return \"Warmer\";\n    return \"Cooling\";\n}\n",
+  "explanation": "`params` собирает переданные значения в массив, а метод сравнивает первый и последний замеры.",
+  "difficulty": "medium"
+}

@@ -59,6 +59,7 @@ test('course progress counts only completed exercises at the current content rev
             percentage: progress.percentage,
             completedExerciseIds: [...progress.completedExerciseIds],
             updatedExerciseIds: [...progress.updatedExerciseIds],
+            updatedRequiredExerciseIds: [...progress.updatedRequiredExerciseIds],
         },
         {
             completedCount: 1,
@@ -66,6 +67,7 @@ test('course progress counts only completed exercises at the current content rev
             percentage: 50,
             completedExerciseIds: ['exercise-2'],
             updatedExerciseIds: ['exercise-1'],
+            updatedRequiredExerciseIds: ['exercise-1'],
         },
     );
 });
@@ -97,4 +99,27 @@ test('a program for a character does not change the percentage', () => {
     assert.equal(progress.totalCount, 2);
     assert.equal(progress.completedCount, 0);
     assert.ok(progress.completedExerciseIds.has('request-1'));
+});
+
+test('an optional exercise revision does not explain a change to the required progress percentage', () => {
+    const [module] = course.modules;
+    const [lesson] = module.lessons;
+    const optional = {...lesson.exercises[1], id: 'optional-1', revision: 2, optional: true};
+    const withOptional = {
+        ...course,
+        modules: [{...module, lessons: [{...lesson, exercises: [...lesson.exercises, optional]}]}],
+    };
+    const progress = calculateCourseProgress(withOptional, [
+        {
+            exerciseId: 'optional-1',
+            contentRevision: 2,
+            completedRevision: 1,
+            attempts: 1,
+            solutionViewed: false,
+            completedAt: 100,
+        },
+    ]);
+
+    assert.ok(progress.updatedExerciseIds.has('optional-1'));
+    assert.equal(progress.updatedRequiredExerciseIds.size, 0);
 });

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-076",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Найти самый долгий ответ",
+  "purpose": "Метод с out возвращает имя и длительность одного измерения.",
+  "request": {
+    "programId": "response-time",
+    "speaker": "kai",
+    "mood": "thinking",
+    "text": "Среднее время хорошее. Меня беспокоит худшее.",
+    "after": {
+      "mood": "happy",
+      "text": "Девять минут. Я знаю, чей это был вызов, и позвонил."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Ещё один вызов оказался дольше. Теперь отчёт показывает его."
+    }
+  },
+  "statement": "Напиши метод `FindSlowest`, который возвращает имя и через `out` — самое долгое время ответа.",
+  "starterCode": "string[] names = { \"A7\", \"B2\", \"C3\" };\nint[] minutes = { 4, 9, 3 };\nstring slowest = FindSlowest(names, minutes, out int longest);\nConsole.WriteLine($\"{slowest}: {longest}\");\n\nstatic string FindSlowest(string[] names, int[] minutes, out int longest)\n{\n    longest = 0;\n    return names[0];\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "B2: 9\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[] minutes = { 4, 9, 3 };",
+          "to": "int[] minutes = { 10, 9, 3 };"
+        }
+      ],
+      "expectedStdout": "A7: 10\n"
+    }
+  ],
+  "hints": [
+    "Начни с первого времени как текущего максимума.",
+    "Храни индекс записи с самым долгим ответом.",
+    "Перед возвратом имени присвой максимум в `longest`."
+  ],
+  "solution": "string[] names = { \"A7\", \"B2\", \"C3\" };\nint[] minutes = { 4, 9, 3 };\nstring slowest = FindSlowest(names, minutes, out int longest);\nConsole.WriteLine($\"{slowest}: {longest}\");\n\nstatic string FindSlowest(string[] names, int[] minutes, out int longest)\n{\n    int slowestIndex = 0;\n    longest = minutes[0];\n    for (int i = 1; i < minutes.Length; i++)\n    {\n        if (minutes[i] > longest)\n        {\n            longest = minutes[i];\n            slowestIndex = i;\n        }\n    }\n    return names[slowestIndex];\n}\n",
+  "explanation": "Метод возвращает имя как обычный результат, а длительность передаёт через обязательный параметр `out`.",
+  "difficulty": "medium"
+}

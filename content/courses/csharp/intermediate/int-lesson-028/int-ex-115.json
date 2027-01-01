@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-115",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Свести смету нескольких заказов",
+  "purpose": "Группировка по номеру заказа собирает несколько строк в одну проверяемую сумму.",
+  "request": {
+    "programId": "repair-bill",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "В мастерской три заказа, а детали и часы записаны отдельными строками. Сведи каждую смету отдельно.",
+    "after": { "mood": "happy", "text": "Два расчёта готовы. Клиенты видят, за что платят." },
+    "again": { "mood": "proud", "text": "Новый заказ попал в свою смету, соседний расчёт не изменился." }
+  },
+  "statement": "Сгруппируй строки по номеру заказа. Для каждой суммы сложи цену деталей и работу по ставке 500 за час, затем выведи итоги по номеру.",
+  "starterCode": "using System;\nusing System.Linq;\n\nvar lines = new[]\n{\n    new Repair(1, 1200, 2), new Repair(1, 300, 1), new Repair(2, 500, 1)\n};\nint rate = 500;\nConsole.WriteLine(\"CHECK\");\nrecord Repair(int Order, int Parts, int Hours);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1:3000\n2:1000\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "new Repair(2, 500, 1)", "to": "new Repair(2, 900, 1)" }
+      ],
+      "expectedStdout": "1:3000\n2:1400\n"
+    }
+  ],
+  "hints": [
+    "Сгруппируй строки по `Order`.",
+    "Для каждой группы сложи `Parts + Hours * rate`.",
+    "Отсортируй готовые итоги по номеру, чтобы вывод был предсказуемым."
+  ],
+  "solution": "using System;\nusing System.Linq;\n\nvar lines = new[]\n{\n    new Repair(1, 1200, 2), new Repair(1, 300, 1), new Repair(2, 500, 1)\n};\nint rate = 500;\nvar totals = lines.GroupBy(line => line.Order).Select(group => new { Order = group.Key, Total = group.Sum(line => line.Parts + line.Hours * rate) }).OrderBy(order => order.Order);\nforeach (var order in totals) Console.WriteLine($\"{order.Order}:{order.Total}\");\nrecord Repair(int Order, int Parts, int Hours);\n",
+  "explanation": "`GroupBy` собирает строки каждого заказа вместе, а `Sum` рассчитывает его детали и работу независимо от остальных смет.",
+  "difficulty": "medium"
+}

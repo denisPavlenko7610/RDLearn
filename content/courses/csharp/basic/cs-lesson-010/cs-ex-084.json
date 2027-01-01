@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-084",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Проверить порядок ламп",
+  "purpose": "Массив хранит состояние ламп в одном ряду.",
+  "request": {
+    "programId": "lamp-pattern",
+    "speaker": "mira",
+    "mood": "worried",
+    "text": "Порядок ламп я помню руками, а объяснить не могу.",
+    "after": {
+      "mood": "happy",
+      "text": "Порядок сошёлся с бабушкиной тетрадью."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пульт поменяли, порядок ламп тоже. Теперь проверка ловит перестановку."
+    }
+  },
+  "statement": "Пройди по массиву `lamps` и выведи `1` для горящей лампы и `0` для выключенной.",
+  "starterCode": "bool[] lamps = { true, false, true };\nstring pattern = \"\";\nConsole.WriteLine(pattern);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "101\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "bool[] lamps = { true, false, true };",
+          "to": "bool[] lamps = { false, false, true };"
+        }
+      ],
+      "expectedStdout": "001\n"
+    }
+  ],
+  "hints": [
+    "Иди по индексам от нуля до `lamps.Length - 1`.",
+    "Для каждого элемента добавь к строке `1` или `0`.",
+    "Проверь значение через `if/else`."
+  ],
+  "solution": "bool[] lamps = { true, false, true };\nstring pattern = \"\";\nfor (int i = 0; i < lamps.Length; i++)\n{\n    if (lamps[i]) pattern += \"1\";\n    else pattern += \"0\";\n}\nConsole.WriteLine(pattern);\n",
+  "explanation": "Индекс связывает каждую позицию узора с соответствующей лампой в массиве.",
+  "difficulty": "medium"
+}

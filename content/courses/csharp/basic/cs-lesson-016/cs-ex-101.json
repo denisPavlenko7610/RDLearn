@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-101",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Найти деталь на карте",
+  "purpose": "Конструктор сохраняет координаты детали для поиска по сетке.",
+  "request": {
+    "programId": "part-search",
+    "speaker": "delta",
+    "mood": "thinking",
+    "text": "ВИЖУ ТРИ ДЕТАЛИ. ПУТЬ НЕ ВЫБРАН.",
+    "after": {
+      "mood": "happy",
+      "text": "ДЕТАЛИ СОБРАНЫ. ОДНА ЛИШНЯЯ. ОСТАВИЛА РЕНУ."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "ОБНАРУЖЕНА НОВАЯ ДЕТАЛЬ. ДОБАВЛЕНА К МАРШРУТУ."
+    }
+  },
+  "statement": "Координаты `Part` задаются конструктором. Найди ближайшую к роботу в точке `(0, 0)` и выведи её координаты; все детали находятся справа или выше.",
+  "starterCode": "Part[] parts = { new Part(2, 1), new Part(4, 1), new Part(1, 4) };\nConsole.WriteLine(\"0,0\");\n\nclass Part\n{\n    public int X { get; }\n    public int Y { get; }\n\n    public Part(int x, int y)\n    {\n        X = x;\n        Y = y;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2,1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new Part(2, 1)",
+          "to": "new Part(6, 1)"
+        }
+      ],
+      "expectedStdout": "4,1\n"
+    }
+  ],
+  "hints": [
+    "Для точки справа и выше длина пути равна `X + Y`.",
+    "Сохрани первую деталь как ближайшую и её расстояние.",
+    "Заменяй ближайшую деталь, если нашлось меньшее расстояние."
+  ],
+  "solution": "Part[] parts = { new Part(2, 1), new Part(4, 1), new Part(1, 4) };\nPart nearest = parts[0];\nint nearestDistance = nearest.X + nearest.Y;\nforeach (Part part in parts)\n{\n    int distance = part.X + part.Y;\n    if (distance < nearestDistance)\n    {\n        nearest = part;\n        nearestDistance = distance;\n    }\n}\nConsole.WriteLine($\"{nearest.X},{nearest.Y}\");\n\nclass Part\n{\n    public int X { get; }\n    public int Y { get; }\n\n    public Part(int x, int y)\n    {\n        X = x;\n        Y = y;\n    }\n}\n",
+  "explanation": "Конструктор сохраняет координаты каждой детали, а цикл выбирает объект с минимальным расстоянием до робота.",
+  "difficulty": "medium"
+}

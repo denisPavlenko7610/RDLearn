@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-068",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сверить уникальные строки",
+  "purpose": "HashSet сохраняет только один экземпляр каждой строки.",
+  "request": {
+    "programId": "duplicate-lines",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "Удалить повторы мало. Хочу знать, сколько разных строк останется после очистки.",
+    "after": {
+      "mood": "happy",
+      "text": "Сводка короткая. Каждая строка в ней что-то сообщает."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Добавила чистую строку. Число уникальных записей выросло на одну."
+    }
+  },
+  "statement": "Добавь все значения массива `lines` в `HashSet` и выведи число уникальных строк.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] lines = { \"gate\", \"radio\", \"gate\" };\nHashSet<string> unique = new HashSet<string>();\nConsole.WriteLine(0);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string[] lines = { \"gate\", \"radio\", \"gate\" };",
+          "to": "string[] lines = { \"gate\", \"radio\", \"signal\" };"
+        }
+      ],
+      "expectedStdout": "3\n"
+    }
+  ],
+  "hints": [
+    "Пройди по каждой строке массива.",
+    "Добавь её в `unique`.",
+    "`HashSet.Add` не создаёт дубликат; ответ лежит в `Count`."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] lines = { \"gate\", \"radio\", \"gate\" };\nHashSet<string> unique = new HashSet<string>();\nforeach (string line in lines) unique.Add(line);\nConsole.WriteLine(unique.Count);\n",
+  "explanation": "Множество автоматически игнорирует повторное добавление уже встреченного значения.",
+  "difficulty": "easy"
+}

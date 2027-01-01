@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-082",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Уложить ответ в бюджет",
+  "purpose": "Параметр params принимает любое число частей ответа.",
+  "request": {
+    "programId": "token-budget",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Модель принимает не всё. Нужно решить, что войдёт.",
+    "after": {
+      "mood": "happy",
+      "text": "Вошло главное. Остальное записано как «не показано»."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Бюджет вырос на один токен. Уместилась ещё одна важная строка."
+    }
+  },
+  "statement": "Метод `CountWithin` принимает бюджет и произвольное число размеров частей через `params`. Верни, сколько частей помещается по порядку, не превышая бюджет.",
+  "starterCode": "int budget = 10;\nConsole.WriteLine(0);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int budget = 10;",
+          "to": "int budget = 6;"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Объяви метод с параметром `params int[] tokenCounts`.",
+    "Перед добавлением проверь, не превысит ли сумма бюджет.",
+    "При первом превышении останови цикл через `break`."
+  ],
+  "solution": "int budget = 10;\nConsole.WriteLine(CountWithin(budget, 3, 4, 5));\n\nstatic int CountWithin(int budget, params int[] tokenCounts)\n{\n    int used = 0;\n    int included = 0;\n    foreach (int count in tokenCounts)\n    {\n        if (used + count > budget) break;\n        used += count;\n        included++;\n    }\n    return included;\n}\n",
+  "explanation": "`params` собирает размеры в массив, а цикл добавляет только целиком помещающиеся части.",
+  "difficulty": "medium"
+}

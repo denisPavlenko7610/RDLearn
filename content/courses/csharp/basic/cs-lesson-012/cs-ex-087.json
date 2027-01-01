@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-087",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Убрать повторные строки",
+  "purpose": "Список уникальных строк не раздувается копиями записей.",
+  "request": {
+    "programId": "duplicate-lines",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Старый скрипт записал одно и то же сорок раз. Старался.",
+    "after": {
+      "mood": "happy",
+      "text": "Осталось девять строк, и каждая что-то говорит."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "После смены загрузили ещё один журнал. Повторы не расползлись."
+    }
+  },
+  "statement": "Посчитай, сколько разных строк останется, если повтор сохранять только один раз.",
+  "starterCode": "using System.Collections.Generic;\n\nstring[] lines = { \"gate\", \"radio\", \"gate\" };\nList<string> uniqueLines = new List<string>();\nConsole.WriteLine(0);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string[] lines = { \"gate\", \"radio\", \"gate\" };",
+          "to": "string[] lines = { \"gate\", \"radio\", \"signal\" };"
+        }
+      ],
+      "expectedStdout": "3\n"
+    }
+  ],
+  "hints": [
+    "Пройди по всем строкам массива.",
+    "Добавляй строку только если `uniqueLines` её ещё не содержит.",
+    "Количество разных строк — это `uniqueLines.Count`."
+  ],
+  "solution": "using System.Collections.Generic;\n\nstring[] lines = { \"gate\", \"radio\", \"gate\" };\nList<string> uniqueLines = new List<string>();\nforeach (string line in lines)\n{\n    if (!uniqueLines.Contains(line)) uniqueLines.Add(line);\n}\nConsole.WriteLine(uniqueLines.Count);\n",
+  "explanation": "Проверка `Contains` перед `Add` сохраняет порядок и не добавляет повторную строку.",
+  "difficulty": "medium"
+}

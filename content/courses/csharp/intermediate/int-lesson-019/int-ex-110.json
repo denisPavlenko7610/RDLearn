@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-110",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Найти пиксель по координатам",
+  "purpose": "Неизменяемая запись с равенством по данным подходит для ключа словаря.",
+  "request": {
+    "programId": "dead-pixels",
+    "speaker": "dasha",
+    "mood": "thinking",
+    "text": "Сверь координаты пикселя с картой дефектов. Совпадать должны обе координаты, а не только ссылка на объект.",
+    "after": { "mood": "happy", "text": "Дефект найден по координатам, карта не потребовала обхода." },
+    "again": { "mood": "proud", "text": "Повторная проверка показала, что другие координаты дают чистый экран." }
+  },
+  "statement": "Используй `record struct Pixel` как ключ `Dictionary` и выведи описание для координат `(2, 3)`. Если записи нет, выведи `CLEAR`.",
+  "starterCode": "using System;\nusing System.Collections.Generic;\n\nvar defects = new Dictionary<Pixel, string>\n{\n    [new Pixel(2, 3)] = \"STUCK\",\n    [new Pixel(5, 1)] = \"DARK\"\n};\nPixel target = new Pixel(2, 3);\nConsole.WriteLine(\"CHECK\");\nrecord struct Pixel(int X, int Y);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "STUCK\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "Pixel target = new Pixel(2, 3);", "to": "Pixel target = new Pixel(4, 3);" }
+      ],
+      "expectedStdout": "CLEAR\n"
+    }
+  ],
+  "hints": [
+    "Объяви `Pixel` как `record struct`, чтобы сравнивались координаты.",
+    "Перед чтением словаря используй `TryGetValue`.",
+    "Для отсутствующего ключа выбери строку `CLEAR`."
+  ],
+  "solution": "using System;\nusing System.Collections.Generic;\n\nvar defects = new Dictionary<Pixel, string>\n{\n    [new Pixel(2, 3)] = \"STUCK\",\n    [new Pixel(5, 1)] = \"DARK\"\n};\nPixel target = new Pixel(2, 3);\nConsole.WriteLine(defects.TryGetValue(target, out string kind) ? kind : \"CLEAR\");\nrecord struct Pixel(int X, int Y);\n",
+  "explanation": "Запись-структура сравнивает значения `X` и `Y`, поэтому отдельный экземпляр с теми же координатами находит ключ.",
+  "difficulty": "medium"
+}

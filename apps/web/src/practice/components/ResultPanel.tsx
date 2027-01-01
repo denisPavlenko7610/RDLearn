@@ -11,7 +11,7 @@ import type {PreviewExercise, PreviewModule, StoryLine} from '../../learning/con
 import type {RunnerLanguage, RunnerResult, RunnerDiagnostic} from '../../../../../packages/runner-protocol/protocol.ts';
 import type {CheckAward} from '../../learning/lessons/lesson-progress';
 import {alignOutput} from '../database/align-output';
-import {findOutputDifference, type OutputDifferenceHint} from '../output-difference';
+import {displayOutputLines, findOutputDifference, type OutputDifferenceHint} from '../output-difference';
 import {explainCompileError} from '../runtime/compile-error';
 import {getModuleCompletion} from '../module-completion';
 import {ModuleCompletionCard} from './ModuleCompletionCard';
@@ -22,21 +22,18 @@ import {SupportOffer} from './SupportOffer';
 import type {ProgressDatabase} from '../../infrastructure/progress/database';
 import {nextStruggleHelpStep, type StruggleHelpStep} from '../struggle-help';
 
-function renderComparedOutput(value: string, differenceLine: number | undefined, emptyLabel?: string) {
-    const displayValue = value === '' && emptyLabel ? emptyLabel : value;
-    return displayValue
-        .replace(/\r\n/g, '\n')
-        .split('\n')
-        .map((line, index) => (
-            <Fragment key={index}>
-                {index > 0 && '\n'}
-                {index + 1 === differenceLine ? (
-                    <mark className="output-difference-line">{line || '\u00a0'}</mark>
-                ) : (
-                    line
-                )}
-            </Fragment>
-        ));
+function renderComparedOutput(
+    value: string,
+    differenceLine: number | undefined,
+    emptyLabel?: string,
+    showWhitespace = false,
+) {
+    return displayOutputLines(value, differenceLine, emptyLabel, showWhitespace).map(({text, different}, index) => (
+        <Fragment key={index}>
+            {index > 0 && '\n'}
+            {different ? <mark className="output-difference-line">{text}</mark> : text}
+        </Fragment>
+    ));
 }
 
 function getDifferenceHint(hint: OutputDifferenceHint) {
@@ -121,6 +118,8 @@ export function ResultPanel({
 }: ResultPanelProps) {
     const section = useRef<HTMLElement>(null);
     const [helpStep, setHelpStep] = useState<StruggleHelpStep | null>(null);
+    const [showWhitespaceFor, setShowWhitespaceFor] = useState<string | null>(null);
+    const showWhitespace = result !== null && showWhitespaceFor === result.id;
 
     // The pressed button is replaced while the code runs, so the focus would be lost and Tab would start from the top.
     useEffect(() => {
@@ -323,10 +322,27 @@ export function ResultPanel({
                                 return (
                                     <div key={test.name}>
                                         {difference && (
-                                            <p className="output-difference">
-                                                {messages.practice.firstOutputDifference(difference.line)}{' '}
-                                                {difference.hints.map(getDifferenceHint).join(' ')}
-                                            </p>
+                                            <>
+                                                <p className="output-difference">
+                                                    {messages.practice.firstOutputDifference(difference.line)}{' '}
+                                                    {difference.hints.map(getDifferenceHint).join(' ')}
+                                                </p>
+                                                <div className="output-whitespace-control">
+                                                    <Button
+                                                        aria-pressed={showWhitespace}
+                                                        onClick={() =>
+                                                            setShowWhitespaceFor(showWhitespace ? null : result.id)
+                                                        }
+                                                    >
+                                                        {showWhitespace
+                                                            ? messages.practice.hideOutputWhitespace
+                                                            : messages.practice.showOutputWhitespace}
+                                                    </Button>
+                                                    {showWhitespace && (
+                                                        <span>{messages.practice.outputWhitespaceLegend}</span>
+                                                    )}
+                                                </div>
+                                            </>
                                         )}
                                         {testCount > 1 && (
                                             <h3 className="case-kind">
@@ -349,7 +365,14 @@ export function ResultPanel({
                                                     <div>
                                                         {messages.practice.expected}
                                                         <pre>
-                                                            {renderComparedOutput(alignOutput(expectedOutput, language), difference?.line)}
+                                                            {renderComparedOutput(
+                                                                showWhitespace
+                                                                    ? expectedOutput
+                                                                    : alignOutput(expectedOutput, language),
+                                                                difference?.line,
+                                                                undefined,
+                                                                showWhitespace,
+                                                            )}
                                                         </pre>
                                                     </div>
                                                     <div>
@@ -357,9 +380,12 @@ export function ResultPanel({
                                                         <pre>
                                                             {actualOutput !== undefined
                                                                 ? renderComparedOutput(
-                                                                      alignOutput(actualOutput, language),
+                                                                      showWhitespace
+                                                                          ? actualOutput
+                                                                          : alignOutput(actualOutput, language),
                                                                       difference?.line,
                                                                       messages.practice.noOutput,
+                                                                      showWhitespace,
                                                                   )
                                                                 : messages.practice.noOutput}
                                                         </pre>

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-213",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Посчитать повторные записи",
+  "purpose": "Метод словаря `get` помогает обновлять счётчик для каждого имени.",
+  "request": {
+    "programId": "duplicate-filter",
+    "speaker": "mira",
+    "mood": "thinking",
+    "text": "В списке наблюдателей имена повторяются после пересменки. Посчитай записи Миры, не теряя остальные имена.",
+    "after": { "mood": "happy", "text": "Повторные отметки видны, и список смены не пришлось сокращать." },
+    "again": { "mood": "proud", "text": "В следующей записи счётчик тоже обновился правильно." }
+  },
+  "statement": "Собери словарь количества записей по именам и выведи число записей `Mira`.",
+  "starterCode": "names = [\"Mira\", \"Ren\", \"Mira\"]\nprint(\"CHECK\")\n",
+  "tests": [
+    { "id": "output", "expectedStdout": "2\n" },
+    { "id": "no-mira", "replace": [{ "from": "names = [\"Mira\", \"Ren\", \"Mira\"]", "to": "names = [\"Ren\"]" }], "expectedStdout": "0\n" }
+  ],
+  "hints": ["Создай пустой словарь счётчиков.", "Для каждого имени присваивай `counts.get(name, 0) + 1`."],
+  "solution": "names = [\"Mira\", \"Ren\", \"Mira\"]\ncounts = {}\nfor name in names:\n    counts[name] = counts.get(name, 0) + 1\nprint(counts.get(\"Mira\", 0))\n",
+  "explanation": "Словарь хранит счётчик каждого имени, а значение 0 позволяет начать новый счёт.",
+  "difficulty": "medium"
+}

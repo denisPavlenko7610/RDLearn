@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-086",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Найти пропущенный том",
+  "purpose": "Коллекция и проверка наличия помогают найти пробел в серии.",
+  "request": {
+    "programId": "series-gaps",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "Стоят тома один, два и четыре. Третий никто не помнит.",
+    "after": {
+      "mood": "happy",
+      "text": "Пропуск записан. Теперь его ищут три архива."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Проверила следующую полку. Четвёртый том тоже на месте."
+    }
+  },
+  "statement": "В списке томов найди и выведи первый номер, которого нет в серии от одного до последнего.",
+  "starterCode": "using System.Collections.Generic;\n\nList<int> volumes = new List<int> { 1, 2, 4, 5 };\nint missing = 0;\nConsole.WriteLine(missing);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "List<int> volumes = new List<int> { 1, 2, 4, 5 };",
+          "to": "List<int> volumes = new List<int> { 1, 3, 4 };"
+        }
+      ],
+      "expectedStdout": "2\n"
+    }
+  ],
+  "hints": [
+    "Проверь каждый ожидаемый номер от одного до `volumes.Count + 1`.",
+    "`Contains` отвечает, есть ли номер в списке.",
+    "Остановись на первом номере, которого нет."
+  ],
+  "solution": "using System.Collections.Generic;\n\nList<int> volumes = new List<int> { 1, 2, 4, 5 };\nint missing = 0;\nfor (int expected = 1; expected <= volumes.Count + 1; expected++)\n{\n    if (!volumes.Contains(expected))\n    {\n        missing = expected;\n        break;\n    }\n}\nConsole.WriteLine(missing);\n",
+  "explanation": "Последовательный перебор ожидаемых номеров и `Contains` находят первый отсутствующий том.",
+  "difficulty": "medium"
+}

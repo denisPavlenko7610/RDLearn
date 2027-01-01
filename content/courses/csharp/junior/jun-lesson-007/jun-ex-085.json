@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-085",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Собрать объявление о задержке",
+  "purpose": "Split отделяет число минут от подписи в строке события.",
+  "request": {
+    "programId": "delay-notice",
+    "speaker": "arsen",
+    "mood": "worried",
+    "text": "«Задержка» — плохое объявление. Люди хотят знать сколько.",
+    "after": {
+      "mood": "happy",
+      "text": "Объявил шесть минут. Пришёл через шесть."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Обновили время. Новая строка объявления совпала с табло."
+    }
+  },
+  "statement": "Строка `record` имеет вид `delay=число`. Разбери число и выведи `Delay: число min`.",
+  "starterCode": "string record = \"delay=6\";\nConsole.WriteLine(record);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Delay: 6 min\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string record = \"delay=6\";",
+          "to": "string record = \"delay=12\";"
+        }
+      ],
+      "expectedStdout": "Delay: 12 min\n"
+    }
+  ],
+  "hints": [
+    "Раздели запись по символу `=`.",
+    "Число окажется во второй части массива.",
+    "Собери объявление интерполированной строкой."
+  ],
+  "solution": "string record = \"delay=6\";\nstring[] parts = record.Split('=');\nint minutes = int.Parse(parts[1]);\nConsole.WriteLine($\"Delay: {minutes} min\");\n",
+  "explanation": "`Split` выделяет поле со временем, а `int.Parse` превращает его из текста в число.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-106",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Посчитать вес посылок по договору",
+  "purpose": "Ограничение типа гарантирует, что каждая посылка умеет сообщить свой вес.",
+  "request": {
+    "programId": "parcel-count",
+    "speaker": "timur",
+    "mood": "thinking",
+    "text": "Сложи вес посылок из списка. Важно, чтобы метод принимал только записи с весом.",
+    "after": { "mood": "happy", "text": "Сумма сходится с весами на бирках." },
+    "again": { "mood": "proud", "text": "Новый набор посылок посчитан тем же методом." }
+  },
+  "statement": "Объяви интерфейс `IParcel` со свойством `Weight` и обобщённый метод `Total<T>`, ограниченный `where T : IParcel`. Выведи общий вес.",
+  "starterCode": "using System;\n\nParcel[] parcels = { new(70), new(50) };\nConsole.WriteLine(0);\n\ninterface IParcel { int Weight { get; } }\nrecord Parcel(int Weight) : IParcel;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "120\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "new(70), new(50)", "to": "new(90), new(50)" }
+      ],
+      "expectedStdout": "140\n"
+    }
+  ],
+  "hints": [
+    "Интерфейс объявляет свойство, доступное у каждого подходящего типа.",
+    "Укажи ограничение `where T : IParcel` у метода.",
+    "Пройди по массиву и сложи `Weight` каждого элемента."
+  ],
+  "solution": "using System;\n\nParcel[] parcels = { new(70), new(50) };\nConsole.WriteLine(Total(parcels));\nstatic int Total<T>(T[] items) where T : IParcel { int sum = 0; foreach (T item in items) sum += item.Weight; return sum; }\n\ninterface IParcel { int Weight { get; } }\nrecord Parcel(int Weight) : IParcel;\n",
+  "explanation": "Ограничение `where` разрешает читать `Weight` и не позволяет передать в метод тип без этого свойства.",
+  "difficulty": "medium"
+}

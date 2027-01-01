@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-071",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сгруппировать ремонты по году",
+  "purpose": "Группировка собирает историю панели в короткую сводку.",
+  "request": {
+    "programId": "repair-history",
+    "speaker": "dasha",
+    "mood": "thinking",
+    "text": "В базовой версии годы ремонтов нашли, теперь собери сводку по каждому году.",
+    "after": {
+      "mood": "happy",
+      "text": "История стала яснее. Самый загруженный год был годом открытия нового зала."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Добавили одну отметку. Группа её подхватила."
+    }
+  },
+  "statement": "Строка истории содержит год и название панели через двоеточие. Сгруппируй записи по году и выведи число ремонтов каждой группы по возрастанию года.",
+  "starterCode": "using System.Linq;\n\nstring[] repairs = { \"2024:gate\", \"2021:screen\", \"2024:lamp\" };\nConsole.WriteLine(0);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2021: 1\n2024: 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string[] repairs = { \"2024:gate\", \"2021:screen\", \"2024:lamp\" };",
+          "to": "string[] repairs = { \"2024:gate\", \"2021:screen\", \"2022:lamp\" };"
+        }
+      ],
+      "expectedStdout": "2021: 1\n2022: 1\n2024: 1\n"
+    }
+  ],
+  "hints": [
+    "Получить год можно через `Split(':')[0]`.",
+    "Сгруппируй записи по году, затем упорядочь группы.",
+    "У каждой группы есть `Key` и `Count()`."
+  ],
+  "solution": "using System.Linq;\n\nstring[] repairs = { \"2024:gate\", \"2021:screen\", \"2024:lamp\" };\nforeach (var group in repairs.GroupBy(repair => repair.Split(':')[0]).OrderBy(group => group.Key))\n{\n    Console.WriteLine($\"{group.Key}: {group.Count()}\");\n}\n",
+  "explanation": "LINQ собирает записи по году, сортирует ключи и считает число элементов в каждой группе.",
+  "difficulty": "medium"
+}

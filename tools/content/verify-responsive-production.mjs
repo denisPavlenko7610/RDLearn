@@ -40,6 +40,7 @@ const routes = [
   "/about",
   "/privacy",
   "/licenses",
+  "/whats-new",
   "/unknown-route",
 ];
 const viewports = [360, 768, 1024, 1440, 1920];

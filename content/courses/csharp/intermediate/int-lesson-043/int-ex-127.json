@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-127",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Проверить край температурного ряда",
+  "purpose": "Сравнение первого и последнего значения учитывает границы массива.",
+  "request": {
+    "programId": "warmth-trend",
+    "speaker": "lada",
+    "mood": "thinking",
+    "text": "Сверь первый и последний замеры. На коротком ряду и равных значениях прогноз не должен ошибаться.",
+    "after": { "mood": "happy", "text": "Ряд проверен от края до края, направление изменения видно." },
+    "again": { "mood": "proud", "text": "На другом наборе программа тоже различила рост температуры." }
+  },
+  "statement": "Сравни первый и последний элементы `temperatures`. Выведи `WARMER`, `COOLER` или `STABLE`.",
+  "starterCode": "int[] temperatures = { 12, 12 };\nConsole.WriteLine(\"CHECK\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "STABLE\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "int[] temperatures = { 12, 12 };", "to": "int[] temperatures = { 12, 14 };" }
+      ],
+      "expectedStdout": "WARMER\n"
+    }
+  ],
+  "hints": [
+    "Первый элемент стоит по индексу `0`.",
+    "Для последнего элемента используй `Length - 1`.",
+    "Сравни сначала на рост, затем на снижение; оставшийся случай — равенство."
+  ],
+  "solution": "int[] temperatures = { 12, 12 };\nint first = temperatures[0];\nint last = temperatures[temperatures.Length - 1];\nConsole.WriteLine(last > first ? \"WARMER\" : last < first ? \"COOLER\" : \"STABLE\");\n",
+  "explanation": "Сравнение крайних элементов не требует обхода массива и корректно различает рост, снижение и равенство.",
+  "difficulty": "medium"
+}

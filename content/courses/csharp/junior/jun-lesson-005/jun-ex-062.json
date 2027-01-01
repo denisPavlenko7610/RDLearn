@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-062",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Напомнить о сроке книги",
+  "purpose": "Nullable-значение различает просрочку и отсутствие даты.",
+  "request": {
+    "programId": "overdue-books",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "В карточке пусто. Это возврат вовремя или дату так и не записали?",
+    "after": {
+      "mood": "happy",
+      "text": "Дата нашлась. Напоминание ушло до того, как книга понадобилась снова."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "У другой карточки срока нет. Я не стала придумывать его за читателя."
+    }
+  },
+  "statement": "Если `daysLate` отсутствует, выведи `No due date`; если опоздание не меньше `reminderAt`, выведи `Reminder`, иначе `On time`.",
+  "starterCode": "int? daysLate = 5;\nint reminderAt = 3;\nConsole.WriteLine(\"On time\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Reminder\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int? daysLate = 5;",
+          "to": "int? daysLate = null;"
+        }
+      ],
+      "expectedStdout": "No due date\n"
+    }
+  ],
+  "hints": [
+    "Сначала отличи `null` от числа.",
+    "Для наличного значения сравни `daysLate.Value` с порогом.",
+    "Ветви `if/else` выведут нужный статус."
+  ],
+  "solution": "int? daysLate = 5;\nint reminderAt = 3;\nif (!daysLate.HasValue) Console.WriteLine(\"No due date\");\nelse if (daysLate.Value >= reminderAt) Console.WriteLine(\"Reminder\");\nelse Console.WriteLine(\"On time\");\n",
+  "explanation": "Отсутствующую дату нельзя считать нулевой просрочкой: `int?` хранит различие между `null` и числом.",
+  "difficulty": "medium"
+}

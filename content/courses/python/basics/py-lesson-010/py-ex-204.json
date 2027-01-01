@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-204",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Суммировать проходные оценки",
+  "purpose": "Оператор `continue` пропускает оценки ниже установленного порога.",
+  "request": {
+    "programId": "score-band",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "В отчёте нулевые и низкие результаты мешают сравнению. Сложи оценки выше порога отдельно.",
+    "after": { "mood": "happy", "text": "Сводка показывает только результаты, которые можно сравнить." },
+    "again": { "mood": "proud", "text": "Следующий прогон тоже отделил низкие значения." }
+  },
+  "statement": "В цикле пропускай оценки меньше 60 с помощью `continue`. Выведи сумму оставшихся значений.",
+  "starterCode": "scores = [70, 0, 80]\nprint(\"CHECK\")\n",
+  "tests": [
+    { "id": "output", "expectedStdout": "150\n" },
+    { "id": "different-scores", "replace": [{ "from": "scores = [70, 0, 80]", "to": "scores = [40, 65]" }], "expectedStdout": "65\n" }
+  ],
+  "hints": ["Начинай с суммы 0.", "Если оценка меньше 60, переходи к следующей итерации."],
+  "solution": "scores = [70, 0, 80]\ntotal = 0\nfor score in scores:\n    if score < 60:\n        continue\n    total += score\nprint(total)\n",
+  "explanation": "`continue` пропускает только текущую оценку и оставляет цикл работать дальше.",
+  "difficulty": "medium"
+}

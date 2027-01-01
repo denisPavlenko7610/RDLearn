@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-216",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Посчитать пропущенные остановки",
+  "purpose": "Разность множеств сравнивает план маршрута с уже посещёнными точками.",
+  "request": {
+    "programId": "route-visits",
+    "speaker": "arsen",
+    "mood": "thinking",
+    "text": "В плане есть три остановки, но проверены пока не все. Посчитай пропущенные точки по двум спискам.",
+    "after": { "mood": "happy", "text": "Маршрут завершился, и ни одна остановка не потерялась." },
+    "again": { "mood": "proud", "text": "В другой смене все точки оказались посещены." }
+  },
+  "statement": "Выведи число остановок из `planned`, которых нет в множестве `reached`.",
+  "starterCode": "planned = {\"A\", \"B\", \"C\"}\nreached = {\"A\", \"C\"}\nprint(\"CHECK\")\n",
+  "tests": [
+    { "id": "output", "expectedStdout": "1\n" },
+    { "id": "complete-route", "replace": [{ "from": "reached = {\"A\", \"C\"}", "to": "reached = {\"A\", \"B\", \"C\"}" }], "expectedStdout": "0\n" }
+  ],
+  "hints": ["Вычти из плана посещённые остановки.", "У результата можно запросить длину."],
+  "solution": "planned = {\"A\", \"B\", \"C\"}\nreached = {\"A\", \"C\"}\nprint(len(planned - reached))\n",
+  "explanation": "Разность оставляет только остановки, которые запланированы, но ещё не посещены.",
+  "difficulty": "medium"
+}

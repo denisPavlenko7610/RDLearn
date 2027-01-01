@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-090",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Найти ближний навес",
+  "purpose": "Свойство хранит расстояние до каждого навеса.",
+  "request": {
+    "programId": "rain-shelter",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "В дождь мои жители мокнут рядом с навесом.",
+    "after": {
+      "mood": "happy",
+      "text": "Все под навесом. Один остался на улице, у него такой характер."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Дождь повернул. Нашёлся другой навес поближе."
+    }
+  },
+  "statement": "У двух объектов `Shelter` найди и выведи меньшее сохранённое расстояние до жителей.",
+  "starterCode": "Shelter near = new Shelter();\nnear.Distance = 3;\nShelter far = new Shelter();\nfar.Distance = 8;\nConsole.WriteLine(0);\n\nclass Shelter\n{\n    public int Distance { get; set; }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "far.Distance = 8;",
+          "to": "far.Distance = 2;"
+        }
+      ],
+      "expectedStdout": "2\n"
+    }
+  ],
+  "hints": [
+    "Свойство `Distance` читается как поле.",
+    "Начни с расстояния до `near`.",
+    "Если `far.Distance` меньше, замени текущий минимум."
+  ],
+  "solution": "Shelter near = new Shelter();\nnear.Distance = 3;\nShelter far = new Shelter();\nfar.Distance = 8;\nint nearestDistance = near.Distance;\nif (far.Distance < nearestDistance) nearestDistance = far.Distance;\nConsole.WriteLine(nearestDistance);\n\nclass Shelter\n{\n    public int Distance { get; set; }\n}\n",
+  "explanation": "Каждый объект хранит расстояние в свойстве, а сравнение выбирает ближайший навес.",
+  "difficulty": "easy"
+}

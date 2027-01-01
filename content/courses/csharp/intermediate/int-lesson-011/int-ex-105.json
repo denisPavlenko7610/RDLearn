@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-105",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Посчитать записи любого типа",
+  "purpose": "Обобщённый метод считает количество элементов, не привязываясь к их типу.",
+  "request": {
+    "programId": "self-check",
+    "speaker": "delta",
+    "mood": "neutral",
+    "text": "Посчитай записи в журнале одним методом. Завтра там могут оказаться пропуска вместо имён.",
+    "after": { "mood": "happy", "text": "Метод посчитал список, не потеряв тип его элементов." },
+    "again": { "mood": "proud", "text": "Другой тип данных тоже прошёл без копии метода." }
+  },
+  "statement": "Напиши обобщённый метод `Count<T>`, который возвращает число элементов массива, и выведи результат для массива `codes`.",
+  "starterCode": "string[] codes = { \"A1\", \"B2\", \"C3\" };\nConsole.WriteLine(0);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "string[] codes = { \"A1\", \"B2\", \"C3\" };", "to": "string[] codes = { \"A1\", \"B2\" };" }
+      ],
+      "expectedStdout": "2\n"
+    }
+  ],
+  "hints": [
+    "Параметр типа `T` ставится в угловых скобках у метода.",
+    "Методу достаточно получить массив `T[]`.",
+    "У массива есть свойство `Length`."
+  ],
+  "solution": "string[] codes = { \"A1\", \"B2\", \"C3\" };\nConsole.WriteLine(Count(codes));\nstatic int Count<T>(T[] items) => items.Length;\n",
+  "explanation": "Параметр типа позволяет одному методу принимать массивы разных типов, сохраняя проверку компилятора.",
+  "difficulty": "medium"
+}

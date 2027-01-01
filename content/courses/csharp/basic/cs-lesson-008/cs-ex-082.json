@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-082",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Проверочный узор",
+  "purpose": "Повторяющийся рисунок помогает заметить сбой экрана.",
+  "request": {
+    "programId": "test-pattern",
+    "speaker": "dasha",
+    "mood": "worried",
+    "text": "Экран молчит, пока не покажешь ему узор.",
+    "after": {
+      "mood": "happy",
+      "text": "Узор ровный. Под ним проступила старая реклама кинотеатра."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Подключили соседний экран. Узор на нём тоже ровный."
+    }
+  },
+  "statement": "Двумя циклами выведи прямоугольный узор из `#` размером `rows` на `columns`.",
+  "starterCode": "int rows = 2;\nint columns = 3;\nConsole.WriteLine(\"#\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "###\n###\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int columns = 3;",
+          "to": "int columns = 2;"
+        }
+      ],
+      "expectedStdout": "##\n##\n"
+    }
+  ],
+  "hints": [
+    "Внешний цикл отвечает за строки.",
+    "Внутренний цикл печатает `columns` символов без перехода на новую строку.",
+    "После внутреннего цикла вызови `Console.WriteLine()`."
+  ],
+  "solution": "int rows = 2;\nint columns = 3;\nfor (int row = 0; row < rows; row++)\n{\n    string line = \"\";\n    for (int column = 0; column < columns; column++)\n    {\n        line += \"#\";\n    }\n    Console.WriteLine(line);\n}\n",
+  "explanation": "Внешний цикл создаёт строки, а вложенный повторяет символ внутри каждой строки.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-104",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Не принимать неверный паспорт экрана",
+  "purpose": "Запись хранит проверенные характеристики экрана как единое значение.",
+  "request": {
+    "programId": "display-passport",
+    "speaker": "dasha",
+    "mood": "worried",
+    "text": "В карточке дисплея не должно быть пустой модели или нулевого разрешения.",
+    "after": { "mood": "happy", "text": "В паспорт попали только данные, которые можно проверить." },
+    "again": { "mood": "proud", "text": "Второй паспорт тоже прошёл проверку, и сравнивать экраны стало проще." }
+  },
+  "statement": "Выведи `VALID`, если у записи `Display` непустая модель и положительное число пикселей. Иначе выведи `INVALID`.",
+  "starterCode": "Display display = new(\"Orbit\", 256);\nConsole.WriteLine(\"CHECK\");\nrecord Display(string Model, int Pixels);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "VALID\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "Display display = new(\"Orbit\", 256);", "to": "Display display = new(\"\", 256);" }
+      ],
+      "expectedStdout": "INVALID\n"
+    }
+  ],
+  "hints": [
+    "Образец свойств может проверить длину `Model` и значение `Pixels`.",
+    "Положительное разрешение задаётся условием `Pixels: > 0`.",
+    "Соедини обе проверки в одном образце записи."
+  ],
+  "solution": "Display display = new(\"Orbit\", 256);\nConsole.WriteLine(display is { Model.Length: > 0, Pixels: > 0 } ? \"VALID\" : \"INVALID\");\nrecord Display(string Model, int Pixels);\n",
+  "explanation": "Запись хранит характеристики вместе, а образец свойств одновременно проверяет модель и разрешение.",
+  "difficulty": "medium"
+}

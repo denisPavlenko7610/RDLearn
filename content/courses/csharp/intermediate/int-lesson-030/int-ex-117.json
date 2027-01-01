@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-117",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Обновить список срочных каналов",
+  "purpose": "Отложенный запрос учитывает данные, добавленные до его перечисления.",
+  "request": {
+    "programId": "emergency-channels",
+    "speaker": "zoya",
+    "mood": "worried",
+    "text": "Пока готовится сводка, пришёл ещё один сигнал. Запрос должен увидеть актуальный список на момент обхода.",
+    "after": { "mood": "happy", "text": "Новый сигнал попал в сводку без повторного построения запроса." },
+    "again": { "mood": "proud", "text": "После изменения статуса канал появился в итоговом списке." }
+  },
+  "statement": "Создай отложенный запрос активных каналов, добавь ещё один активный канал до обхода и выведи их имена.",
+  "starterCode": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nvar channels = new List<Channel> { new(\"North\", true), new(\"South\", false) };\nvar active = channels.Where(channel => channel.Active).Select(channel => channel.Name);\nchannels.Add(new Channel(\"Harbor\", true));\nConsole.WriteLine(\"CHECK\");\nrecord Channel(string Name, bool Active);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "North,Harbor\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "channels.Add(new Channel(\"Harbor\", true));", "to": "channels.Add(new Channel(\"Harbor\", false));" }
+      ],
+      "expectedStdout": "North\n"
+    }
+  ],
+  "hints": [
+    "`Where` и `Select` возвращают запрос, который ещё не перечислялся.",
+    "Добавь новый объект в `channels` до вызова `string.Join`.",
+    "Запрос сам отберёт активные записи во время обхода."
+  ],
+  "solution": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nvar channels = new List<Channel> { new(\"North\", true), new(\"South\", false) };\nvar active = channels.Where(channel => channel.Active).Select(channel => channel.Name);\nchannels.Add(new Channel(\"Harbor\", true));\nConsole.WriteLine(string.Join(\",\", active));\nrecord Channel(string Name, bool Active);\n",
+  "explanation": "LINQ-запрос отложен: он читает список, когда начинается перечисление, и поэтому видит добавленный канал.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-119",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Закрыть каждый сеанс журнала",
+  "purpose": "IDisposable освобождает ресурс после каждого использования, включая выход из блока.",
+  "request": {
+    "programId": "quiet-nights",
+    "speaker": "vera",
+    "mood": "thinking",
+    "text": "После каждой тихой смены закрывай сеанс журнала. Даже если работы станет больше, закрытых сеансов должно быть столько же.",
+    "after": { "mood": "happy", "text": "Сеансы закрыты, и журнал не держит лишние ресурсы." },
+    "again": { "mood": "proud", "text": "Добавилась ещё одна смена, и её ресурс тоже освободился." }
+  },
+  "statement": "Реализуй `IDisposable` для `QuietSession`, используй `using` для каждого сеанса и выведи число вызовов `Dispose`.",
+  "starterCode": "using System;\n\nint closed = 0;\nint turns = 2;\nfor (int i = 0; i < turns; i++)\n{\n    var session = new QuietSession(() => closed++);\n    Console.WriteLine(\"OPEN\");\n}\nConsole.WriteLine(0);\n\nsealed class QuietSession : IDisposable\n{\n    private readonly Action onClose;\n    public QuietSession(Action onClose) => this.onClose = onClose;\n    public void Dispose() => onClose();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "int turns = 2;", "to": "int turns = 3;" }
+      ],
+      "expectedStdout": "3\n"
+    }
+  ],
+  "hints": [
+    "`QuietSession` уже имеет метод `Dispose`, нужный для `IDisposable`.",
+    "Объяви сеанс через `using`, чтобы закрыть его в конце каждой итерации.",
+    "Счётчик `closed` увеличивается в методе `Dispose`."
+  ],
+  "solution": "using System;\n\nint closed = 0;\nint turns = 2;\nfor (int i = 0; i < turns; i++)\n{\n    using var session = new QuietSession(() => closed++);\n}\nConsole.WriteLine(closed);\n\nsealed class QuietSession : IDisposable\n{\n    private readonly Action onClose;\n    public QuietSession(Action onClose) => this.onClose = onClose;\n    public void Dispose() => onClose();\n}\n",
+  "explanation": "`using` вызывает `Dispose` при выходе из области действия, поэтому каждый сеанс освобождается независимо от числа смен.",
+  "difficulty": "medium"
+}

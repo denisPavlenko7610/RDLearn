@@ -48,6 +48,7 @@ import {parseQuiz} from './activities/quiz.ts';
 import {ServerAnswers} from './ServerAnswers';
 import {SafeMarkdown} from '../content/SafeMarkdown';
 import {LessonRunnerContext, useLessonRunner} from './useLessonRunner';
+import {ExampleCodeActions} from './ExampleCodeActions';
 
 const LessonVisual = lazy(() => import('../visual/LessonVisual'));
 
@@ -120,6 +121,10 @@ function RunnableExample({source, requests: initialRequests = '', broken, childr
                 </>
             )}
             <div className="lesson-example-actions">
+                <ExampleCodeActions
+                    source={code}
+                    playgroundLanguage={runner.language === 'csharp' ? 'csharp' : undefined}
+                />
                 {active ? (
                     <Button variant="stop" onClick={runner.stop}>
                         {messages.practice.stop}
@@ -235,6 +240,17 @@ function LessonPiece({id, children}: {id: string; children: ReactNode}) {
     );
 }
 
+function CopyableCode({source, children}: {source: string; children: ReactNode}) {
+    return (
+        <div className="lesson-code">
+            <div className="lesson-example-actions lesson-code-actions">
+                <ExampleCodeActions source={source}/>
+            </div>
+            <pre>{children}</pre>
+        </div>
+    );
+}
+
 const lessonComponents: Components = {
     div({node, children}) {
         return <LessonPiece id={String(node?.properties.dataPiece)}>{children}</LessonPiece>;
@@ -341,7 +357,7 @@ const lessonComponents: Components = {
                 </details>
             );
         }
-        return <pre>{children}</pre>;
+        return <CopyableCode source={source}>{children}</CopyableCode>;
     },
 };
 

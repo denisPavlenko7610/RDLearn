@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-129",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Новая версия записки смены",
+  "purpose": "Записка следующей смены меняется отдельно, а исходная остаётся для архива.",
+  "request": {
+    "programId": "handover-note",
+    "speaker": "mira",
+    "mood": "worried",
+    "text": "Я обновляю лимит для следующей смены. Старое значение нужно оставить в архиве.",
+    "after": { "mood": "happy", "text": "Старая записка цела, а новая уже на пульте." },
+    "again": { "mood": "thinking", "text": "На этот раз в архиве осталось именно то значение, с которого смена начинала." }
+  },
+  "statement": "Создай новую запись `next` через `with`, увеличив лимит `old` на 15. Выведи старый и новый лимиты через точку с запятой.",
+  "starterCode": "var old = new Handover(\"North\", 40);\nint increase = 15;\nvar next = old with { Limit = old.Limit + increase };\nConsole.WriteLine($\"{old.Limit};{next.Limit}\");\nrecord Handover(string Station, int Limit);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "40;55\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [{ "from": "int increase = 15;", "to": "int increase = 8;" }],
+      "expectedStdout": "40;48\n"
+    }
+  ],
+  "hints": [
+    "`with` создаёт копию записи и позволяет заменить выбранное свойство.",
+    "Не меняй `old`: новая версия должна попасть в `next`.",
+    "Для вывода используй оба объекта в одной интерполяции строки."
+  ],
+  "solution": "var old = new Handover(\"North\", 40);\nint increase = 15;\nvar next = old with { Limit = old.Limit + increase };\nConsole.WriteLine($\"{old.Limit};{next.Limit}\");\nrecord Handover(string Station, int Limit);\n",
+  "explanation": "Оператор `with` создаёт новую запись с изменённым лимитом, не меняя исходную.",
+  "difficulty": "medium"
+}

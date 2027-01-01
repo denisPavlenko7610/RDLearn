@@ -20,6 +20,22 @@ test('sends the requests of every test and shows them beside the answer', async 
     assert.deepEqual(result.tests.map(({input}) => input), ['GET /a', 'GET /b']);
 });
 
+test('does not return hidden test data after the first public failure', async () => {
+    const hiddenTests = [
+        {name: 'public', expectedStdout: 'a\n'},
+        {name: 'hidden', expectedStdout: 'DO NOT DISCLOSE\n'},
+    ];
+    const attempted = [];
+    const result = await checkOutput('', hiddenTests, async (code, test) => {
+        attempted.push(test.name);
+        return answer('wrong\n');
+    });
+
+    assert.equal(result.status, 'failed-tests');
+    assert.deepEqual(attempted, ['public']);
+    assert.equal(JSON.stringify(result).includes('DO NOT DISCLOSE'), false);
+});
+
 test('a server that stops on other requests shows which ones', async () => {
     const stop = answer('', 'runtime-error');
     const later = await checkOutput('', tests, async (code, {name}) => (name === 'one' ? answer('a\n') : stop));

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-096",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отфильтровать помехи",
+  "purpose": "Повреждённый фрагмент не должен останавливать обработку сообщения.",
+  "request": {
+    "programId": "noise-filter",
+    "speaker": "zoya",
+    "mood": "worried",
+    "text": "Между буквами трещит. Смысл там есть, я его слышу.",
+    "after": {
+      "mood": "happy",
+      "text": "Сообщение чистое: «всё спокойно». Ради таких слов и слушаю."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пришла новая строка с помехой. На этот раз она была в конце."
+    }
+  },
+  "statement": "Пакеты с числами складывай, а повреждённый пакет пропускай через `catch (FormatException)`. Выведи число чистых пакетов и их сумму.",
+  "starterCode": "string[] packets = { \"12\", \"x\", \"7\" };\nint sum = 0;\nint clean = 0;\nConsole.WriteLine(0);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Clean: 2\nSum: 19\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string[] packets = { \"12\", \"x\", \"7\" };",
+          "to": "string[] packets = { \"4\", \"?\", \"3\" };"
+        }
+      ],
+      "expectedStdout": "Clean: 2\nSum: 7\n"
+    }
+  ],
+  "hints": [
+    "Преобразование числа может завершиться исключением.",
+    "Помести `int.Parse` внутрь `try`.",
+    "В `catch` для `FormatException` оставь сумму без изменений и продолжи цикл."
+  ],
+  "solution": "string[] packets = { \"12\", \"x\", \"7\" };\nint sum = 0;\nint clean = 0;\nforeach (string packet in packets)\n{\n    try\n    {\n        int value = int.Parse(packet);\n        sum += value;\n        clean++;\n    }\n    catch (FormatException)\n    {\n    }\n}\nConsole.WriteLine($\"Clean: {clean}\");\nConsole.WriteLine($\"Sum: {sum}\");\n",
+  "explanation": "`catch` пропускает только пакет с неверным форматом, поэтому остальные данные продолжают обрабатываться.",
+  "difficulty": "medium"
+}

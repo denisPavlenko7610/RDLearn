@@ -14,6 +14,7 @@
 | Playwright E2E: браузеры, навигация, runner, offline и backup/restore                   | `npm run test:e2e`                                         |
 | Контраст текстовых пар тёмной и светлой тем по WCAG AA                                  | `npm run test:web`                                         |
 | Схемы и связи чернового пакета                                                          | `npm run content:validate`                                 |
+| Покрытие видимых уроков связанными заданиями                                             | `npm run content:coverage`                                 |
 | Нужна ли миграция манифестов (dry-run, файлы не меняются)                              | `npm run content:migrate`                                  |
 | Схемы Article v1 и C#-примеры статей на .NET 10                                         | `npm run test:content` и `npm run content:verify-articles` |
 | .NET solution                                                                           | `dotnet build RDLearn.sln --configuration Release`         |
@@ -23,11 +24,11 @@
 | Эталоны, неверные ответы, границы, stdin, координаты диагностики и лимиты вывода в WASM | `npm run content:verify-wasm`                              |
 | Редактор, C#-подсветка, ввод и lazy-load в production Edge                                | `npm run web:verify-editor`                                |
 | Адаптивность страниц, сохранение прогресса и переход по закладке в production Edge      | `npm run web:verify-responsive`                            |
-| Количество и максимальный размер статических файлов сайтов                              | `npm run verify:static-artifacts`                          |
+| Количество, размер файлов и пороги статических сайтов                                   | `npm run verify:static-artifacts`                          |
 | Зависимости                                                                             | `npm audit`                                                |
 
 GitHub Actions workflow `.github/workflows/web-tests.yml` запускается на `push` и `pull_request`: web quality включает
-сборку, линтер, unit/content/deployment tests и лимиты статических артефактов; отдельные jobs выполняют проверку примеров статей,
+сборку, линтер, unit/content/deployment tests, лимиты статических артефактов и сводку ресурсов Pages без секретных значений; отдельные jobs выполняют проверку примеров статей,
 .NET build/integration tests, эталоны и неверные решения в .NET и WASM и Playwright E2E в Chromium, Firefox и WebKit. Ошибка любого job делает workflow неуспешным. Чтобы запретить merge без
 зелёного CI, требуемые status checks нужно включить в branch protection или repository rulesets GitHub.
 

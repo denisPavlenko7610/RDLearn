@@ -16,6 +16,7 @@ import {LanguageChoice} from '../content/LanguageChoice';
 import {LevelLock} from './LevelLock';
 import {findLock} from './levels';
 import {useLadders} from './useLadders';
+import {CourseProgressSummary} from './CourseProgressSummary';
 import {currentModuleId, sceneOfModule} from '../story/scene';
 import type {CoursePackage} from '../content/preview-content';
 import {readStoryEnabled} from '../story/story-mode';
@@ -64,8 +65,6 @@ export function CoursePage({course}: { course: CoursePackage }) {
 
     const [chosenLanguage, chooseLanguage] = useCourseLanguage();
     const [storyEnabled] = useState(readStoryEnabled);
-    const completion = courseProgress?.percentage ?? null;
-
     const levels = useLadders({courseId: course.id});
     const ladder =
         levels.status === 'ready'
@@ -103,27 +102,7 @@ export function CoursePage({course}: { course: CoursePackage }) {
                 <div className="course-aside">
                     {lockedBy && <LevelLock previous={lockedBy}/>}
                     {!lockedBy && nextStep && <NextStepCard step={nextStep}/>}
-                    <section className="card" aria-labelledby="course-progress-title">
-                        <h2 id="course-progress-title">{messages.course.progressLabel}</h2>
-                        {completion !== null && (
-                            <>
-                                <strong className="course-percentage">{completion}%</strong>
-                                <progress aria-label={messages.course.progressLabel} max="100" value={completion}/>
-                            </>
-                        )}
-                        <p role={progressFailed ? 'alert' : 'status'}>
-                            {progressFailed
-                                ? messages.course.progressError
-                                : courseProgress
-                                    ? courseProgress.percentage === null
-                                        ? messages.course.noRequiredExercises
-                                        : messages.course.progress(
-                                            courseProgress.completedCount,
-                                            courseProgress.totalCount,
-                                        )
-                                    : messages.course.loadingProgress}
-                        </p>
-                    </section>
+                    <CourseProgressSummary progress={courseProgress} failed={progressFailed}/>
                 </div>
                 <CourseMap
                     course={course}

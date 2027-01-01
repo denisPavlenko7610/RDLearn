@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-080",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Проверить срок гарантии",
+  "purpose": "Срок гарантии определяется датой и условием, а не памятью механика.",
+  "request": {
+    "programId": "warranty-check",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Принесли насос. Чинил его я, а вот когда — вопрос.",
+    "after": {
+      "mood": "happy",
+      "text": "Гарантия ещё шла. Починил бесплатно и нашёл свою же ошибку."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Проверили ещё один насос. Срок ремонта не потерялся."
+    }
+  },
+  "statement": "Если с ремонта прошло не больше `warrantyDays`, выведи `Active`; иначе выведи `Expired`.",
+  "starterCode": "int daysSinceRepair = 30;\nint warrantyDays = 90;\nConsole.WriteLine(\"Expired\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Active\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int daysSinceRepair = 30;",
+          "to": "int daysSinceRepair = 120;"
+        }
+      ],
+      "expectedStdout": "Expired\n"
+    }
+  ],
+  "hints": [
+    "Сравни, сколько дней прошло, со сроком гарантии.",
+    "При истинном условии выведи `Active`.",
+    "Для другого случая используй `else`."
+  ],
+  "solution": "int daysSinceRepair = 30;\nint warrantyDays = 90;\nif (daysSinceRepair <= warrantyDays)\n{\n    Console.WriteLine(\"Active\");\n}\nelse\n{\n    Console.WriteLine(\"Expired\");\n}\n",
+  "explanation": "`if/else` выбирает ответ по сравнению прошедших дней с длиной гарантии.",
+  "difficulty": "easy"
+}

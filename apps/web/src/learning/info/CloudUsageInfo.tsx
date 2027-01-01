@@ -2,6 +2,8 @@ import {useEffect, useState} from 'react';
 import {cloudLimits, loadCloudUsage, type CloudUsage} from '../../infrastructure/hosting/cloud-usage';
 import {messages} from '../../locales/index.ts';
 
+const statisticsDate = new Intl.DateTimeFormat('ru', {dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC'});
+
 export function CloudUsageInfo() {
     const [cloudUsage, setCloudUsage] = useState<CloudUsage | null>();
 
@@ -27,6 +29,13 @@ export function CloudUsageInfo() {
                             Math.max(0, cloudLimits.bytes - cloudUsage.bytes),
                         )}
             </p>
+            {cloudUsage && (
+                <p>
+                    {cloudUsage.stale
+                        ? messages.support.cloudUsageStale(statisticsDate.format(new Date(cloudUsage.asOf)))
+                        : messages.support.cloudUsageAsOf(statisticsDate.format(new Date(cloudUsage.asOf)))}
+                </p>
+            )}
             {cloudUsage && (
                 <>
                     {(['reads', 'writes', 'deletes'] as const).map(kind => (

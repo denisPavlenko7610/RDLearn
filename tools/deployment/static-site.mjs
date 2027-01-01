@@ -30,6 +30,7 @@ export const clientRoutes = [
   "/about",
   "/privacy",
   "/licenses",
+  "/whats-new",
 ];
 
 /** /support exists only when the build carries a Donatello address. */

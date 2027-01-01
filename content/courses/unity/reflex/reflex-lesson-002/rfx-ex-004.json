@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "rfx-ex-004",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сообщение через контракт",
+  "purpose": "Браузерное упражнение показывает вызов службы через интерфейс без Unity API.",
+  "request": {
+    "programId": "notice-contract",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Сменил старый журнал, и пришлось переписывать табло. Хочу, чтобы компонент просил сообщение, а не конкретный класс.",
+    "after": {
+      "mood": "happy",
+      "text": "Табло читает запись через контракт. Если сменю журнал, его код останется на месте."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Тестовая служба тоже ответила табло. Теперь я могу чинить журнал отдельно от сцены."
+    }
+  },
+  "statement": "Получи сообщение службы через переменную типа `IRepairNotice` и выведи его.",
+  "starterCode": "IRepairNotice notice = new RepairNotice();\n// Прочитай сообщение через контракт\n\ninterface IRepairNotice\n{\n    string Read();\n}\n\nsealed class RepairNotice : IRepairNotice\n{\n    public string Read() => \"Состав принят\";\n}\n",
+  "tests": [
+    {
+      "id": "accepted",
+      "expectedStdout": "Состав принят\n"
+    },
+    {
+      "id": "repaired",
+      "replace": [
+        {
+          "from": "public string Read() => \"Состав принят\";",
+          "to": "public string Read() => \"Журнал обновлён\";"
+        }
+      ],
+      "expectedStdout": "Журнал обновлён\n"
+    }
+  ],
+  "hints": [
+    "У переменной `notice` есть метод `Read`, объявленный в интерфейсе.",
+    "Вызови метод через `notice`, а результат передай в `Console.WriteLine`."
+  ],
+  "solution": "IRepairNotice notice = new RepairNotice();\nConsole.WriteLine(notice.Read());\n\ninterface IRepairNotice\n{\n    string Read();\n}\n\nsealed class RepairNotice : IRepairNotice\n{\n    public string Read() => \"Состав принят\";\n}\n",
+  "explanation": "Потребитель зависит от интерфейса; способ хранения сообщения можно менять в реализации службы.",
+  "difficulty": "easy"
+}

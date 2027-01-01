@@ -80,10 +80,26 @@ export function pagesHeaders(
                             .map((name) => `  ! ${name}`),
                         ...Object.entries(values).map(([name, value]) => `  ${name}: ${value}`),
                     ]),
-                    ...immutable.flatMap((path) => [path, '  Cache-Control: public, max-age=31536000, immutable']),
+                    ...immutable.flatMap((path) => [
+                        path,
+                        ...('Cache-Control' in headers ? ['  ! Cache-Control'] : []),
+                        '  Cache-Control: public, max-age=31536000, immutable',
+                    ]),
                     '',
                 ].join('\n'),
             });
+        },
+    };
+}
+
+export function versionedViteAssets(directory: string) {
+    const prefix = directory.endsWith('/') ? directory : `${directory}/`;
+    return {
+        cachePath: `/${prefix}*`,
+        output: {
+            entryFileNames: `${prefix}[name]-[hash].js`,
+            chunkFileNames: `${prefix}[name]-[hash].js`,
+            assetFileNames: `${prefix}[name]-[hash][extname]`,
         },
     };
 }

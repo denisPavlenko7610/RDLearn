@@ -99,6 +99,97 @@ print(preview(5), total)
 > `local` создаёт своё имя внутри функции. Без него присваивание изменит внешний `total`, а `return total =` не разбирается.
 ```
 
+```compare lua
+local function step(n)
+    local x = n + 1
+    return x
+end
+print(step(step(3)))
+=== python
+def step(n):
+    x = n + 1
+    return x
+print(step(step(3)))
+> В Lua переменную x объявляют через local. Внутренний вызов получает 3, а внешний работает уже с 4.
+=== javascript
+function step(n) {
+    const x = n + 1;
+    return x;
+}
+console.log(step(step(3)));
+> В Lua переменную x объявляют через local. Внутренний вызов получает 3, а внешний работает уже с 4.
+=== typescript
+function step(n: number): number {
+    const x = n + 1;
+    return x;
+}
+console.log(step(step(3)));
+> В Lua переменную x объявляют через local. Внутренний вызов получает 3, а внешний работает уже с 4.
+=== java
+static int step(int n) {
+    int x = n + 1;
+    return x;
+}
+System.out.println(step(step(3)));
+> В Lua переменную x объявляют через local. Внутренний вызов получает 3, а внешний работает уже с 4.
+=== csharp
+static int step(int n) {
+    int x = n + 1;
+    return x;
+}
+Console.WriteLine(step(step(3)));
+> В Lua переменную x объявляют через local. Внутренний вызов получает 3, а внешний работает уже с 4.
+=== cpp
+int step(int n) {
+    int x = n + 1;
+    return x;
+}
+std::cout << step(step(3)) << "\n";
+> В Lua переменную x объявляют через local. Внутренний вызов получает 3, а внешний работает уже с 4.
+=== c
+int step(int n) {
+    int x = n + 1;
+    return x;
+}
+printf("%d\n", step(step(3)));
+> В Lua переменную x объявляют через local. Внутренний вызов получает 3, а внешний работает уже с 4.
+=== php
+function step($n) {
+    $x = $n + 1;
+    return $x;
+}
+echo step(step(3)), PHP_EOL;
+> В Lua переменную x объявляют через local. Внутренний вызов получает 3, а внешний работает уже с 4.
+=== go
+func step(n int) int {
+    x := n + 1
+    return x
+}
+fmt.Println(step(step(3)))
+> В Lua переменную x объявляют через local. Внутренний вызов получает 3, а внешний работает уже с 4.
+=== kotlin
+fun step(n: Int): Int {
+    val x = n + 1
+    return x
+}
+println(step(step(3)))
+> В Lua переменную x объявляют через local. Внутренний вызов получает 3, а внешний работает уже с 4.
+=== swift
+func step(_ n: Int) -> Int {
+    let x = n + 1
+    return x
+}
+print(step(step(3)))
+> В Lua переменную x объявляют через local. Внутренний вызов получает 3, а внешний работает уже с 4.
+=== rust
+fn step(n: i32) -> i32 {
+    let x = n + 1;
+    return x;
+}
+println!("{}", step(step(3)));
+> В Lua переменную x объявляют через local. Внутренний вызов получает 3, а внешний работает уже с 4.
+```
+
 ```work
 Функция на один экран
 Правило простое: видно целиком, не прокручивая. В движке Lua есть и настоящий предел, двести местных переменных на функцию, и огромные файлы игр в него упираются. Делят раньше, чем дойдёт до этого.

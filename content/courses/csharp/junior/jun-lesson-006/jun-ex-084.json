@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-084",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Заменить битый символ",
+  "purpose": "Switch выбирает исправление для известных повреждённых надписей.",
+  "request": {
+    "programId": "glyph-swap",
+    "speaker": "dasha",
+    "mood": "worried",
+    "text": "Вместо «ВЫХОД» экран показывает «В?ХОД». Люди мешкают.",
+    "after": {
+      "mood": "happy",
+      "text": "Надпись цела. У двери больше никто не останавливается."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Нашёлся ещё один испорченный ярлык. Добавила его в варианты."
+    }
+  },
+  "statement": "Исправь `broken` выражением `switch`: замени известные повреждённые подписи, а неизвестную оставь без изменений.",
+  "starterCode": "string broken = \"В?ХОД\";\nConsole.WriteLine(broken);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "ВЫХОД\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string broken = \"В?ХОД\";",
+          "to": "string broken = \"П?РТ\";"
+        }
+      ],
+      "expectedStdout": "ПОРТ\n"
+    }
+  ],
+  "hints": [
+    "Сопоставь исходную строку с точными вариантами.",
+    "Каждая ветка выражения возвращает исправленную строку.",
+    "Для остальных значений оставь `_ => broken`."
+  ],
+  "solution": "string broken = \"В?ХОД\";\nstring repaired = broken switch\n{\n    \"В?ХОД\" => \"ВЫХОД\",\n    \"П?РТ\" => \"ПОРТ\",\n    _ => broken\n};\nConsole.WriteLine(repaired);\n",
+  "explanation": "Выражение `switch` хранит соответствия известных повреждённых надписей и сохраняет незнакомый текст.",
+  "difficulty": "easy"
+}

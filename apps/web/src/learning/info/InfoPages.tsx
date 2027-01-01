@@ -3,6 +3,8 @@ import type {ReactNode} from 'react';
 import {issuesUrl, supportUrl} from '../../app/site-links.ts';
 import {analyticsConfig, trackEvent} from '../../infrastructure/analytics/analytics';
 import {InfoSections, type InfoSection} from '../../components/InfoSections.ts';
+import {WhatsNewList} from '../../components/WhatsNewList.ts';
+import {whatsNewItems} from '../../locales/ru-whats-new.ts';
 import {Page, PageHeader} from '../../components/Page';
 import {visitsCounted} from '../../infrastructure/analytics/visits';
 import {CloudUsageInfo} from './CloudUsageInfo';
@@ -79,6 +81,16 @@ export function SupportPage() {
             </p>
             {visitsCounted && <CloudUsageInfo />}
         </InfoPage>
+    );
+}
+
+export function WhatsNewPage() {
+    const {title, description} = messages.whatsNew;
+    return (
+        <Page crumbs={[{label: title}]} className="info-page">
+            <PageHeader title={title} description={description} />
+            <WhatsNewList items={whatsNewItems} />
+        </Page>
     );
 }
 

@@ -34,6 +34,7 @@ public sealed class WebPagesIntegrationTests : IDisposable
 	[InlineData("/about", "shell")]
 	[InlineData("/privacy", "shell")]
 	[InlineData("/licenses", "shell")]
+	[InlineData("/whats-new", "shell")]
 	public async Task KnownPage_ReturnsItsHtmlWithoutRedirect(string path, string expected)
 	{
 		using HttpClient client = CreateClient();

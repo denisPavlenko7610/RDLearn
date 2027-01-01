@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-211",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Посчитать метки модели",
+  "purpose": "Словарь хранит число повторений по каждой метке.",
+  "request": {
+    "programId": "model-tally",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "В журнале есть метки моделей. Посчитай, сколько раз встречается выбранная, даже если сегодня её нет в выборке.",
+    "after": { "mood": "happy", "text": "Количество запусков модели совпало с журналом смены." },
+    "again": { "mood": "proud", "text": "Новая метка тоже получила свой счётчик." }
+  },
+  "statement": "Выведи число для `target` из словаря `votes`; если ключа нет, выведи 0.",
+  "starterCode": "votes = {\"A\": 3, \"B\": 2}\ntarget = \"A\"\nprint(\"CHECK\")\n",
+  "tests": [
+    { "id": "output", "expectedStdout": "3\n" },
+    { "id": "unseen-label", "replace": [{ "from": "target = \"A\"", "to": "target = \"C\"" }], "expectedStdout": "0\n" }
+  ],
+  "hints": ["Словарь умеет искать значение по ключу.", "Для отсутствующего ключа укажи значение по умолчанию в `get`."],
+  "solution": "votes = {\"A\": 3, \"B\": 2}\ntarget = \"A\"\nprint(votes.get(target, 0))\n",
+  "explanation": "Метод `get` возвращает значение ключа или переданное значение по умолчанию.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-120",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Подсчитать проходы к укрытию",
+  "purpose": "Блок using гарантирует освобождение читателя после обработки маршрута.",
+  "request": {
+    "programId": "rain-shelter",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "Во время дождя люди идут к укрытию по маршруту из списка. Подсчитай проходы и закрой источник данных после чтения.",
+    "after": { "mood": "happy", "text": "Число проходов записано, источник закрылся после чтения." },
+    "again": { "mood": "proud", "text": "Новый маршрут обработан тем же безопасным блоком." }
+  },
+  "statement": "Открой `StringReader` через `using`, прочитай строку маршрута и выведи число станций, разделённых точкой с запятой.",
+  "starterCode": "using System;\nusing System.IO;\n\nstring route = \"North;South\";\nint stops = 0;\nConsole.WriteLine(0);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "string route = \"North;South\";", "to": "string route = \"North;South;Harbor\";" }
+      ],
+      "expectedStdout": "3\n"
+    }
+  ],
+  "hints": [
+    "Передай строку `route` в конструктор `StringReader`.",
+    "Помести чтение и подсчёт внутрь блока `using`.",
+    "Раздели полученную строку по `';'` и возьми длину массива."
+  ],
+  "solution": "using System;\nusing System.IO;\n\nstring route = \"North;South\";\nint stops = 0;\nusing (var reader = new StringReader(route)) { stops = reader.ReadToEnd().Split(';').Length; }\nConsole.WriteLine(stops);\n",
+  "explanation": "`using` освобождает `StringReader` после чтения, а `Split` превращает маршрут в список станций.",
+  "difficulty": "medium"
+}

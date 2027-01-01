@@ -7,6 +7,7 @@ import {
   pagesHeaders,
   runnerSecurityHeaders,
   webSecurityHeaders,
+  versionedViteAssets,
 } from "./vite-headers.ts";
 
 test("CSP origins accept only canonical HTTP(S) origins", () => {
@@ -117,4 +118,33 @@ test("the live page gets its own policy instead of the common one", () => {
   let source;
   pagesHeaders(headers, [], { "/live/*": live }).generateBundle.call({ emitFile: (file) => (source = file.source) });
   assert.ok(source.includes(`/live/*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${policy}\n`), source);
+});
+
+test("web pages revalidate HTML and cache the isolated hashed asset directory immutably", () => {
+  const headers = {
+    ...webSecurityHeaders("https://runner.example.test"),
+    "Cache-Control": "no-cache",
+  };
+  const versionedAssets = versionedViteAssets("assets/immutable");
+  assert.deepEqual(versionedAssets, {
+    cachePath: "/assets/immutable/*",
+    output: {
+      entryFileNames: "assets/immutable/[name]-[hash].js",
+      chunkFileNames: "assets/immutable/[name]-[hash].js",
+      assetFileNames: "assets/immutable/[name]-[hash][extname]",
+    },
+  });
+
+  let source;
+  pagesHeaders(headers, [versionedAssets.cachePath]).generateBundle.call({
+    emitFile: (file) => (source = file.source),
+  });
+
+  assert.match(source, /\/\*\n(?:  .*\n)*  Cache-Control: no-cache/);
+  assert.match(
+    source,
+    /\/assets\/immutable\/\*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable/,
+  );
+  assert.doesNotMatch(source, /\/assets\/\*\n/);
+  assert.ok(source.split("\n").filter((line) => line && !line.startsWith(" ")).length < 100);
 });

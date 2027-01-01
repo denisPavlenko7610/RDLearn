@@ -25,6 +25,7 @@ export const siteLinks: readonly SiteLink[] = [
     {label: 'support', href: supportUrl && '/support'},
     {label: 'privacy', href: '/privacy'},
     {label: 'licenses', href: '/licenses'},
+    {label: 'whatsNew', href: '/whats-new'},
     {label: 'youtube', href: 'https://www.youtube.com/@rdragon587'},
     {label: 'discord', href: ''},
 ];

@@ -130,7 +130,7 @@ exercises.MapGet(
 
 // These pages have no generated HTML of their own.
 foreach (string clientRoute in new[]
-	{ "/start", "/practice", "/playground", "/progress", "/bookmarks", "/review", "/settings", "/projects", "/about", "/privacy", "/licenses" })
+	{ "/start", "/practice", "/playground", "/progress", "/bookmarks", "/review", "/settings", "/projects", "/about", "/privacy", "/licenses", "/whats-new" })
 {
 	app.MapFallbackToFile(clientRoute, "index.html");
 }

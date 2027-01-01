@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-113",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Посчитать короткие паузы смены",
+  "purpose": "Замыкание сохраняет общий счётчик между вызовами действия.",
+  "request": {
+    "programId": "rest-plan",
+    "speaker": "mira",
+    "mood": "worried",
+    "text": "Отмечай каждую короткую паузу в журнале. Действие вызовут позже, но счётчик должен сохраниться.",
+    "after": { "mood": "happy", "text": "Паузы учтены, и смена не потеряла ни одной отметки." },
+    "again": { "mood": "thinking", "text": "В журнале появилась ещё одна пауза. Счётчик продолжил с прежнего значения." }
+  },
+  "statement": "Создай действие `markPause`, которое замыкает переменную `pauses`, вызови его два раза и выведи число пауз.",
+  "starterCode": "int pauses = 0;\nAction markPause = () => pauses++;\nint repetitions = 2;\nfor (int i = 0; i < repetitions; i++) markPause();\nConsole.WriteLine(0);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "int repetitions = 2;", "to": "int repetitions = 3;" }
+      ],
+      "expectedStdout": "3\n"
+    }
+  ],
+  "hints": [
+    "Переменная `pauses` находится снаружи лямбды.",
+    "Вызов `markPause()` изменяет захваченную переменную.",
+    "Выведи значение счётчика после вызовов."
+  ],
+  "solution": "int pauses = 0;\nAction markPause = () => pauses++;\nint repetitions = 2;\nfor (int i = 0; i < repetitions; i++) markPause();\nConsole.WriteLine(pauses);\n",
+  "explanation": "Лямбда замкнула переменную `pauses`, поэтому каждый вызов действия меняет один общий счётчик.",
+  "difficulty": "medium"
+}

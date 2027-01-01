@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-094",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Собрать историю панели",
+  "purpose": "Общий интерфейс позволяет читать ремонты разных записей одинаково.",
+  "request": {
+    "programId": "repair-history",
+    "speaker": "dasha",
+    "mood": "worried",
+    "text": "На панели одиннадцать меток, и все от разных рук.",
+    "after": {
+      "mood": "happy",
+      "text": "История сложилась. Первый ремонт делали в год открытия."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Нашли запись о прошлом ремонте. История панели стала длиннее."
+    }
+  },
+  "statement": "Через `IRepairRecord` выведи годы ремонтов только для панели `A`.",
+  "starterCode": "IRepairRecord[] records = { new RepairRecord(\"A\", 2020), new RepairRecord(\"B\", 2022), new RepairRecord(\"A\", 2024) };\nstring panel = \"A\";\nConsole.WriteLine(0);\n\ninterface IRepairRecord\n{\n    string GetPanel();\n    int GetYear();\n}\n\nclass RepairRecord : IRepairRecord\n{\n    private string panel;\n    private int year;\n\n    public RepairRecord(string panel, int year)\n    {\n        this.panel = panel;\n        this.year = year;\n    }\n\n    public string GetPanel() => panel;\n    public int GetYear() => year;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2020\n2024\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new RepairRecord(\"B\", 2022)",
+          "to": "new RepairRecord(\"A\", 2022)"
+        }
+      ],
+      "expectedStdout": "2020\n2022\n2024\n"
+    }
+  ],
+  "hints": [
+    "Массив уже хранит записи через общий интерфейс.",
+    "Проверь `GetPanel()` у каждой записи.",
+    "Для совпавшей панели выведи результат `GetYear()`."
+  ],
+  "solution": "IRepairRecord[] records = { new RepairRecord(\"A\", 2020), new RepairRecord(\"B\", 2022), new RepairRecord(\"A\", 2024) };\nstring panel = \"A\";\nforeach (IRepairRecord record in records)\n{\n    if (record.GetPanel() == panel) Console.WriteLine(record.GetYear());\n}\n\ninterface IRepairRecord\n{\n    string GetPanel();\n    int GetYear();\n}\n\nclass RepairRecord : IRepairRecord\n{\n    private string panel;\n    private int year;\n\n    public RepairRecord(string panel, int year)\n    {\n        this.panel = panel;\n        this.year = year;\n    }\n\n    public string GetPanel() => panel;\n    public int GetYear() => year;\n}\n",
+  "explanation": "Массив хранит разные записи через `IRepairRecord`, а цикл вызывает только методы общего контракта.",
+  "difficulty": "medium"
+}

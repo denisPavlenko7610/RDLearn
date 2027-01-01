@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-086",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Повторять сигнал до ответа",
+  "purpose": "Do-while проверяет ответ после первого обязательного сигнала.",
+  "request": {
+    "programId": "message-repeat",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "ОТВЕТА НЕТ. СКОЛЬКО РАЗ ПОВТОРИТЬ?",
+    "after": {
+      "mood": "happy",
+      "text": "ОТВЕТ ПОЛУЧЕН. ГОЛОС КАЯ. УЗНАЛА."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "ПОСЛЕДОВАЛ ЕЩЁ ОДИН ВЫЗОВ. ЗАПИСАЛА ЧИСЛО ПОВТОРОВ."
+    }
+  },
+  "statement": "Массив `replies` содержит ответы на повторы. Повторяй отправку, пока не встретится `yes` или не закончатся ответы; выведи число попыток.",
+  "starterCode": "string[] replies = { \"no\", \"no\", \"yes\" };\nConsole.WriteLine(0);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "3\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string[] replies = { \"no\", \"no\", \"yes\" };",
+          "to": "string[] replies = { \"no\", \"yes\", \"yes\" };"
+        }
+      ],
+      "expectedStdout": "2\n"
+    }
+  ],
+  "hints": [
+    "Попытка должна увеличиваться до проверки первого ответа.",
+    "Условие продолжает цикл, если ответ не `yes` и элементы ещё есть.",
+    "В `do-while` тело выполняется хотя бы один раз."
+  ],
+  "solution": "string[] replies = { \"no\", \"no\", \"yes\" };\nint attempts = 0;\ndo\n{\n    attempts++;\n}\nwhile (replies[attempts - 1] != \"yes\" && attempts < replies.Length);\nConsole.WriteLine(attempts);\n",
+  "explanation": "Тело отправки начинается один раз, а условие решает, нужно ли повторять сигнал с ещё одним ответом.",
+  "difficulty": "medium"
+}

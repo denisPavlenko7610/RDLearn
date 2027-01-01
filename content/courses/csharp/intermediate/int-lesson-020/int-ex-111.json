@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-111",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Выдать следующий заказ",
+  "purpose": "Очередь подходит для обслуживания заказов в порядке поступления.",
+  "request": {
+    "programId": "cafe-queue",
+    "speaker": "sam",
+    "mood": "thinking",
+    "text": "Выдай заказ, который поступил первым. Остальные должны дождаться своей очереди.",
+    "after": { "mood": "happy", "text": "Первый гость получил заказ, следующий уже в очереди." },
+    "again": { "mood": "proud", "text": "Новый список тоже обслужен по времени поступления." }
+  },
+  "statement": "Создай `Queue<string>` с заказами и выведи первый, удалив его из очереди.",
+  "starterCode": "using System;\nusing System.Collections.Generic;\n\nvar orders = new Queue<string>();\norders.Enqueue(\"tea\");\norders.Enqueue(\"cocoa\");\nConsole.WriteLine(\"CHECK\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "tea\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "orders.Enqueue(\"tea\");", "to": "orders.Enqueue(\"soup\");" }
+      ],
+      "expectedStdout": "soup\n"
+    }
+  ],
+  "hints": [
+    "Для очереди используй `Queue<string>`.",
+    "Метод `Enqueue` добавляет заказ в конец.",
+    "Метод `Dequeue` возвращает и удаляет первый заказ."
+  ],
+  "solution": "using System;\nusing System.Collections.Generic;\n\nvar orders = new Queue<string>();\norders.Enqueue(\"tea\");\norders.Enqueue(\"cocoa\");\nConsole.WriteLine(orders.Dequeue());\n",
+  "explanation": "Очередь обслуживает элементы в порядке поступления: первым выходит заказ, который добавили первым.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-073",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Проверить заряд маршрута",
+  "purpose": "Расчёт в long не переполняется при большом числе переходов.",
+  "request": {
+    "programId": "battery-plan",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "МАРШРУТ ДЛИННЕЕ. В ПРОШЛЫЙ РАЗ СЧЁТЧИК РАСХОДА ПЕРЕПОЛНИЛСЯ.",
+    "after": {
+      "mood": "happy",
+      "text": "РАСЧЁТ ПРОШЁЛ БЕЗ ПЕРЕПОЛНЕНИЯ. ЗАРЯД ДОСТАТОЧЕН."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "ДОБАВЛЕНЫ УЧАСТКИ. ВЫЧИСЛЯЮ ЗАНОВО В LONG."
+    }
+  },
+  "statement": "Умножь расход на участок на число участков в `long` с проверкой переполнения. Если заряда хватает, выведи `Enough`, иначе `Recharge`.",
+  "starterCode": "long charge = 4000000000;\nint costPerSection = 60000;\nint sections = 50000;\nConsole.WriteLine(\"Enough\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Enough\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int sections = 50000;",
+          "to": "int sections = 70000;"
+        }
+      ],
+      "expectedStdout": "Recharge\n"
+    }
+  ],
+  "hints": [
+    "Приведи число участков к `long` до умножения.",
+    "Оберни умножение в `checked`.",
+    "Сравни общий расход с `charge`."
+  ],
+  "solution": "long charge = 4000000000;\nint costPerSection = 60000;\nint sections = 50000;\nlong needed = checked((long)costPerSection * sections);\nif (charge >= needed) Console.WriteLine(\"Enough\");\nelse Console.WriteLine(\"Recharge\");\n",
+  "explanation": "Приведение до умножения заставляет расчёт идти в `long`, а `checked` не позволяет переполнению остаться незамеченным.",
+  "difficulty": "medium"
+}

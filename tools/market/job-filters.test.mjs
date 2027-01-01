@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
 import {test} from 'node:test';
-import {acceptsSlice, filters, matchesFilters, lostTechnologyCoverage, headlineSearch, isCurrentMeasure} from './job-filters.mjs';
+import {
+    acceptsSlice,
+    filters,
+    matchesFilters,
+    lostTechnologyCoverage,
+    headlineSearch,
+    isCurrentMeasure,
+    hasCompleteSearches,
+} from './job-filters.mjs';
 import snapshot from '../../apps/web/public/job-demand.json' with {type: 'json'};
 
 test('all career tracks have multiple searches and Fullstack tracks include their technologies', async () => {
@@ -68,6 +76,18 @@ test('the snapshot identifies each search set and stores each result independent
             assert.ok(acceptsSlice(filter, {filters_applied: filter, cite: search}), id);
         }
     }
+});
+
+test('a complete refresh has a measured count for every search in every direction', () => {
+    assert.ok(hasCompleteSearches(snapshot.directions));
+
+    const missingSearch = structuredClone(snapshot.directions);
+    missingSearch['frontend-developer'].searches[0].count = null;
+    assert.ok(!hasCompleteSearches(missingSearch));
+
+    const missingDirection = structuredClone(snapshot.directions);
+    delete missingDirection['backend-dotnet'];
+    assert.ok(!hasCompleteSearches(missingDirection));
 });
 
 test('reject role-limited results and missing technology or text filters', () => {

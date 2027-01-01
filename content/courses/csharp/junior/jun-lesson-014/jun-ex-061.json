@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-061",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Посчитать детали на заказ",
+  "purpose": "Статический отчёт применяет одно правило к общему словарю склада.",
+  "request": {
+    "programId": "spare-parts",
+    "speaker": "ren",
+    "mood": "thinking",
+    "text": "Словарь склада уже есть. Хочу, чтобы утренний отчёт считал детали ниже минимума одним вызовом.",
+    "after": {
+      "mood": "happy",
+      "text": "Заказ получил ровно нужные позиции. Болты больше не кончаются к полудню."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Порог изменился после смены. Отчёт пересчитался без копии склада."
+    }
+  },
+  "statement": "Допиши статический метод `CountLow`: верни число позиций, остаток которых ниже `minimum`.",
+  "starterCode": "using System.Collections.Generic;\n\nDictionary<string, int> stock = new Dictionary<string, int>\n{\n    [\"bolts\"] = 2,\n    [\"gaskets\"] = 7,\n    [\"wire\"] = 1\n};\nConsole.WriteLine(StockReport.CountLow(stock, 3));\n\nstatic class StockReport\n{\n    public static int CountLow(Dictionary<string, int> stock, int minimum) => 0;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "[\"bolts\"] = 2,",
+          "to": "[\"bolts\"] = 5,"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "Статический метод вызывается по имени `StockReport`.",
+    "Обойди пары ключ-значение из словаря.",
+    "Увеличивай счётчик, если `Value` меньше `minimum`."
+  ],
+  "solution": "using System.Collections.Generic;\n\nDictionary<string, int> stock = new Dictionary<string, int>\n{\n    [\"bolts\"] = 2,\n    [\"gaskets\"] = 7,\n    [\"wire\"] = 1\n};\nConsole.WriteLine(StockReport.CountLow(stock, 3));\n\nstatic class StockReport\n{\n    public static int CountLow(Dictionary<string, int> stock, int minimum)\n    {\n        int count = 0;\n        foreach (KeyValuePair<string, int> part in stock)\n        {\n            if (part.Value < minimum) count++;\n        }\n        return count;\n    }\n}\n",
+  "explanation": "Общее правило живёт в статическом методе, а словарь передаётся параметром без копирования.",
+  "difficulty": "medium"
+}

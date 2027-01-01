@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-072",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Найти загруженный тип остановки",
+  "purpose": "Переопределённый метод считает людей в каждом наследнике по-своему.",
+  "request": {
+    "programId": "platform-crowd",
+    "speaker": "arsen",
+    "mood": "thinking",
+    "text": "В базовой версии сравнили две станции. Теперь терминал учитывает ещё и людей в переходе.",
+    "after": {
+      "mood": "happy",
+      "text": "Нужна вторая лестница у Портовой. Я уже позвал дежурного."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пассажиры пришли на Северную. Полиморфный подсчёт заметил разницу."
+    }
+  },
+  "statement": "Создай две остановки через общий базовый класс. У `TerminalStop` число людей складывается из зала и перехода; выведи название самой загруженной остановки.",
+  "starterCode": "Stop[] stations = { new PlatformStop(\"North\", 25), new TerminalStop(\"Harbor\", 30, 10) };\nConsole.WriteLine(\"North\");\n\nabstract class Stop\n{\n    protected Stop(string name) { Name = name; }\n    public string Name { get; }\n    public abstract int People();\n}\n\nclass PlatformStop : Stop\n{\n    private int waiting;\n    public PlatformStop(string name, int waiting) : base(name) { this.waiting = waiting; }\n    public override int People() => waiting;\n}\n\nclass TerminalStop : Stop\n{\n    private int hall;\n    private int passage;\n    public TerminalStop(string name, int hall, int passage) : base(name)\n    {\n        this.hall = hall;\n        this.passage = passage;\n    }\n    public override int People() => hall + passage;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Harbor\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new PlatformStop(\"North\", 25)",
+          "to": "new PlatformStop(\"North\", 50)"
+        }
+      ],
+      "expectedStdout": "North\n"
+    }
+  ],
+  "hints": [
+    "Обе остановки должны иметь базовый тип `Stop`.",
+    "Переопредели `People()` в каждом наследнике.",
+    "Сравни результат метода, а не поля подкласса."
+  ],
+  "solution": "Stop[] stations = { new PlatformStop(\"North\", 25), new TerminalStop(\"Harbor\", 30, 10) };\nStop busiest = stations[0];\nforeach (Stop station in stations)\n{\n    if (station.People() > busiest.People()) busiest = station;\n}\nConsole.WriteLine(busiest.Name);\n\nabstract class Stop\n{\n    protected Stop(string name) { Name = name; }\n    public string Name { get; }\n    public abstract int People();\n}\n\nclass PlatformStop : Stop\n{\n    private int waiting;\n    public PlatformStop(string name, int waiting) : base(name) { this.waiting = waiting; }\n    public override int People() => waiting;\n}\n\nclass TerminalStop : Stop\n{\n    private int hall;\n    private int passage;\n    public TerminalStop(string name, int hall, int passage) : base(name)\n    {\n        this.hall = hall;\n        this.passage = passage;\n    }\n    public override int People() => hall + passage;\n}\n",
+  "explanation": "Цикл обращается к общему виртуальному контракту `People`, а каждый реальный тип считает поток по своим данным.",
+  "difficulty": "medium"
+}

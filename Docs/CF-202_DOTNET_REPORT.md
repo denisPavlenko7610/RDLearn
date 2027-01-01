@@ -1,6 +1,6 @@
 # CF-202 — .NET эталонные решения
 
-Проверено: 2026-12-31T17:11:14.136Z. Цель: .NET 11, отдельная консольная программа и процесс для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
+Проверено: 2027-01-01T15:59:40.930Z. Цель: .NET 11, отдельная консольная программа и процесс для каждого упражнения. Сравнение stdout точное, с нормализацией только CRLF/LF.
 
 | ID | Результат | Ожидаемый stdout |
 |---|---|---|
@@ -994,6 +994,62 @@
 | cs-ex-072/other-data | PASS | `Bridge\nWinter\n` |
 | cs-ex-073 | PASS | `3\n7\n` |
 | cs-ex-073/other-data | PASS | `1\n10\n` |
+| cs-ex-074 | PASS | `Смена: ночь\nСобытие: шлюз проверен\nПередать: список пропусков\n` |
+| cs-ex-074/other-data | PASS | `Смена: вечер\nСобытие: шлюз проверен\nПередать: список пропусков\n` |
+| cs-ex-075 | PASS | `SOS\n... --- ...\n` |
+| cs-ex-075/other-data | PASS | `A\n.-\n` |
+| cs-ex-076 | PASS | `22\n` |
+| cs-ex-076/other-data | PASS | `12\n` |
+| cs-ex-077 | PASS | `False\n` |
+| cs-ex-077/other-data | PASS | `True\n` |
+| cs-ex-078 | PASS | `13550\n` |
+| cs-ex-078/other-data | PASS | `14050\n` |
+| cs-ex-079 | PASS | `True\n` |
+| cs-ex-079/other-data | PASS | `False\n` |
+| cs-ex-080 | PASS | `Active\n` |
+| cs-ex-080/other-data | PASS | `Expired\n` |
+| cs-ex-081 | PASS | `Return it\n` |
+| cs-ex-081/other-data | PASS | `On time\n` |
+| cs-ex-082 | PASS | `###\n###\n` |
+| cs-ex-082/other-data | PASS | `##\n##\n` |
+| cs-ex-083 | PASS | `Packages: 3\nTotal: 18\n` |
+| cs-ex-083/other-data | PASS | `Packages: 2\nTotal: 14\n` |
+| cs-ex-084 | PASS | `101\n` |
+| cs-ex-084/other-data | PASS | `001\n` |
+| cs-ex-085 | PASS | `1\n` |
+| cs-ex-085/other-data | PASS | `0\n` |
+| cs-ex-086 | PASS | `3\n` |
+| cs-ex-086/other-data | PASS | `2\n` |
+| cs-ex-087 | PASS | `2\n` |
+| cs-ex-087/other-data | PASS | `3\n` |
+| cs-ex-088 | PASS | `bolts\n` |
+| cs-ex-088/other-data | PASS | `gaskets\n` |
+| cs-ex-089 | PASS | `Matches: 2\n` |
+| cs-ex-089/other-data | PASS | `Matches: 1\n` |
+| cs-ex-090 | PASS | `3\n` |
+| cs-ex-090/other-data | PASS | `2\n` |
+| cs-ex-091 | PASS | `-2\n` |
+| cs-ex-091/other-data | PASS | `-5\n` |
+| cs-ex-092 | PASS | `3 6 9\n` |
+| cs-ex-092/other-data | PASS | `1 6 10\n` |
+| cs-ex-093 | PASS | `New\n` |
+| cs-ex-093/other-data | PASS | `Old\n` |
+| cs-ex-094 | PASS | `2020\n2024\n` |
+| cs-ex-094/other-data | PASS | `2020\n2022\n2024\n` |
+| cs-ex-095 | PASS | `Harbor\n` |
+| cs-ex-095/other-data | PASS | `North\n` |
+| cs-ex-096 | PASS | `Clean: 2\nSum: 19\n` |
+| cs-ex-096/other-data | PASS | `Clean: 2\nSum: 7\n` |
+| cs-ex-097 | PASS | `First: 45\nLast: 230\n` |
+| cs-ex-097/other-data | PASS | `First: 15\nLast: 300\n` |
+| cs-ex-098 | PASS | `2\n` |
+| cs-ex-098/other-data | PASS | `1\n` |
+| cs-ex-099 | PASS | `Enough\n` |
+| cs-ex-099/other-data | PASS | `Recharge\n` |
+| cs-ex-100 | PASS | `Warmer\n` |
+| cs-ex-100/other-data | PASS | `Cooling\n` |
+| cs-ex-101 | PASS | `2,1\n` |
+| cs-ex-101/other-data | PASS | `4,1\n` |
 | csc-ex-001 | PASS | `00000101\n` |
 | csc-ex-001/other-data | PASS | `11001000\n` |
 | csc-ex-002 | PASS | `2900000000\n966666666\n` |
@@ -1875,6 +1931,62 @@
 | int-ex-100/other-data | PASS | `North 40\n! South: silent\n! Harbor: bad value\n! North: duplicate\n! South: duplicate\n` |
 | int-ex-101 | PASS | `low: North\naverage: 47\nsilent: South\naverage: unknown\nsilent: Island\n` |
 | int-ex-101/other-data | PASS | `average: 70\nsilent: South\naverage: unknown\nsilent: Island\n` |
+| int-ex-102 | PASS | `READY\n` |
+| int-ex-102/other-data | PASS | `OUTSIDE\n` |
+| int-ex-103 | PASS | `WELCOME\n` |
+| int-ex-103/other-data | PASS | `LATER\n` |
+| int-ex-104 | PASS | `VALID\n` |
+| int-ex-104/other-data | PASS | `INVALID\n` |
+| int-ex-105 | PASS | `3\n` |
+| int-ex-105/other-data | PASS | `2\n` |
+| int-ex-106 | PASS | `120\n` |
+| int-ex-106/other-data | PASS | `140\n` |
+| int-ex-107 | PASS | `south\n` |
+| int-ex-107/other-data | PASS | `north\n` |
+| int-ex-108 | PASS | `1\n` |
+| int-ex-108/other-data | PASS | `2\n` |
+| int-ex-109 | PASS | `Map with North\n` |
+| int-ex-109/other-data | PASS | `Map with Harbor\n` |
+| int-ex-110 | PASS | `STUCK\n` |
+| int-ex-110/other-data | PASS | `CLEAR\n` |
+| int-ex-111 | PASS | `tea\n` |
+| int-ex-111/other-data | PASS | `soup\n` |
+| int-ex-112 | PASS | `2\n` |
+| int-ex-112/other-data | PASS | `1\n` |
+| int-ex-113 | PASS | `2\n` |
+| int-ex-113/other-data | PASS | `3\n` |
+| int-ex-114 | PASS | `North\n` |
+| int-ex-114/other-data | PASS | `NOT FOUND\n` |
+| int-ex-115 | PASS | `1:3000\n2:1000\n` |
+| int-ex-115/other-data | PASS | `1:3000\n2:1400\n` |
+| int-ex-116 | PASS | `Night Maps\nOld Bridges\n` |
+| int-ex-116/other-data | PASS | `Night Maps\nOld Bridges\nRiver Lights\n` |
+| int-ex-117 | PASS | `North,Harbor\n` |
+| int-ex-117/other-data | PASS | `North\n` |
+| int-ex-118 | PASS | `Part 42\n` |
+| int-ex-118/other-data | PASS | `BAD PART:FormatException\n` |
+| int-ex-119 | PASS | `2\n` |
+| int-ex-119/other-data | PASS | `3\n` |
+| int-ex-120 | PASS | `2\n` |
+| int-ex-120/other-data | PASS | `3\n` |
+| int-ex-121 | PASS | `42\n` |
+| int-ex-121/other-data | PASS | `67\n` |
+| int-ex-122 | PASS | `North>South\n` |
+| int-ex-122/other-data | PASS | `North>Harbor\n` |
+| int-ex-123 | PASS | `55\n` |
+| int-ex-123/other-data | PASS | `70\n` |
+| int-ex-124 | PASS | `READY\n` |
+| int-ex-124/other-data | PASS | `STOPPED\n` |
+| int-ex-125 | PASS | `FAILED\n` |
+| int-ex-125/other-data | PASS | `19\n` |
+| int-ex-126 | PASS | `PASS\n` |
+| int-ex-126/other-data | PASS | `FAIL\n` |
+| int-ex-127 | PASS | `STABLE\n` |
+| int-ex-127/other-data | PASS | `WARMER\n` |
+| int-ex-128 | PASS | `DELAY:10\n` |
+| int-ex-128/other-data | PASS | `DELAY:6\n` |
+| int-ex-129 | PASS | `40;55\n` |
+| int-ex-129/other-data | PASS | `40;48\n` |
 | jun-ex-001 | PASS | `north     12.5\neast       7.3\n` |
 | jun-ex-001/other-data | PASS | `north    100.0\neast       0.0\n` |
 | jun-ex-002 | PASS | `02:05\n` |
@@ -1994,7 +2106,63 @@
 | jun-ex-057/other-data | PASS | `240\n` |
 | jun-ex-058 | PASS | `LATE 8\nOK 8\nBAD\n` |
 | jun-ex-058/other-data | PASS | `OK 0\nBAD\nLATE 1\n` |
+| jun-ex-059 | PASS | `Night   \|003\nOpen:004\n` |
+| jun-ex-059/other-data | PASS | `Night   \|012\nOpen:008\n` |
+| jun-ex-060 | PASS | `B..\n.B.\n..B\n` |
+| jun-ex-060/other-data | PASS | `B.\n.B\n..\n` |
+| jun-ex-061 | PASS | `2\n` |
+| jun-ex-061/other-data | PASS | `1\n` |
+| jun-ex-062 | PASS | `Reminder\n` |
+| jun-ex-062/other-data | PASS | `No due date\n` |
+| jun-ex-063 | PASS | `Low\n` |
+| jun-ex-063/other-data | PASS | `Normal\n` |
+| jun-ex-064 | PASS | `22.05\n` |
+| jun-ex-064/other-data | PASS | `21.00\n` |
+| jun-ex-065 | PASS | `0 1 0\n0 0 1\n` |
+| jun-ex-065/other-data | PASS | `0 0 1\n0 1 0\n` |
+| jun-ex-066 | PASS | `SAFE\n` |
+| jun-ex-066/other-data | PASS | `CLEAR\n` |
+| jun-ex-067 | PASS | `Packages: 2\nWeight: 13\n` |
+| jun-ex-067/other-data | PASS | `Packages: 3\nWeight: 15\n` |
+| jun-ex-068 | PASS | `2\n` |
+| jun-ex-068/other-data | PASS | `3\n` |
+| jun-ex-069 | PASS | `New\n` |
+| jun-ex-069/other-data | PASS | `Old\n` |
+| jun-ex-070 | PASS | `Warmer\n` |
+| jun-ex-070/other-data | PASS | `Cooling\n` |
+| jun-ex-071 | PASS | `2021: 1\n2024: 2\n` |
+| jun-ex-071/other-data | PASS | `2021: 1\n2022: 1\n2024: 1\n` |
+| jun-ex-072 | PASS | `Harbor\n` |
+| jun-ex-072/other-data | PASS | `North\n` |
+| jun-ex-073 | PASS | `Enough\n` |
+| jun-ex-073/other-data | PASS | `Recharge\n` |
+| jun-ex-074 | PASS | `Returned\n` |
+| jun-ex-074/other-data | PASS | `Tool not borrowed: wrench\n` |
+| jun-ex-075 | PASS | `1\n` |
+| jun-ex-075/other-data | PASS | `2\n` |
+| jun-ex-076 | PASS | `B2: 9\n` |
+| jun-ex-076/other-data | PASS | `A7: 10\n` |
+| jun-ex-077 | PASS | `Noor\n` |
+| jun-ex-077/other-data | PASS | `Mira\n` |
+| jun-ex-078 | PASS | `Archive\n` |
+| jun-ex-078/other-data | PASS | `Market\n` |
+| jun-ex-079 | PASS | `4\n` |
+| jun-ex-079/other-data | PASS | `3\n` |
+| jun-ex-080 | PASS | `On time\n` |
+| jun-ex-080/other-data | PASS | `Wait\n` |
+| jun-ex-081 | PASS | `new: 2\ndone: 1\n` |
+| jun-ex-081/other-data | PASS | `done: 2\nnew: 1\n` |
+| jun-ex-082 | PASS | `2\n` |
+| jun-ex-082/other-data | PASS | `1\n` |
+| jun-ex-083 | PASS | `50\n` |
+| jun-ex-083/other-data | PASS | `55\n` |
+| jun-ex-084 | PASS | `ВЫХОД\n` |
+| jun-ex-084/other-data | PASS | `ПОРТ\n` |
+| jun-ex-085 | PASS | `Delay: 6 min\n` |
+| jun-ex-085/other-data | PASS | `Delay: 12 min\n` |
+| jun-ex-086 | PASS | `3\n` |
+| jun-ex-086/other-data | PASS | `2\n` |
 
-Итог: **1990/1990**.
+Итог: **2158/2158**.
 
 Повторить: `npm run content:verify-dotnet`.

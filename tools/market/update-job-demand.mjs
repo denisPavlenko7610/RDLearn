@@ -1,7 +1,16 @@
 import {readFile, writeFile} from 'node:fs/promises';
 import {setTimeout as delay} from 'node:timers/promises';
 import {isDeepStrictEqual} from 'node:util';
-import {filters, matchesFilters, lostTechnologyCoverage, acceptsSlice, headlineSearch, isCurrentMeasure, warmingUp} from './job-filters.mjs';
+import {
+    filters,
+    matchesFilters,
+    lostTechnologyCoverage,
+    acceptsSlice,
+    headlineSearch,
+    isCurrentMeasure,
+    warmingUp,
+    hasCompleteSearches,
+} from './job-filters.mjs';
 
 const file = new URL('../../apps/web/public/job-demand.json', import.meta.url);
 const entries = Object.entries(filters).flatMap(([id, candidates]) =>
@@ -118,7 +127,12 @@ if (process.argv.includes('--production')) {
         if (!error.message.startsWith('404 from')) throw error;
     }
     previous = JSON.parse(await readFile(file, 'utf8'));
-    if (validSnapshot(previous) && previous.timingChecked && Date.parse(today) - Date.parse(previous.date) < interval) {
+    if (validSnapshot(previous) && !hasCompleteSearches(previous.directions) && previous.timingChecked) {
+        previous.timingChecked = false;
+        await save(previous);
+    }
+    if (validSnapshot(previous) && previous.timingChecked && hasCompleteSearches(previous.directions) &&
+        Date.parse(today) - Date.parse(previous.date) < interval) {
         if (!previous.competition && process.env.JOB_APPLICATIONS_FEED_URL) {
             previous.competition = await loadCompetition();
             if (previous.competition) await save(previous);
@@ -175,14 +189,17 @@ const snapshot = {date: today, filters, directions, timingChecked};
 // Retain every previously verified slice. New filters may still be awaiting their first result.
 const lostCoverage = Object.keys(filters).some(id => previous.directions[id] && !directions[id]) ||
     lostTechnologyCoverage(previous.directions, directions);
-if (!snapshot.timingChecked || !validSnapshot(snapshot) || lostCoverage) {
+if (!snapshot.timingChecked || !validSnapshot(snapshot) || !hasCompleteSearches(directions) || lostCoverage) {
     const message = 'Incomplete Alion vacancy or closing time snapshot';
-    if (validSnapshot(previous) && process.env.GITHUB_EVENT_NAME === 'push') {
+    if (validSnapshot(previous)) {
+        if (!hasCompleteSearches(previous.directions) && previous.timingChecked) {
+            previous.timingChecked = false;
+            await save(previous);
+        }
         console.warn(message + '. Keeping the previous snapshot.');
         process.exit(0);
     }
     throw new Error(message);
 }
-if (Object.values(directions).includes(null)) snapshot.timingChecked = false;
 snapshot.competition = await loadCompetition(previous?.competition);
 await save(snapshot);

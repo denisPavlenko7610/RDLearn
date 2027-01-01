@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-064",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Свести кассу без потери копеек",
+  "purpose": "Decimal сохраняет точную сумму продаж и чаевых.",
+  "request": {
+    "programId": "night-till",
+    "speaker": "sam",
+    "mood": "thinking",
+    "text": "Продажи и чаевые теперь из разных терминалов. Сведи их, чтобы сумма не потеряла копейку.",
+    "after": {
+      "mood": "happy",
+      "text": "Касса сошлась. В тетради осталась одна пустая строка."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Добавился возврат. Новый итог округлился только при выводе."
+    }
+  },
+  "statement": "Сложи продажи и чаевые как `decimal` и выведи итог с двумя цифрами после точки.",
+  "starterCode": "using System.Globalization;\n\ndecimal sales = 19.95m;\ndecimal tips = 2.10m;\nConsole.WriteLine((double)(sales + tips));\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "22.05\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "decimal tips = 2.10m;",
+          "to": "decimal tips = 1.05m;"
+        }
+      ],
+      "expectedStdout": "21.00\n"
+    }
+  ],
+  "hints": [
+    "Обе суммы уже имеют тип `decimal`.",
+    "Не переводить итог в `double` перед выводом.",
+    "Формат `F2` задаёт две цифры после точки."
+  ],
+  "solution": "using System.Globalization;\n\ndecimal sales = 19.95m;\ndecimal tips = 2.10m;\ndecimal total = sales + tips;\nConsole.WriteLine(total.ToString(\"F2\", CultureInfo.InvariantCulture));\n",
+  "explanation": "Десятичный тип сохраняет денежную точность, а `F2` влияет только на отображение суммы.",
+  "difficulty": "easy"
+}

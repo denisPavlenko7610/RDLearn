@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-063",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Выбрать самый срочный сигнал",
+  "purpose": "Enum не даёт перепутать уровни тревоги строкой или числом.",
+  "request": {
+    "programId": "alarm-priority",
+    "speaker": "kai",
+    "mood": "thinking",
+    "text": "В журнале тревоги теперь записаны именами, а не случайными числами. Выбери самую срочную.",
+    "after": {
+      "mood": "happy",
+      "text": "Сначала обработали низкий заряд. Второй сигнал подождал своей очереди."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Появилась обычная тревога. Приоритеты сравнились по значению enum."
+    }
+  },
+  "statement": "Значение `Low` самое срочное. Среди трёх `Priority` выведи вариант с наименьшим числом.",
+  "starterCode": "Priority[] alarms = { Priority.Normal, Priority.High, Priority.Low };\nConsole.WriteLine(Priority.High);\n\nenum Priority\n{\n    Low = 1,\n    Normal = 5,\n    High = 10\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Low\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "Priority[] alarms = { Priority.Normal, Priority.High, Priority.Low };",
+          "to": "Priority[] alarms = { Priority.Normal, Priority.High, Priority.Normal };"
+        }
+      ],
+      "expectedStdout": "Normal\n"
+    }
+  ],
+  "hints": [
+    "Сохрани первый элемент как текущий выбор.",
+    "Enum можно привести к `int`, чтобы сравнить явные числа.",
+    "Замени выбор, если встретился меньший приоритет."
+  ],
+  "solution": "Priority[] alarms = { Priority.Normal, Priority.High, Priority.Low };\nPriority mostUrgent = alarms[0];\nforeach (Priority alarm in alarms)\n{\n    if ((int)alarm < (int)mostUrgent) mostUrgent = alarm;\n}\nConsole.WriteLine(mostUrgent);\n\nenum Priority\n{\n    Low = 1,\n    Normal = 5,\n    High = 10\n}\n",
+  "explanation": "Именованные уровни не меняются, а явные числовые значения позволяют сравнить их порядок.",
+  "difficulty": "medium"
+}

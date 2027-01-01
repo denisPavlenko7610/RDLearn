@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-203",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Остановиться на первом дефекте",
+  "purpose": "Оператор `break` завершает поиск после первого неисправного пикселя.",
+  "request": {
+    "programId": "pixel-watch",
+    "speaker": "dasha",
+    "mood": "worried",
+    "text": "В партии датчиков появился битый пиксель. Останови просмотр на первой неисправности.",
+    "after": { "mood": "happy", "text": "Проверка остановилась сразу после первого дефекта." },
+    "again": { "mood": "proud", "text": "Вторая партия прошла экран без ложной тревоги." }
+  },
+  "statement": "В списке `pixels` число 1 отмечает неисправность. Выведи `1`, если нашёлся дефект, иначе `0`; прекрати поиск на первом дефекте.",
+  "starterCode": "pixels = [0, 0, 1, 0]\nprint(\"CHECK\")\n",
+  "tests": [
+    { "id": "output", "expectedStdout": "1\n" },
+    { "id": "clear-screen", "replace": [{ "from": "pixels = [0, 0, 1, 0]", "to": "pixels = [0, 0, 0]" }], "expectedStdout": "0\n" }
+  ],
+  "hints": ["Начни с результата 0.", "Когда встретится 1, сохрани результат и выйди через `break`."],
+  "solution": "pixels = [0, 0, 1, 0]\ndefect = 0\nfor pixel in pixels:\n    if pixel == 1:\n        defect = 1\n        break\nprint(defect)\n",
+  "explanation": "`break` завершает цикл на первом найденном дефекте.",
+  "difficulty": "medium"
+}

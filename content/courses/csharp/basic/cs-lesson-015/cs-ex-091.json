@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-091",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Найти самый холодный час",
+  "purpose": "Отчёт хранит ряд температур в защищённом свойстве.",
+  "request": {
+    "programId": "night-low",
+    "speaker": "lada",
+    "mood": "thinking",
+    "text": "Самый холодный час — не полночь. Хочу доказать.",
+    "after": {
+      "mood": "happy",
+      "text": "Пять утра. Перед самым рассветом, как и говорила бабушка Миры."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Ночь стала холоднее перед рассветом. Датчик это поймал."
+    }
+  },
+  "statement": "Прочитай температуры из свойства `Temperatures` и выведи самое низкое значение.",
+  "starterCode": "NightReport report = new NightReport();\nreport.Temperatures = new int[] { 3, -2, 1 };\nConsole.WriteLine(0);\n\nclass NightReport\n{\n    public int[] Temperatures { get; set; } = new int[0];\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "-2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new int[] { 3, -2, 1 }",
+          "to": "new int[] { 3, -5, 1 }"
+        }
+      ],
+      "expectedStdout": "-5\n"
+    }
+  ],
+  "hints": [
+    "Возьми первый элемент свойства за начальный минимум.",
+    "Пройди по `report.Temperatures` циклом `foreach`.",
+    "Если температура ниже минимума, сохрани её."
+  ],
+  "solution": "NightReport report = new NightReport();\nreport.Temperatures = new int[] { 3, -2, 1 };\nint coldest = report.Temperatures[0];\nforeach (int temperature in report.Temperatures)\n{\n    if (temperature < coldest) coldest = temperature;\n}\nConsole.WriteLine(coldest);\n\nclass NightReport\n{\n    public int[] Temperatures { get; set; } = new int[0];\n}\n",
+  "explanation": "Массив доступен через свойство отчёта, а цикл обновляет минимум при более низком значении.",
+  "difficulty": "medium"
+}

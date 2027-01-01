@@ -5,9 +5,34 @@ export interface OutputDifference {
     hints: OutputDifferenceHint[];
 }
 
+export interface OutputDisplayLine {
+    text: string;
+    different: boolean;
+}
+
 const normalizeNewlines = (value: string) => value.replace(/\r\n/g, '\n');
 const removeHorizontalWhitespace = (value: string) => value.replace(/[ \t]/g, '');
 const countHorizontalWhitespace = (value: string) => value.match(/[ \t]/g)?.length ?? 0;
+
+export function makeWhitespaceVisible(value: string): string {
+    return value.replace(/ /g, '·').replace(/\t/g, '→');
+}
+
+export function displayOutputLines(
+    value: string,
+    differenceLine: number | undefined,
+    emptyLabel?: string,
+    showWhitespace = false,
+): OutputDisplayLine[] {
+    const displayValue =
+        value === '' && emptyLabel ? emptyLabel : showWhitespace ? makeWhitespaceVisible(value) : value;
+    return normalizeNewlines(displayValue)
+        .split('\n')
+        .map((text, index) => {
+            const different = index + 1 === differenceLine;
+            return {text: text || (different ? '\u00a0' : ''), different};
+        });
+}
 
 export function findOutputDifference(expected: string, actual: string): OutputDifference | null {
     const expectedLines = normalizeNewlines(expected).split('\n');

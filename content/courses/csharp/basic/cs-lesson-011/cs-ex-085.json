@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-085",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Выбрать тревогу первой",
+  "purpose": "Отдельный метод собирает выбор самого срочного сигнала.",
+  "request": {
+    "programId": "alarm-priority",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Три тревоги сразу. Первой должна стать не самая громкая.",
+    "after": {
+      "mood": "happy",
+      "text": "Первой оказалась самая тихая. Мы успели."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Появилась ещё одна тревога. Приоритеты пересчитались без крика."
+    }
+  },
+  "statement": "Меньшее число означает более срочную тревогу. Напиши `MostUrgent`, которая вернёт минимальный из трёх уровней.",
+  "starterCode": "int first = 5;\nint second = 1;\nint third = 3;\nConsole.WriteLine(0);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int first = 5;",
+          "to": "int first = 0;"
+        }
+      ],
+      "expectedStdout": "0\n"
+    }
+  ],
+  "hints": [
+    "Начни с первого уровня как текущего минимума.",
+    "Сравни с ним второй и третий уровни.",
+    "Верни меньшее значение из метода."
+  ],
+  "solution": "int first = 5;\nint second = 1;\nint third = 3;\nConsole.WriteLine(MostUrgent(first, second, third));\n\nstatic int MostUrgent(int first, int second, int third)\n{\n    int mostUrgent = first;\n    if (second < mostUrgent) mostUrgent = second;\n    if (third < mostUrgent) mostUrgent = third;\n    return mostUrgent;\n}\n",
+  "explanation": "Метод находит минимальный уровень и возвращает его вызывающему коду.",
+  "difficulty": "medium"
+}

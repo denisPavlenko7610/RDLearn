@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-074",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Вернуть ключ в мастерскую",
+  "purpose": "Свое исключение сообщает, если пытаются вернуть невыданный инструмент.",
+  "request": {
+    "programId": "tool-return",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Ключ на тринадцать уходит из мастерской чаще меня.",
+    "after": {
+      "mood": "happy",
+      "text": "Ключ был у Даши. Она держала им раму экрана."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Вернули другой инструмент. Его имя тоже попало в журнал."
+    }
+  },
+  "statement": "Если `name` есть в множестве `borrowed`, удали его. Иначе выброси `ToolNotOutException`.",
+  "starterCode": "using System.Collections.Generic;\n\nHashSet<string> borrowed = new HashSet<string> { \"key-13\" };\nstring name = \"key-13\";\ntry\n{\n    ReturnTool(name, borrowed);\n    Console.WriteLine(\"Returned\");\n}\ncatch (ToolNotOutException error)\n{\n    Console.WriteLine(error.Message);\n}\n\nstatic void ReturnTool(string name, HashSet<string> borrowed) { }\n\nclass ToolNotOutException : Exception\n{\n    public ToolNotOutException(string name) : base($\"Tool not borrowed: {name}\") { }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Returned\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string name = \"key-13\";",
+          "to": "string name = \"wrench\";"
+        }
+      ],
+      "expectedStdout": "Tool not borrowed: wrench\n"
+    }
+  ],
+  "hints": [
+    "`HashSet.Remove` сообщает, удалось ли удалить элемент.",
+    "Если `Remove` вернул `false`, ключа в множестве не было.",
+    "В этом случае выброси `new ToolNotOutException(name)`."
+  ],
+  "solution": "using System.Collections.Generic;\n\nHashSet<string> borrowed = new HashSet<string> { \"key-13\" };\nstring name = \"key-13\";\ntry\n{\n    ReturnTool(name, borrowed);\n    Console.WriteLine(\"Returned\");\n}\ncatch (ToolNotOutException error)\n{\n    Console.WriteLine(error.Message);\n}\n\nstatic void ReturnTool(string name, HashSet<string> borrowed)\n{\n    if (!borrowed.Remove(name)) throw new ToolNotOutException(name);\n}\n\nclass ToolNotOutException : Exception\n{\n    public ToolNotOutException(string name) : base($\"Tool not borrowed: {name}\") { }\n}\n",
+  "explanation": "Множество подтверждает выдачу, а предметное исключение сообщает понятную причину для отсутствующего ключа.",
+  "difficulty": "medium"
+}

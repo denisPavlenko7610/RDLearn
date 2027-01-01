@@ -15,9 +15,16 @@ export function exerciseState(
 export interface CourseProgress {
     completedExerciseIds: Set<string>;
     updatedExerciseIds: Set<string>;
+    updatedRequiredExerciseIds: Set<string>;
     completedCount: number;
     totalCount: number;
     percentage: number | null;
+}
+
+export function hasUpdatedRequiredExercises(
+    progress: Pick<CourseProgress, 'updatedRequiredExerciseIds'> | undefined,
+): boolean {
+    return (progress?.updatedRequiredExerciseIds.size ?? 0) > 0;
 }
 
 export function calculateCourseProgress(
@@ -44,12 +51,15 @@ export function calculateCourseProgress(
         );
     const completedExerciseIds = idsInState('solved');
     const required = exercises.filter(exercise => !exercise.optional);
+    const requiredIds = new Set(required.map(exercise => exercise.id));
+    const updatedExerciseIds = idsInState('updated');
     const totalCount = required.length;
     const completedCount = required.filter(exercise => completedExerciseIds.has(exercise.id)).length;
 
     return {
         completedExerciseIds,
-        updatedExerciseIds: idsInState('updated'),
+        updatedExerciseIds,
+        updatedRequiredExerciseIds: new Set([...updatedExerciseIds].filter(id => requiredIds.has(id))),
         completedCount,
         totalCount,
         percentage: totalCount === 0 ? null : Math.round((completedCount / totalCount) * 100),

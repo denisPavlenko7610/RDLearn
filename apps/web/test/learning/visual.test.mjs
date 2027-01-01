@@ -45,6 +45,33 @@ test('sensor loops show the last failed condition and include the final sensor o
     }
 });
 
+test('division shows the integer and fractional share for empty, odd and even reserves', () => {
+    assert.ok(parseSteps('division', 'size: 5'));
+    assert.equal(parseSteps('division', 'size: 11'), null);
+    for (const {n, whole, fractional, remainder} of [
+        {n: 0, whole: 0, fractional: 0, remainder: 0},
+        {n: 5, whole: 2, fractional: 2.5, remainder: 1},
+        {n: 6, whole: 3, fractional: 3, remainder: 0},
+    ]) {
+        const frames = getFrames('division', {size: String(n)});
+        assert.deepEqual(frames.map(({line}) => line), ['integer', 'fractional', 'result']);
+        assert.deepEqual(Object.fromEntries(frames.at(-1).values), {
+            n,
+            wholePerCompartment: whole,
+            fractionalPerCompartment: fractional,
+            integerRemainder: remainder,
+        });
+        const groups = frames.at(-1).rows.find(({kind}) => kind === 'groups').groups;
+        assert.deepEqual(
+            groups.map(({label, items}) => [label, ...items.map(({text}) => text)]),
+            [
+                ['n / 2', `Отсек A: ${whole}`, `Отсек B: ${whole}`, `Остаток: ${remainder}`],
+                ['n / 2.0', `Отсек A: ${fractional}`, `Отсек B: ${fractional}`, 'Остаток: 0'],
+            ],
+        );
+    }
+});
+
 for (const name of Object.keys(algorithms)) {
     test(`${name}: every frame is complete`, () => {
         const {lines, text} = readCode(algorithms[name].code);

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-114",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Найти книгу на любой полке",
+  "purpose": "SelectMany разворачивает вложенный каталог и сохраняет имя исходной полки.",
+  "request": {
+    "programId": "book-finder",
+    "speaker": "iona",
+    "mood": "thinking",
+    "text": "Каталог теперь разделён по полкам. Найди книгу по названию и укажи, где она стоит.",
+    "after": { "mood": "happy", "text": "Книга нашлась в каталоге, и её полка указана точно." },
+    "again": { "mood": "proud", "text": "И другая книга нашлась без перебора каждой полки вручную." }
+  },
+  "statement": "Разверни полки через `SelectMany`, найди книгу `wanted` и выведи имя её полки. Если совпадения нет, выведи `NOT FOUND`.",
+  "starterCode": "using System;\nusing System.Linq;\n\nvar shelves = new[]\n{\n    new Shelf(\"North\", new[] { \"Night Maps\", \"River Lights\" }),\n    new Shelf(\"Harbor\", new[] { \"Old Bridges\" })\n};\nstring wanted = \"River Lights\";\nConsole.WriteLine(\"CHECK\");\nrecord Shelf(string Name, string[] Titles);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "North\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "string wanted = \"River Lights\";", "to": "string wanted = \"Unknown Atlas\";" }
+      ],
+      "expectedStdout": "NOT FOUND\n"
+    }
+  ],
+  "hints": [
+    "Передай в `SelectMany` две лямбды: одну для названий, вторую для результата с именем полки.",
+    "Найди первый элемент, у которого `Title` равен `wanted`.",
+    "Если `FirstOrDefault` не нашёл запись, используй `NOT FOUND`."
+  ],
+  "solution": "using System;\nusing System.Linq;\n\nvar shelves = new[]\n{\n    new Shelf(\"North\", new[] { \"Night Maps\", \"River Lights\" }),\n    new Shelf(\"Harbor\", new[] { \"Old Bridges\" })\n};\nstring wanted = \"River Lights\";\nvar found = shelves.SelectMany(shelf => shelf.Titles, (shelf, title) => new { shelf.Name, Title = title }).FirstOrDefault(book => book.Title == wanted);\nConsole.WriteLine(found?.Name ?? \"NOT FOUND\");\nrecord Shelf(string Name, string[] Titles);\n",
+  "explanation": "`SelectMany` разворачивает названия книг, а вторая лямбда сохраняет имя полки рядом с каждым названием.",
+  "difficulty": "medium"
+}

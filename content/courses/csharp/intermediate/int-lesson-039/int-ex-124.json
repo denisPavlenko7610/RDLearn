@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-124",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Остановить ненужный замер",
+  "purpose": "CancellationToken передаёт запрос на остановку в асинхронную работу.",
+  "request": {
+    "programId": "battery-plan",
+    "speaker": "delta",
+    "mood": "neutral",
+    "text": "Если замер больше не нужен, передай сигнал отмены и заверши работу без лишнего ожидания.",
+    "after": { "mood": "happy", "text": "Замер остановлен по запросу, очередь освободилась." },
+    "again": { "mood": "proud", "text": "Другой замер завершился штатно, потому что отмены не было." }
+  },
+  "statement": "Передай токен из `CancellationTokenSource` в `CheckAsync`. При отмене выведи `STOPPED`, иначе — `READY`.",
+  "starterCode": "using System;\nusing System.Threading;\nusing System.Threading.Tasks;\n\nusing var source = new CancellationTokenSource();\nbool cancel = false;\nConsole.WriteLine(\"CHECK\");\n\nstatic async Task CheckAsync(CancellationToken token)\n{\n    await Task.CompletedTask;\n    token.ThrowIfCancellationRequested();\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "READY\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "bool cancel = false;", "to": "bool cancel = true;" }
+      ],
+      "expectedStdout": "STOPPED\n"
+    }
+  ],
+  "hints": [
+    "При `cancel == true` вызови `source.Cancel()`.",
+    "Передай `source.Token` в асинхронный метод.",
+    "Поймай `OperationCanceledException`, чтобы вывести отдельный результат."
+  ],
+  "solution": "using System;\nusing System.Threading;\nusing System.Threading.Tasks;\n\nusing var source = new CancellationTokenSource();\nbool cancel = false;\nif (cancel) source.Cancel();\ntry { await CheckAsync(source.Token); Console.WriteLine(\"READY\"); }\ncatch (OperationCanceledException) { Console.WriteLine(\"STOPPED\"); }\n\nstatic async Task CheckAsync(CancellationToken token)\n{\n    await Task.CompletedTask;\n    token.ThrowIfCancellationRequested();\n}\n",
+  "explanation": "Задача проверяет токен в безопасной точке и выбрасывает `OperationCanceledException`, если запросили остановку.",
+  "difficulty": "medium"
+}

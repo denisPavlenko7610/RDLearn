@@ -14,6 +14,7 @@ export type VisitStep = 'new' | 'back' | 'few' | 'many';
 type VisitState = {month: string; day: string; days: number};
 
 export type MonthVisits = {month: string; once: number; few: number; many: number; returned: number};
+export type VisitStatistics = {months: MonthVisits[]; asOf: number; stale: boolean};
 
 /** `today` is a UTC date, YYYY-MM-DD. Null when this day is already counted. */
 export function nextVisit(
@@ -71,12 +72,13 @@ export function countVisit(
 }
 
 /** Current and previous month, newest first; null when the counter is unavailable. */
-export async function loadVisits(signal?: AbortSignal): Promise<MonthVisits[] | null> {
+export async function loadVisits(signal?: AbortSignal): Promise<VisitStatistics | null> {
     try {
         const response = await fetch(visitsAddress, {signal});
         if (!response.ok) return null;
-        const {months} = (await response.json()) as {months: MonthVisits[]};
-        return Array.isArray(months) ? months : null;
+        const {months, asOf} = (await response.json()) as {months: unknown; asOf: unknown};
+        if (!Array.isArray(months) || !Number.isSafeInteger(asOf)) return null;
+        return {months: months as MonthVisits[], asOf: asOf as number, stale: response.headers.get('X-Statistics-Stale') === 'true'};
     } catch {
         return null;
     }

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-112",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Собрать правило точности модели",
+  "purpose": "Маленькие функции можно объединить в одно правило приёмки результатов.",
+  "request": {
+    "programId": "model-accuracy",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Собери две проверки в одно правило: результат должен быть в диапазоне и не ниже порога.",
+    "after": { "mood": "happy", "text": "Отчёт показывает только результаты, прошедшие оба условия." },
+    "again": { "mood": "proud", "text": "Порог изменился, а правило осталось читаемым." }
+  },
+  "statement": "Составь `Func<int, bool> accepted`, который объединяет проверку диапазона 50–90 и нижний порог 60. Выведи число подходящих результатов.",
+  "starterCode": "using System;\nusing System.Linq;\n\nint[] results = { 45, 60, 75, 95 };\nFunc<int, bool> inRange = value => value >= 50 && value <= 90;\nConsole.WriteLine(0);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "int[] results = { 45, 60, 75, 95 };", "to": "int[] results = { 55, 60, 95 };" }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "`Func<int, bool>` описывает проверку, которая принимает число и возвращает ответ.",
+    "Внутри новой лямбды вызови `inRange(value)`.",
+    "Соедини обе проверки оператором `&&` и посчитай подходящие значения через `Count`."
+  ],
+  "solution": "using System;\nusing System.Linq;\n\nint[] results = { 45, 60, 75, 95 };\nFunc<int, bool> inRange = value => value >= 50 && value <= 90;\nFunc<int, bool> accepted = value => inRange(value) && value >= 60;\nConsole.WriteLine(results.Count(accepted));\n",
+  "explanation": "Новая функция использует уже готовую проверку диапазона и добавляет к ней порог, не дублируя первое правило.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-069",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сравнить результаты запусков",
+  "purpose": "LINQ упорядочивает результаты по числу пройденных проверок.",
+  "request": {
+    "programId": "compare-runs",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "В базовой версии мы сравнили два запуска. Теперь найди лучший среди всей серии проверок.",
+    "after": {
+      "mood": "happy",
+      "text": "Новая версия впереди. Я записал не только впечатление, но и результат."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Появился ещё один запуск. Порядок обновился без ручного сравнения."
+    }
+  },
+  "statement": "В строках записаны версия и число пройденных тестов через двоеточие. Выведи имя версии с наибольшим результатом.",
+  "starterCode": "using System.Linq;\n\nstring[] runs = { \"Old:4\", \"New:5\", \"New:6\" };\nConsole.WriteLine(\"Old\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "New\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string[] runs = { \"Old:4\", \"New:5\", \"New:6\" };",
+          "to": "string[] runs = { \"Old:4\", \"New:5\", \"Old:7\" };"
+        }
+      ],
+      "expectedStdout": "Old\n"
+    }
+  ],
+  "hints": [
+    "Упорядочь строки по числу после двоеточия.",
+    "`Split(':')` вернёт имя и результат.",
+    "Для первого элемента используй `First()`."
+  ],
+  "solution": "using System.Linq;\n\nstring[] runs = { \"Old:4\", \"New:5\", \"New:6\" };\nstring best = runs.OrderByDescending(run => int.Parse(run.Split(':')[1])).First().Split(':')[0];\nConsole.WriteLine(best);\n",
+  "explanation": "`OrderByDescending` ставит самый высокий результат первым, после чего LINQ берёт его имя.",
+  "difficulty": "medium"
+}

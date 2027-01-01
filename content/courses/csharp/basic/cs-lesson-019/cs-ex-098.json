@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-098",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Собрать неверные ответы",
+  "purpose": "LINQ выбирает только результаты, требующие проверки.",
+  "request": {
+    "programId": "wrong-answers",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Верные ответы я уже видел. Интересны остальные.",
+    "after": {
+      "mood": "happy",
+      "text": "Все ошибки — про время. Теперь ясно, что проверять дальше."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пришёл ещё один ответ с ошибкой. Теперь их можно посчитать вместе."
+    }
+  },
+  "statement": "С помощью LINQ выбери ответы со значением `wrong` и выведи их количество.",
+  "starterCode": "using System.Linq;\n\nstring[] results = { \"right\", \"wrong\", \"wrong\" };\nConsole.WriteLine(0);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string[] results = { \"right\", \"wrong\", \"wrong\" };",
+          "to": "string[] results = { \"right\", \"right\", \"wrong\" };"
+        }
+      ],
+      "expectedStdout": "1\n"
+    }
+  ],
+  "hints": [
+    "`Where` оставляет элементы, подходящие под условие.",
+    "Сравни каждый `result` со строкой `wrong`.",
+    "Посчитай элементы отфильтрованного результата."
+  ],
+  "solution": "using System.Linq;\n\nstring[] results = { \"right\", \"wrong\", \"wrong\" };\nint wrongCount = results.Where(result => result == \"wrong\").Count();\nConsole.WriteLine(wrongCount);\n",
+  "explanation": "`Where` выбирает ошибочные статусы, а `Count` считает оставшиеся значения.",
+  "difficulty": "easy"
+}

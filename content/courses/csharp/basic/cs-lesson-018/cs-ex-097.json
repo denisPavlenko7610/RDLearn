@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-097",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Найти границы ночи",
+  "purpose": "Нечитаемая запись не должна скрыть время начала и конца смены.",
+  "request": {
+    "programId": "log-times",
+    "speaker": "vera",
+    "mood": "worried",
+    "text": "Ночь в журнале начинается не с первой страницы.",
+    "after": {
+      "mood": "happy",
+      "text": "Границы ночи найдены. Между ними ровно одна загадка."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Появилась запись перед началом смены. Границы пересчитались."
+    }
+  },
+  "statement": "В строках записаны минуты после полуночи. Пропуская повреждённые записи, выведи самое раннее и самое позднее время.",
+  "starterCode": "string[] records = { \"230\", \"bad\", \"45\", \"180\" };\nint earliest = int.MaxValue;\nint latest = int.MinValue;\nConsole.WriteLine(\"First: 0\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "First: 45\nLast: 230\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string[] records = { \"230\", \"bad\", \"45\", \"180\" };",
+          "to": "string[] records = { \"300\", \"broken\", \"15\" };"
+        }
+      ],
+      "expectedStdout": "First: 15\nLast: 300\n"
+    }
+  ],
+  "hints": [
+    "Начни с `int.MaxValue` и `int.MinValue`.",
+    "Преобразуй каждую строку внутри `try`.",
+    "В `catch (FormatException)` пропусти только повреждённую запись."
+  ],
+  "solution": "string[] records = { \"230\", \"bad\", \"45\", \"180\" };\nint earliest = int.MaxValue;\nint latest = int.MinValue;\nforeach (string record in records)\n{\n    try\n    {\n        int minute = int.Parse(record);\n        if (minute < earliest) earliest = minute;\n        if (minute > latest) latest = minute;\n    }\n    catch (FormatException)\n    {\n    }\n}\nConsole.WriteLine($\"First: {earliest}\");\nConsole.WriteLine($\"Last: {latest}\");\n",
+  "explanation": "Валидные времена обновляют границы, а запись неверного формата пропускается без остановки журнала.",
+  "difficulty": "medium"
+}

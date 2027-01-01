@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-093",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сравнить два запуска",
+  "purpose": "Конструктор собирает результат тестового запуска в отдельный объект.",
+  "request": {
+    "programId": "compare-runs",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Новая версия кажется умнее. Кажется — не запись для журнала.",
+    "after": {
+      "mood": "happy",
+      "text": "Лучше в четырёх случаях, хуже в одном. Начну с этого одного."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Есть ещё одна проверка модели. Добавил её к сравнению."
+    }
+  },
+  "statement": "Создай объекты двух запусков и выведи имя запуска с большим числом пройденных проверок.",
+  "starterCode": "Run oldRun = new Run(\"Old\", 4, 1);\nRun newRun = new Run(\"New\", 5, 0);\nConsole.WriteLine(\"Old\");\n\nclass Run\n{\n    public string Name { get; }\n    public int Passed { get; }\n    public int Failed { get; }\n\n    public Run(string name, int passed, int failed)\n    {\n        Name = name;\n        Passed = passed;\n        Failed = failed;\n    }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "New\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new Run(\"Old\", 4, 1)",
+          "to": "new Run(\"Old\", 6, 1)"
+        }
+      ],
+      "expectedStdout": "Old\n"
+    }
+  ],
+  "hints": [
+    "Каждый конструктор сохраняет имя и число пройденных проверок.",
+    "Сравни `Passed` у обоих объектов.",
+    "Выведи `Name` того запуска, у которого значение больше."
+  ],
+  "solution": "Run oldRun = new Run(\"Old\", 4, 1);\nRun newRun = new Run(\"New\", 5, 0);\nif (newRun.Passed > oldRun.Passed) Console.WriteLine(newRun.Name);\nelse Console.WriteLine(oldRun.Name);\n\nclass Run\n{\n    public string Name { get; }\n    public int Passed { get; }\n    public int Failed { get; }\n\n    public Run(string name, int passed, int failed)\n    {\n        Name = name;\n        Passed = passed;\n        Failed = failed;\n    }\n}\n",
+  "explanation": "Конструктор связывает результат с именем запуска, а сравнение выбирает лучший по числу пройденных проверок.",
+  "difficulty": "medium"
+}

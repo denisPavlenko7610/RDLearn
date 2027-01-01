@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-215",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Сверить коробки в ведомостях",
+  "purpose": "Пересечение множеств находит совпавшие номера без повторов.",
+  "request": {
+    "programId": "load-bag",
+    "speaker": "timur",
+    "mood": "thinking",
+    "text": "Две ведомости отмечают коробки на погрузке. Посчитай совпавшие номера, чтобы не пересчитать коробки.",
+    "after": { "mood": "happy", "text": "Совпавшие коробки отмечены один раз в итоговом списке." },
+    "again": { "mood": "proud", "text": "Следующая партия тоже сошлась по номерам." }
+  },
+  "statement": "Выведи количество номеров, которые есть и в `checked`, и в `loaded`.",
+  "starterCode": "checked = {\"box-1\", \"box-2\"}\nloaded = {\"box-2\", \"box-3\"}\nprint(\"CHECK\")\n",
+  "tests": [
+    { "id": "output", "expectedStdout": "1\n" },
+    { "id": "no-overlap", "replace": [{ "from": "loaded = {\"box-2\", \"box-3\"}", "to": "loaded = {\"box-3\"}" }], "expectedStdout": "0\n" }
+  ],
+  "hints": ["Пересечение `&` оставляет общие элементы.", "Посчитай элементы результата."],
+  "solution": "checked = {\"box-1\", \"box-2\"}\nloaded = {\"box-2\", \"box-3\"}\nprint(len(checked & loaded))\n",
+  "explanation": "Множества сохраняют уникальные номера, а `&` находит присутствующие в обоих списках.",
+  "difficulty": "medium"
+}

@@ -31,6 +31,58 @@ end
 > Три не меньше трёх, поэтому условие ложно.
 ```
 
+```compare lua
+local n = 4
+if n > 0 then
+    print("Open")
+end
+=== python
+n = 4
+if n > 0:
+    print("Open")
+> Вместо двоеточия после условия в Lua пишут then, а конец блока отмечают end.
+=== javascript typescript
+let n = 4;
+if (n > 0) { console.log("Open"); }
+> В Lua скобки вокруг сравнения необязательны, границы ветки задают then и end.
+=== java
+int n = 4;
+if (n > 0) { System.out.println("Open"); }
+> В Lua тело условия заканчивается словом end даже для одной команды.
+=== csharp
+int n = 4;
+if (n > 0) { Console.WriteLine("Open"); }
+> В Lua после сравнения ставят then, закрывающую скобку блока заменяет end.
+=== cpp
+int n = 4;
+if (n > 0) { std::cout << "Open" << "\n"; }
+> В Lua для одной команды тоже нужны then и end.
+=== c
+int n = 4;
+if (n > 0) { puts("Open"); }
+> В Lua вместо фигурных скобок пишут then и end.
+=== php
+$n = 4;
+if ($n > 0) { echo "Open", PHP_EOL; }
+> В Lua ветку обрамляют then и end, а перед именем переменной нет доллара.
+=== go
+n := 4
+if n > 0 { fmt.Println("Open") }
+> Оба языка допускают условие без круглых скобок. В Lua границы задают then и end.
+=== kotlin
+var n = 4
+if (n > 0) { println("Open") }
+> В Lua после сравнения нужно then. Блок завершает end.
+=== swift
+var n = 4
+if n > 0 { print("Open") }
+> В обоих языках можно опустить скобки вокруг условия. В Lua понадобятся then и end.
+=== rust
+let mut n = 4;
+if n > 0 { println!("Open"); }
+> В Lua условие тоже обходится без круглых скобок. Границы ветки задают then и end.
+```
+
 ```work
 Ноль это правда
 В Lua ложны только `false` и `nil`. Ноль и пустая строка считаются правдой, и люди из JavaScript и Python на этом спотыкаются. Поэтому «запас пуст» проверяют прямо: `if count == 0`.

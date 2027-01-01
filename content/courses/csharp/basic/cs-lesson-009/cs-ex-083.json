@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-083",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Уложить посылки",
+  "purpose": "Цикл останавливает загрузку до превышения допустимого веса.",
+  "request": {
+    "programId": "load-bag",
+    "speaker": "timur",
+    "mood": "worried",
+    "text": "Сумка держит двадцать килограммов. Я тоже.",
+    "after": {
+      "mood": "happy",
+      "text": "Вторая ходка вышла лёгкой, и лямка цела."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Добавили одну посылку. Сумка держит, но второй ходки не избежать."
+    }
+  },
+  "statement": "Загружай одинаковые посылки, пока следующая не превысит `capacity`. Выведи количество и общий вес.",
+  "starterCode": "int capacity = 20;\nint packageWeight = 6;\nint totalWeight = 0;\nint packages = 0;\nConsole.WriteLine(0);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Packages: 3\nTotal: 18\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int packageWeight = 6;",
+          "to": "int packageWeight = 7;"
+        }
+      ],
+      "expectedStdout": "Packages: 2\nTotal: 14\n"
+    }
+  ],
+  "hints": [
+    "Условие цикла проверяет, поместится ли ещё одна посылка.",
+    "Внутри цикла увеличивай вес и число посылок.",
+    "Остановись, когда следующая посылка уже не помещается."
+  ],
+  "solution": "int capacity = 20;\nint packageWeight = 6;\nint totalWeight = 0;\nint packages = 0;\nwhile (totalWeight + packageWeight <= capacity)\n{\n    totalWeight += packageWeight;\n    packages++;\n}\nConsole.WriteLine($\"Packages: {packages}\");\nConsole.WriteLine($\"Total: {totalWeight}\");\n",
+  "explanation": "Цикл добавляет следующую посылку только если её вес вместе с уже загруженными не превышает лимит.",
+  "difficulty": "medium"
+}

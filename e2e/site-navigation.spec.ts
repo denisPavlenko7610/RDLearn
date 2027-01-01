@@ -21,6 +21,19 @@ test("author projects are linked from the desktop sidebar and footer", async ({
   ).toHaveAttribute("href", "/projects");
 });
 
+test("footer opens What's new page with the last ten updates", async ({ page }) => {
+  await page.goto("/about");
+
+  await page
+    .getByRole("navigation", { name: "Ссылки сайта" })
+    .getByRole("link", { name: "Что нового" })
+    .click();
+
+  await expect(page).toHaveURL(/\/whats-new$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Что нового" })).toBeVisible();
+  await expect(page.locator(".whats-new-list > li")).toHaveCount(10);
+});
+
 test("mobile bottom navigation shows icons and keeps accessible labels", async ({ page }) => {
   await page.goto("/about");
 

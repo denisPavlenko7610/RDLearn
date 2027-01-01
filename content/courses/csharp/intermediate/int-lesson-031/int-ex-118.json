@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-118",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сохранить причину ошибки детали",
+  "purpose": "Повторный выброс с внутренним исключением сохраняет исходную причину сбоя.",
+  "request": {
+    "programId": "spare-parts",
+    "speaker": "ren",
+    "mood": "worried",
+    "text": "Код детали иногда повреждён. Покажи понятную ошибку, но не теряй причину, чтобы я мог проверить накладную.",
+    "after": { "mood": "happy", "text": "Неверная накладная отмечена, а исходная причина осталась в журнале." },
+    "again": { "mood": "thinking", "text": "Новый код детали разобран; ошибка не скрыла, где возникла проблема." }
+  },
+  "statement": "Вызови `Parse` и выведи номер детали. Если метод выбросил `InvalidOperationException`, выведи его сообщение и тип сохранённой исходной ошибки.",
+  "starterCode": "using System;\n\nstring partCode = \"42\";\ntry\n{\n    Console.WriteLine(\"CHECK\");\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine($\"{error.Message}:{error.InnerException?.GetType().Name}\");\n}\n\nstatic int Parse(string code)\n{\n    try { return int.Parse(code); }\n    catch (FormatException error) { throw new InvalidOperationException(\"BAD PART\", error); }\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Part 42\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "string partCode = \"42\";", "to": "string partCode = \"R-2\";" }
+      ],
+      "expectedStdout": "BAD PART:FormatException\n"
+    }
+  ],
+  "hints": [
+    "Вызов `Parse` возвращает число, если код детали корректен.",
+    "При ошибке посмотри на `Message` и `InnerException` у пойманного исключения.",
+    "Собери обе части в одной строке через двоеточие."
+  ],
+  "solution": "using System;\n\nstring partCode = \"42\";\ntry\n{\n    Console.WriteLine($\"Part {Parse(partCode)}\");\n}\ncatch (InvalidOperationException error)\n{\n    Console.WriteLine($\"{error.Message}:{error.InnerException?.GetType().Name}\");\n}\n\nstatic int Parse(string code)\n{\n    try { return int.Parse(code); }\n    catch (FormatException error) { throw new InvalidOperationException(\"BAD PART\", error); }\n}\n",
+  "explanation": "При обработке `FormatException` новая ошибка добавляет контекст, а исходное исключение остаётся доступно через `InnerException`.",
+  "difficulty": "medium"
+}

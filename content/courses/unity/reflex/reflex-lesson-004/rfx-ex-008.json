@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "rfx-ex-008",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Аудит регистраций для Кая",
+  "purpose": "Браузерная C#-задача считает совпадения, но не запускает Reflex Debugger.",
+  "request": {
+    "programId": "binding-audit",
+    "speaker": "kai",
+    "mood": "thinking",
+    "text": "Перед передачей перрона проверь, что у запрошенного контракта ровно одна регистрация. Мне нужен ясный результат, не догадка.",
+    "after": {
+      "mood": "happy",
+      "text": "Одна регистрация, один путь разрешения. Теперь можно проверять сцену."
+    },
+    "again": {
+      "mood": "worried",
+      "text": "Нашёл повторную регистрацию. Остановил передачу, пока не выясним, какой вариант должен остаться."
+    }
+  },
+  "statement": "Посчитай регистрации запрошенного контракта. Выведи `Связь однозначна` для одной, `Контракт не найден` для нуля и `Дубли регистрации` для нескольких совпадений.",
+  "starterCode": "string requested = \"IShiftNotice\";\nstring[] registrations = { \"IShiftNotice\", \"ILogger\" };\n\n// Проверь количество совпадений\n",
+  "tests": [
+    {
+      "id": "one-registration",
+      "expectedStdout": "Связь однозначна\n"
+    },
+    {
+      "id": "duplicate-registration",
+      "replace": [
+        {
+          "from": "string[] registrations = { \"IShiftNotice\", \"ILogger\" };",
+          "to": "string[] registrations = { \"IShiftNotice\", \"IShiftNotice\" };"
+        }
+      ],
+      "expectedStdout": "Дубли регистрации\n"
+    },
+    {
+      "id": "missing-registration",
+      "replace": [
+        {
+          "from": "string[] registrations = { \"IShiftNotice\", \"ILogger\" };",
+          "to": "string[] registrations = { \"PlatformToken\", \"ILogger\" };"
+        }
+      ],
+      "expectedStdout": "Контракт не найден\n"
+    }
+  ],
+  "hints": [
+    "Перебери `registrations` и увеличивай счётчик, когда элемент совпадает с `requested`.",
+    "После цикла отдельно проверь счётчик на ноль, один и больше одного."
+  ],
+  "solution": "string requested = \"IShiftNotice\";\nstring[] registrations = { \"IShiftNotice\", \"ILogger\" };\nint matches = 0;\nforeach (string registration in registrations)\n{\n    if (registration == requested)\n    {\n        matches++;\n    }\n}\nif (matches == 0)\n{\n    Console.WriteLine(\"Контракт не найден\");\n}\nelse if (matches == 1)\n{\n    Console.WriteLine(\"Связь однозначна\");\n}\nelse\n{\n    Console.WriteLine(\"Дубли регистрации\");\n}\n",
+  "explanation": "Диагностика различает отсутствующую связь, единственную регистрацию и неоднозначный выбор реализации.",
+  "difficulty": "medium"
+}

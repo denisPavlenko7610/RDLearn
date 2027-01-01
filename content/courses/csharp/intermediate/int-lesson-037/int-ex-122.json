@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-122",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Соблюсти порядок отметок смен",
+  "purpose": "Каждый await удерживает дальнейшие строки до результата своей задачи.",
+  "request": {
+    "programId": "delivery-window",
+    "speaker": "timur",
+    "mood": "thinking",
+    "text": "Сначала запиши северную смену, затем южную. Отметки должны сохраниться в том же порядке.",
+    "after": { "mood": "happy", "text": "Расписание собрано в порядке смен, диспетчер его уже видит." },
+    "again": { "mood": "proud", "text": "Другую станцию добавили после северной, и порядок не поменялся." }
+  },
+  "statement": "Дождись `ReadAsync` для северной, а затем смены `second`. Выведи отметки через `>` в порядке завершения вызовов.",
+  "starterCode": "using System;\nusing System.Collections.Generic;\nusing System.Threading.Tasks;\n\nvar completed = new List<string>();\nstring second = \"South\";\nConsole.WriteLine(\"CHECK\");\n\nasync Task ReadAsync(string station)\n{\n    await Task.CompletedTask;\n    completed.Add(station);\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "North>South\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [{ "from": "string second = \"South\";", "to": "string second = \"Harbor\";" }],
+      "expectedStdout": "North>Harbor\n"
+    }
+  ],
+  "hints": [
+    "Вызови метод с `await`, чтобы дождаться его результата.",
+    "Сделай второй вызов только после первого.",
+    "Список `completed` уже хранит отметки в порядке добавления."
+  ],
+  "solution": "using System;\nusing System.Collections.Generic;\nusing System.Threading.Tasks;\n\nvar completed = new List<string>();\nstring second = \"South\";\nawait ReadAsync(\"North\");\nawait ReadAsync(second);\nConsole.WriteLine(string.Join(\">\", completed));\n\nasync Task ReadAsync(string station)\n{\n    await Task.CompletedTask;\n    completed.Add(station);\n}\n",
+  "explanation": "Каждый `await` завершает текущий вызов асинхронного метода до перехода к следующей строке.",
+  "difficulty": "medium"
+}

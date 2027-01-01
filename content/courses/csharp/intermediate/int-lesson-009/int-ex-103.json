@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-103",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Составить утреннюю отметку",
+  "purpose": "Кортежный switch сводит расписание дежурства к полной таблице решений.",
+  "request": {
+    "programId": "resident-morning",
+    "speaker": "aravind",
+    "mood": "thinking",
+    "text": "Собери отметку для утреннего обхода: час и подтверждение жителя приходят вместе.",
+    "after": { "mood": "happy", "text": "Утренние отметки сходятся с расписанием, а пропущенный ответ виден отдельно." },
+    "again": { "mood": "proud", "text": "Я сверил ещё одну смену с журналом. Все три случая на месте." }
+  },
+  "statement": "Если подтверждение получено с 6 до 9 часов включительно, выведи `WELCOME`. Если подтверждения нет — `CALL FIRST`, иначе — `LATER`.",
+  "starterCode": "int hour = 7;\nbool confirmed = true;\nConsole.WriteLine(\"CHECK\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "WELCOME\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "int hour = 7;", "to": "int hour = 12;" }
+      ],
+      "expectedStdout": "LATER\n"
+    }
+  ],
+  "hints": [
+    "В switch можно сопоставить кортеж `(hour, confirmed)`.",
+    "Используй диапазон часов и отдельный образец для `false`.",
+    "Добавь `_` в конце, чтобы обработать остальные сочетания."
+  ],
+  "solution": "int hour = 7;\nbool confirmed = true;\nConsole.WriteLine((hour, confirmed) switch { (>= 6 and <= 9, true) => \"WELCOME\", (_, false) => \"CALL FIRST\", _ => \"LATER\" });\n",
+  "explanation": "Кортежный switch описывает таблицу случаев целиком: подходящий час, отсутствие ответа и все остальные ситуации.",
+  "difficulty": "medium"
+}

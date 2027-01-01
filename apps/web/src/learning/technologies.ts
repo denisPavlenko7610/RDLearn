@@ -49,8 +49,8 @@ export function isSubjectId(value: unknown): value is SubjectId {
     return isLanguageId(value) || isTechnologyId(value);
 }
 
-/** Languages with courses that are never asked about on `/start`: knowing them does not help to read other code. */
-const taughtOnly = {sql: 'SQL', shell: 'curl'} as const;
+/** Lesson subjects that are not offered as familiar languages on `/start`. */
+const taughtOnly = {sql: 'SQL', shell: 'curl', lua: 'Lua'} as const;
 export type LessonSubjectId = SubjectId | keyof typeof taughtOnly;
 
 function isTaughtOnly(value: unknown): value is keyof typeof taughtOnly {

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-107",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Найти общие температурные зоны",
+  "purpose": "Пересечение множеств показывает районы, отмеченные обоими датчиками.",
+  "request": {
+    "programId": "heat-legend",
+    "speaker": "lada",
+    "mood": "thinking",
+    "text": "Два датчика отметили районы с перегревом. Оставь только те, которые встретились в обоих списках.",
+    "after": { "mood": "happy", "text": "Общие районы отмечены на карте, лишних сигналов нет." },
+    "again": { "mood": "proud", "text": "Повторная сверка подтвердила пересечение показаний." }
+  },
+  "statement": "Вызови `IntersectWith`, чтобы оставить в `first` только общие районы, и выведи их по алфавиту через запятую.",
+  "starterCode": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nvar first = new HashSet<string> { \"north\", \"south\" };\nvar second = new HashSet<string> { \"south\", \"east\" };\nConsole.WriteLine(\"CHECK\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "south\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "var second = new HashSet<string> { \"south\", \"east\" };", "to": "var second = new HashSet<string> { \"north\", \"east\" };" }
+      ],
+      "expectedStdout": "north\n"
+    }
+  ],
+  "hints": [
+    "`IntersectWith` изменяет набор, у которого вызван.",
+    "Передавай в него второй `HashSet<string>`.",
+    "Упорядочь оставшиеся районы перед выводом: порядок самого множества не гарантирован."
+  ],
+  "solution": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nvar first = new HashSet<string> { \"north\", \"south\" };\nvar second = new HashSet<string> { \"south\", \"east\" };\nfirst.IntersectWith(second);\nConsole.WriteLine(string.Join(\",\", first.OrderBy(area => area)));\n",
+  "explanation": "`IntersectWith` оставляет в первом множестве только значения, присутствующие во втором; сортировка нужна лишь для предсказуемого вывода.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-059",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Оформить записку смене",
+  "purpose": "Ровный формат помогает быстро прочитать важные строки отчёта.",
+  "request": {
+    "programId": "handover-note",
+    "speaker": "mira",
+    "mood": "thinking",
+    "text": "Собрала записку из цифр и слов. Пожалуйста, пусть её можно читать без лупы.",
+    "after": {
+      "mood": "happy",
+      "text": "Всё выровнялось. Следующая смена сразу увидела, что делать."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Добавила ремонт. Столбец остался на месте."
+    }
+  },
+  "statement": "Выведи название смены и два счётчика в столбцах: число ремонтов занимает не меньше трёх цифр, число открытых шлюзов — две.",
+  "starterCode": "string shift = \"Night\";\nint repairs = 3;\nint open = 4;\nConsole.WriteLine($\"{shift}|{repairs}\");\nConsole.WriteLine($\"Open:{open}\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Night   |003\nOpen:004\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int repairs = 3;",
+          "to": "int repairs = 12;"
+        },
+        {
+          "from": "int open = 4;",
+          "to": "int open = 8;"
+        }
+      ],
+      "expectedStdout": "Night   |012\nOpen:008\n"
+    }
+  ],
+  "hints": [
+    "У строки `shift` задай ширину восемь и выравнивание влево.",
+    "Для целых чисел формат `D3` задаёт минимум три цифры.",
+    "Формат и ширину можно указать вместе внутри скобок."
+  ],
+  "solution": "string shift = \"Night\";\nint repairs = 3;\nint open = 4;\nConsole.WriteLine($\"{shift,-8}|{repairs:D3}\");\nConsole.WriteLine($\"Open:{open:D3}\");\n",
+  "explanation": "Ширина выравнивает название, а `D3` добавляет нули слева, не меняя сами значения.",
+  "difficulty": "easy"
+}

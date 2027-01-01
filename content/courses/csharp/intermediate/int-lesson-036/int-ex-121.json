@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-121",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Получить результат замера",
+  "purpose": "Task хранит результат ещё не законченной работы, который читают после ожидания.",
+  "request": {
+    "programId": "meter-readings",
+    "speaker": "kai",
+    "mood": "thinking",
+    "text": "Запусти замер и получи его результат через задачу. Сам объект `Task` ещё не является числом.",
+    "after": { "mood": "happy", "text": "Значение замера получено после завершения работы." },
+    "again": { "mood": "proud", "text": "Следующий замер тоже вернул результат через Task." }
+  },
+  "statement": "Сохрани вызов `ReadAsync` в `Task<int>`, дождись его через `await` и выведи результат замера.",
+  "starterCode": "using System.Threading.Tasks;\n\nTask<int> reading = ReadAsync(42);\nConsole.WriteLine(0);\n\nstatic async Task<int> ReadAsync(int value)\n{\n    await Task.CompletedTask;\n    return value;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "42\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "ReadAsync(42)", "to": "ReadAsync(67)" }
+      ],
+      "expectedStdout": "67\n"
+    }
+  ],
+  "hints": [
+    "`ReadAsync` возвращает `Task<int>`, а не готовое число.",
+    "Оператор `await` получает результат завершившейся задачи.",
+    "Выведи значение выражения `await reading`."
+  ],
+  "solution": "using System.Threading.Tasks;\n\nTask<int> reading = ReadAsync(42);\nConsole.WriteLine(await reading);\n\nstatic async Task<int> ReadAsync(int value)\n{\n    await Task.CompletedTask;\n    return value;\n}\n",
+  "explanation": "Переменная хранит задачу, а `await` асинхронно получает её итоговое целое значение.",
+  "difficulty": "medium"
+}

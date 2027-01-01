@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-079",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Найти районы без связи",
+  "purpose": "Двумерная карта показывает, сколько клеток остаётся без сигнала.",
+  "request": {
+    "programId": "coverage-map",
+    "speaker": "zoya",
+    "mood": "worried",
+    "text": "На карте слышимости есть белые пятна. Там живут люди.",
+    "after": {
+      "mood": "happy",
+      "text": "Пятен три. На одну крышу антенну уже несут."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Поставили ретранслятор. Одна клетка на карте стала слышимой."
+    }
+  },
+  "statement": "Ноль означает, что связи нет. Обойди двумерный массив `map` и выведи число таких клеток.",
+  "starterCode": "int[,] map = { { 1, 0, 1 }, { 0, 0, 1 }, { 1, 1, 0 } };\nConsole.WriteLine(0);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "4\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "{ 1, 1, 0 }",
+          "to": "{ 1, 1, 1 }"
+        }
+      ],
+      "expectedStdout": "3\n"
+    }
+  ],
+  "hints": [
+    "Внешний цикл проходит по строкам, внутренний — по столбцам.",
+    "Для границ используй `GetLength(0)` и `GetLength(1)`.",
+    "Увеличивай счётчик, если клетка равна нулю."
+  ],
+  "solution": "int[,] map = { { 1, 0, 1 }, { 0, 0, 1 }, { 1, 1, 0 } };\nint uncovered = 0;\nfor (int row = 0; row < map.GetLength(0); row++)\n{\n    for (int column = 0; column < map.GetLength(1); column++)\n    {\n        if (map[row, column] == 0) uncovered++;\n    }\n}\nConsole.WriteLine(uncovered);\n",
+  "explanation": "Вложенный обход проверяет каждую клетку прямоугольной карты ровно один раз.",
+  "difficulty": "medium"
+}

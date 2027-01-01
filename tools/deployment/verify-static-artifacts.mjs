@@ -7,6 +7,7 @@ const sites = process.argv.length > 2 ? process.argv.slice(2) : ["apps/web/dist"
 const maxFiles = 20_000;
 /** Early notice: Cloudflare Pages rejects a site above maxFiles, and new courses add files steadily. */
 const manyFiles = 15_000;
+const largeFileWarningBytes = 22 * 1024 * 1024;
 const maxFileBytes = 25 * 1024 * 1024;
 /** Every page waits for this script, so its growth must be a decision (CF-2270). */
 const maxEntryGzipBytes = 150 * 1024;
@@ -69,9 +70,14 @@ for (const site of sites) {
         console.warn(process.env.GITHUB_ACTIONS ? `::warning::${warning}` : warning);
     }
 
-    if (largestFile.size > maxFileBytes) {
-        console.error(`${site}/${largestFile.path} exceeds the 25 MiB file limit.`);
-        hasError = true;
+    for (const file of files) {
+        if (file.size > maxFileBytes) {
+            console.error(`${site}/${file.path} exceeds the 25 MiB file limit.`);
+            hasError = true;
+        } else if (file.size >= largeFileWarningBytes) {
+            const warning = `${site}/${file.path} reaches the 22 MiB large-file warning threshold.`;
+            console.warn(process.env.GITHUB_ACTIONS ? `::warning::${warning}` : warning);
+        }
     }
 
     const {entry, size} = await measureEntry(site);

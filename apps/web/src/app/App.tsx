@@ -38,6 +38,7 @@ const ProjectsPage = lazy(() => import('../learning/projects/ProjectsPage').then
 const AboutPage = lazy(() => import('../learning/info/InfoPages').then(m => ({default: m.AboutPage})));
 const PrivacyPage = lazy(() => import('../learning/info/InfoPages').then(m => ({default: m.PrivacyPage})));
 const LicensesPage = lazy(() => import('../learning/info/InfoPages').then(m => ({default: m.LicensesPage})));
+const WhatsNewPage = lazy(() => import('../learning/info/InfoPages').then(m => ({default: m.WhatsNewPage})));
 const SupportPage = lazy(() => import('../learning/info/InfoPages').then(m => ({default: m.SupportPage})));
 
 /** Lessons once had their ids in the address; saved links still open them. */
@@ -88,6 +89,7 @@ export default function resolveRoute(path: string) {
     if (path === '/about') return <AboutPage />;
     if (path === '/privacy') return <PrivacyPage />;
     if (path === '/licenses') return <LicensesPage />;
+    if (path === '/whats-new') return <WhatsNewPage />;
     if (path === '/support' && supportUrl) return <SupportPage />;
     // The former practice catalog lives under the playground now.
     if (path === '/practice') return <Redirect href="/playground" />;

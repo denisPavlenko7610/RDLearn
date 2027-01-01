@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-218",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Собрать список недостающих деталей",
+  "purpose": "Включение отбирает названия позиций по условию наличия.",
+  "request": {
+    "programId": "repair-order",
+    "speaker": "ren",
+    "mood": "thinking",
+    "text": "В смете есть детали, которых пока нет на складе. Собери названия только для позиций с нулевым запасом.",
+    "after": { "mood": "happy", "text": "Список заказа содержит только то, чего не хватало на складе." },
+    "again": { "mood": "proud", "text": "Вторая ведомость тоже оставила в списке лишь недостающие детали." }
+  },
+  "statement": "С помощью включения собери названия деталей с количеством 0. Выведи их через запятую или `READY`, если таких нет.",
+  "starterCode": "parts = [(\"belt\", 2), (\"lamp\", 0), (\"filter\", 1)]\nprint(\"CHECK\")\n",
+  "tests": [
+    { "id": "output", "expectedStdout": "lamp\n" },
+    { "id": "all-stocked", "replace": [{ "from": "parts = [(\"belt\", 2), (\"lamp\", 0), (\"filter\", 1)]", "to": "parts = [(\"belt\", 2), (\"lamp\", 1), (\"filter\", 1)]" }], "expectedStdout": "READY\n" }
+  ],
+  "hints": ["Включение может распаковать пару `name, count`.", "Добавляй название только при `count == 0`."],
+  "solution": "parts = [(\"belt\", 2), (\"lamp\", 0), (\"filter\", 1)]\nmissing = [name for name, count in parts if count == 0]\nprint(\", \".join(missing) if missing else \"READY\")\n",
+  "explanation": "Условие во включении отбирает названия только для позиций без запаса.",
+  "difficulty": "medium"
+}

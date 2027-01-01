@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-099",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Проверить запас батареи",
+  "purpose": "Расход на переходы показывает, хватит ли заряда до станции.",
+  "request": {
+    "programId": "battery-plan",
+    "speaker": "delta",
+    "mood": "worried",
+    "text": "ДО СТАНЦИИ ЧЕТЫРЕ ПЕРЕХОДА. ЗАРЯД НЕПОЛНЫЙ.",
+    "after": {
+      "mood": "happy",
+      "text": "ЗАРЯДА ХВАТИЛО. ОСТАТОК: ОДИН ПРОЦЕНТ. ЭТОГО ДОСТАТОЧНО."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "ДОБАВЛЕН ОДИН УЧАСТОК. ПЕРЕСЧИТЫВАЮ ОСТАТОК."
+    }
+  },
+  "statement": "Каждый участок расходует `costPerSection` единиц. Выведи `Enough`, если заряда хватит на все участки, иначе `Recharge`.",
+  "starterCode": "int charge = 12;\nint costPerSection = 4;\nint sections = 3;\nConsole.WriteLine(\"Enough\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Enough\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int sections = 3;",
+          "to": "int sections = 4;"
+        }
+      ],
+      "expectedStdout": "Recharge\n"
+    }
+  ],
+  "hints": [
+    "Найди общий расход: стоимость одного участка умножь на число участков.",
+    "Сравни расход с `charge`.",
+    "Ветви `if/else` выводят разные сообщения."
+  ],
+  "solution": "int charge = 12;\nint costPerSection = 4;\nint sections = 3;\nint needed = costPerSection * sections;\nif (charge >= needed) Console.WriteLine(\"Enough\");\nelse Console.WriteLine(\"Recharge\");\n",
+  "explanation": "Расчёт общего расхода сравнивается с зарядом до начала маршрута.",
+  "difficulty": "easy"
+}

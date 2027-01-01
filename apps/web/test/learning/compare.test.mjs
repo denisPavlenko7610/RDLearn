@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {languageIds} from '../../src/learning/languages.ts';
+import {isSubjectId, subjectName} from '../../src/learning/technologies.ts';
 import {findMissingVersions, parseCompare} from '../../src/learning/lessons/activities/compare.ts';
 
 const source = `int a = 1;
@@ -13,6 +14,14 @@ if (a === 1) {}
 > Вместо типа
 > стоит \`let\`.
 `;
+
+test('Lua lessons cover every familiar language without adding Lua to onboarding', () => {
+    const comparison = parseCompare('lua', 'print(1)\n=== python\nprint(1)\n> Одинаковая запись.');
+    assert.equal(subjectName(comparison.subject), 'Lua');
+    assert.equal(isSubjectId('lua'), false);
+    assert.deepEqual(findMissingVersions(comparison), languageIds.filter(id => id !== 'python'));
+    assert.equal(parseCompare('python', 'print(1)\n=== lua\nprint(1)\n> Одинаковая запись.'), null);
+});
 
 test('a comparison gives one version to every listed language', () => {
     const comparison = parseCompare('csharp', source);

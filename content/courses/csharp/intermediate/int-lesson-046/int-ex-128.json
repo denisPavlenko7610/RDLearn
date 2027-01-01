@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-128",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отдельно рассчитать и оформить задержку",
+  "purpose": "Расчёт и текст отчёта меняются по разным причинам и остаются в отдельных классах.",
+  "request": {
+    "programId": "delay-notice",
+    "speaker": "arsen",
+    "mood": "worried",
+    "text": "Составь короткую отметку о задержке. Если меняется её текст, расчёт времени должен остаться нетронутым.",
+    "after": { "mood": "happy", "text": "Отметка готова, расчёт остался отдельным от оформления." },
+    "again": { "mood": "proud", "text": "Другая задержка посчитана тем же правилом и оформлена отдельно." }
+  },
+  "statement": "Передай минуты в `DelayCalculator`, затем оформи результат через `DelayReport`. Выведи строку `DELAY:<минуты>`.",
+  "starterCode": "int minutes = 8;\nint total = DelayCalculator.AddBuffer(minutes, 2);\nConsole.WriteLine(\"CHECK\");\n\nstatic class DelayCalculator\n{\n    public static int AddBuffer(int minutes, int buffer) => minutes + buffer;\n}\n\nstatic class DelayReport\n{\n    public static string Create(int minutes) => $\"DELAY:{minutes}\";\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "DELAY:10\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "int minutes = 8;", "to": "int minutes = 4;" }
+      ],
+      "expectedStdout": "DELAY:6\n"
+    }
+  ],
+  "hints": [
+    "Класс `DelayCalculator` уже отвечает только за расчёт.",
+    "Передай готовое число в `DelayReport.Create`.",
+    "Выводи результат отчёта, а не собирай строку рядом с вычислением."
+  ],
+  "solution": "int minutes = 8;\nint total = DelayCalculator.AddBuffer(minutes, 2);\nConsole.WriteLine(DelayReport.Create(total));\n\nstatic class DelayCalculator\n{\n    public static int AddBuffer(int minutes, int buffer) => minutes + buffer;\n}\n\nstatic class DelayReport\n{\n    public static string Create(int minutes) => $\"DELAY:{minutes}\";\n}\n",
+  "explanation": "Класс расчёта может развиваться без изменений в формате отчёта, а оформление можно заменить независимо.",
+  "difficulty": "medium"
+}

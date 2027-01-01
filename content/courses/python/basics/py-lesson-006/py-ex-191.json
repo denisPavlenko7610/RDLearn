@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-191",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверить аварийный канал",
+  "purpose": "Условия отделяют отключённый приёмник от номера вне диапазона.",
+  "request": {
+    "programId": "emergency-channels",
+    "speaker": "zoya",
+    "mood": "thinking",
+    "text": "Проверь аварийный канал перед передачей. Мне важно отличить отключённый приёмник от номера вне диапазона.",
+    "after": { "mood": "happy", "text": "Проверка закончилась до выхода в эфир. Теперь журнал показывает настоящий статус." },
+    "again": { "mood": "proud", "text": "Вторая смена тоже проверила номер до передачи." }
+  },
+  "statement": "Если приёмник отключён, выведи `OFF`. Для включённого канала от 1 до 14 выведи `READY`, иначе — `OUTSIDE`.",
+  "starterCode": "channel = 7\nonline = True\nprint(\"CHECK\")\n",
+  "tests": [
+    { "id": "output", "expectedStdout": "READY\n" },
+    { "id": "outside", "replace": [{ "from": "channel = 7", "to": "channel = 20" }], "expectedStdout": "OUTSIDE\n" },
+    { "id": "offline", "replace": [{ "from": "online = True", "to": "online = False" }], "expectedStdout": "OFF\n" }
+  ],
+  "hints": ["Проверь отключение раньше диапазона.", "Границы канала включаются в проверку."],
+  "solution": "channel = 7\nonline = True\nif not online:\n    print(\"OFF\")\nelif 1 <= channel <= 14:\n    print(\"READY\")\nelse:\n    print(\"OUTSIDE\")\n",
+  "explanation": "Ветка `elif` срабатывает только после проверки состояния приёмника.",
+  "difficulty": "medium"
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-080",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Попасть в окно доставки",
+  "purpose": "Сравнение DateTime проверяет часы, а не только число в календаре.",
+  "request": {
+    "programId": "delivery-window",
+    "speaker": "timur",
+    "mood": "thinking",
+    "text": "Стучать в пустую дверь — тоже работа, но обидная.",
+    "after": {
+      "mood": "happy",
+      "text": "Дверь открылась сразу. Меня узнали по шарфу."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Время перенесли на полчаса. В этот раз никто не ждал под дождём."
+    }
+  },
+  "statement": "Если `arrival` попадает между `opens` и `closes` включительно, выведи `On time`; иначе выведи `Wait`.",
+  "starterCode": "DateTime opens = new DateTime(2026, 6, 12, 17, 0, 0);\nDateTime closes = new DateTime(2026, 6, 12, 18, 0, 0);\nDateTime arrival = new DateTime(2026, 6, 12, 17, 30, 0);\nConsole.WriteLine(\"Wait\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "On time\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "DateTime arrival = new DateTime(2026, 6, 12, 17, 30, 0);",
+          "to": "DateTime arrival = new DateTime(2026, 6, 12, 18, 30, 0);"
+        }
+      ],
+      "expectedStdout": "Wait\n"
+    }
+  ],
+  "hints": [
+    "Проверь, что время не раньше `opens`.",
+    "Вторая граница проверяет, что время не позже `closes`.",
+    "Соедини два условия через `&&`."
+  ],
+  "solution": "DateTime opens = new DateTime(2026, 6, 12, 17, 0, 0);\nDateTime closes = new DateTime(2026, 6, 12, 18, 0, 0);\nDateTime arrival = new DateTime(2026, 6, 12, 17, 30, 0);\nif (arrival >= opens && arrival <= closes) Console.WriteLine(\"On time\");\nelse Console.WriteLine(\"Wait\");\n",
+  "explanation": "Оператор `&&` требует, чтобы время одновременно прошло обе границы окна.",
+  "difficulty": "easy"
+}

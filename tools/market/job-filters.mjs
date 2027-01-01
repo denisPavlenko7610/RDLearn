@@ -6,6 +6,14 @@ export {filters};
 // A recent snapshot can still describe an older set of searches.
 export const matchesFilters = candidate => isDeepStrictEqual(candidate, filters);
 
+export function hasCompleteSearches(directions) {
+    return Object.keys(filters).every(id => {
+        const searches = directions?.[id]?.searches;
+        return Array.isArray(searches) && searches.length === filters[id].length &&
+            searches.every(search => Number.isSafeInteger(search?.count) && search.count >= 0);
+    });
+}
+
 export function warmingUp(result) {
     return result.warnings?.some(message => /warming up/i.test(message)) ?? false;
 }

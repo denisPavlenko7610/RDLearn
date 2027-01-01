@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-126",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сверить таблицу пробных запусков",
+  "purpose": "Один параметризованный набор проверяет правило на нескольких значениях.",
+  "request": {
+    "programId": "compare-runs",
+    "speaker": "mark",
+    "mood": "thinking",
+    "text": "Проверь формулу на нескольких строках таблицы. Мне важно увидеть общий результат, а не только один удачный запуск.",
+    "after": { "mood": "happy", "text": "Все строки таблицы совпали с расчётом." },
+    "again": { "mood": "worried", "text": "Нашёлся неверный ожидаемый результат. Теперь его видно до выпуска." }
+  },
+  "statement": "Напиши `Cost`, который удваивает вход, и проверь все строки `cases` через `All`. Выведи `PASS`, если каждая пара совпала, иначе — `FAIL`.",
+  "starterCode": "using System;\nusing System.Linq;\n\n(int Input, int Expected)[] cases = { (5, 10), (7, 14), (0, 0) };\nConsole.WriteLine(\"CHECK\");\nstatic int Cost(int input) => input * 2;\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "PASS\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "(7, 14)", "to": "(7, 13)" }
+      ],
+      "expectedStdout": "FAIL\n"
+    }
+  ],
+  "hints": [
+    "`All` проверяет условие для каждой пары в массиве.",
+    "Внутри лямбды сравни `Cost(test.Input)` с `test.Expected`.",
+    "Выбери текст по результату всего выражения."
+  ],
+  "solution": "using System;\nusing System.Linq;\n\n(int Input, int Expected)[] cases = { (5, 10), (7, 14), (0, 0) };\nConsole.WriteLine(cases.All(test => Cost(test.Input) == test.Expected) ? \"PASS\" : \"FAIL\");\nstatic int Cost(int input) => input * 2;\n",
+  "explanation": "Параметризованный набор применяет одно правило ко всем примерам и сообщает о первом несовпадении общим результатом.",
+  "difficulty": "medium"
+}

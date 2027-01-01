@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-125",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Не потерять сбой опроса платформы",
+  "purpose": "Ошибку из Task.WhenAll нужно наблюдать через await и обработать явно.",
+  "request": {
+    "programId": "platform-crowd",
+    "speaker": "arsen",
+    "mood": "worried",
+    "text": "Счётчики платформ отвечают одновременно. Если один из них сломался, это должно попасть в отчёт, а не превратиться в «готово».",
+    "after": { "mood": "happy", "text": "Отчёт дождался счётчиков и не скрыл сбой." },
+    "again": { "mood": "thinking", "text": "После замены неисправного датчика сводка снова показывает число людей." }
+  },
+  "statement": "Дождись обоих счётчиков через `Task.WhenAll`. Выведи сумму, а при `ArgumentOutOfRangeException` — `FAILED`.",
+  "starterCode": "using System;\nusing System.Linq;\nusing System.Threading.Tasks;\n\nint north = 12;\nTask<int>[] counts = { ReadAsync(north), ReadAsync(-1) };\nConsole.WriteLine(\"CHECK\");\n\nstatic async Task<int> ReadAsync(int value)\n{\n    await Task.CompletedTask;\n    if (value < 0) throw new ArgumentOutOfRangeException(nameof(value));\n    return value;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "FAILED\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "ReadAsync(-1)", "to": "ReadAsync(7)" }
+      ],
+      "expectedStdout": "19\n"
+    }
+  ],
+  "hints": [
+    "Сохрани `await Task.WhenAll(counts)` внутри `try`.",
+    "После успешного ожидания сложи все значения.",
+    "Поймай `ArgumentOutOfRangeException` и выведи `FAILED`."
+  ],
+  "solution": "using System;\nusing System.Linq;\nusing System.Threading.Tasks;\n\nint north = 12;\nTask<int>[] counts = { ReadAsync(north), ReadAsync(-1) };\ntry { int[] values = await Task.WhenAll(counts); Console.WriteLine(values.Sum()); }\ncatch (ArgumentOutOfRangeException) { Console.WriteLine(\"FAILED\"); }\n\nstatic async Task<int> ReadAsync(int value)\n{\n    await Task.CompletedTask;\n    if (value < 0) throw new ArgumentOutOfRangeException(nameof(value));\n    return value;\n}\n",
+  "explanation": "Исключение сохраняется в общей задаче и появляется при `await`; без ожидания программа могла бы сообщить успех, скрыв сбой.",
+  "difficulty": "medium"
+}

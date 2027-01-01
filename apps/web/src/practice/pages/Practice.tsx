@@ -21,6 +21,7 @@ import {failuresToStruggle, followCheck, type CompanionEvent} from '../../learni
 import type {ExerciseAttempt} from '../../infrastructure/progress/database';
 import {isStruggleFailureStatus} from '../struggle-help';
 import {messages} from '../../locales/index.ts';
+import {clearPlaygroundExample, readPlaygroundExample} from '../../learning/lessons/playground-example';
 import {useCompanion, useCompanionLesson} from '../../components/companions/companion-context';
 import {Page} from '../../components/Page';
 import {Button} from '../../components/ui';
@@ -79,11 +80,30 @@ interface PracticeProps {
 /** An exercise of a course with several languages opens in the chosen one; every language keeps its own code. */
 export default function Practice({exercise: ownExercise, lessonHref}: PracticeProps) {
     const [chosenLanguage, chooseLanguage] = useCourseLanguage();
+    const [transferredExample] = useState(() => {
+        if (ownExercise) return undefined;
+        const id = new URLSearchParams(window.location.search).get('lessonExample');
+        return id ? {id, example: readPlaygroundExample(id)} : undefined;
+    });
+    useEffect(() => {
+        if (transferredExample) clearPlaygroundExample(transferredExample.id);
+    }, [transferredExample]);
     const exercise = useMemo(
         () => ownExercise && exerciseInLanguage(ownExercise, chosenLanguage),
         [ownExercise, chosenLanguage],
     );
-    if (!exercise || !ownExercise?.languages) return <PracticePage exercise={exercise} lessonHref={lessonHref} />;
+    if (!exercise || !ownExercise?.languages)
+        return (
+            <PracticePage
+                exercise={exercise}
+                lessonHref={lessonHref}
+                initialCode={transferredExample?.example?.source}
+                initialLanguage={transferredExample?.example?.language}
+                draftExerciseId={
+                    transferredExample?.example ? 'lesson-example-' + transferredExample.id : undefined
+                }
+            />
+        );
     return (
         <PracticePage
             key={exercise.language}
@@ -104,6 +124,8 @@ export default function Practice({exercise: ownExercise, lessonHref}: PracticePr
 interface PracticePageProps extends PracticeProps {
     draftExerciseId?: string;
     languageChoice?: ReactNode;
+    initialCode?: string;
+    initialLanguage?: RunnerLanguage;
 }
 
 function PracticePage({
@@ -111,10 +133,12 @@ function PracticePage({
     lessonHref,
     draftExerciseId = exercise?.id ?? 'prototype-csharp-add',
     languageChoice,
+    initialCode: transferredCode,
+    initialLanguage,
 }: PracticePageProps) {
     const revision = exercise?.revision ?? 1;
-    const language = isRunnerLanguage(exercise?.language) ? exercise.language : 'csharp';
-    const initialCode = exercise?.starterCode ?? playgroundStarterCode;
+    const language = initialLanguage ?? (isRunnerLanguage(exercise?.language) ? exercise.language : 'csharp');
+    const initialCode = transferredCode ?? exercise?.starterCode ?? playgroundStarterCode;
 
     const progressDatabase = useProgressDatabase();
     const tellCompanion = useCompanion();

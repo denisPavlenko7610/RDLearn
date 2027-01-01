@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-075",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Найти имя в письмах",
+  "purpose": "FindIndex возвращает позицию нужного имени в списке.",
+  "request": {
+    "programId": "letter-index",
+    "speaker": "iona",
+    "mood": "worried",
+    "text": "В письмах первой смены сто одно имя, а указателя нет.",
+    "after": {
+      "mood": "happy",
+      "text": "По указателю уже нашли чью-то прабабушку."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Нашлось ещё одно письмо. Добавила имя в нужное место списка."
+    }
+  },
+  "statement": "Найди индекс `target` в списке `names` через `FindIndex` и выведи его.",
+  "starterCode": "using System.Collections.Generic;\n\nList<string> names = new List<string> { \"Mira\", \"Iona\", \"Ren\" };\nstring target = \"Iona\";\nConsole.WriteLine(0);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string target = \"Iona\";",
+          "to": "string target = \"Ren\";"
+        }
+      ],
+      "expectedStdout": "2\n"
+    }
+  ],
+  "hints": [
+    "`FindIndex` принимает условие-лямбду.",
+    "Сравни имя элемента со строкой `target`.",
+    "Первый индекс списка — ноль."
+  ],
+  "solution": "using System.Collections.Generic;\n\nList<string> names = new List<string> { \"Mira\", \"Iona\", \"Ren\" };\nstring target = \"Iona\";\nint index = names.FindIndex(name => name == target);\nConsole.WriteLine(index);\n",
+  "explanation": "`FindIndex` проходит по списку и возвращает индекс первого элемента, подходящего под условие.",
+  "difficulty": "easy"
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-193",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Разметить температурный диапазон",
+  "purpose": "Цепочка условий разделяет холодную, обычную и жаркую смену.",
+  "request": {
+    "programId": "heat-legend",
+    "speaker": "lada",
+    "mood": "thinking",
+    "text": "Покажи, в какой диапазон попала температура района. В журнале не должны смешаться холодная и тёплая ночь.",
+    "after": { "mood": "happy", "text": "Ночная смена сразу увидела, где понадобится проверить отопление." },
+    "again": { "mood": "proud", "text": "В другой сводке диапазон тоже определился верно." }
+  },
+  "statement": "Выведи `COLD`, если температура ниже 18, `MILD` — от 18 до 26 включительно, иначе `HOT`.",
+  "starterCode": "temperature = 22\nprint(\"CHECK\")\n",
+  "tests": [
+    { "id": "output", "expectedStdout": "MILD\n" },
+    { "id": "hot", "replace": [{ "from": "temperature = 22", "to": "temperature = 31" }], "expectedStdout": "HOT\n" }
+  ],
+  "hints": ["Проверяй диапазоны по порядку.", "Вторая ветка должна включать обе границы."],
+  "solution": "temperature = 22\nif temperature < 18:\n    print(\"COLD\")\nelif temperature <= 26:\n    print(\"MILD\")\nelse:\n    print(\"HOT\")\n",
+  "explanation": "После проверки нижней границы температура до 26 включительно попадает в средний диапазон.",
+  "difficulty": "medium"
+}

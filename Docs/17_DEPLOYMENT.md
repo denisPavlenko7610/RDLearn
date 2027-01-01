@@ -19,7 +19,12 @@ npm run preview:web
 
 Публичный сайт — [статика на Cloudflare Pages](#статический-сайт-на-cloudflare-pages): `https://rdlearn.pages.dev`, runner — `https://rdlearn-runner.pages.dev`. Прежний сервис `https://rdlearn.onrender.com` на Render приостановлен 24.12.2026 и отвечает 503. ASP.NET Core остаётся поддерживаемым профилем с React на одном адресе. Перед выпуском повторно проверь лимиты, квоты, холодный старт и стоимость: бесплатный план Render не гарантирует постоянную доступность. [Render](https://render.com/docs/free) · [Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/)
 
-- Счётчик посетителей ([ADR-019](ADR-019-visit-counter.md)): сборка с `VITE_VISIT_COUNTER=on`, в Cloudflare — база D1 и привязка `VISITS` в проекте Pages `rdlearn` (Settings → Bindings, окружение Production). Привязка действует со следующей публикации. Таблицу функция создаёт сама.
+- Счётчик посетителей ([ADR-019](ADR-019-visit-counter.md)): сборка с `VITE_VISIT_COUNTER=on`, в Cloudflare — база D1 `rdlearn-visits` и привязка `VISITS` в проекте Pages `rdlearn` (Settings → Bindings, окружение Production). Перед публикацией Worker примени миграцию к базе; обработчики запросов таблицы не создают. Миграция `CREATE TABLE IF NOT EXISTS` безопасна для уже заполненной таблицы:
+
+  ```powershell
+  npx --yes wrangler@4.177.0 d1 execute rdlearn-visits --remote --file 'tools\deployment\pages\migrations\0001_create_months.sql' --yes
+  ```
+
 - Остаток лимита Firestore ([ADR-037](ADR-037-firestore-quota.md)): секрет `FIREBASE_USAGE_KEY` в проекте Pages `rdlearn` (Settings → Variables and Secrets, Production, тип Secret). Это весь JSON-ключ сервисного аккаунта с ролью Monitoring Viewer. Действует со следующей публикации.
 - Явно задай `VITE_APP_ORIGIN` и `VITE_RUNNER_ORIGIN` при сборке. `VITE_SITE_URL` задаёт канонический HTTPS-origin для sitemap; если переменная не задана, используется `https://rdlearn.pages.dev`. Сборка также генерирует `robots.txt` с адресом sitemap. Конфигурация Vite генерирует `dist/_headers` для Pages. Для другого статического хоста настрой эквивалентные заголовки. [Правила Pages](https://developers.cloudflare.com/pages/configuration/headers/)
 - `npm run publish:api` собирает оба приложения и включает web-артефакты в ASP.NET-публикацию. Runner выкладывается отдельно из того же коммита. Для CSP основного хоста задай `VITE_RUNNER_ORIGIN` и при запуске ASP.NET.
@@ -30,7 +35,10 @@ npm run preview:web
 
 Решение — [ADR-012](ADR-012-static-hosting.md), публичный адрес — `https://rdlearn.pages.dev`. На старом адресе Render код больше не запускается. `npm run build:static` собирает `dist/static-site`.
 
-Страница поддержки показывает состав последней Pages-публикации: число файлов и сумму их размеров (без самого `release.json`) отдельно для сайта и runner. Остаток считается только по лимиту файлов Cloudflare Pages (20 000 на проект); сумма размеров сборки не является фактическим использованием аккаунта, общего лимита объёма в байтах нет. Данные генерирует CI в `release.json`, токен Cloudflare браузеру не передаётся.
+Страница прогресса показывает число файлов и размер последней Pages-публикации отдельно для сайта и runner, а также запас до лимита 20 000 файлов каждого проекта. Для прогноза при удвоении курсов CI считает страницы курсов и уроков в `courses/` и `learn/` и JSON в `content/courses/` и `content/lessons/`; глобальный список курсов и exercise-паки не масштабируются, так как паки используют фиксированные 256 файлов. Сайт добавляет к текущему счёту столько же курсовых файлов, сколько есть сейчас, предполагая тот же средний объём материалов. В runner курсовые файлы не размещаются, поэтому его прогноз не меняется. Это оценка сборки, не фактического использования аккаунта; общего лимита объёма в байтах нет. Данные генерирует CI в `release.json`, токен Cloudflare браузеру не передаётся.
+
+`npm run verify:static-artifacts` предупреждает о каждом файле размером от 22 MiB и завершает проверку ошибкой, если файл превышает 25 MiB.
+После этой проверки job `web-quality` добавляет к сводке GitHub Actions таблицу размеров, числа файлов, резерва квоты и оценки роста; в ней только агрегаты сборки.
 
 Существующие проекты Pages используют production-ветку `master`. GitHub Actions собирает
 `dist/static-site` для `rdlearn` и `apps/runner/dist` для `rdlearn-runner`. Адреса production заданы в workflow.

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-109",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Отменить последнее изменение маршрута",
+  "purpose": "Стек хранит историю в порядке, нужном для одного шага отмены.",
+  "request": {
+    "programId": "order-undo",
+    "speaker": "sam",
+    "mood": "worried",
+    "text": "Я случайно заменил маршрут на неверный. Верни последнюю сохранённую версию, не стирая историю.",
+    "after": { "mood": "happy", "text": "Маршрут восстановлен. Заказы снова идут по своим станциям." },
+    "again": { "mood": "proud", "text": "И второй раз отмена вернула именно предыдущее изменение." }
+  },
+  "statement": "После ошибочной правки восстанови предыдущее название маршрута из `undo` и выведи его.",
+  "starterCode": "using System;\nusing System.Collections.Generic;\n\nstring current = \"Map\";\nvar undo = new Stack<string>();\nundo.Push(current);\ncurrent = \"Map with North\";\nundo.Push(current);\ncurrent = \"Map with wrong gate\";\nConsole.WriteLine(current);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Map with North\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "current = \"Map with North\";", "to": "current = \"Map with Harbor\";" }
+      ],
+      "expectedStdout": "Map with Harbor\n"
+    }
+  ],
+  "hints": [
+    "Стек отдаёт первым элемент, который добавили последним.",
+    "Сохрани последнее корректное состояние в `undo`.",
+    "Присвой `Pop()` переменной `current` перед выводом."
+  ],
+  "solution": "using System;\nusing System.Collections.Generic;\n\nstring current = \"Map\";\nvar undo = new Stack<string>();\nundo.Push(current);\ncurrent = \"Map with North\";\nundo.Push(current);\ncurrent = \"Map with wrong gate\";\ncurrent = undo.Pop();\nConsole.WriteLine(current);\n",
+  "explanation": "Последнее сохранённое состояние лежит на вершине стека, поэтому `Pop` возвращает версию перед ошибочной правкой.",
+  "difficulty": "medium"
+}

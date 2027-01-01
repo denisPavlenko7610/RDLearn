@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-066",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Очистить шум в сообщении",
+  "purpose": "Методы строк удаляют шум, не меняя исходную запись.",
+  "request": {
+    "programId": "noise-filter",
+    "speaker": "zoya",
+    "mood": "thinking",
+    "text": "В базовом сигнале были лишние помехи. Теперь очисти целую строку перед журналом.",
+    "after": {
+      "mood": "happy",
+      "text": "Сообщение читается. На другом конце уже ответили."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Пришла новая строка. Убрала помехи по краям и внутри."
+    }
+  },
+  "statement": "Удали из `raw` пробелы по краям и все символы `~`, затем переведи сообщение в верхний регистр.",
+  "starterCode": "string raw = \" ~~safe~~ \";\nConsole.WriteLine(raw);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "SAFE\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "string raw = \" ~~safe~~ \";",
+          "to": "string raw = \" ~~clear~~ \";"
+        }
+      ],
+      "expectedStdout": "CLEAR\n"
+    }
+  ],
+  "hints": [
+    "Сначала вызови `Trim`.",
+    "`Replace` принимает старую и новую подстроку.",
+    "Для верхнего регистра вызови `ToUpperInvariant`."
+  ],
+  "solution": "string raw = \" ~~safe~~ \";\nstring clean = raw.Trim().Replace(\"~\", \"\").ToUpperInvariant();\nConsole.WriteLine(clean);\n",
+  "explanation": "Методы возвращают новые строки, поэтому очистка и нормализация собраны в цепочку.",
+  "difficulty": "easy"
+}

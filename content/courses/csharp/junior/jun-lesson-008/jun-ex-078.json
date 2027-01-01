@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-078",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Вернуть автобус на круг",
+  "purpose": "Остаток от деления возвращает индекс к началу маршрута.",
+  "request": {
+    "programId": "bus-loop",
+    "speaker": "aravind",
+    "mood": "worried",
+    "text": "Автобус доезжает до конечной и исчезает.",
+    "after": {
+      "mood": "happy",
+      "text": "Он вернулся на первую остановку. Там его ждали."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Маршрут стал длиннее на одну остановку. Круг всё равно замкнулся."
+    }
+  },
+  "statement": "После `steps` переходов по кругу из `stops` выведи название текущей остановки.",
+  "starterCode": "string[] stops = { \"Dock\", \"Market\", \"Archive\" };\nint steps = 5;\nConsole.WriteLine(stops[0]);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Archive\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int steps = 5;",
+          "to": "int steps = 4;"
+        }
+      ],
+      "expectedStdout": "Market\n"
+    }
+  ],
+  "hints": [
+    "Начальный индекс равен нулю.",
+    "На каждом шаге увеличивай индекс на единицу.",
+    "Остаток от деления на `stops.Length` возвращает его в диапазон массива."
+  ],
+  "solution": "string[] stops = { \"Dock\", \"Market\", \"Archive\" };\nint steps = 5;\nint index = 0;\nfor (int step = 0; step < steps; step++)\n{\n    index = (index + 1) % stops.Length;\n}\nConsole.WriteLine(stops[index]);\n",
+  "explanation": "Операция `%` ограничивает индекс длиной массива, поэтому маршрут продолжает цикл с первой остановки.",
+  "difficulty": "easy"
+}

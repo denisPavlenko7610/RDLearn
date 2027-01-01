@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-209",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Проверить координаты пикселя",
+  "purpose": "Кортеж сохраняет координаты вместе, а распаковка открывает их для проверки.",
+  "request": {
+    "programId": "dead-pixels",
+    "speaker": "dasha",
+    "mood": "thinking",
+    "text": "Координаты отмеченного пикселя должны оставаться связанной парой. Проверь, что обе позиции в пределах экрана.",
+    "after": { "mood": "happy", "text": "Номер дефекта попал в журнал с обеими координатами." },
+    "again": { "mood": "proud", "text": "Новая координата прошла ту же проверку границ." }
+  },
+  "statement": "Распакуй координаты `pixel`. Выведи `OK`, если `x` и `y` неотрицательны, иначе `OUT`.",
+  "starterCode": "pixel = (4, 0)\nprint(\"CHECK\")\n",
+  "tests": [
+    { "id": "output", "expectedStdout": "OK\n" },
+    { "id": "outside", "replace": [{ "from": "pixel = (4, 0)", "to": "pixel = (-1, 0)" }], "expectedStdout": "OUT\n" }
+  ],
+  "hints": ["Распакуй кортеж в `x` и `y`.", "Обе координаты должны пройти проверку через `and`."],
+  "solution": "pixel = (4, 0)\nx, y = pixel\nif x >= 0 and y >= 0:\n    print(\"OK\")\nelse:\n    print(\"OUT\")\n",
+  "explanation": "Кортеж передаёт координаты как одну запись, а распаковка даёт проверить каждую отдельно.",
+  "difficulty": "medium"
+}

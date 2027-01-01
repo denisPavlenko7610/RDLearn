@@ -6,15 +6,11 @@ const quotaAddress = "/api/v1/cloud-usage";
 
 /** The browser says only which step it made this month; no identifier or date is received. */
 const steps = {
-  new: "once = once + 1",
-  back: "once = once + 1, returned = returned + 1",
-  few: "once = MAX(once - 1, 0), few = few + 1",
-  many: "few = MAX(few - 1, 0), many = many + 1",
+  new: { initial: [1, 0, 0, 0], update: "once = once + 1" },
+  back: { initial: [1, 0, 0, 1], update: "once = once + 1, returned = returned + 1" },
+  few: { initial: [0, 1, 0, 0], update: "once = MAX(once - 1, 0), few = few + 1" },
+  many: { initial: [0, 0, 1, 0], update: "few = MAX(few - 1, 0), many = many + 1" },
 };
-
-const schema =
-  "CREATE TABLE IF NOT EXISTS months (month TEXT PRIMARY KEY, once INTEGER NOT NULL DEFAULT 0, " +
-  "few INTEGER NOT NULL DEFAULT 0, many INTEGER NOT NULL DEFAULT 0, returned INTEGER NOT NULL DEFAULT 0)";
 
 const reply = (status, body) =>
   new Response(body === undefined ? null : JSON.stringify(body), {
@@ -26,34 +22,116 @@ const reply = (status, body) =>
     },
   });
 
-async function answerVisits(request, env, origin) {
-  if (!env.VISITS) return reply(503);
-  const database = env.VISITS;
+const statisticsCacheSeconds = 15 * 60;
+const staleStatisticsCacheSeconds = 24 * 60 * 60;
+const pendingStatistics = new Map();
+
+function statisticsCacheKeys(request) {
+  const fresh = new Request(request.url);
+  const staleUrl = new URL(request.url);
+  staleUrl.searchParams.set("__stale", "1");
+  return { fresh, stale: new Request(staleUrl) };
+}
+
+function staleStatistics(response) {
+  const headers = new Headers(response.headers);
+  headers.set("Cache-Control", "no-store");
+  headers.set("X-Statistics-Stale", "true");
+  return new Response(response.body, { status: response.status, headers });
+}
+
+async function cacheStatistics(request, context, load) {
+  const { fresh, stale } = statisticsCacheKeys(request);
+  const match = (key) => caches.default.match(key).catch(() => null);
+  const cached = await match(fresh);
+  if (cached) return cached;
+
+  const key = fresh.url;
+  const pending = pendingStatistics.get(key);
+  if (pending) return (await pending).clone();
+
+  const operation = (async () => {
+    let response;
+    try {
+      response = await load();
+    } catch (error) {
+      const saved = await match(stale);
+      if (saved) {
+        console.error("Statistics source unavailable; serving stale data", error instanceof Error ? error.name : "unknown");
+        return staleStatistics(saved);
+      }
+      throw error;
+    }
+
+    if (!response.ok) {
+      const saved = await match(stale);
+      if (saved) {
+        console.error("Statistics source returned an error; serving stale data", response.status);
+        return staleStatistics(saved);
+      }
+      return response;
+    }
+
+    const freshCopy = response.clone();
+    freshCopy.headers.set("Cache-Control", `public, max-age=${statisticsCacheSeconds}`);
+    const staleCopy = response.clone();
+    staleCopy.headers.set("Cache-Control", `public, max-age=${staleStatisticsCacheSeconds}`);
+    const stored = Promise.all([caches.default.put(fresh, freshCopy), caches.default.put(stale, staleCopy)]).catch(
+      () => undefined,
+    );
+    context?.waitUntil(stored);
+    await stored;
+    return response;
+  })();
+
+  pendingStatistics.set(key, operation);
+  try {
+    return await operation;
+  } finally {
+    if (pendingStatistics.get(key) === operation) pendingStatistics.delete(key);
+  }
+}
+
+async function invalidateStatistics(request, context) {
+  const { fresh, stale } = statisticsCacheKeys(request);
+  const deleted = Promise.all([caches.default.delete(fresh), caches.default.delete(stale)]).catch(() => undefined);
+  context?.waitUntil(deleted);
+  await deleted;
+}
+
+async function answerVisits(request, env, origin, context) {
 
   if (request.method === "GET") {
-    await database.prepare(schema).run();
-    const { results } = await database
-      .prepare("SELECT month, once, few, many, returned FROM months ORDER BY month DESC LIMIT 2")
-      .all();
-    return reply(200, { months: results });
+    return cacheStatistics(request, context, async () => {
+      if (!env.VISITS) return reply(503);
+      const { results } = await env.VISITS
+        .prepare("SELECT month, once, few, many, returned FROM months ORDER BY month DESC LIMIT 2")
+        .all();
+      return reply(200, { months: results, asOf: Date.now() });
+    });
   }
 
   if (request.method !== "POST") return reply(405);
+  if (!env.VISITS) return reply(503);
   // Another site must not add numbers through its visitors' browsers.
   if (request.headers.get("Origin") !== origin) return reply(403);
   const step = await request.text();
   if (!Object.hasOwn(steps, step)) return reply(400);
 
   const month = new Date().toISOString().slice(0, 7);
-  await database.batch([
-    database.prepare(schema),
-    database.prepare("INSERT OR IGNORE INTO months (month) VALUES (?)").bind(month),
-    database.prepare(`UPDATE months SET ${steps[step]} WHERE month = ?`).bind(month),
-  ]);
+  const transition = steps[step];
+  const result = await env.VISITS
+    .prepare(
+      `INSERT INTO months (month, once, few, many, returned) VALUES (?, ?, ?, ?, ?) ` +
+        `ON CONFLICT(month) DO UPDATE SET ${transition.update}`,
+    )
+    .bind(month, ...transition.initial)
+    .run();
+  if (result.meta.changes !== 1) throw new Error("Visit counter changed an unexpected number of rows.");
+  await invalidateStatistics(new Request(new URL(visitsAddress, request.url)), context);
   return reply(204);
 }
 
-const quotaSeconds = 15 * 60;
 /** The same as in apps/web/src/infrastructure/cloud/firebase-client.ts. */
 const projectId = "rdlearn-f57a1";
 const metric = (name) => `metric.type="firestore.googleapis.com/${name}"`;
@@ -171,26 +249,21 @@ async function readQuota(key, now) {
     countToday("document/delete_count"),
     storedBytes(),
   ]);
-  return { reads, writes, deletes, bytes };
+  return { reads, writes, deletes, bytes, asOf: now };
 }
 
 async function answerQuota(request, env, context) {
-  if (!env.FIREBASE_USAGE_KEY) return reply(503);
   if (request.method !== "GET") return reply(405);
-  // One answer serves everybody for a quarter of an hour, so visitors cannot use up the limits of Google.
-  const cacheKey = new Request(new URL(quotaAddress, request.url));
-  const saved = await caches.default.match(cacheKey);
-  if (saved) return saved;
-  try {
-    const response = reply(200, await readQuota(readKey(env.FIREBASE_USAGE_KEY), Date.now()));
-    response.headers.set("Cache-Control", `public, max-age=${quotaSeconds}`);
-    context.waitUntil(caches.default.put(cacheKey, response.clone()));
-    return response;
-  } catch (error) {
-    const cause = error instanceof QuotaError ? error.message : `key or network: ${error.name}`;
-    console.error(cause);
-    return reply(502, { cause });
-  }
+  return cacheStatistics(request, context, async () => {
+    if (!env.FIREBASE_USAGE_KEY) return reply(503);
+    try {
+      return reply(200, await readQuota(readKey(env.FIREBASE_USAGE_KEY), Date.now()));
+    } catch (error) {
+      const cause = error instanceof QuotaError ? error.message : `key or network: ${error.name}`;
+      console.error(cause);
+      return reply(502, { cause });
+    }
+  });
 }
 
 export default {
@@ -198,7 +271,7 @@ export default {
     const { pathname, origin } = new URL(request.url);
     if (pathname === visitsAddress) {
       try {
-        return await answerVisits(request, env, origin);
+        return await answerVisits(request, env, origin, context);
       } catch (error) {
         console.error("Visit counter unavailable", error.name);
         return reply(503);

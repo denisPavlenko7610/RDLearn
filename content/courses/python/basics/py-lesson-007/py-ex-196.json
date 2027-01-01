@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "py-ex-196",
+  "locale": "ru",
+  "revision": 1,
+  "language": "python",
+  "kind": "ConsoleOutput",
+  "title": "Сверить повтор сигнала",
+  "purpose": "Две логические проверки подтверждают состояние ретранслятора.",
+  "request": {
+    "programId": "signal-repeat",
+    "speaker": "delta",
+    "mood": "thinking",
+    "text": "СОПОСТАВЬ ЧИСЛО СИГНАЛОВ И РАБОТУ РЕТРАНСЛЯТОРА.",
+    "after": { "mood": "happy", "text": "ПОВТОР ПОДТВЕРЖДЁН ДО ОТПРАВКИ." },
+    "again": { "mood": "proud", "text": "ВТОРОЙ СИГНАЛ ТОЖЕ СОВПАЛ." }
+  },
+  "statement": "Выведи `SEND`, если ретранслятор включён и число принятых сигналов совпало с ожидаемым. Иначе выведи `WAIT`.",
+  "starterCode": "received = 2\nexpected = 2\nrelay_on = True\nprint(\"CHECK\")\n",
+  "tests": [
+    { "id": "output", "expectedStdout": "SEND\n" },
+    { "id": "offline", "replace": [{ "from": "relay_on = True", "to": "relay_on = False" }], "expectedStdout": "WAIT\n" }
+  ],
+  "hints": ["Сверь оба числа на равенство.", "Добавь проверку `relay_on` через `and`."],
+  "solution": "received = 2\nexpected = 2\nrelay_on = True\nif relay_on and received == expected:\n    print(\"SEND\")\nelse:\n    print(\"WAIT\")\n",
+  "explanation": "Сигнал отправляется только при включённом ретрансляторе и совпавшем количестве.",
+  "difficulty": "medium"
+}

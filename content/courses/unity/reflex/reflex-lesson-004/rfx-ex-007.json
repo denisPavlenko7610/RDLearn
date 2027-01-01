@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "rfx-ex-007",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Проверка контракта",
+  "purpose": "Браузерная модель сравнивает имена контрактов, но не проверяет конфигурацию Unity.",
+  "statement": "Сравни запрошенный и зарегистрированный контракты. Выведи `Связь найдена`, если они совпадают, иначе `Контракт не найден`.",
+  "starterCode": "string requested = \"IShiftNotice\";\nstring registered = \"IShiftNotice\";\n\n// Проверь связь\n",
+  "tests": [
+    {
+      "id": "registered",
+      "expectedStdout": "Связь найдена\n"
+    },
+    {
+      "id": "wrong-contract",
+      "replace": [
+        {
+          "from": "string registered = \"IShiftNotice\";",
+          "to": "string registered = \"ShiftNotice\";"
+        }
+      ],
+      "expectedStdout": "Контракт не найден\n"
+    }
+  ],
+  "hints": [
+    "Сравни строки оператором `==`.",
+    "Для двух результатов используй `if` и `else`."
+  ],
+  "solution": "string requested = \"IShiftNotice\";\nstring registered = \"IShiftNotice\";\nif (requested == registered)\n{\n    Console.WriteLine(\"Связь найдена\");\n}\nelse\n{\n    Console.WriteLine(\"Контракт не найден\");\n}\n",
+  "explanation": "Компонент просит контракт; если установщик зарегистрировал только другой тип, граф зависимостей не соберётся.",
+  "difficulty": "easy"
+}

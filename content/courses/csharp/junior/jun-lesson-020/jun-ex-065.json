@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-065",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сдвинуть карту людей",
+  "purpose": "Двумерная карта хранит людей по строкам и столбцам.",
+  "request": {
+    "programId": "crowd-step",
+    "speaker": "aravind",
+    "mood": "thinking",
+    "text": "Карта теперь прямоугольная. Передвинь все занятые клетки на соседнее место.",
+    "after": {
+      "mood": "happy",
+      "text": "Улица сместилась, и проход остался свободным."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Проверил другую карту. Каждый ряд сдвинулся отдельно."
+    }
+  },
+  "statement": "Сдвинь каждую занятую клетку карты на один столбец вправо и выведи новую карту. Во входе крайний столбец свободен.",
+  "starterCode": "int[,] map = { { 1, 0, 0 }, { 0, 1, 0 } };\nConsole.WriteLine(\"1 0 0\");\nConsole.WriteLine(\"0 1 0\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "0 1 0\n0 0 1\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int[,] map = { { 1, 0, 0 }, { 0, 1, 0 } };",
+          "to": "int[,] map = { { 0, 1, 0 }, { 1, 0, 0 } };"
+        }
+      ],
+      "expectedStdout": "0 0 1\n0 1 0\n"
+    }
+  ],
+  "hints": [
+    "Создай новую карту того же размера.",
+    "Пройди по каждой строке и столбцам до предпоследнего.",
+    "Значение из `[row, column]` перенеси в `[row, column + 1]`."
+  ],
+  "solution": "int[,] map = { { 1, 0, 0 }, { 0, 1, 0 } };\nint[,] moved = new int[map.GetLength(0), map.GetLength(1)];\nfor (int row = 0; row < map.GetLength(0); row++)\n{\n    for (int column = 0; column < map.GetLength(1) - 1; column++)\n    {\n        moved[row, column + 1] = map[row, column];\n    }\n}\nfor (int row = 0; row < moved.GetLength(0); row++)\n{\n    Console.WriteLine($\"{moved[row, 0]} {moved[row, 1]} {moved[row, 2]}\");\n}\n",
+  "explanation": "Новая таблица сохраняет исходную карту, а каждый элемент переносится в соседний столбец той же строки.",
+  "difficulty": "medium"
+}

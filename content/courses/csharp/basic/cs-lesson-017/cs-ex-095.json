@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-095",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Выбрать загруженную платформу",
+  "purpose": "Один интерфейс позволяет сравнить разные виды остановок.",
+  "request": {
+    "programId": "platform-crowd",
+    "speaker": "arsen",
+    "mood": "worried",
+    "text": "На одной станции не хватает места у лестницы.",
+    "after": {
+      "mood": "happy",
+      "text": "Это Портовая. Открыли вторую лестницу."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Поток прибывших изменился. Вторую лестницу пока оставили открытой."
+    }
+  },
+  "statement": "Через интерфейс `IStation` найди и выведи название станции с наибольшим числом людей.",
+  "starterCode": "IStation[] stations = { new Station(\"North\", 25), new Station(\"Harbor\", 40) };\nConsole.WriteLine(\"North\");\n\ninterface IStation\n{\n    string Name();\n    int Passengers();\n}\n\nclass Station : IStation\n{\n    private string name;\n    private int passengers;\n\n    public Station(string name, int passengers)\n    {\n        this.name = name;\n        this.passengers = passengers;\n    }\n\n    public string Name() => name;\n    public int Passengers() => passengers;\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Harbor\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "new Station(\"North\", 25)",
+          "to": "new Station(\"North\", 50)"
+        }
+      ],
+      "expectedStdout": "North\n"
+    }
+  ],
+  "hints": [
+    "Сохрани первую остановку как текущий максимум.",
+    "Для каждой следующей сравни `Passengers()` с максимумом.",
+    "В конце выведи `Name()` выбранной остановки."
+  ],
+  "solution": "IStation[] stations = { new Station(\"North\", 25), new Station(\"Harbor\", 40) };\nIStation busiest = stations[0];\nforeach (IStation station in stations)\n{\n    if (station.Passengers() > busiest.Passengers()) busiest = station;\n}\nConsole.WriteLine(busiest.Name());\n\ninterface IStation\n{\n    string Name();\n    int Passengers();\n}\n\nclass Station : IStation\n{\n    private string name;\n    private int passengers;\n\n    public Station(string name, int passengers)\n    {\n        this.name = name;\n        this.passengers = passengers;\n    }\n\n    public string Name() => name;\n    public int Passengers() => passengers;\n}\n",
+  "explanation": "Массив хранит остановки через общий интерфейс, а цикл сравнивает их загрузку, не завися от класса.",
+  "difficulty": "medium"
+}

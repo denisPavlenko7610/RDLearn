@@ -14,7 +14,28 @@ function markdownFiles(folder) {
 }
 
 function markdown(path) {
-    return readFileSync(path, 'utf8').replace(/^(?:\x60{3,}|~{3,}).*?^(?:\x60{3,}|~{3,})[ \t]*$/gms, '');
+    const lines = readFileSync(path, 'utf8').split(/\r?\n/);
+    const visible = [];
+    let fence = null;
+
+    for (const line of lines) {
+        const opening = line.match(/^[ \t]{0,3}(`{3,}|~{3,})/);
+        if (!fence) {
+            if (opening) {
+                fence = {character: opening[1][0], length: opening[1].length};
+            } else {
+                visible.push(line);
+            }
+            continue;
+        }
+
+        const closing = line.match(/^[ \t]{0,3}(`{3,}|~{3,})[ \t]*$/);
+        if (closing && closing[1][0] === fence.character && closing[1].length >= fence.length) {
+            fence = null;
+        }
+    }
+
+    return visible.join('\n');
 }
 
 function report(path, error) {

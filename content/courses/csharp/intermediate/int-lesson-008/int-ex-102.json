@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "int-ex-102",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Проверить канал перед выходом в эфир",
+  "purpose": "Один образец свойств отделяет свободный канал от отключённого и недопустимого.",
+  "request": {
+    "programId": "channel-check",
+    "speaker": "zoya",
+    "mood": "thinking",
+    "text": "Проверь канал перед передачей. Мне важно не спутать отключённый приёмник с номером вне диапазона.",
+    "after": { "mood": "happy", "text": "Канал проверен до выхода в эфир. Передача прошла чисто." },
+    "again": { "mood": "proud", "text": "И второй сигнал прошёл: теперь в журнале нет ложных тревог." }
+  },
+  "statement": "Для канала от 1 до 14 при `Online == true` выведи `READY`. Для отключённого приёмника выведи `OFF`, для другого номера — `OUTSIDE`.",
+  "starterCode": "Signal signal = new(7, true);\nConsole.WriteLine(\"CHECK\");\nrecord Signal(int Channel, bool Online);\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "READY\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        { "from": "Signal signal = new(7, true);", "to": "Signal signal = new(20, true);" }
+      ],
+      "expectedStdout": "OUTSIDE\n"
+    }
+  ],
+  "hints": [
+    "Сопоставление `signal` может проверить сразу несколько свойств.",
+    "Сначала обработай `Online: false`, затем допустимый диапазон канала.",
+    "Последняя ветка `_` должна обработать все остальные номера."
+  ],
+  "solution": "Signal signal = new(7, true);\nConsole.WriteLine(signal switch { { Online: false } => \"OFF\", { Channel: >= 1 and <= 14 } => \"READY\", _ => \"OUTSIDE\" });\nrecord Signal(int Channel, bool Online);\n",
+  "explanation": "Образец свойств проверяет состояние приёмника и диапазон номера, не разбивая условие на вложенные `if`.",
+  "difficulty": "medium"
+}

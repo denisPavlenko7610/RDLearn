@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "jun-ex-060",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Составить график перерывов",
+  "purpose": "Перерывы распределяются по окнам, пока на пульте кто-то остаётся.",
+  "request": {
+    "programId": "rest-plan",
+    "speaker": "mira",
+    "mood": "worried",
+    "text": "Вчера мы оба ушли за чаем, и пульт семь минут стоял один.",
+    "after": {
+      "mood": "happy",
+      "text": "Пульт не пустовал ни минуты, и чай был горячим."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "К окну добавили ещё одного человека. Дежурство по-прежнему закрыто."
+    }
+  },
+  "statement": "Построй таблицу: в каждом временном окне ровно один из `workers` отдыхает, остальные остаются на пульте. `blocks` задаёт число окон.",
+  "starterCode": "int workers = 3;\nint blocks = 3;\nConsole.WriteLine(\"B..\");\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "B..\n.B.\n..B\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "int blocks = 3;",
+          "to": "int blocks = 2;"
+        }
+      ],
+      "expectedStdout": "B.\n.B\n..\n"
+    }
+  ],
+  "hints": [
+    "Внешний цикл строит строку для каждого работника.",
+    "Во внутреннем цикле номер отдыхающего повторяется по кругу.",
+    "Добавь `B`, если номера совпали, иначе точку."
+  ],
+  "solution": "int workers = 3;\nint blocks = 3;\nfor (int worker = 1; worker <= workers; worker++)\n{\n    string row = \"\";\n    for (int block = 1; block <= blocks; block++)\n    {\n        if ((block - 1) % workers + 1 == worker) row += \"B\";\n        else row += \".\";\n    }\n    Console.WriteLine(row);\n}\n",
+  "explanation": "Для каждого блока вычисляется номер отдыхающего по кругу; в каждой строке один знак `B` отмечает перерыв.",
+  "difficulty": "medium"
+}

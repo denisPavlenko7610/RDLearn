@@ -1,6 +1,7 @@
 import {useId, useMemo, useState} from 'react';
 import {Button} from '../../../components/ui';
 import {messages} from '../../../locales/index.ts';
+import {ExampleCodeActions} from '../ExampleCodeActions';
 import {PageFrame} from '../../../practice/web-page/PageFrame';
 import {SafeMarkdown} from '../../content/SafeMarkdown';
 import {applyPageChoices, readPageChoices} from './page-choices.ts';
@@ -71,6 +72,7 @@ export function PageExample({source, resizable}: {source: string; resizable: boo
             )}
             <PageFrame source={code} title={text.frame} width={width === widest ? undefined : width} />
             <div className="lesson-example-actions">
+                <ExampleCodeActions source={code}/>
                 {draft === undefined ? (
                     <Button onClick={() => setDraft(code)}>{messages.lesson.editExample}</Button>
                 ) : (

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cs-ex-089",
+  "locale": "ru",
+  "revision": 1,
+  "language": "csharp",
+  "kind": "ConsoleOutput",
+  "title": "Сверить два журнала",
+  "purpose": "У каждого журнала свои данные, а общий код ищет совпадения.",
+  "request": {
+    "programId": "double-check",
+    "speaker": "kai",
+    "mood": "worried",
+    "text": "Два журнала об одной ночи. Они не согласны друг с другом.",
+    "after": {
+      "mood": "happy",
+      "text": "Расхождение одно. За ним стояла настоящая неисправность."
+    },
+    "again": {
+      "mood": "thinking",
+      "text": "Сверил второй журнал. На этот раз записи совпали."
+    }
+  },
+  "statement": "У двух объектов `ShiftLog` посчитай коды, которые встречаются в обоих журналах.",
+  "starterCode": "ShiftLog first = new ShiftLog();\nfirst.Codes = new string[] { \"A7\", \"B2\" };\nShiftLog second = new ShiftLog();\nsecond.Codes = new string[] { \"B2\", \"A7\" };\nint matches = 0;\nConsole.WriteLine(matches);\n\nclass ShiftLog\n{\n    public string[] Codes = new string[0];\n}\n",
+  "tests": [
+    {
+      "id": "output",
+      "expectedStdout": "Matches: 2\n"
+    },
+    {
+      "id": "other-data",
+      "replace": [
+        {
+          "from": "second.Codes = new string[] { \"B2\", \"A7\" };",
+          "to": "second.Codes = new string[] { \"B2\", \"C3\" };"
+        }
+      ],
+      "expectedStdout": "Matches: 1\n"
+    }
+  ],
+  "hints": [
+    "Пройди по кодам первого объекта.",
+    "Для каждого кода проверь все значения второго объекта.",
+    "Увеличивай `matches` только при совпадении."
+  ],
+  "solution": "ShiftLog first = new ShiftLog();\nfirst.Codes = new string[] { \"A7\", \"B2\" };\nShiftLog second = new ShiftLog();\nsecond.Codes = new string[] { \"B2\", \"A7\" };\nint matches = 0;\nforeach (string firstCode in first.Codes)\n{\n    foreach (string secondCode in second.Codes)\n    {\n        if (firstCode == secondCode) matches++;\n    }\n}\nConsole.WriteLine($\"Matches: {matches}\");\n\nclass ShiftLog\n{\n    public string[] Codes = new string[0];\n}\n",
+  "explanation": "Каждый объект `ShiftLog` хранит собственный массив кодов; вложенный перебор считает общие значения.",
+  "difficulty": "medium"
+}
