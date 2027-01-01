@@ -11,11 +11,11 @@ test("Delta joins after lesson 11 and fits the mobile portrait", async ({ page }
     if (lesson.story) delete lesson.story.lines;
     await route.fulfill({ response, json: lesson });
   });
-  await page.goto("/learn/csharp-basic/cs-lesson-011");
+  await page.goto("/learn/csharp-basic/methods");
   await expect(page.getByRole("heading", { name: "Методы", exact: true }).first()).toBeVisible();
   await expect(delta).toHaveCount(0);
 
-  await page.goto("/learn/csharp-basic/cs-lesson-012");
+  await page.goto("/learn/csharp-basic/list");
   const portrait = delta.locator(".character-delta");
   await expect(portrait).toBeVisible();
   await expect(portrait).toHaveCSS("width", "48px");
