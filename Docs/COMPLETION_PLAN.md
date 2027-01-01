@@ -1471,12 +1471,14 @@ graph LR
   Источник: `https://learn.microsoft.com/dotnet/api/system.collections.generic.queue-1`. Связь: `cs-lesson-012`.
   **done (01.01.2027):** статья и пример прошли автоматические проверки; материал оставлен черновиком, редакторское
   ревью не проводилось.
-- [ ] `Junie Lite / Luna` **JL-043 — Статья «Стек Stack<T> в C#».**
+- [x] `Junie Lite / Luna` **JL-043 — Статья «Стек Stack<T> в C#».** [Результат](STATUS.md)
   Папка: `content/articles/csharp-stack`, id `kb-csharp-stack`, теги `csharp`, `collections`. Раздел: Коллекции
   (CF-269).
   Факты: LIFO; `Push`, `Pop`, `Peek`, `TryPop`.
   Пример: отмена действий.
   Источник: `https://learn.microsoft.com/dotnet/api/system.collections.generic.stack-1`. Связь: `cs-lesson-012`.
+  **done (01.01.2027):** статья и пример прошли автоматические проверки; материал оставлен черновиком, редакторское
+  ревью не проводилось.
 - [ ] `Junie Lite / Luna` **JL-044 — Статья «Связный список LinkedList<T> в C#».**
   Папка: `content/articles/csharp-linked-list`, id `kb-csharp-linked-list`, теги `csharp`, `collections`. Раздел:
   Коллекции (CF-269).
