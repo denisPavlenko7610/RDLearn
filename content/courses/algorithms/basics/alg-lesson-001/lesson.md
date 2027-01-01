@@ -110,6 +110,48 @@ Console.WriteLine(sum);
 Когда цикл ошибается на единицу, опытные разработчики рисуют таблицу из трёх строк. На собеседовании делают то же самое вслух: берут маленький пример и идут по шагам. За это ставят плюс, даже если в коде потом нашлась описка.
 ```
 
+## Какие индексы попадут в таблицу
+
+```compare csharp
+int[] readings = { 4, 7, 2 };
+int total = 0;
+for (int i = 0; i < readings.Length; i++)
+    total += readings[i];
+=== python
+readings = [4, 7, 2]
+total = 0
+for i, value in enumerate(readings):
+    total += value
+> enumerate даёт индекс и показание вместе. После шага с индексом 1 сумма равна 11.
+=== javascript typescript
+const readings = [4, 7, 2];
+let total = 0;
+for (let i = 0; i < readings.length; i++)
+    total += readings[i];
+> При длине 3 последний индекс равен 2. В таблице получатся три суммы — 4, 11 и 13.
+=== java
+for (int i = 0; i < readings.length; i++) total += readings[i];
+> У массива length — поле. Граница остаётся строгой.
+=== c cpp
+for (int i = 0; i < count; ++i) total += readings[i];
+> Здесь count — число элементов. Передай его вместе с массивом.
+=== php
+foreach ($readings as $i => $value) $total += $value;
+> У обычного списка ключи идут от нуля. В таблицу записывай фактический ключ.
+=== go
+for i := range readings { total += readings[i] }
+> При одной переменной range выдаёт индексы среза.
+=== kotlin
+for (i in readings.indices) total += readings[i]
+> indices содержит только допустимые индексы массива.
+=== swift
+for i in readings.indices { total += readings[i] }
+> Последний индекс массива на единицу меньше count.
+=== rust
+for (i, value) in readings.iter().enumerate() { total += *value; }
+> В паре лежат индекс и ссылка на число. Для суммы читаем число по ссылке.
+```
+
 ## Что запомнить
 
 - Трассировка — таблица переменных после каждого шага.

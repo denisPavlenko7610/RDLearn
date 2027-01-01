@@ -119,6 +119,50 @@ foreach (int id in ids)
 Страница открывалась мгновенно, пока заказов было сто. Через год их сто тысяч, и двойной цикл думает минуту. Поэтому на ревью спрашивают: «А сколько тут бывает строк?» Если навсегда десять, пусть остаётся простой цикл.
 ```
 
+## Как заметить повтор
+
+```compare csharp
+var seen = new System.Collections.Generic.HashSet<int> { 7 };
+bool repeat = !seen.Add(7);
+=== python
+seen = {7}
+repeat = 7 in seen
+seen.add(7)
+> Метод add возвращает None. Проверяй наличие до вставки.
+=== javascript typescript
+const seen = new Set([7]);
+const repeat = seen.has(7);
+seen.add(7);
+> Метод add возвращает само множество. Для проверки повтора нужен has.
+=== java
+boolean repeat = !seen.add(id);
+> У HashSet вставка уже известного ключа возвращает false.
+=== kotlin
+val repeat = !seen.add(id)
+> Вставка в MutableSet сообщает, изменилось ли множество.
+=== cpp
+bool repeat = !seen.insert(id).second;
+> Для std::unordered_set второй элемент результата сообщает об успешной вставке.
+=== c
+int repeat = seen[id];
+seen[id] = 1;
+> Для небольших целых id от 0 до N − 1 подойдёт обнулённый массив из N отметок. Память зависит от диапазона.
+=== php
+$repeat = isset($seen[$id]);
+$seen[$id] = true;
+> Целый id служит ключом, а значением всегда будет true.
+=== go
+repeat := seen[id]
+seen[id] = true
+> В созданной map[int]bool отсутствующий ключ даёт false.
+=== swift
+let repeated = !seen.insert(id).inserted
+> Поле inserted у результата Set показывает, появился ли новый элемент.
+=== rust
+let repeated = !seen.insert(id);
+> HashSet возвращает false для повтора. Проверка совмещена со вставкой.
+```
+
 ## Что запомнить
 
 - Big O описывает рост числа операций, а не секунды.
