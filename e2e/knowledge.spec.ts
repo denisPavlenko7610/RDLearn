@@ -266,7 +266,7 @@ test('article comparisons switch code and notes locally without changing the sav
     await page.goto('/settings');
     await page.locator('.language-picker input[value="none"]').check();
     await page.goto('/knowledge/' + slug);
-    await expect(page.getByRole('heading', {name: 'Вывести текст и переменную'})).toBeVisible();
+    await expect(page.getByRole('heading', {name: manifest.title, exact: true})).toBeVisible();
     await expect(page.locator('.lesson-compare, .lesson-compare-offer')).toHaveCount(0);
     await page.goto('/settings');
     const python = page.locator('.language-picker input[value="python"]');

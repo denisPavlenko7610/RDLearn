@@ -710,12 +710,12 @@ test("a character stays beside the learner and reacts to the code", async ({page
     await expect(companion).toBeInViewport();
 
     await page.goto("/practice/cs-ex-005");
-    await expect(companion).toHaveAttribute("data-speaker", "kai");
+    await expect(companion).toHaveAttribute("data-speaker", "iona");
     const checkButton = page.getByRole("button", {name: /Проверить/});
     await expect(checkButton).toBeEnabled({timeout: 360_000});
     await checkButton.click();
     await expect(page.locator(".result-state")).toHaveText("ОШИБКА КОМПИЛЯЦИИ");
-    await expect(line).toHaveText("Сборка не прошла. Город в безопасности.");
+    await expect(line).toHaveText("Компилятор не смог это прочитать. Мне такие рукописи тоже попадаются.");
 
     await page.setViewportSize({width: 390, height: 844});
     await expect(companion).toBeInViewport();

@@ -5,13 +5,15 @@ test("the new station crew uses the same portrait layout as existing characters"
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const cases = [
-    ["/practice/cs-ex-001", "mira"],
-    ["/practice/cs-ex-007", "zoya"],
-    ["/practice/cs-ex-008", "timur"],
-  ] as const;
-  for (const [route, name] of cases) {
-    await page.goto(route);
+  // Authored dialogue takes precedence over the exercise number.
+  for (const name of ["mira", "zoya", "timur"]) {
+    await page.route("**/api/v1/exercises/cs-ex-001", async (route) => {
+      const response = await route.fetch();
+      const exercise = await response.json();
+      exercise.lesson.storyLines[0].speaker = name;
+      await route.fulfill({ response, json: exercise });
+    }, { times: 1 });
+    await page.goto("/practice/cs-ex-001");
     const portrait = page.locator(
       `.companion[data-speaker="${name}"] .character-${name}`,
     );

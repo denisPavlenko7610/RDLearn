@@ -4,6 +4,13 @@ test("Delta joins after lesson 11 and fits the mobile portrait", async ({ page }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const delta = page.locator(".companion[data-speaker=delta]");
+  // Test the default rotation without overriding it with an authored speaker.
+  await page.route("**/api/v1/lessons/csharp-basic/*", async (route) => {
+    const response = await route.fetch();
+    const lesson = await response.json();
+    if (lesson.story) delete lesson.story.lines;
+    await route.fulfill({ response, json: lesson });
+  });
   await page.goto("/learn/csharp-basic/cs-lesson-011");
   await expect(page.getByRole("heading", { name: "Методы", exact: true }).first()).toBeVisible();
   await expect(delta).toHaveCount(0);
