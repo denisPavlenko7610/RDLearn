@@ -14,6 +14,7 @@ public sealed class WebPagesIntegrationTests : IDisposable
 	{
 		WritePage("index.html", "shell");
 		WritePage("learn/index.html", "catalog");
+		WritePage("knowledge/index.html", "knowledge catalog");
 		WritePage("learn/test-course/test-lesson/index.html", "lesson text");
 		factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.UseWebRoot(webRoot));
 	}
@@ -22,6 +23,8 @@ public sealed class WebPagesIntegrationTests : IDisposable
 	[InlineData("/", "shell")]
 	[InlineData("/learn", "catalog")]
 	[InlineData("/learn/", "catalog")]
+	[InlineData("/knowledge", "knowledge catalog")]
+	[InlineData("/knowledge/test-article", "shell")]
 	[InlineData("/learn/test-course/test-lesson", "lesson text")]
 	[InlineData("/learn/test-course/test-lesson/", "lesson text")]
 	[InlineData("/playground", "shell")]

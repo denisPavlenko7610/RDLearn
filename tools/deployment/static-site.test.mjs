@@ -20,13 +20,18 @@ test("client routes match the ASP.NET host", () => {
     "utf8",
   );
   const list = program.match(
-    /foreach \((?:var|string) clientRoute in new\[\]\s*\{([^}]*)\}/,
+    /foreach \((?:var|string) clientRoute in new\[\]\s*\{([\s\S]*?)\}\)/,
   );
   assert.ok(list, "The client route list was not found in Program.cs.");
+  const generatedStaticRoutes = new Set(["/knowledge", "/knowledge/{slug}"]);
   assert.deepEqual(
-    [...list[1].matchAll(/"([^"]+)"/g)].map(([, route]) => route),
+    [...list[1].matchAll(/"([^"]+)"/g)]
+      .map(([, route]) => route)
+      .filter((route) => !generatedStaticRoutes.has(route)),
     clientRoutes,
   );
+  assert.ok([...list[1].matchAll(/"([^"]+)"/g)].some(([, route]) => route === "/knowledge"));
+  assert.ok([...list[1].matchAll(/"([^"]+)"/g)].some(([, route]) => route === "/knowledge/{slug}"));
 });
 
 test("exercises share a fixed number of files that the pages know how to find", (t) => {
@@ -96,6 +101,27 @@ test("nested pages become extensionless files and unknown paths get a 404 page",
   assert.equal(read("404.html"), "shell");
   assert.doesNotMatch(read("api/404.html"), /shell/);
   assert.doesNotMatch(read("assets/404.html"), /shell/);
+});
+
+test("article API routes resolve to exported JSON assets", (t) => {
+  const directory = mkdtempSync(path.join(os.tmpdir(), "rdlearn-articles-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const source = path.join(directory, "source");
+  const target = path.join(directory, "target");
+  const articleCatalog = '{"schemaVersion":1,"articles":[]}';
+  const article = '{"schemaVersion":1,"slug":"article"}';
+  mkdirSync(path.join(source, "content", "articles"), { recursive: true });
+  writeFileSync(path.join(source, "index.html"), "shell");
+  writeFileSync(path.join(source, "content", "articles.json"), articleCatalog);
+  writeFileSync(path.join(source, "content", "articles", "article.json"), article);
+
+  buildStaticSite(source, target);
+
+  const redirects = readFileSync(path.join(target, "_redirects"), "utf8");
+  assert.match(redirects, /^\/api\/v1\/articles \/content\/articles.json 200$/m);
+  assert.match(redirects, /^\/api\/v1\/articles\/:slug \/content\/articles\/:slug.json 200$/m);
+  assert.equal(readFileSync(path.join(target, "content", "articles.json"), "utf8"), articleCatalog);
+  assert.equal(readFileSync(path.join(target, "content", "articles", "article.json"), "utf8"), article);
 });
 
 test("/support is published only with a Donatello address", (t) => {

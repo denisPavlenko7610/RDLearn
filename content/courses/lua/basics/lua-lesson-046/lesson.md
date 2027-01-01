@@ -73,6 +73,63 @@ os.exit()
 > Сценарий описывает поведение, а границы ставит хост.
 ```
 
+```compare lua
+local function run(script)
+    script("A")
+end
+run(print)
+=== python
+def run(script):
+    script("A")
+run(print)
+> Хост передаёт сценарию имя двери A. В Lua запись run(print) передаёт саму функцию, а вызывает её уже хост.
+=== javascript
+const run = script => script("A");
+run(console.log);
+> Хост передаёт сценарию имя двери A. В Lua запись run(print) передаёт саму функцию, а вызывает её уже хост.
+=== typescript
+const run = (script: (s: string) => void) => script("A");
+run(console.log);
+> Хост передаёт сценарию имя двери A. В Lua запись run(print) передаёт саму функцию, а вызывает её уже хост.
+=== java
+java.util.function.Consumer<java.util.function.Consumer<String>> run =
+    script -> script.accept("A");
+run.accept(System.out::println);
+> Хост передаёт сценарию имя двери A. В Lua запись run(print) передаёт саму функцию, а вызывает её уже хост.
+=== csharp
+void Run(Action<string> script) => script("A");
+Run(Console.WriteLine);
+> Хост передаёт сценарию имя двери A. В Lua запись run(print) передаёт саму функцию, а вызывает её уже хост.
+=== cpp
+auto run = [](auto script) { script("A"); };
+run([](const char* s) { std::cout << s << "\n"; });
+> Хост передаёт сценарию имя двери A. В Lua запись run(print) передаёт саму функцию, а вызывает её уже хост.
+=== c
+int (*script)(const char*) = puts;
+script("A");
+> В C указатель script хранит адрес puts. В Lua хост получает функцию через параметр script и так же вызывает её со строкой.
+=== php
+$run = function (callable $script) { $script("A"); };
+$run(function ($s) { echo $s, PHP_EOL; });
+> Хост передаёт сценарию имя двери A. В Lua запись run(print) передаёт саму функцию, а вызывает её уже хост.
+=== go
+run := func(script func(string)) { script("A") }
+run(func(s string) { fmt.Println(s) })
+> Хост передаёт сценарию имя двери A. В Lua запись run(print) передаёт саму функцию, а вызывает её уже хост.
+=== kotlin
+fun runScript(script: (String) -> Unit) { script("A") }
+runScript { println(it) }
+> Хост передаёт сценарию имя двери A. В Lua запись run(print) передаёт саму функцию, а вызывает её уже хост.
+=== swift
+func run(_ script: (String) -> Void) { script("A") }
+run { print($0) }
+> Хост передаёт сценарию имя двери A. В Lua запись run(print) передаёт саму функцию, а вызывает её уже хост.
+=== rust
+fn run(script: fn(&str)) { script("A"); }
+run(|s| println!("{}", s));
+> Хост передаёт сценарию имя двери A. В Lua запись run(print) передаёт саму функцию, а вызывает её уже хост.
+```
+
 ```work
 Почему выбирают именно Lua
 Движок на C++ собирается полчаса, а сценарий меняется мгновенно. Весит Lua меньше мегабайта и легко встраивается. Поэтому он живёт в играх, в Redis, в nginx, в роутерах и в Neovim.

@@ -1,6 +1,7 @@
 import type {Bookmark} from '../../infrastructure/progress/database';
 import {messages} from '../../locales/index.ts';
 import {exercisePath, lessonPath, type CoursePackage} from '../content/preview-content.ts';
+import type {ArticleSummary} from '../knowledge/knowledge-catalog.ts';
 
 export interface BookmarkListItem {
     targetType: Bookmark['targetType'];
@@ -15,6 +16,7 @@ export interface BookmarkListItem {
 export function resolveBookmarkItems(
     bookmarks: readonly Bookmark[],
     courses: readonly CoursePackage[],
+    articles: readonly ArticleSummary[] = [],
 ): BookmarkListItem[] {
     const lessons = new Map<
         string,
@@ -28,6 +30,7 @@ export function resolveBookmarkItems(
             exercise: CoursePackage['modules'][number]['lessons'][number]['exercises'][number];
         }
     >();
+    const articlesById = new Map(articles.map(article => [article.id, article]));
 
     for (const course of courses) {
         for (const module of course.modules) {
@@ -67,12 +70,21 @@ export function resolveBookmarkItems(
                 };
             }
 
-            return {
-                ...bookmark,
-                typeLabel: messages.bookmarks.typeLabels.article,
-                title: messages.bookmarks.unavailableArticle,
-                detail: messages.bookmarks.articlesUnavailable,
-                href: null,
-            };
+            const article = articlesById.get(bookmark.targetId);
+            return article
+                ? {
+                      ...bookmark,
+                      typeLabel: messages.bookmarks.typeLabels.article,
+                      title: article.title,
+                      detail: article.description,
+                      href: '/knowledge/' + encodeURIComponent(article.slug),
+                  }
+                : {
+                      ...bookmark,
+                      typeLabel: messages.bookmarks.typeLabels.article,
+                      title: messages.bookmarks.unavailableArticle,
+                      detail: messages.bookmarks.articlesUnavailable,
+                      href: null,
+                  };
         });
 }

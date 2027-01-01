@@ -90,6 +90,64 @@ end
 > Правила переезжают без правок. Если пришлось менять и их, значит, внутри спрятан вызов старого хоста.
 ```
 
+```compare lua
+local function alert(pressure)
+    return pressure > 8
+end
+if alert(9) then print("alarm") end
+=== python
+def alert(pressure):
+    return pressure > 8
+if alert(9):
+    print("alarm")
+> Правило получает только давление и возвращает ответ. При смене хоста вывод можно заменить отправкой сигнала, сохранив порог 8.
+=== javascript
+const alertNeeded = pressure => pressure > 8;
+if (alertNeeded(9)) console.log("alarm");
+> Правило получает только давление и возвращает ответ. При смене хоста вывод можно заменить отправкой сигнала, сохранив порог 8.
+=== typescript
+const alertNeeded = (pressure: number) => pressure > 8;
+if (alertNeeded(9)) console.log("alarm");
+> Правило получает только давление и возвращает ответ. При смене хоста вывод можно заменить отправкой сигнала, сохранив порог 8.
+=== java
+java.util.function.IntPredicate alert = pressure -> pressure > 8;
+if (alert.test(9)) System.out.println("alarm");
+> Правило получает только давление и возвращает ответ. При смене хоста вывод можно заменить отправкой сигнала, сохранив порог 8.
+=== csharp
+bool Alert(int pressure) => pressure > 8;
+if (Alert(9)) Console.WriteLine("alarm");
+> Правило получает только давление и возвращает ответ. При смене хоста вывод можно заменить отправкой сигнала, сохранив порог 8.
+=== cpp
+auto alert = [](int pressure) { return pressure > 8; };
+if (alert(9)) std::cout << "alarm\n";
+> Правило получает только давление и возвращает ответ. При смене хоста вывод можно заменить отправкой сигнала, сохранив порог 8.
+=== c
+int pressure = 9;
+int alert = pressure > 8;
+if (alert) puts("alarm");
+> Правило получает только давление и возвращает ответ. При смене хоста вывод можно заменить отправкой сигнала, сохранив порог 8.
+=== php
+$alert = fn(int $pressure) => $pressure > 8;
+if ($alert(9)) echo "alarm", PHP_EOL;
+> Правило получает только давление и возвращает ответ. При смене хоста вывод можно заменить отправкой сигнала, сохранив порог 8.
+=== go
+alert := func(pressure int) bool { return pressure > 8 }
+if alert(9) { fmt.Println("alarm") }
+> Правило получает только давление и возвращает ответ. При смене хоста вывод можно заменить отправкой сигнала, сохранив порог 8.
+=== kotlin
+fun alert(pressure: Int) = pressure > 8
+if (alert(9)) println("alarm")
+> Правило получает только давление и возвращает ответ. При смене хоста вывод можно заменить отправкой сигнала, сохранив порог 8.
+=== swift
+func alert(_ pressure: Int) -> Bool { pressure > 8 }
+if alert(9) { print("alarm") }
+> Правило получает только давление и возвращает ответ. При смене хоста вывод можно заменить отправкой сигнала, сохранив порог 8.
+=== rust
+fn alert(pressure: i32) -> bool { pressure > 8 }
+if alert(9) { println!("alarm"); }
+> Правило получает только давление и возвращает ответ. При смене хоста вывод можно заменить отправкой сигнала, сохранив порог 8.
+```
+
 ```work
 Проверяют умение, а не имя
 Вместо «если версия 5.1» пишут `local unpack = table.unpack or unpack`. Такая строка переживёт и следующую версию. Все различия собирают в одном файле `compat.lua`, чтобы остальной код о них не знал.

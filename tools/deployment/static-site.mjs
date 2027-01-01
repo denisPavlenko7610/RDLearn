@@ -42,8 +42,10 @@ function supportRoutes(source) {
 
 /** The same content paths as in ASP.NET, answered with the prebuilt JSON. */
 const redirects = `/api/v1/courses /content/courses.json 200
+/api/v1/articles /content/articles.json 200
 /api/v1/exercises /content/exercises.json 200
 /api/v1/courses/:id /content/courses/:id.json 200
+/api/v1/articles/:slug /content/articles/:slug.json 200
 /api/v1/lessons/:course/:lesson /content/lessons/:course/:lesson.json 200
 /directions/fullstack-dotnet /directions/backend-dotnet 301
 /practice/* /playground 200

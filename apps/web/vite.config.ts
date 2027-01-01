@@ -5,7 +5,7 @@ import {defineConfig, loadEnv} from 'vite';
 import {parseAnalyticsConfig} from './src/infrastructure/analytics/analytics-config.ts';
 import {cspOrigin, pagesHeaders, versionedViteAssets, webSecurityHeaders} from '../../tools/deployment/vite-headers.ts';
 import {thirdPartyLicensesPlugin} from '../../tools/deployment/third-party-licenses.ts';
-import {lessonPreviewManifest} from '../../tools/content/preview-manifest.ts';
+import {hasVisibleArticles, lessonPreviewManifest} from '../../tools/content/preview-manifest.ts';
 
 export default defineConfig(({mode}) => {
     const env = loadEnv(mode, process.cwd());
@@ -19,7 +19,12 @@ export default defineConfig(({mode}) => {
     const versionedAssets = versionedViteAssets('assets/immutable');
 
     return {
-        define: {__SUPPORT_URL__: JSON.stringify(supportUrl)},
+        define: {
+            __SUPPORT_URL__: JSON.stringify(supportUrl),
+            __KNOWLEDGE_URL__: JSON.stringify(
+                hasVisibleArticles(process.env.RDLEARN_INCLUDE_DRAFTS === '1') ? '/knowledge' : '',
+            ),
+        },
         plugins: [
             react(),
             pagesHeaders(headers, [versionedAssets.cachePath]),

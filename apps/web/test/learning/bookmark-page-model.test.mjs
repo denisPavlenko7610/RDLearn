@@ -79,3 +79,35 @@ test('keeps unavailable and not-yet-supported bookmarks visible without broken l
         ],
     );
 });
+
+test('resolves a saved public article to its knowledge page', () => {
+    const articles = [
+        {
+            id: 'kb-csharp-hashset',
+            slug: 'csharp-hashset',
+            title: 'Множество HashSet<T> в C#',
+            description: 'Коллекция уникальных значений.',
+            tags: ['csharp', 'collections'],
+            aliases: ['HashSet C#'],
+        },
+    ];
+
+    const [item] = resolveBookmarkItems(
+        [{targetType: 'article', targetId: 'kb-csharp-hashset', createdAt: 30}],
+        [],
+        articles,
+    );
+
+    assert.deepEqual(
+        {
+            title: item.title,
+            detail: item.detail,
+            href: item.href,
+        },
+        {
+            title: 'Множество HashSet<T> в C#',
+            detail: 'Коллекция уникальных значений.',
+            href: '/knowledge/csharp-hashset',
+        },
+    );
+});

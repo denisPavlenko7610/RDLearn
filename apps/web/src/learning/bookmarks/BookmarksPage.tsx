@@ -8,27 +8,48 @@ import {messages} from '../../locales/index.ts';
 import type {Bookmark, ProgressDatabase} from '../../infrastructure/progress/database';
 import {resolveBookmarkItems, type BookmarkListItem} from './bookmark-page-model';
 import type {CourseManifest, CoursePackage} from '../content/preview-content';
+import type {ArticleCatalog, ArticleSummary} from '../knowledge/knowledge-catalog';
 import './bookmarks-page.css';
 
 type BookmarksState = {status: 'loading'} | {status: 'error'} | {status: 'ready'; items: BookmarkListItem[]};
 
-async function loadBookmarks(database: ProgressDatabase): Promise<BookmarkListItem[]> {
-    const bookmarks: Bookmark[] = await database.bookmarks.orderBy('createdAt').toArray();
-    if (bookmarks.length === 0) return [];
-
+async function loadPublishedCourses(): Promise<CoursePackage[]> {
     const manifestResponse = await fetch('/api/v1/courses');
     if (!manifestResponse.ok) throw new Error('Course catalog request failed.');
     const manifest = (await manifestResponse.json()) as CourseManifest;
     const publishedCourses = manifest.courses.filter(course => course.availability !== 'in-preparation');
-    const courses = await Promise.all(
+    return Promise.all(
         publishedCourses.map(async course => {
             const response = await fetch('/api/v1/courses/' + encodeURIComponent(course.id));
             if (!response.ok) throw new Error('Course package request failed.');
             return (await response.json()) as CoursePackage;
         }),
     );
+}
 
-    return resolveBookmarkItems(bookmarks, courses);
+async function loadArticleSummaries(): Promise<ArticleSummary[]> {
+    try {
+        const response = await fetch('/api/v1/articles');
+        if (!response.ok) return [];
+        const catalog = (await response.json()) as ArticleCatalog;
+        return catalog.articles;
+    } catch {
+        return [];
+    }
+}
+
+async function loadBookmarks(database: ProgressDatabase): Promise<BookmarkListItem[]> {
+    const bookmarks: Bookmark[] = await database.bookmarks.orderBy('createdAt').toArray();
+    if (bookmarks.length === 0) return [];
+
+    const needsCourses = bookmarks.some(({targetType}) => targetType !== 'article');
+    const needsArticles = bookmarks.some(({targetType}) => targetType === 'article');
+    const [courses, articles] = await Promise.all([
+        needsCourses ? loadPublishedCourses() : Promise.resolve([] as CoursePackage[]),
+        needsArticles ? loadArticleSummaries() : Promise.resolve([] as ArticleSummary[]),
+    ]);
+
+    return resolveBookmarkItems(bookmarks, courses, articles);
 }
 
 export function BookmarksPage() {

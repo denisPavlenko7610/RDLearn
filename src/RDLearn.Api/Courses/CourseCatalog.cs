@@ -79,4 +79,40 @@ public sealed class CourseCatalog(ICourseContentSource contentSource) : ICourseC
 			? CourseContentResult.Success(exercise)
 			: CourseContentResult.Failure(CourseContentError.ExerciseNotFound);
 	}
+
+	public async Task<CourseContentResult> GetArticleCatalogAsync(CancellationToken cancellationToken)
+	{
+		Stream? catalog = await contentSource.OpenArticleCatalogAsync(cancellationToken);
+		return catalog is not null
+			? CourseContentResult.Success(catalog)
+			: CourseContentResult.Failure(CourseContentError.ArticleCatalogUnavailable);
+	}
+
+	public async Task<CourseContentResult> GetArticleAsync(string slug, CancellationToken cancellationToken)
+	{
+		Stream? catalog = await contentSource.OpenArticleCatalogAsync(cancellationToken);
+		if (catalog is null)
+		{
+			return CourseContentResult.Failure(CourseContentError.ArticleCatalogUnavailable);
+		}
+
+		bool articleIsListed;
+		await using (catalog)
+		{
+			using JsonDocument document = await JsonDocument.ParseAsync(catalog, cancellationToken: cancellationToken);
+			articleIsListed = document.RootElement.GetProperty("articles")
+				.EnumerateArray()
+				.Any(article => string.Equals(article.GetProperty("slug").GetString(), slug, StringComparison.Ordinal));
+		}
+
+		if (!articleIsListed)
+		{
+			return CourseContentResult.Failure(CourseContentError.ArticleNotFound);
+		}
+
+		Stream? articleContent = await contentSource.OpenArticleAsync(slug, cancellationToken);
+		return articleContent is not null
+			? CourseContentResult.Success(articleContent)
+			: CourseContentResult.Failure(CourseContentError.ArticleUnavailable);
+	}
 }

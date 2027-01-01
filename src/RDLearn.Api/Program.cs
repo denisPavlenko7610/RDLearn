@@ -128,9 +128,21 @@ exercises.MapGet(
 		MapContentResult(await catalog.GetExerciseAsync(id, cancellationToken))
 );
 
+RouteGroupBuilder articles = app.MapGroup("/api/v1/articles");
+articles.MapGet(
+	"",
+	async (ICourseCatalog catalog, CancellationToken cancellationToken) =>
+		MapContentResult(await catalog.GetArticleCatalogAsync(cancellationToken))
+);
+articles.MapGet(
+	"/{slug}",
+	async (string slug, ICourseCatalog catalog, CancellationToken cancellationToken) =>
+		MapContentResult(await catalog.GetArticleAsync(slug, cancellationToken))
+);
+
 // These pages have no generated HTML of their own.
 foreach (string clientRoute in new[]
-	{ "/start", "/practice", "/playground", "/progress", "/bookmarks", "/review", "/settings", "/projects", "/about", "/privacy", "/licenses", "/whats-new" })
+	{ "/start", "/practice", "/playground", "/progress", "/bookmarks", "/review", "/settings", "/projects", "/knowledge", "/knowledge/{slug}", "/about", "/privacy", "/licenses", "/whats-new" })
 {
 	app.MapFallbackToFile(clientRoute, "index.html");
 }
@@ -185,6 +197,11 @@ static IResult MapContentResult(CourseContentResult result)
 		CourseContentError.ExerciseCatalogUnavailable =>
 			(StatusCodes.Status503ServiceUnavailable, "Exercise catalog is unavailable"),
 		CourseContentError.ExerciseNotFound => (StatusCodes.Status404NotFound, "Exercise not found"),
+		CourseContentError.ArticleCatalogUnavailable =>
+			(StatusCodes.Status503ServiceUnavailable, "Article catalog is unavailable"),
+		CourseContentError.ArticleNotFound => (StatusCodes.Status404NotFound, "Article not found"),
+		CourseContentError.ArticleUnavailable =>
+			(StatusCodes.Status503ServiceUnavailable, "Article content is unavailable"),
 		_ => throw new InvalidOperationException("Course content result has no content or error.")
 	};
 

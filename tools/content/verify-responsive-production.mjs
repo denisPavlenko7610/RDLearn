@@ -27,6 +27,7 @@ const edgePath =
 const routes = [
   "/",
   "/learn",
+  "/knowledge",
   "/learn/csharp-basic",
   "/learn/csharp-basic/cs-lesson-001",
   "/playground",
@@ -340,6 +341,13 @@ try {
             value?.modules?.includes("1. Основы C#") &&
             value?.lesson === "Вывод в консоль: Console.WriteLine",
           "course module, lesson, and progress at " + width + "px",
+        );
+      }
+      if (route === "/knowledge") {
+        await waitForEvaluation(
+          `document.querySelector('.knowledge-catalog h1')?.textContent?.trim() ?? null`,
+          (value) => value === "Справочник",
+          "knowledge catalog",
         );
       }
       const result = await evaluate(`(() => ({

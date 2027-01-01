@@ -90,6 +90,102 @@ end
 > Глобальная `number` одна на всех, и кнопки запомнят последнее значение. В цикле `for` переменная на каждом шаге новая, там копия не нужна.
 ```
 
+```compare lua
+local n = 0
+local function tick()
+    n = n + 1
+    return n
+end
+print(tick())
+print(tick())
+=== python
+def counter():
+    n = 0
+    def tick():
+        nonlocal n
+        n += 1
+        return n
+    return tick
+tick = counter()
+print(tick())
+print(tick())
+> В Python nonlocal нужен для изменения переменной внешней функции. В Lua достаточно присвоить значение существующему имени без нового local.
+=== javascript
+let n = 0;
+const tick = () => ++n;
+console.log(tick());
+console.log(tick());
+> Функция создана один раз. Оба вызова меняют одну переменную n, поэтому после 1 счётчик выдаёт 2.
+=== typescript
+let n = 0;
+const tick = () => ++n;
+console.log(tick());
+console.log(tick());
+> Функция создана один раз. Оба вызова меняют одну переменную n, поэтому после 1 счётчик выдаёт 2.
+=== java
+int[] n = {0};
+java.util.function.IntSupplier tick = () -> ++n[0];
+System.out.println(tick.getAsInt());
+System.out.println(tick.getAsInt());
+> Лямбда захватывает ссылку на массив, меняется его элемент. В Lua можно менять саму захваченную переменную.
+=== csharp
+int n = 0;
+Func<int> tick = () => ++n;
+Console.WriteLine(tick());
+Console.WriteLine(tick());
+> Функция создана один раз. Оба вызова меняют одну переменную n, поэтому после 1 счётчик выдаёт 2.
+=== cpp
+auto tick = [n = 0]() mutable { return ++n; };
+std::cout << tick() << "\n";
+std::cout << tick() << "\n";
+> Функция создана один раз. Оба вызова меняют одну переменную n, поэтому после 1 счётчик выдаёт 2.
+=== c
+int tick(int *n) { return ++*n; }
+
+int main(void) {
+    int n = 0;
+    printf("%d\n", tick(&n));
+    printf("%d\n", tick(&n));
+}
+> В C адрес общей переменной передаём при вызове явно. В Lua функция запоминает, к какой переменной обращается, при создании.
+=== php
+$n = 0;
+$tick = function () use (&$n) { return ++$n; };
+echo $tick(), PHP_EOL;
+echo $tick(), PHP_EOL;
+> Знак & в use связывает функцию с исходной переменной. В Lua такая связь возникает без отдельного объявления.
+=== go
+n := 0
+tick := func() int {
+    n++
+    return n
+}
+fmt.Println(tick())
+fmt.Println(tick())
+> Функция создана один раз. Оба вызова меняют одну переменную n, поэтому после 1 счётчик выдаёт 2.
+=== kotlin
+var n = 0
+val tick = { ++n }
+println(tick())
+println(tick())
+> Функция создана один раз. Оба вызова меняют одну переменную n, поэтому после 1 счётчик выдаёт 2.
+=== swift
+var n = 0
+let tick = { () -> Int in
+    n += 1
+    return n
+}
+print(tick())
+print(tick())
+> Функция создана один раз. Оба вызова меняют одну переменную n, поэтому после 1 счётчик выдаёт 2.
+=== rust
+let mut n = 0;
+let mut tick = || { n += 1; n };
+println!("{}", tick());
+println!("{}", tick());
+> Функция создана один раз. Оба вызова меняют одну переменную n, поэтому после 1 счётчик выдаёт 2.
+```
+
 ```work
 Кнопки в цикле
 Создаёшь десять кнопок в цикле, и каждая помнит свой номер: в Lua переменная цикла новая на каждом круге. В старом JavaScript все десять помнили последний. Это частый вопрос тем, кто знает оба языка.

@@ -70,11 +70,15 @@ async function waitFor(origin, child) {
 }
 
 function publicPaths() {
-  const names = (directory) =>
-    readdirSync(path.join(webDist, "content", directory), { recursive: true })
+  const assetsDirectory = path.join(webDist, "assets");
+  const names = (directory) => {
+    const root = path.join(webDist, "content", directory);
+    if (!existsSync(root)) return [];
+    return readdirSync(root, { recursive: true })
       .map((name) => name.replaceAll("\\", "/"))
       .filter((name) => name.endsWith(".json"))
       .map((name) => name.slice(0, -".json".length));
+  };
   const pages = readdirSync(webDist, { recursive: true })
     .map((name) => name.replaceAll("\\", "/"))
     .filter((name) => name.endsWith("index.html"))
@@ -82,9 +86,10 @@ function publicPaths() {
   return {
     json: [
       "/api/v1/courses",
+      "/api/v1/articles",
       "/api/v1/exercises",
       // The site keeps several exercises in one file, so /api/v1/exercises/:id exists only in ASP.NET.
-      ...["courses", "lessons"].flatMap((kind) =>
+      ...["courses", "lessons", "articles"].flatMap((kind) =>
         names(kind).map((name) => `/api/v1/${kind}/${name}`),
       ),
     ],
@@ -94,9 +99,11 @@ function publicPaths() {
       "/sitemap.xml",
       "/favicon.svg",
       "/third-party-licenses.txt",
-      ...readdirSync(path.join(webDist, "assets")).map(
-        (name) => `/assets/${name}`,
-      ),
+      ...readdirSync(assetsDirectory, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) =>
+          `/assets/${path.relative(assetsDirectory, path.join(entry.parentPath, entry.name)).replaceAll("\\", "/")}`,
+        ),
     ],
     missingPages: [
       "/unknown",
@@ -105,6 +112,7 @@ function publicPaths() {
     missingData: [
       "/api/v1/unknown",
       "/api/v1/courses/unknown",
+      "/api/v1/articles/unknown",
       "/api/v1/exercises/unknown",
       "/api/v1/lessons/csharp-basic/unknown",
       "/api/v1/lessons/unknown/first-output",

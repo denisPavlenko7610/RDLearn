@@ -12,6 +12,7 @@ import {
     type LessonPreview,
     type PreviewExercise,
 } from '../learning/content/preview-content';
+import type {ArticleCatalog, ArticleDetail} from '../learning/knowledge/knowledge-catalog';
 
 const Practice = lazy(() => import('../practice/pages/Practice'));
 const CourseCatalog = lazy(() => import('../learning/catalog/CourseCatalog').then(m => ({default: m.CourseCatalog})));
@@ -40,6 +41,15 @@ const PrivacyPage = lazy(() => import('../learning/info/InfoPages').then(m => ({
 const LicensesPage = lazy(() => import('../learning/info/InfoPages').then(m => ({default: m.LicensesPage})));
 const WhatsNewPage = lazy(() => import('../learning/info/InfoPages').then(m => ({default: m.WhatsNewPage})));
 const SupportPage = lazy(() => import('../learning/info/InfoPages').then(m => ({default: m.SupportPage})));
+const KnowledgeCatalog = lazy(() =>
+    import('../learning/knowledge/KnowledgeCatalog').then(m => ({default: m.KnowledgeCatalog})),
+);
+const KnowledgeArticlePage = lazy(() =>
+    import('../learning/knowledge/KnowledgeArticlePage').then(m => ({default: m.KnowledgeArticlePage})),
+);
+const MissingKnowledgeArticle = lazy(() =>
+    import('../learning/knowledge/KnowledgeArticlePage').then(m => ({default: m.MissingKnowledgeArticle})),
+);
 
 /** Lessons once had their ids in the address; saved links still open them. */
 function OldLessonAddress({courseId, lessonId}: {courseId: string; lessonId: string}) {
@@ -86,6 +96,26 @@ export default function resolveRoute(path: string) {
     }
     if (path === '/settings') return <SettingsPage />;
     if (path === '/projects') return <ProjectsPage />;
+    if (path === '/knowledge') {
+        return (
+            <ContentRoute<ArticleCatalog>
+                url="/api/v1/articles"
+                render={({articles}) => <KnowledgeCatalog articles={articles} />}
+            />
+        );
+    }
+    const knowledgeArticleMatch = /^\/knowledge\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);
+    if (knowledgeArticleMatch) {
+        return (
+            <ContentRoute<ArticleDetail>
+                url={'/api/v1/articles/' + knowledgeArticleMatch[1]}
+                missing={<MissingKnowledgeArticle />}
+                fallbackHref="/knowledge"
+                fallbackLabel={messages.knowledge.title}
+                render={article => <KnowledgeArticlePage article={article} />}
+            />
+        );
+    }
     if (path === '/about') return <AboutPage />;
     if (path === '/privacy') return <PrivacyPage />;
     if (path === '/licenses') return <LicensesPage />;

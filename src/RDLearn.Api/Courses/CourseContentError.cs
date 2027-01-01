@@ -7,5 +7,8 @@ public enum CourseContentError
 	PackageUnavailable,
 	LessonNotFound,
 	ExerciseCatalogUnavailable,
-	ExerciseNotFound
+	ExerciseNotFound,
+	ArticleCatalogUnavailable,
+	ArticleNotFound,
+	ArticleUnavailable
 }

@@ -30,6 +30,7 @@ test('configured links point only to existing routes or HTTPS addresses', () => 
                 '',
                 '/learn',
                 '/playground',
+                '/knowledge',
                 '/projects',
                 '/about',
                 '/support',
@@ -45,6 +46,12 @@ test('configured links point only to existing routes or HTTPS addresses', () => 
 test('default footer links to the «Что нового» page', () => {
     const markup = renderToStaticMarkup(createElement(Footer));
     assert.match(markup, /href="\/whats-new">Что нового<\/a>/);
+});
+
+test('default footer hides the knowledge link while the public article catalog is empty', () => {
+    const markup = renderToStaticMarkup(createElement(Footer));
+    assert.equal(siteLinks.find(link => link.label === 'knowledge').href, '');
+    assert.doesNotMatch(markup, /href="\/knowledge"/);
 });
 
 test('support is linked only with a Donatello page address', () => {

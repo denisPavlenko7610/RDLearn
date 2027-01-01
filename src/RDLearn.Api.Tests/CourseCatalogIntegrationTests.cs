@@ -157,6 +157,12 @@ public sealed class CourseCatalogIntegrationTests
 			return ValueTask.FromResult(CreateStream(null));
 		}
 
+		public ValueTask<Stream?> OpenArticleCatalogAsync(CancellationToken cancellationToken) =>
+			ValueTask.FromResult(CreateStream(null));
+
+		public ValueTask<Stream?> OpenArticleAsync(string slug, CancellationToken cancellationToken) =>
+			ValueTask.FromResult(CreateStream(null));
+
 		private static Stream? CreateStream(string? content) =>
 			content is null ? null : new MemoryStream(Encoding.UTF8.GetBytes(content));
 	}

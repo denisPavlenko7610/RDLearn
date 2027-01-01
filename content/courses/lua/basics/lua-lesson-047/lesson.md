@@ -80,6 +80,63 @@ end
 > `type` возвращает строку, поэтому `"function"` пишут в кавычках. Вызов прямо в условии упал бы на отсутствующей функции.
 ```
 
+```compare lua
+local station = {}
+if type(station.open) ~= "function" then
+    print("missing")
+end
+=== python
+station = {}
+if not callable(station.get("open")):
+    print("missing")
+> В Lua чтение отсутствующего поля даёт nil. Проверка типа отсечёт и случай, когда под именем open лежит строка.
+=== javascript
+const station = {};
+if (typeof station.open !== "function") console.log("missing");
+> В Lua чтение отсутствующего поля даёт nil. Проверка типа отсечёт и случай, когда под именем open лежит строка.
+=== typescript
+const station: { open?: () => void } = {};
+if (typeof station.open !== "function") console.log("missing");
+> В Lua чтение отсутствующего поля даёт nil. Проверка типа отсечёт и случай, когда под именем open лежит строка.
+=== java
+var station = new java.util.HashMap<String, Runnable>();
+if (station.get("open") == null) System.out.println("missing");
+> В Lua чтение отсутствующего поля даёт nil. Проверка типа отсечёт и случай, когда под именем open лежит строка.
+=== csharp
+var station = new Dictionary<string, Action>();
+if (!station.TryGetValue("open", out var open) || open is null)
+    Console.WriteLine("missing");
+> В Lua чтение отсутствующего поля даёт nil. Проверка типа отсечёт и случай, когда под именем open лежит строка.
+=== cpp
+void (*openDoor)() = nullptr;
+if (!openDoor) std::cout << "missing\n";
+> Здесь для функции выделено отдельное место. В Lua отсутствующему обработчику соответствует nil при чтении поля таблицы.
+=== c
+void (*openDoor)(void) = NULL;
+if (!openDoor) puts("missing");
+> Здесь для функции выделено отдельное место. В Lua отсутствующему обработчику соответствует nil при чтении поля таблицы.
+=== php
+$station = [];
+if (!is_callable($station["open"] ?? null)) echo "missing", PHP_EOL;
+> В Lua чтение отсутствующего поля даёт nil. Проверка типа отсечёт и случай, когда под именем open лежит строка.
+=== go
+station := map[string]func(){}
+if station["open"] == nil { fmt.Println("missing") }
+> В Lua чтение отсутствующего поля даёт nil. Проверка типа отсечёт и случай, когда под именем open лежит строка.
+=== kotlin
+val station = emptyMap<String, () -> Unit>()
+if (station["open"] == null) println("missing")
+> В Lua чтение отсутствующего поля даёт nil. Проверка типа отсечёт и случай, когда под именем open лежит строка.
+=== swift
+let station: [String: () -> Void] = [:]
+if station["open"] == nil { print("missing") }
+> В Lua чтение отсутствующего поля даёт nil. Проверка типа отсечёт и случай, когда под именем open лежит строка.
+=== rust
+let open_door: Option<fn()> = None;
+if open_door.is_none() { println!("missing"); }
+> Здесь для функции выделено отдельное место. В Lua отсутствующему обработчику соответствует nil при чтении поля таблицы.
+```
+
 ```work
 Документация это список умений
 В новом движке первым делом открывают не учебник, а список функций. И смотрят, с какой версии каждая появилась. Для модов проверяют на месте: `if type(open_all) == "function" then`.
