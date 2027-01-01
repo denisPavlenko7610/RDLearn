@@ -1,7 +1,7 @@
 import {readFile, writeFile} from 'node:fs/promises';
 import {setTimeout as delay} from 'node:timers/promises';
 import {isDeepStrictEqual} from 'node:util';
-import {filters, matchesFilters, acceptsSlice} from './job-filters.mjs';
+import {filters, matchesFilters, acceptsSlice, headlineSearch, isCurrentMeasure, warmingUp} from './job-filters.mjs';
 
 const file = new URL('../../apps/web/public/job-demand.json', import.meta.url);
 const entries = Object.entries(filters).flatMap(([id, candidates]) =>
@@ -17,9 +17,9 @@ const validJobUrl = value => {
         return false;
     }
 };
-const validSearch = (search, filter) => isDeepStrictEqual(search?.filter, filter) && (
+const validSearch = (search, filter, collected) => isDeepStrictEqual(search?.filter, filter) && (
     search.count === null ? search.url === undefined : Number.isSafeInteger(search.count) && search.count >= 0 &&
-        validJobUrl(search.url)
+        isCurrentMeasure(search.date, collected) && validJobUrl(search.url)
 );
 const validSnapshot = snapshot =>
     /^\d{4}-\d{2}-\d{2}$/.test(snapshot?.date) && snapshot.date <= today &&
@@ -29,10 +29,9 @@ const validSnapshot = snapshot =>
         const row = snapshot.directions[id];
         if (row === null) return true;
         if (!Array.isArray(row?.searches) || row.searches.length !== candidates.length ||
-            !row.searches.every((search, index) => validSearch(search, candidates[index]))) return false;
-        const best = row.searches.filter(search => search.count !== null)
-            .reduce((current, search) => !current || search.count > current.count ? search : current, undefined);
-        return best && Number.isSafeInteger(row.count) && row.count === best.count && row.url === best.url &&
+            !row.searches.every((search, index) => validSearch(search, candidates[index], snapshot.date))) return false;
+        const best = headlineSearch(id, row.searches);
+        return best && Number.isSafeInteger(row.count) && row.count === best.count && row.url === best.url && row.date === best.date &&
             isDeepStrictEqual(row.filter, best.filter);
     });
 
@@ -129,28 +128,29 @@ if (process.argv.includes('--production')) {
 }
 
 const searchResults = Object.fromEntries(Object.keys(filters).map(id => [id, Array(filters[id].length)]));
-for (let offset = 0; offset < entries.length; offset += 5) {
+for (let offset = 0; offset < entries.length; offset += 7) {
     // The anonymous limit is 30 units per minute. Each statistics call uses two.
-    if (offset > 0 && offset % 10 === 0) await delay(65_000);
-    const batch = entries.slice(offset, offset + 5);
+    if (offset > 0 && offset % 14 === 0) await delay(65_000);
+    const batch = entries.slice(offset, offset + 7);
     const results = await Promise.all(batch.map(async ({id, filter, index}) => {
         try {
             const endpoint = 'https://alion.io/mcp/rest/market_stats?' + new URLSearchParams(filter);
             let result = await json(endpoint, true);
-            if (result.demand?.open_jobs == null && result.partial) {
+            if (warmingUp(result) || (result.demand?.open_jobs == null && result.partial)) {
                 await delay(65_000);
                 result = await json(endpoint, true);
             }
             const count = result.demand?.open_jobs;
             const url = result.cite?.url;
-            if (result.cite?.as_of !== today ||
+            const date = result.cite?.as_of;
+            if (!isCurrentMeasure(date, today) ||
                 !acceptsSlice(filter, result) ||
                 !Number.isSafeInteger(count) || count < 0) {
                 throw new Error(JSON.stringify({filters: result.filters_applied, warnings: result.warnings, count, url}));
             }
             const {n, p50} = result.time_to_fill_days ?? {};
             const measured = Number.isSafeInteger(n) && n >= 30 && Number.isSafeInteger(p50) && p50 >= 0;
-            return [id, index, measured ? {filter, count, url, medianDays: p50, closed: n} : {filter, count, url}];
+            return [id, index, measured ? {filter, count, url, date, medianDays: p50, closed: n} : {filter, count, url, date}];
         } catch (error) {
             if (error.message === 'Daily Alion quota exhausted') {
                 if (process.env.GITHUB_EVENT_NAME === 'push' && validSnapshot(previous)) {
@@ -167,8 +167,7 @@ for (let offset = 0; offset < entries.length; offset += 5) {
 }
 const directions = Object.fromEntries(Object.entries(filters).map(([id]) => {
     const searches = searchResults[id];
-    const best = searches.filter(search => search.count !== null)
-        .reduce((current, search) => !current || search.count > current.count ? search : current, undefined);
+    const best = headlineSearch(id, searches);
     return [id, best ? {...best, searches} : null];
 }));
 const timingChecked = Object.values(directions).some(row => row?.searches.some(search => search.medianDays != null));

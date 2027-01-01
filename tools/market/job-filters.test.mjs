@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
 import {test} from 'node:test';
-import {acceptsSlice, filters, matchesFilters} from './job-filters.mjs';
+import {acceptsSlice, filters, matchesFilters, headlineSearch, isCurrentMeasure} from './job-filters.mjs';
 import snapshot from '../../apps/web/public/job-demand.json' with {type: 'json'};
 
 test('all career tracks have multiple searches and Fullstack tracks include their technologies', async () => {
@@ -15,14 +15,20 @@ test('all career tracks have multiple searches and Fullstack tracks include thei
     assert.deepEqual(Object.keys(filters).sort(), Object.keys(titles).sort());
     for (const [id, title] of Object.entries(titles)) {
         assert.ok(filters[id].length >= 2, id);
-        assert.ok(filters[id].every(filter => !filter.role), id);
-        if (/^Fullstack /i.test(title) && filters[id][0].technology) {
-            assert.ok(title.includes(filters[id][0].technology), id);
+
+        if (/^Fullstack /i.test(title)) {
+            assert.ok(filters[id].every(filter => !filter.role), id);
+            assert.ok(filters[id][0].technology && title.includes(filters[id][0].technology), id);
+            const technology = {filter: filters[id][0], count: 41};
+            const text = {filter: filters[id][1], count: 70};
+            assert.equal(headlineSearch(id, [technology, text]), technology);
+            assert.equal(headlineSearch(id, [{...technology, count: null}, text]), undefined);
+            assert.equal(headlineSearch(id, [{...technology, count: 0}, text]).count, 0);
         }
     }
     assert.deepEqual(filters['backend-dotnet'][0], {technology: '.NET'});
     assert.ok(filters['backend-dotnet'].some(filter => filter.query === 'C# .NET Developer'));
-    assert.deepEqual(filters['python-developer'].map(filter => filter.query), [
+    assert.deepEqual(filters['python-developer'].slice(1).map(filter => filter.query), [
         'Python Developer', 'Python Web Developer', 'Python Django Developer', 'Python FastAPI Developer',
     ]);
     assert.deepEqual(filters['data-engineer'][0], {query: 'Data Engineer'});
@@ -34,9 +40,9 @@ test('all career tracks have multiple searches and Fullstack tracks include thei
     assert.ok(filters['java-developer'].some(filter => filter.query === 'Spring Boot Developer'));
     assert.ok(filters['php-developer'].some(filter => filter.query === 'Laravel Developer'));
     assert.deepEqual(filters['roblox-developer'], [
-        {query: 'Roblox Developer'}, {query: 'Roblox Studio Developer'},
+        {query: 'Roblox Studio'}, {query: 'Roblox Developer'}, {query: 'Roblox Studio Developer'},
     ]);
-    assert.deepEqual(filters['maui-developer'][0], {query: '.NET MAUI Developer'});
+    assert.deepEqual(filters['maui-developer'][0], {technology: 'MAUI'});
     assert.ok(filters['go-developer'].some(filter => filter.query === 'Go Backend Developer'));
     assert.ok(!filters['go-developer'].some(filter => filter.query === 'Go Developer'));
     assert.ok(filters['data-engineer'].some(filter => filter.query === 'Data Platform Engineer'));
@@ -54,6 +60,7 @@ test('the snapshot identifies each search set and stores each result independent
         const row = snapshot.directions[id];
         if (row === null) continue;
         assert.equal(row.searches.length, candidates.length, id);
+        assert.equal(row.count, headlineSearch(id, row.searches).count, id);
         for (const [index, filter] of candidates.entries()) {
             const search = row.searches[index];
             assert.deepEqual(search.filter, filter, id);
@@ -94,4 +101,26 @@ test('accepts Alion filter descriptions only when every requested value matches'
     assert.ok(!acceptsSlice(filter, result({technology: {input: '.NET'}}, 'https://alion.io/jobs?role_ids=3')));
     assert.ok(acceptsSlice({query: 'AI Engineer'}, result({query: {input: 'AI Engineer'}})));
     assert.ok(!acceptsSlice({query: 'AI Engineer'}, result({query: {input: 'Python Developer'}})));
+});
+
+test('a cache spanning New Year retains the actual measure date', () => {
+    assert.ok(isCurrentMeasure('2027-01-01', '2027-01-01'));
+    assert.ok(isCurrentMeasure('2026-12-31', '2027-01-01'));
+    assert.ok(!isCurrentMeasure('2026-12-30', '2027-01-01'));
+    assert.ok(!isCurrentMeasure('2027-01-02', '2027-01-01'));
+    assert.ok(!isCurrentMeasure(undefined, '2027-01-01'));
+});
+
+test('Alion role specialisations take priority over text and warming results are not totals', () => {
+    for (const id of ['frontend-developer', 'ai-engineer']) {
+        const [role, text] = filters[id];
+        assert.ok(role.role);
+        const primary = {filter: role, count: 12};
+        assert.equal(headlineSearch(id, [primary, {filter: text, count: 123}]), primary);
+    }
+    assert.ok(!filters['ml-engineer'].some(filter => filter.query === 'ML Engineer'));
+    const filter = {query: 'Roblox Studio'};
+    assert.ok(!acceptsSlice(filter, {
+        filters_applied: filter, warnings: ['text search is warming up'], cite: {url: 'https://alion.io/jobs'},
+    }));
 });

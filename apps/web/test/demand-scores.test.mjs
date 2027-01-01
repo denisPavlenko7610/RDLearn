@@ -30,3 +30,11 @@ test('six stars for leaders, rounded up for any openings, zero for none', () => 
     );
     assert.equal(metrics.get('c').count, 50);
 });
+
+test('a technology total keeps its own Alion date on the catalog card', () => {
+    const row = {count: 42, filter: {technology: 'Java'}, date: '2026-12-31'};
+    const metric = marketMetrics({date: '2027-01-01', directions: {java: row}}).get('java');
+    assert.equal(metric.date, row.date);
+    assert.equal(metric.technology, 'Java');
+    assert.equal(metric.count, 42);
+});

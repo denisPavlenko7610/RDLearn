@@ -45,6 +45,9 @@ function MarketFigures({snapshot}: {snapshot: DemandSnapshot}) {
                                                     {result?.count != null && result.url ? (
                                                         <a href={result.url}>
                                                             {figureText.openVacancies(number.format(result.count))}
+                                                            {result.date && result.date !== snapshot.date && (
+                                                                <time dateTime={result.date}> · {date.format(new Date(result.date))}</time>
+                                                            )}
                                                         </a>
                                                     ) : (
                                                         figureText.noOpenVacancies

@@ -19,6 +19,7 @@ export interface JobSearch {
     filter: JobFilter;
     count: number | null;
     url?: string;
+    date?: string;
     medianDays?: number;
     closed?: number;
 }
@@ -30,6 +31,7 @@ export interface DemandSnapshot {
     directions: Record<string, {
         count: number;
         url: string;
+        date?: string;
         filter: JobFilter;
         searches: JobSearch[];
         medianDays?: number;

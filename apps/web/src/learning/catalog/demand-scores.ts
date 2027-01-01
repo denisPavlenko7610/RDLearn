@@ -19,7 +19,7 @@ export function marketMetrics(snapshot?: DemandSnapshot) {
                 row.id,
                 {
                     ...row,
-                    date: snapshot?.date,
+                    date: row.date ?? snapshot?.date,
                     technology: !filter?.role && !filter?.query ? filter?.technology : undefined,
                     stars: values.get(row.id) ?? 0,
                     rank,
