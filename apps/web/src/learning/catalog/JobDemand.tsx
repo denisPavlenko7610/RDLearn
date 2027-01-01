@@ -32,16 +32,18 @@ export function JobDemand({metric}: {metric?: MarketMetric}) {
                         ))}
                     </span>
                 </span>
-                <span className="market-scale">
-                    {text.vacancies}
-                    <strong>≈ {number.format(count)}</strong>
-                </span>
             </a>
             <a className="market-source" href={metric.url}>
-                {metric.technology && text.technologyVacancies(metric.technology)}
-                {metric.filter?.role && text.byRole(metric.filter.role)}
-                {metric.filter?.query && text.byQuery(metric.filter.query)}
-                {metric.date && ` · ${date.format(new Date(metric.date))}`}
+                <span className="market-scale">
+                    <span>
+                        {text.vacancies}
+                        {metric.technology && ` · ${text.technologyVacancies(metric.technology)}`}
+                        {metric.filter?.role && ` · ${text.byRole(metric.filter.role)}`}
+                        {metric.filter?.query && ` · ${text.byQuery(metric.filter.query)}`}
+                    </span>
+                    <strong>≈ {number.format(count)}</strong>
+                </span>
+                {metric.date && <time dateTime={metric.date}>{date.format(new Date(metric.date))}</time>}
             </a>
             {metric.frameworks.length > 0 && (
                 <div className="market-frameworks">

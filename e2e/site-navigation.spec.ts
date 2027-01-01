@@ -54,8 +54,7 @@ test("catalog distinguishes Alion category counts from all-role technology count
     ["java-developer", "Java · все роли"],
   ]) {
     const demand = page.locator(`.direction-card:has(a[href="/directions/${id}"]) .direction-demand`);
-    await expect(demand).toContainText("Вакансии в мире на Alion");
-    await expect(demand.locator(".market-source")).toContainText(scope);
+    await expect(demand.locator(".market-source")).toContainText(`Вакансии в мире на Alion · ${scope}`);
     await expect(demand.locator(".market-source")).toHaveAttribute("href", /^https:\/\/alion\.io\/jobs/);
     await expect(demand.locator(".market-stars svg")).toHaveCount(6);
     const details = demand.locator(".market-frameworks");
