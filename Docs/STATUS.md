@@ -1,5 +1,11 @@
 # Статус RDLearn
 
+## 01.01.2027 — CF-3675 · Lua, события (partial)
+
+В уроках 41–45 добавлены сравнения с 12 языками. Сравнения есть в 45 из 110 уроков Lua.
+Вывод совпал в Lua 5.4, Python, JavaScript, TypeScript (Node), Java, C, C++ и C#.
+PHP, Go, Kotlin, Swift и Rust не запускались. Прошли content:validate и оба теста «Что нового».
+
 ## 01.01.2027 — JL-042 · Статья об очереди `Queue<T>` в C# (done)
 
 Добавлена черновая статья о FIFO, `Enqueue`, `Dequeue`, `Peek` и безопасном извлечении через `TryDequeue`; связь — `cs-lesson-012`.
