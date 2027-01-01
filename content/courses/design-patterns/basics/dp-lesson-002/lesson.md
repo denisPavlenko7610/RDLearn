@@ -115,6 +115,26 @@ CsvExport -> OxygenTotals: сумма
 > То, что меняется вместе, лучше держать рядом.
 ```
 
+## Смена формата отчёта
+
+Датчики передали 7 и 5. Экспортёр csv формирует строку total;12. Если диспетчер попросит другой разделитель, где его изменить?
+
+```compare aspnet
+return Results.Text(csv.Write(totals), "text/csv");
+=== express
+return res.type("text/csv").send(csv.write(totals));
+> За разделитель отвечает экспортёр. Метод type сообщает браузеру формат файла.
+=== fastapi
+return Response(csv.write(totals), media_type="text/csv")
+> Экспортёр готовит текст, а Response добавляет тип содержимого. Подсчёт суммы остаётся в totals.
+=== django
+return HttpResponse(csv.write(totals), content_type="text/csv")
+> Один и тот же totals можно передать двум экспортёрам и сравнить представления суммы.
+=== spring
+return ResponseEntity.ok().contentType(MediaType.parseMediaType("text/csv")).body(csv.write(totals));
+> Заголовки HTTP остаются в контроллере. Смена разделителя касается только метода write.
+```
+
 ```work
 Кто придёт с правкой
 На ревью вместо «нарушен SRP» спрашивают иначе: «Кто попросит это поменять?» Если на один класс нашлись бухгалтер, дизайнер и администратор базы, его делят. Если все правки приносит один человек, класс в триста строк может спокойно жить дальше.

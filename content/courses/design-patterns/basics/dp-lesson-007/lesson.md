@@ -132,6 +132,31 @@ class CountingLog : Log
 > Исключения — пример честного родства: `catch` должен поймать наследника как базовый тип.
 ```
 
+## Из чего собран дрон
+
+Сервис выдаёт описание движения. Замени Wings на Tracks в месте сборки и проследи, какая часть запроса останется прежней.
+
+```compare aspnet
+var drone = new Drone(new Wings());
+return Results.Text(drone.Move.Describe());
+=== express
+const drone = new Drone(new Wings());
+return res.send(drone.move.describe());
+> Для гусениц достаточно другого объекта движения. Создавать класс гусеничного дрона не потребуется.
+=== fastapi
+drone = Drone(Wings())
+return PlainTextResponse(drone.move.describe())
+> Способ движения хранится в поле экземпляра. Два дрона одного класса могут двигаться по-разному.
+=== django
+drone = Drone(Wings())
+return HttpResponse(drone.move.describe(), content_type="text/plain")
+> В тесте передай движение с заранее известным описанием и проверь текст ответа.
+=== spring
+var drone = new Drone(new Wings());
+return ResponseEntity.ok(drone.move().describe());
+> Метод move возвращает компонент движения. Именно этот объект выбирает описание.
+```
+
 ```work
 Unity уже собрана из частей
 Игровой объект в Unity почти пустой: его поведение складывают из компонентов. Команды, которые всё равно строят башню `Enemy`, `FlyingEnemy`, `FlyingBossEnemy`, через полгода переписывают её на части. Один уровень наследования терпим, на третьем уже никто не помнит, кто что переопределил.
