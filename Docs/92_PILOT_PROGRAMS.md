@@ -33,7 +33,7 @@
 | `game-patterns`      | программа | [GA](../content/courses/game-patterns/48_GAME_PATTERNS_COURSE.md) | CF-3269–CF-3280 |
 | `unity-ui-toolkit`   | программа | [UIT](../content/courses/unity-ui-toolkit/78_UI_TOOLKIT_COURSE.md) | CF-3338–CF-3348 |
 | `unity-shaders`      | программа | [шейдеры](../content/courses/unity-shaders/75_UNITY_SHADERS_COURSE.md) | CF-3325–CF-3337 |
-| `unity-networking`   | нет       | —                                       | CF-3448          |
+| `unity-networking`   | программа | [Сетевые игры в Unity](CF-3448-unity-networking.md) · одна из трёх веток | CF-3448 |
 
 ## Направления
 
@@ -66,7 +66,6 @@ JavaScript проверяется в QuickJS (CF-3662), DOM — в просмо�
 | Пробел | Что делать |
 |--------|------------|
 | ASP-086–087 требуют писать клиент React и Unity внутри обязательного курса Backend .NET | клиент в этих уроках даётся готовым, писать его учит `api-integration` |
-| Нет программы сетевых игр | CF-3448 |
 | Пять уроков Unity для MVP (CF-134–CF-138) и unity-001–120 нумеруют одни темы по-разному | CF-3222 связывает их до образца |
 | Git, SQL, ASP.NET, веб и Unity не имеют уровней выше основ | CF-3432 |
 | Для Unity уточнить проверку заданий | CF-3222 |
