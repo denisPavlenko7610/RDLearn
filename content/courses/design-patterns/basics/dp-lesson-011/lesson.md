@@ -134,6 +134,32 @@ class RequestBuilder
 > Директор — объект из каталога паттернов, который знает готовые рецепты сборки. Для двух полей и строитель лишний.
 ```
 
+## Когда ответ уже собран
+
+Собери текстовый ответ ready с заголовком X-Station, равным North. Проследи, в какой строке ещё можно менять настройки и где появляется готовый результат.
+
+```compare aspnet
+var body = new System.Text.StringBuilder();
+body.Append("rea").Append("dy");
+response.Headers["X-Station"] = "North";
+return Results.Text(body.ToString());
+=== express
+res.set("X-Station", "North");
+return res.send("ready");
+> Метод set меняет текущий ответ. Вызов send завершает отправку, поэтому заголовок задают раньше.
+=== fastapi
+headers = {"X-Station": "North"}
+return PlainTextResponse("ready", headers=headers)
+> Здесь достаточно конструктора с именованным параметром. Дополнительный класс для двух значений усложнил бы сборку.
+=== django
+headers = {"X-Station": "North"}
+return HttpResponse("ready", headers=headers, content_type="text/plain")
+> Словарь заголовков передают при создании ответа. Сам HttpResponse можно менять и после создания, пока он не отправлен.
+=== spring
+return ResponseEntity.ok().header("X-Station", "North").body("ready");
+> После ok и header ещё доступен строитель. Вызов body завершает сборку и возвращает ResponseEntity.
+```
+
 ```work
 Строитель для тестов
 Чаще всего своего строителя пишут не для программы, а для тестов: `AnOrder().Paid().WithItems(3).Build()`. Тест показывает только то, что важно, остальное берётся по умолчанию. Когда в заказе появится новое обязательное поле, поправить придётся одно место, а не двести тестов.

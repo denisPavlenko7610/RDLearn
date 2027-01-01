@@ -135,6 +135,36 @@ class GuardedDocument(IDocument inner, string role) : IDocument
 
 Если нужна только отложенная загрузка одного значения, отдельный класс не обязателен: есть готовый `Lazy<T>`.
 
+## Два чтения одного документа
+
+На один запрос создай ленивый документ log. Дважды прочитай его и сравни число чтений с числом загрузок. При успешной загрузке ожидаем два вызова и одну загрузку.
+
+```compare aspnet
+var log = new LazyDocument("log");
+var first = log.Read();
+return Results.Json(new[] { first, log.Read() });
+=== express
+const log = new LazyDocument("log");
+const first = log.read();
+return res.json([first, log.read()]);
+> Оба обращения используют один экземпляр. Если создавать заместителя внутри каждого вызова, его кэш не поможет.
+=== fastapi
+log = LazyDocument("log")
+first = log.read()
+return [first, log.read()]
+> Одинаковые строки ещё не доказывают, что загрузка была одна. Поставь счётчик на создание настоящего документа.
+=== django
+log = LazyDocument("log")
+first = log.read()
+return JsonResponse([first, log.read()], safe=False)
+> При следующем запросе представление создаст нового заместителя. Время жизни кэша ограничено этим запросом.
+=== spring
+var log = new LazyDocument("log");
+var first = log.read();
+return ResponseEntity.ok(List.of(first, log.read()));
+> Подставь счётчик в загрузчик. До первого read он должен показывать ноль, после второго — единицу.
+```
+
 ```work
 Ленивая загрузка и сто запросов
 Самый известный заместитель это ленивое свойство в ORM: выглядит как поле, а внутри идёт в базу. В цикле по ста заказам получится сто один запрос. Поэтому во многих проектах ленивую загрузку выключают и просят нужное сразу. Заместитель не должен скрывать цену.

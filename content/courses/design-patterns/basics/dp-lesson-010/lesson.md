@@ -140,6 +140,36 @@ class DayTheme : ITheme
 
 В играх так собирают биомы (враг, дерево, музыка), в приложениях — реализации под разные базы данных: соединение, команда и параметр должны быть от одного поставщика.
 
+## Одна тема для всего ответа
+
+Обработчик получает фабрику theme. Для ночной темы ожидаем тёмную панель и янтарную кнопку. Что нужно заменить, чтобы оба элемента стали дневными?
+
+```compare aspnet
+var panel = theme.CreatePanel().Render();
+var button = theme.CreateButton().Render();
+return Results.Json(new { panel, button });
+=== express
+const panel = theme.createPanel().render();
+const button = theme.createButton().render();
+return res.json({ panel, button });
+> Оба вызова идут через один объект. Если передать две независимые функции создания, их придётся согласовывать отдельно.
+=== fastapi
+parts = {"panel": theme.create_panel().render(),
+         "button": theme.create_button().render()}
+return parts
+> Фабрику можно получить через зависимость обработчика. Тест подставляет дневную тему и проверяет сразу оба поля.
+=== django
+parts = {"panel": theme.create_panel().render(),
+         "button": theme.create_button().render()}
+return JsonResponse(parts)
+> Представление выбирает тему один раз на запрос. Переключение темы другого пользователя не должно менять эту пару.
+=== spring
+var panel = theme.createPanel().render();
+var button = theme.createButton().render();
+return ResponseEntity.ok(Map.of("panel", panel, "button", button));
+> Контроллер знает методы фабрики. Имена классов дневных и ночных элементов остаются внутри её реализаций.
+```
+
 ```work
 Темы оформления
 Самый живой пример семейства это тёмная и светлая тема: кнопка, фон и текст должны быть из одного набора. Второй пример: провайдер базы данных, где соединение, команда и транзакция тоже ходят только вместе. Если вещи можно смешивать без вреда, фабрика семейства не нужна.
