@@ -34,6 +34,7 @@ function NavGroup({title, items, path}: {title: string; items: NavItem[]; path: 
                     <a
                         key={item.label}
                         href={item.href}
+                        tabIndex={0}
                         className={'shell-nav-item' + (item.desktopOnly ? ' desktop-only' : '')}
                         aria-current={current ? (path === item.href ? 'page' : 'true') : undefined}
                     >

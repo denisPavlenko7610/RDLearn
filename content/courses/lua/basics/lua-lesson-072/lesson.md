@@ -93,6 +93,54 @@ print(count(table.unpack({7, 8})))
 > `select("#", ...)` честно считает и `nil`, а `table.unpack` превращает список в отдельные аргументы.
 ```
 
+```compare lua
+local function size(...) return select("#", ...) end
+print(size(2, 5, 8))
+=== python
+def size(*values):
+    return len(values)
+print(size(2, 5, 8))
+> Вызов с числами 2, 5 и 8 даёт 3. В Lua select с символом # считает все позиции, даже если последняя содержит nil.
+=== javascript
+function size(...values) { return values.length; }
+console.log(size(2, 5, 8));
+> Вызов с числами 2, 5 и 8 даёт 3. В Lua select с символом # считает все позиции, даже если последняя содержит nil.
+=== typescript
+function size(...values: number[]) { return values.length; }
+console.log(size(2, 5, 8));
+> Вызов с числами 2, 5 и 8 даёт 3. В Lua select с символом # считает все позиции, даже если последняя содержит nil.
+=== java
+static int size(int... values) { return values.length; }
+> Вызов с числами 2, 5 и 8 даёт 3. В Lua select с символом # считает все позиции, даже если последняя содержит nil.
+=== csharp
+static int Size(params int[] values) => values.Length;
+> Вызов с числами 2, 5 и 8 даёт 3. В Lua select с символом # считает все позиции, даже если последняя содержит nil.
+=== cpp
+template<class... T>
+constexpr auto size(T... values) { return sizeof...(values); }
+> Число аргументов известно при компиляции. Оператор sizeof... считает элементы пакета.
+=== c
+int values[] = {2, 5, 8};
+size_t count = sizeof values / sizeof values[0];
+> В C многоточие само не сообщает число аргументов. Здесь считаем элементы массива до передачи в функцию, пока известен размер массива.
+=== go
+func size(values ...int) int { return len(values) }
+> Вызов с числами 2, 5 и 8 даёт 3. В Lua select с символом # считает все позиции, даже если последняя содержит nil.
+=== kotlin
+fun size(vararg values: Int) = values.size
+> Вызов с числами 2, 5 и 8 даёт 3. В Lua select с символом # считает все позиции, даже если последняя содержит nil.
+=== swift
+func size(_ values: Int...) -> Int { return values.count }
+> Вызов с числами 2, 5 и 8 даёт 3. В Lua select с символом # считает все позиции, даже если последняя содержит nil.
+=== php
+function size(...$values) { return count($values); }
+> Вызов с числами 2, 5 и 8 даёт 3. В Lua select с символом # считает все позиции, даже если последняя содержит nil.
+=== rust
+fn size(values: &[i32]) -> usize { values.len() }
+let count = size(&[2, 5, 8]);
+> Функция получает один срез. Длина среза сообщает, сколько чисел передано.
+```
+
 ```work
 nil посередине
 `#{...}` ошибается, если среди аргументов есть `nil`. Считают через `select("#", ...)` или `table.pack`. Ловушка вылезает в обёртках: передал дальше, а последний аргумент пропал.

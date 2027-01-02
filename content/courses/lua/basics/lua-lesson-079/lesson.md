@@ -85,6 +85,56 @@ nil
 > Размер множества через `#` не узнать: ключи у него не номера. Поэтому рядом ведут счётчик.
 ```
 
+```compare lua
+local allowed = {Kai = true, Mira = true}
+local found = allowed["Kai"] == true
+=== python
+allowed = {"Kai", "Mira"}
+found = "Kai" in allowed
+> Имя служит ключом. Множество хранит каждый ключ один раз, а проверка принадлежности для Kai даёт истину.
+=== javascript typescript
+const allowed = new Set(["Kai", "Mira"]);
+const found = allowed.has("Kai");
+> Имя служит ключом. Множество хранит каждый ключ один раз, а проверка принадлежности для Kai даёт истину.
+=== java
+var allowed = Set.of("Kai", "Mira");
+boolean found = allowed.contains("Kai");
+> Set.of создаёт неизменяемое множество. Повтор имени при создании вызовет исключение, тогда как запись true по тому же ключу в Lua просто обновит значение.
+=== csharp
+var allowed = new HashSet<string> { "Kai", "Mira" };
+bool found = allowed.Contains("Kai");
+> Имя служит ключом. Множество хранит каждый ключ один раз, а проверка принадлежности для Kai даёт истину.
+=== cpp
+std::unordered_set<std::string> allowed{"Kai", "Mira"};
+bool found = allowed.contains("Kai");
+> В C++20 contains проверяет наличие ключа. Как и в Lua, отдельный список для перебора имён не нужен.
+=== c
+enum { KAI, MIRA, REN };
+int allowed[] = {1, 1, 0};
+int found = allowed[KAI];
+> Для фиксированного списка имён можно дать каждому свой индекс. Единица означает допуск, ноль — его отсутствие.
+=== php
+$allowed = ["Kai" => true, "Mira" => true];
+$found = isset($allowed["Kai"]);
+> Храним только ключи допущенных людей. Для отзыва доступа удаляем ключ, поскольку isset вернёт истину даже для значения false.
+=== go
+allowed := map[string]struct{}{"Kai": {}, "Mira": {}}
+_, found := allowed["Kai"]
+> Значения карты — пустые структуры. Второй результат чтения показывает, присутствует ли ключ.
+=== kotlin
+val allowed = setOf("Kai", "Mira")
+val found = "Kai" in allowed
+> Имя служит ключом. Множество хранит каждый ключ один раз, а проверка принадлежности для Kai даёт истину.
+=== swift
+let allowed: Set = ["Kai", "Mira"]
+let found = allowed.contains("Kai")
+> Имя служит ключом. Множество хранит каждый ключ один раз, а проверка принадлежности для Kai даёт истину.
+=== rust
+let allowed = std::collections::HashSet::from(["Kai", "Mira"]);
+let found = allowed.contains("Kai");
+> Имя служит ключом. Множество хранит каждый ключ один раз, а проверка принадлежности для Kai даёт истину.
+```
+
 ```work
 Друзья, права, прочитанное
 Открыта ли дверь для этого ключа, видел ли игрок подсказку: везде вопрос «есть или нет». Пишут `seen[id] = true` и спрашивают так же. Размер множества `#` не покажет, счётчик ведут рядом.

@@ -873,7 +873,7 @@ graph LR
   Lua, Алгоритмы, Паттерны, Computer Science, командная строка, введение. Включает вторую половину CF-3408.
 - [ ] `Opus / Astra` **CF-3675 · L** Дополнить сравнения языков по модулям, начиная с модуля «События» курса
   Lua. **partial**
-  На 01.01.2027 блок compare есть в 25 из 25 уроков алгоритмов, 45 из 45 уроков паттернов проектирования, 60 из 110
+  На 02.01.2027 блок compare есть в 25 из 25 уроков алгоритмов, 45 из 45 уроков паттернов проектирования, 80 из 110
   уроков Lua и 1 из 60 уроков C# Advanced.
   В Python Basics проверить модули с шестого. В Python Web блок уже есть во всех 24 уроках. Для каждого пропуска
   добавить сравнение по теме или обосновать исключение. Проверить примеры и npm run content:validate.
@@ -1615,37 +1615,47 @@ graph LR
   Источник: `https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1.sort`. Связь: `cs-lesson-012`.
   **done (01.01.2027):** статья и пример прошли автоматические проверки; материал оставлен черновиком, редакторское
   ревью не проводилось.
-- [ ] `Junie Lite / Luna` **JL-048 — Статья «Insert, RemoveAt и RemoveAll у List<T>».**
+- [x] `Junie Lite / Luna` **JL-048 — Статья «Insert, RemoveAt и RemoveAll у List<T>».**
+  [Результат](STATUS.md#jl-048--02012027--done)
   Папка: `content/articles/csharp-list-insert-remove`, id `kb-csharp-list-insert-remove`, теги `csharp`, `collections`.
   Раздел: Коллекции (CF-269).
   Факты: элементы сдвигаются; `Insert` допускает индекс `Count`; `RemoveAll` возвращает число удалённых.
   Пример: вставка в начало и удаление по условию.
   Источник: `https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1.insert`. Связь: `cs-lesson-012`.
-- [ ] `Junie Lite / Luna` **JL-049 — Статья «IReadOnlyList<T> в C#».**
+  **done (02.01.2027):** статья и пример прошли автоматические проверки на .NET 11 и .NET 10; материал оставлен черновиком, редакторское ревью не проводилось.
+- [x] `Junie Lite / Luna` **JL-049 — Статья «IReadOnlyList<T> в C#».**
+  [Результат](STATUS.md#jl-049--02012027--done)
   Папка: `content/articles/csharp-readonly-collections`, id `kb-csharp-readonly-collections`, теги `csharp`,
   `collections`. Раздел: Коллекции (CF-269).
   Факты: только чтение через этот тип; исходный список по-прежнему можно изменить.
   Пример: свойство класса отдаёт список.
   Источник: `https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1`. Связь: `cs-lesson-015`.
-- [ ] `Junie Lite / Luna` **JL-050 — Статья «Неизменяемые коллекции в C#».**
+  **done (02.01.2027):** статья и пример прошли автоматические проверки на .NET 11; материал оставлен черновиком, редакторское ревью не проводилось.
+- [x] `Junie Lite / Luna` **JL-050 — Статья «Неизменяемые коллекции в C#».**
+  [Результат](STATUS.md#jl-050--02012027--done)
   Папка: `content/articles/csharp-immutable-collections`, id `kb-csharp-immutable-collections`, теги `csharp`,
   `collections`. Раздел: Коллекции (CF-269).
   Факты: каждое изменение возвращает новую коллекцию; частая ошибка — не сохранить результат `Add`.
   Пример: `Add` с сохранением и без.
   Источник: `https://learn.microsoft.com/dotnet/api/system.collections.immutable.immutablelist-1`. Связь:
   `cs-lesson-012`.
-- [ ] `Junie Lite / Luna` **JL-051 — Статья «Сортировка массива Array.Sort».**
+  **done (02.01.2027):** статья и пример прошли автоматические проверки на .NET 11; материал оставлен черновиком, редакторское ревью не проводилось.
+- [x] `Junie Lite / Luna` **JL-051 — Статья «Сортировка массива Array.Sort».**
+  [Результат](STATUS.md#jl-051--02012027--done)
   Папка: `content/articles/csharp-array-sort`, id `kb-csharp-array-sort`, теги `csharp`, `collections`. Раздел:
   Коллекции (CF-269).
   Факты: меняет массив; второй массив переставляется вместе с ключами; `Array.Reverse`.
   Пример: имена вместе с баллами.
   Источник: `https://learn.microsoft.com/dotnet/api/system.array.sort`. Связь: `cs-lesson-010`.
-- [ ] `Junie Lite / Luna` **JL-052 — Статья «Поиск в массиве в C#».**
+  **done (02.01.2027):** статья и пример прошли `content:validate`, проверку примера на .NET 11 и тест «Что нового»; материал оставлен черновиком, редакторское ревью не проводилось.
+- [x] `Junie Lite / Luna` **JL-052 — Статья «Поиск в массиве в C#».**
+  [Результат](STATUS.md#jl-052--02012027--done)
   Папка: `content/articles/csharp-array-search`, id `kb-csharp-array-search`, теги `csharp`, `collections`. Раздел:
   Коллекции (CF-269).
   Факты: `Array.IndexOf` возвращает -1; `Array.Find` для чисел вернёт 0, если не нашёл.
   Пример: поиск есть и нет.
   Источник: `https://learn.microsoft.com/dotnet/api/system.array.indexof`. Связь: `cs-lesson-010`.
+  **done (02.01.2027):** статья и пример прошли `content:validate`, проверку на .NET 11 и E2E справочника в трёх браузерах; материал оставлен черновиком, редакторское ревью не проводилось.
 - [ ] `Junie Lite / Luna` **JL-053 — Статья «Двумерные массивы в C#».**
   Папка: `content/articles/csharp-multidimensional-arrays`, id `kb-csharp-multidimensional-arrays`, теги `csharp`,
   `collections`. Раздел: Коллекции (CF-269).

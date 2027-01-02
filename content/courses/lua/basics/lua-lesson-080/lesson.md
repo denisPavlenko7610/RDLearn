@@ -85,6 +85,55 @@ print(first, second)
 > `__index` ведёт себя как второй способ: заглядывает в запасную таблицу только при `nil`.
 ```
 
+```compare lua
+local defaults = {size = 2}
+local panel = setmetatable({}, {__index = defaults})
+defaults.size = 4
+print(panel.size)
+=== python
+from collections import ChainMap
+defaults = {"size": 2}
+panel = ChainMap({}, defaults)
+defaults["size"] = 4
+print(panel["size"])
+> ChainMap ищет ключ по очереди в двух словарях. Запись panel["size"] = 5 добавила бы собственное значение в первый словарь.
+=== javascript typescript
+const defaults = { size: 2 };
+const panel = Object.create(defaults);
+defaults.size = 4;
+console.log(panel.size);
+> Объект defaults служит прототипом. Пока у panel нет собственного поля size, чтение находит текущее значение в прототипе.
+=== java
+var panel = new HashMap<String, Integer>();
+int size = panel.getOrDefault("size", defaults.get("size"));
+> Общий словарь передаёт запасное значение при чтении. Если настройки изменятся позже, для нового результата выражение нужно вычислить снова.
+=== csharp
+int size = panel.TryGetValue("size", out var own) ? own : defaults["size"];
+> Для двух словарей явно выбираем источник размера. Даже ноль считается собственным значением.
+=== cpp
+int size = panel.contains("size") ? panel.at("size") : defaults.at("size");
+> В C++20 проверка contains не добавляет запись в словарь. Пока ключ отсутствует, берём текущий размер из defaults.
+=== c
+int size = panel.has_size ? panel.size : defaults.size;
+> Флаг в структуре показывает, задано ли поле. Так можно отличить явно заданный ноль от отсутствующего размера.
+=== php
+$size = $panel["size"] ?? $defaults["size"];
+> Оператор ?? берёт запасное значение, если ключа нет или его значение равно null. Собственный ноль сохраняется.
+=== go
+size, ok := panel["size"]
+if !ok { size = defaults["size"] }
+> Второй результат чтения карты отличает отсутствующий ключ от собственного размера 0.
+=== kotlin
+val size = panel["size"] ?: defaults.getValue("size")
+> Если чтение вернуло null, берём размер из общих настроек. Для числового нуля запасное значение не понадобится.
+=== swift
+let size = panel["size"] ?? defaults.size
+> Если словарь панели не содержит ключа, берём размер из структуры общих настроек.
+=== rust
+let size = panel.get("size").unwrap_or_else(|| &defaults["size"]);
+> Для двух карт с числовыми значениями get возвращает Option. При отсутствии ключа замыкание получает ссылку на общий размер.
+```
+
 ```work
 Так устроено наследование в Lua
 `setmetatable(panel, { __index = defaults })`: не нашёл у себя, посмотрел там. На этой строке держатся все классы в Lua. Осторожно с таблицами внутри общих значений: они общие по-настоящему.

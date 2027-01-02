@@ -93,6 +93,60 @@ print(run("locked"))
 > Приём `a and b or c` снова подвёл: результат ложен, и подставился запасной ответ. Здесь нужен `if not action then`.
 ```
 
+```compare lua
+local actions = {open = open, close = close}
+local action = actions[command]
+if action then action() end
+=== python
+actions = {"open": open, "close": close}
+action = actions.get(command)
+if action is not None:
+    action()
+> Здесь open и close — функции без аргументов. В таблице храним сами функции. Вызываем одну из них только после проверки ключа.
+=== javascript typescript
+const actions = new Map([["open", open], ["close", close]]);
+actions.get(command)?.();
+> Map возвращает undefined для неизвестной команды. Оператор ?.() пропускает вызов в этом случае.
+=== java
+Map<String, Runnable> actions = Map.of("open", this::open, "close", this::close);
+Runnable action = actions.get(command);
+if (action != null) action.run();
+> Ссылки на методы позволяют отложить вызов до выбора команды. Неизвестной строке соответствует null.
+=== csharp
+var actions = new Dictionary<string, Action> { ["open"] = Open, ["close"] = Close };
+if (actions.TryGetValue(command, out var action)) action();
+> TryGetValue одновременно проверяет ключ и достаёт делегат. В Lua достаточно проверить результат чтения таблицы.
+=== cpp
+std::map<std::string, void(*)()> actions{{"open", open}, {"close", close}};
+auto it = actions.find(command);
+if (it != actions.end()) it->second();
+> Здесь open и close — функции без аргументов. В таблице храним сами функции. Вызываем одну из них только после проверки ключа.
+=== c
+void (*actions[])(void) = {openDoor, closeDoor};
+if (command >= 0 && command < 2) actions[command]();
+> Здесь команда — целое число. Индекс 0 открывает дверь, 1 закрывает. Проверка границ защищает от обращения за пределы массива.
+=== php
+$actions = ['open' => $open, 'close' => $close];
+if (isset($actions[$command])) $actions[$command]();
+> В массиве лежат замыкания. isset проверяет наличие обработчика до вызова.
+=== go
+actions := map[string]func(){"open": open, "close": close}
+if action, ok := actions[command]; ok { action() }
+> Здесь open и close — функции без аргументов. В таблице храним сами функции. Вызываем одну из них только после проверки ключа.
+=== kotlin
+val actions = mapOf("open" to ::open, "close" to ::close)
+actions[command]?.invoke()
+> Здесь open и close — функции без аргументов. В таблице храним сами функции. Вызываем одну из них только после проверки ключа.
+=== swift
+let actions: [String: () -> Void] = ["open": open, "close": close]
+actions[command]?()
+> Здесь open и close — функции без аргументов. В таблице храним сами функции. Вызываем одну из них только после проверки ключа.
+=== rust
+let actions = std::collections::HashMap::from([("open", open as fn()), ("close", close as fn())]);
+if let Some(action) = actions.get(command) { action(); }
+> Для команды типа &str проверяем наличие указателя на функцию через Some. Неизвестная команда ничего не запускает.
+```
+
 ```work
 Справка пишется сама
 В таблице рядом с функцией держат описание: `heal = { run = …, about = "лечит героя" }`. Команда `/help` проходит по таблице и печатает. Добавил команду, и справка уже знает о ней.

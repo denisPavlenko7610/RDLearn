@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// Avoid recording the animated editor on every action in WebKit.
+test.use({ reducedMotion: "reduce", trace: { mode: "retain-on-failure", screenshots: false, snapshots: false } });
+
 type Editor = {
   state: { doc: { length: number } };
   dispatch(change: {

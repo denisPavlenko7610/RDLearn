@@ -87,6 +87,56 @@ end)
 > `true` для любых двух равных нарушило бы строгий порядок, и сортировка могла бы упасть.
 ```
 
+```compare lua
+table.sort(crew, function(a, b)
+    if a.shift == b.shift then return a.id < b.id end
+    return a.shift < b.shift
+end)
+=== python
+crew.sort(key=lambda row: (row["shift"], row["id"]))
+> Кортеж задаёт порядок ключей. До второго элемента сравнение доходит только при равенстве первых.
+=== javascript typescript
+crew.sort((a, b) => a.shift - b.shift || a.id - b.id);
+> Для небольших целых разность даёт знак сравнения. При равных сменах получается ноль и выполняется сравнение по id. В Lua ноль считается истинным.
+=== java
+crew.sort(Comparator.comparingInt(Member::shift).thenComparingInt(Member::id));
+> Сначала сравниваем номера смен, затем числовые идентификаторы. В одной смене запись с id 3 идёт раньше записи с id 7.
+=== csharp
+var ordered = crew.OrderBy(m => m.Shift).ThenBy(m => m.Id).ToList();
+> ThenBy добавляет второй ключ. Результат записываем в новый список, исходный порядок в crew сохраняется.
+=== cpp
+std::sort(crew.begin(), crew.end(), [](const auto& a, const auto& b) {
+    return std::tie(a.shift, a.id) < std::tie(b.shift, b.id);
+});
+> Сначала сравниваем номера смен, затем числовые идентификаторы. В одной смене запись с id 3 идёт раньше записи с id 7.
+=== c
+int compare(const void *x, const void *y) {
+    const struct Member *a = x, *b = y;
+    if (a->shift != b->shift) return a->shift < b->shift ? -1 : 1;
+    return (a->id > b->id) - (a->id < b->id);
+}
+> Функция сравнения для qsort возвращает отрицательное число, ноль или положительное число. В Lua достаточно ответа на вопрос, идёт ли первая запись раньше второй.
+=== php
+usort($crew, fn($a, $b) => [$a['shift'], $a['id']] <=> [$b['shift'], $b['id']]);
+> Сначала сравниваем номера смен, затем числовые идентификаторы. В одной смене запись с id 3 идёт раньше записи с id 7.
+=== go
+sort.Slice(crew, func(i, j int) bool {
+    a, b := crew[i], crew[j]
+    if a.Shift == b.Shift { return a.ID < b.ID }
+    return a.Shift < b.Shift
+})
+> Сначала сравниваем номера смен, затем числовые идентификаторы. В одной смене запись с id 3 идёт раньше записи с id 7.
+=== kotlin
+crew.sortWith(compareBy({ it.shift }, { it.id }))
+> Сначала сравниваем номера смен, затем числовые идентификаторы. В одной смене запись с id 3 идёт раньше записи с id 7.
+=== swift
+crew.sort { ($0.shift, $0.id) < ($1.shift, $1.id) }
+> Сначала сравниваем номера смен, затем числовые идентификаторы. В одной смене запись с id 3 идёт раньше записи с id 7.
+=== rust
+crew.sort_by_key(|m| (m.shift, m.id));
+> Сначала сравниваем номера смен, затем числовые идентификаторы. В одной смене запись с id 3 идёт раньше записи с id 7.
+```
+
 ```work
 invalid order function
 Такую ошибку даёт сравнение через `<=`: оно говорит «да» для равных, и сортировка теряется. Всегда строго меньше. Хуже, что ошибка появляется не каждый раз, а только на некоторых списках.

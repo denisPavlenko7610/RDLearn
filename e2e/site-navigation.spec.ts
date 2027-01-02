@@ -71,14 +71,15 @@ test("catalog distinguishes Alion category counts from all-role technology count
     await expect(demand.locator(".market-source")).toHaveAttribute("href", /^https:\/\/alion\.io\/jobs/);
     await expect(demand.locator(".market-stars svg")).toHaveCount(6);
     const details = demand.locator(".market-frameworks");
-    if (id === "java-developer") {
-      await expect(details.getByRole("link")).toHaveCount(3);
-      await expect(details).toContainText("Поиск · Java Developer");
-      await expect(details).toContainText("Поиск · Java Backend Developer");
-    } else {
-      for (const name of ["React.js", "Angular", "Vue.js"]) {
-        await expect(details.getByRole("link").filter({ hasText: name })).toContainText(/≈\s*\d/);
-      }
+    const names = id === "java-developer"
+      ? ["Java", "Java Developer", "Java Backend Developer"]
+      : ["React.js", "Angular", "Vue.js"];
+    const links = details.getByRole("link");
+    await expect(links).toHaveCount(names.length);
+    for (const name of names) {
+      const link = links.filter({ hasText: name + " ·" });
+      await expect(link).toContainText(/≈\s*\d/);
+      await expect(link).toHaveAttribute("href", /^https:\/\/alion\.io\/jobs/);
     }
     expect(await demand.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   }
