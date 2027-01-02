@@ -51,9 +51,13 @@ export function JobDemand({metric}: {metric?: MarketMetric}) {
             </a>
             {metric.frameworks.length > 0 && (
                 <div className="market-frameworks">
-                    <span>{text.frameworks}</span>
+                    <span>{metric.showFrameworks ? text.frameworks : text.examples}</span>
                     {metric.frameworks.map(item => (
-                        <a key={item.name} href={item.url}>
+                        <a key={item.query
+                                        ? text.byQuery(item.query)
+                                        : item.role
+                                          ? text.byRole(item.role)
+                                          : item.name} href={item.url}>
                             <span className="market-scale">
                                 <span>
                                     {item.name}

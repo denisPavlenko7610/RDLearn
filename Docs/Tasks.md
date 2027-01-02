@@ -1288,8 +1288,7 @@
   STATUS.md.
 - CF-397 `Sonnet / Sol` Зафиксировать версии Unity и пакетов. Приёмка: результат документирован, проверен и связан с
   STATUS.md.
-- CF-398 `Sonnet / Sol` Определить форматы EditorProject и BrowserSimulation. Приёмка: результат документирован,
-  проверен и связан с STATUS.md.
+- CF-398 `Sonnet / Sol` **done** [Форматы EditorProject и BrowserSimulation для MVP](26_UNITY_PRACTICE.md#формат-практики-для-mvp). [Проверка](STATUS.md#cf-2257).
 - CF-399 `Sonnet / Sol` Создать шаблон учебного Unity проекта. Приёмка: результат документирован, проверен и связан с
   STATUS.md.
 - CF-400 `Sonnet / Sol` Настроить проверку контента и лицензий. Приёмка: результат документирован, проверен и связан с

@@ -134,16 +134,20 @@ test('site search shows titles before bodies and retries a missing part without 
     let bodies = 0;
     await page.route('**/content/search-index.json', route => {
         catalogs++;
-        return route.fulfill({json: {
-            schemaVersion: 2,
-            items: [
-                {type: 'lesson', id: 'a', title: 'Поиск', url: '/learn/a', part},
-                {type: 'lesson', id: 'b', title: 'Словарь', url: '/learn/b', part},
-            ],
-        }});
+        return route.fulfill({
+            json: {
+                schemaVersion: 2,
+                items: [
+                    {type: 'lesson', id: 'a', title: 'Поиск', url: '/learn/a', part},
+                    {type: 'lesson', id: 'b', title: 'Словарь', url: '/learn/b', part},
+                ],
+            }
+        });
     });
     let release!: () => void;
-    const waiting = new Promise<void>(resolve => { release = resolve; });
+    const waiting = new Promise<void>(resolve => {
+        release = resolve;
+    });
     await page.route('**/content/search/**', async route => {
         expect(route.request().url()).toBe(new URL('/content/search/' + part + '.json', page.url()).href);
         bodies++;
@@ -209,8 +213,8 @@ test('knowledge catalog explains when no articles are published', async ({page})
 });
 
 test('article page shows its outline, version, sources, learning links, bookmark, and runnable example', async ({
-    page,
-}) => {
+                                                                                                                    page,
+                                                                                                                }) => {
     await page.route('**/api/v1/articles/csharp-hashset', route =>
         route.fulfill({contentType: 'application/json', body: JSON.stringify(articleDetail)}),
     );

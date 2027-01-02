@@ -28,7 +28,8 @@ const validJobUrl = value => {
 };
 const validSearch = (search, filter, collected) => isDeepStrictEqual(search?.filter, filter) && (
     search.count === null ? search.url === undefined : Number.isSafeInteger(search.count) && search.count >= 0 &&
-        isCurrentMeasure(search.date, collected) && validJobUrl(search.url)
+        isCurrentMeasure(search.collected ?? collected, collected) &&
+        isCurrentMeasure(search.date, search.collected ?? collected) && validJobUrl(search.url)
 );
 const validSnapshot = snapshot =>
     /^\d{4}-\d{2}-\d{2}$/.test(snapshot?.date) && snapshot.date <= today &&
@@ -160,11 +161,21 @@ for (let offset = 0; offset < entries.length; offset += 7) {
             if (!isCurrentMeasure(date, today) ||
                 !acceptsSlice(filter, result) ||
                 !Number.isSafeInteger(count) || count < 0) {
-                throw new Error(JSON.stringify({filters: result.filters_applied, warnings: result.warnings, count, url}));
+                throw new Error(JSON.stringify({
+                    filters: result.filters_applied,
+                    warnings: result.warnings,
+                    count,
+                    url
+                }));
             }
             const {n, p50} = result.time_to_fill_days ?? {};
             const measured = Number.isSafeInteger(n) && n >= 30 && Number.isSafeInteger(p50) && p50 >= 0;
-            return [id, index, measured ? {filter, count, url, date, medianDays: p50, closed: n} : {filter, count, url, date}];
+            return [id, index, measured ? {filter, count, url, date, medianDays: p50, closed: n} : {
+                filter,
+                count,
+                url,
+                date
+            }];
         } catch (error) {
             if (error.message === 'Daily Alion quota exhausted') {
                 if (process.env.GITHUB_EVENT_NAME === 'push' && validSnapshot(previous)) {

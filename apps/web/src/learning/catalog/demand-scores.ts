@@ -16,15 +16,24 @@ export function vacancyScores(snapshot?: DemandSnapshot): ReadonlyMap<string, nu
 
 export function marketMetrics(snapshot?: DemandSnapshot) {
     const values = vacancyScores(snapshot);
-    const frameworks = (snapshot?.directions['frontend-developer']?.searches ?? []).flatMap(search => {
-        const {technology, role, query} = search.filter;
-        if (!technology || role || query || search.count == null || !search.url) return [];
-        return [{name: technology, count: search.count, url: search.url, date: search.date}];
-    });
+    const frontend = snapshot?.directions['frontend-developer'];
+
     const rows = Object.entries(snapshot?.directions ?? {}).flatMap(([id, row]) => (row ? [{id, ...row}] : []));
     return new Map(
         rows.map(row => {
             const filter = row.filter;
+            const showFrameworks = row.id === 'frontend-developer' || row.id === 'fullstack-javascript';
+            const searches = showFrameworks ? frontend?.searches : row.searches;
+            const examples = (searches ?? [])
+                .flatMap(search => {
+                    const {technology, role, query} = search.filter;
+                    if (showFrameworks && (role || query)) return [];
+                    const name = technology ?? role ?? query;
+                    if (!name || search.count == null || !search.url) return [];
+                    return [{name, role, query, count: search.count, url: search.url, date: search.date}];
+                })
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 3);
             const rank = 1 + rows.filter(other => other.count > row.count).length;
             return [
                 row.id,
@@ -32,7 +41,8 @@ export function marketMetrics(snapshot?: DemandSnapshot) {
                     ...row,
                     date: row.date ?? snapshot?.date,
                     technology: !filter?.role && !filter?.query ? filter?.technology : undefined,
-                    frameworks: row.id === 'frontend-developer' || row.id === 'fullstack-javascript' ? frameworks : [],
+                    showFrameworks,
+                    frameworks: examples,
                     stars: values.get(row.id) ?? 0,
                     rank,
                     total: rows.length,

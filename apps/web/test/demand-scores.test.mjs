@@ -1,6 +1,22 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {marketMetrics, vacancyScores} from '../src/learning/catalog/demand-scores.ts';
+import snapshot from '../public/job-demand.json' with {type: 'json'};
+
+test('every direction displays three measured examples in descending order', () => {
+    const metrics = marketMetrics(snapshot);
+    for (const [id, metric] of metrics) {
+        const examples = metric.frameworks;
+        assert.equal(new Set(examples.map(item => item.name)).size, 3, id);
+        const source = metric.showFrameworks ? snapshot.directions['frontend-developer'] : snapshot.directions[id];
+        const counts = source.searches
+            .filter(item => !metric.showFrameworks || item.filter.technology)
+            .map(item => item.count)
+            .sort((a, b) => b - a);
+        assert.deepEqual(examples.map(item => item.count), counts.slice(0, 3), id);
+        assert.equal(metric.count, snapshot.directions[id].count);
+    }
+});
 
 test('vacancy ratings compare counts within a snapshot and distinguish zero from missing', () => {
     const directions = {a: {count: 20}, b: {count: 5}, c: {count: 0}, d: null};

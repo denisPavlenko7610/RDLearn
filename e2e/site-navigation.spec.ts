@@ -72,7 +72,9 @@ test("catalog distinguishes Alion category counts from all-role technology count
     await expect(demand.locator(".market-stars svg")).toHaveCount(6);
     const details = demand.locator(".market-frameworks");
     if (id === "java-developer") {
-      await expect(details).toHaveCount(0);
+      await expect(details.getByRole("link")).toHaveCount(3);
+      await expect(details).toContainText("Поиск · Java Developer");
+      await expect(details).toContainText("Поиск · Java Backend Developer");
     } else {
       for (const name of ["React.js", "Angular", "Vue.js"]) {
         await expect(details.getByRole("link").filter({ hasText: name })).toContainText(/≈\s*\d/);
