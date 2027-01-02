@@ -1656,12 +1656,14 @@ graph LR
   Пример: поиск есть и нет.
   Источник: `https://learn.microsoft.com/dotnet/api/system.array.indexof`. Связь: `cs-lesson-010`.
   **done (02.01.2027):** статья и пример прошли `content:validate`, проверку на .NET 11 и E2E справочника в трёх браузерах; материал оставлен черновиком, редакторское ревью не проводилось.
-- [ ] `Junie Lite / Luna` **JL-053 — Статья «Двумерные массивы в C#».**
+- [x] `Junie Lite / Luna` **JL-053 — Статья «Двумерные массивы в C#».**
+  [Результат](STATUS.md#jl-053--02012027--done)
   Папка: `content/articles/csharp-multidimensional-arrays`, id `kb-csharp-multidimensional-arrays`, теги `csharp`,
   `collections`. Раздел: Коллекции (CF-269).
   Факты: `int[,]` и `int[][]` — разные типы; `GetLength(0)`; `Length` — все элементы.
   Пример: карта станции 2×3.
   Источник: `https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/arrays`. Связь: `cs-lesson-010`.
+  **done (02.01.2027):** статья и пример прошли `content:validate` и проверку на .NET 11; E2E справочника не запустился из-за занятого Vite-порта 5173. Материал оставлен черновиком, редакторское ревью не проводилось.
 - [ ] `Junie Lite / Luna` **JL-054 — Статья «TryAdd и индексатор словаря».**
   Папка: `content/articles/csharp-dictionary-tryadd`, id `kb-csharp-dictionary-tryadd`, теги `csharp`, `collections`.
   Раздел: Коллекции (CF-269).
